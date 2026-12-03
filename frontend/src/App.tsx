@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { I18nProvider } from './i18n'
 import { AuthProvider } from './state/AuthContext'
@@ -7,33 +8,34 @@ import { BottomNav } from './components/BottomNav'
 import { LangSwitch } from './components/LangSwitch'
 import { EstadoConexion } from './components/EstadoConexion'
 import { ErrorBoundary } from './components/ErrorBoundary'
+import { PantallaCargando } from './components/PantallaCargando'
 
 import Portada from './pages/Portada'
-import Sesion from './pages/Sesion'
-import Explorar from './pages/Explorar'
-import OnbDatos from './pages/onboarding/OnbDatos'
-import OnbAntes from './pages/onboarding/OnbAntes'
-import OnbMeta from './pages/onboarding/OnbMeta'
-import OnbCultivos from './pages/onboarding/OnbCultivos'
-import OnbListo from './pages/onboarding/OnbListo'
-import Perfil from './pages/Perfil'
-import Rotacion from './pages/Rotacion'
-import Terreno from './pages/Terreno'
-import Perimetro from './pages/Perimetro'
-import Parcelas from './pages/Parcelas'
-import Preparando from './pages/Preparando'
-import Zonas from './pages/Zonas'
-import Especies from './pages/Especies'
-import Analisis from './pages/Analisis'
-import Historial from './pages/Historial'
-import Inicio from './pages/Inicio'
-import Main from './pages/Main'
-import Reportar from './pages/Reportar'
-import Observacion from './pages/Observacion'
-import Confirmacion from './pages/Confirmacion'
-import Alertas from './pages/Alertas'
-import Clima from './pages/Clima'
-import Fuentes from './pages/Fuentes'
+const Sesion = lazy(() => import('./pages/Sesion'))
+const Explorar = lazy(() => import('./pages/Explorar'))
+const OnbDatos = lazy(() => import('./pages/onboarding/OnbDatos'))
+const OnbAntes = lazy(() => import('./pages/onboarding/OnbAntes'))
+const OnbMeta = lazy(() => import('./pages/onboarding/OnbMeta'))
+const OnbCultivos = lazy(() => import('./pages/onboarding/OnbCultivos'))
+const OnbListo = lazy(() => import('./pages/onboarding/OnbListo'))
+const Perfil = lazy(() => import('./pages/Perfil'))
+const Rotacion = lazy(() => import('./pages/Rotacion'))
+const Terreno = lazy(() => import('./pages/Terreno'))
+const Perimetro = lazy(() => import('./pages/Perimetro'))
+const Parcelas = lazy(() => import('./pages/Parcelas'))
+const Preparando = lazy(() => import('./pages/Preparando'))
+const Zonas = lazy(() => import('./pages/Zonas'))
+const Especies = lazy(() => import('./pages/Especies'))
+const Analisis = lazy(() => import('./pages/Analisis'))
+const Historial = lazy(() => import('./pages/Historial'))
+const Inicio = lazy(() => import('./pages/Inicio'))
+const Main = lazy(() => import('./pages/Main'))
+const Reportar = lazy(() => import('./pages/Reportar'))
+const Observacion = lazy(() => import('./pages/Observacion'))
+const Confirmacion = lazy(() => import('./pages/Confirmacion'))
+const Alertas = lazy(() => import('./pages/Alertas'))
+const Clima = lazy(() => import('./pages/Clima'))
+const Fuentes = lazy(() => import('./pages/Fuentes'))
 
 function App() {
   return (
@@ -47,6 +49,7 @@ function App() {
             <EstadoConexion />
             <BottomNav />
             <ErrorBoundary>
+            <Suspense fallback={<PantallaCargando />}>
             <Routes>
               <Route path="/" element={<Portada />} />
               <Route path="/sesion" element={<Sesion />} />
@@ -80,6 +83,7 @@ function App() {
               <Route path="/fuentes" element={<RutaPrivada><Fuentes /></RutaPrivada>} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
+            </Suspense>
             </ErrorBoundary>
           </BrowserRouter>
         </PredioProvider>
