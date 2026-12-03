@@ -34,16 +34,20 @@ export function BarraSuperior({
     }
   }
   return (
-    <div className="ps-topbar" style={{ justifyContent: derecha ? 'space-between' : undefined }}>
-      {volverA ? (
-        <Link to={volverA} onClick={volver} className="ps-back">
-          <IconoVolver tamano={18} />
-          {t('volver')}
-        </Link>
-      ) : (
-        <span />
-      )}
-      {derecha}
+    <div className="ps-topbar">
+      <div className="ps-topbar-izq">
+        {volverA ? (
+          <Link to={volverA} onClick={volver} className="ps-back">
+            <IconoVolver tamano={18} />
+            {t('volver')}
+          </Link>
+        ) : null}
+      </div>
+      <span className="ps-marca">
+        <img src="/logo.webp" width={26} height={26} alt="" />
+        mogen
+      </span>
+      {derecha ? <div className="ps-topbar-der">{derecha}</div> : null}
     </div>
   )
 }

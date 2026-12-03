@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
-import { Screen, Titulo } from '../components/Screen'
+import { Screen, BarraSuperior, Titulo } from '../components/Screen'
 import { MapaCeldas } from '../components/Mapa'
 import { MiniPerimetro } from '../components/MiniPerimetro'
 import { SelectorParcelas } from '../components/SelectorParcelas'
@@ -131,7 +131,7 @@ export default function Terreno() {
 
   return (
     <Screen>
-      <div className="ps-topbar" style={{ paddingBottom: 0 }} />
+      <BarraSuperior />
       <Titulo sub={subtitulo}>{t('terreno_titulo')}</Titulo>
       <SelectorParcelas />
 
