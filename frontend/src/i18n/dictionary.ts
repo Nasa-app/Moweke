@@ -202,8 +202,20 @@ const base: Record<string, { es: string; en: string }> = {
   perimetro_toca_esquinas: { es: 'Toca las esquinas de tu predio', en: "Tap your plot's corners" },
   perimetro_usar_ubicacion: { es: 'Usar mi ubicación', en: 'Use my location' },
   perimetro_gps_bloqueado: {
-    es: 'El permiso de ubicación está bloqueado. Actívalo en el candado de la barra del navegador, o mueve el mapa hasta tu predio.',
-    en: 'Location access is blocked. Turn it on from the lock icon in the browser bar, or move the map to your plot.',
+    es: 'El permiso de ubicación está bloqueado. Actívalo en la configuración de este sitio en tu navegador, o mueve el mapa hasta tu predio.',
+    en: 'Location access is blocked. Turn it on in this site\'s settings in your browser, or move the map to your plot.',
+  },
+  perimetro_gps_bloqueado_ios: {
+    es: 'La ubicación está bloqueada. En Safari toca «aA» junto a la dirección, luego «Ajustes del sitio web» y permite la ubicación. Si sigue igual, revisa Ajustes > Privacidad > Localización. O mueve el mapa hasta tu predio.',
+    en: 'Location is blocked. In Safari tap "aA" next to the address, then "Website Settings" and allow location. If it persists, check Settings > Privacy > Location Services. Or move the map to your plot.',
+  },
+  perimetro_gps_bloqueado_android: {
+    es: 'La ubicación está bloqueada. Toca el ícono a la izquierda de la dirección, entra en «Permisos» y permite la ubicación. Si sigue igual, activa la ubicación del teléfono. O mueve el mapa hasta tu predio.',
+    en: 'Location is blocked. Tap the icon to the left of the address, open "Permissions" and allow location. If it persists, turn on the phone\'s location. Or move the map to your plot.',
+  },
+  perimetro_gps_apagada: {
+    es: 'No se pudo leer la ubicación. Revisa que la ubicación del teléfono esté activada y vuelve a intentar, o mueve el mapa hasta tu predio.',
+    en: 'We could not read your location. Check that the phone\'s location is turned on and try again, or move the map to your plot.',
   },
   perimetro_analizar: { es: 'Analizar mi predio', en: 'Analyse my plot' },
   zonas_titulo: { es: 'Mapa de tu predio', en: 'Map of your plot' },

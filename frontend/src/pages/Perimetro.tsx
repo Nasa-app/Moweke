@@ -26,6 +26,13 @@ interface Vista {
 const VISTA_MUNDO: Vista = { centro: [20, 0], zoom: 2 }
 const VISTA_INICIAL: Vista = vistaDePais(paisDelNavegador()) ?? VISTA_MUNDO
 
+function claveBloqueo(): string {
+  const ua = navigator.userAgent
+  if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return 'perimetro_gps_bloqueado_ios'
+  if (/Android/.test(ua)) return 'perimetro_gps_bloqueado_android'
+  return 'perimetro_gps_bloqueado'
+}
+
 export default function Perimetro() {
   const { t } = useI18n()
   const navigate = useNavigate()
@@ -59,7 +66,9 @@ export default function Perimetro() {
       },
       (fallo) => {
         setBuscando(false)
-        setErrorGps(fallo.code === fallo.PERMISSION_DENIED ? t('perimetro_gps_bloqueado') : t('perimetro_gps_fallo'))
+        if (fallo.code === fallo.PERMISSION_DENIED) setErrorGps(t(claveBloqueo()))
+        else if (fallo.code === fallo.POSITION_UNAVAILABLE) setErrorGps(t('perimetro_gps_apagada'))
+        else setErrorGps(t('perimetro_gps_fallo'))
       },
       { timeout: 15000, maximumAge: 300000, enableHighAccuracy: true },
     )
