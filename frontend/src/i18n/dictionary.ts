@@ -76,7 +76,7 @@ const base: Record<string, { es: string; en: string }> = {
   onb_quedarme: { es: 'Quedarme con el predio que ya marqué', en: 'Keep the plot I already marked' },
   onb_priv_titulo: { es: 'Qué pasa con tus datos', en: 'What happens to your data' },
   onb_priv_nombre: { es: 'No te pedimos el nombre: tu cuenta es anónima.', en: "We don't ask for your name: your account is anonymous." },
-  onb_priv_uso: { es: 'Guardamos dónde está tu predio solo para mostrarte su clima y qué conviene sembrar. No lo vendemos ni lo compartimos.', en: 'We save where your plot is only to show you its weather and what to plant. We never sell or share it.' },
+  onb_priv_uso: { es: 'Guardamos dónde está tu predio solo para mostrarte su clima y qué conviene sembrar. No lo vendemos. Para traerte esos datos, pedimos clima, suelo y mapas a servicios externos (NASA, Copernicus, Open-Meteo, Esri, OpenStreetMap) con la ubicación aproximada de tu predio.', en: 'We save where your plot is only to show you its weather and what to plant. We never sell it. To bring you that data, we ask outside services for weather, soil and maps (NASA, Copernicus, Open-Meteo, Esri, OpenStreetMap) using the approximate location of your plot.' },
   onb_priv_borrar: { es: 'Cuando quieras, borras todo desde tu perfil.', en: 'Whenever you want, you can delete everything from your profile.' },
   onb_leer_mas: { es: 'Leer más', en: 'Read more' },
   onb_antes_titulo: { es: '¿Qué sembraste antes?', en: 'What did you plant before?' },

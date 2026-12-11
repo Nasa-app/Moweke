@@ -178,12 +178,15 @@ export const textos: Record<string, { es: string; en: string }> = {
   fuentesdato_verdor_titulo: { es: 'Verdor del campo', en: 'Greenness of the field' },
   fuentesdato_verdor_detalle: { es: 'Qué tan verde está tu sector', en: 'How green your area is' },
   fuentesdato_verdor_nota: {
-    es: 'Sentinel-2, de la ESA · cada 5 días, cuando el cielo deja ver el predio',
-    en: 'Sentinel-2, from ESA · every 5 days, when the sky lets us see the plot',
+    es: 'Contiene datos Copernicus Sentinel modificados (Sentinel-2, de la ESA) y HLS de NASA · cuando el cielo deja ver el predio',
+    en: 'Contains modified Copernicus Sentinel data (Sentinel-2, from ESA) and NASA HLS · when the sky lets us see the plot',
   },
   fuentesdato_relieve_titulo: { es: 'Relieve', en: 'Terrain' },
   fuentesdato_relieve_detalle: { es: 'Altura y pendiente de tu predio', en: 'Height and slope of your plot' },
-  fuentesdato_relieve_nota: { es: 'Modelo de elevación Copernicus GLO-30', en: 'Copernicus GLO-30 elevation model' },
+  fuentesdato_relieve_nota: {
+    es: 'Modelo de elevación Copernicus GLO-30 · © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, provisto por la Unión Europea y la ESA bajo COPERNICUS',
+    en: 'Copernicus GLO-30 elevation model · © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA',
+  },
   fuentesdato_cauce_titulo: { es: 'Cercanía al cauce', en: 'Closeness to the stream' },
   fuentesdato_cauce_detalle: {
     es: 'Qué tan alto queda tu predio sobre el cauce más cercano',
@@ -207,7 +210,22 @@ export const textos: Record<string, { es: string; en: string }> = {
   fuentesdato_pronostico_nota: { es: 'Open-Meteo.com (CC BY 4.0) · todos los días', en: 'Open-Meteo.com (CC BY 4.0) · every day' },
   fuentesdato_suelo_titulo: { es: 'Suelo', en: 'Soil' },
   fuentesdato_suelo_detalle: { es: 'Acidez, textura y agua que guarda', en: 'Acidity, texture and the water it holds' },
-  fuentesdato_suelo_nota: { es: 'SoilGrids (ISRIC) y CLSoilMaps (Chile)', en: 'SoilGrids (ISRIC) and CLSoilMaps (Chile)' },
+  fuentesdato_suelo_nota: {
+    es: 'SoilGrids (ISRIC, CC BY 4.0) y CLSoilMaps (Dondé et al., CR2, CC BY 4.0, doi:10.5281/zenodo.7464210)',
+    en: 'SoilGrids (ISRIC, CC BY 4.0) and CLSoilMaps (Dondé et al., CR2, CC BY 4.0, doi:10.5281/zenodo.7464210)',
+  },
+  fuentesdato_solar_titulo: { es: 'Sol en Chile', en: 'Sun in Chile' },
+  fuentesdato_solar_detalle: { es: 'Radiación solar de tu predio, más fina que la de NASA', en: 'Solar radiation at your plot, finer than the NASA one' },
+  fuentesdato_solar_nota: {
+    es: 'Explorador Solar, Ministerio de Energía de Chile · promedio 2004-2016',
+    en: 'Explorador Solar, Chile Ministry of Energy · 2004-2016 average',
+  },
+  fuentesdato_mapa_titulo: { es: 'Mapa y direcciones', en: 'Map and addresses' },
+  fuentesdato_mapa_detalle: { es: 'La imagen satelital y el mapa donde marcas tu predio', en: 'The satellite image and map where you mark your plot' },
+  fuentesdato_mapa_nota: {
+    es: 'Imagen: Esri, Maxar, Earthstar Geographics · Mapa y buscador de direcciones: © colaboradores de OpenStreetMap (ODbL)',
+    en: 'Imagery: Esri, Maxar, Earthstar Geographics · Map and address search: © OpenStreetMap contributors (ODbL)',
+  },
   fuentesdato_williche_titulo: { es: 'Saber williche', en: 'Williche knowledge' },
   fuentesdato_williche_detalle: { es: 'Luna, vientos y señales para sembrar', en: 'Moon, winds and signs for sowing' },
   fuentesdato_williche_nota: {

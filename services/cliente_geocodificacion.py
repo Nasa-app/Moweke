@@ -11,16 +11,33 @@ No viaja ningun dato de la persona: solo latitud y longitud, redondeadas a 0,01 
 """
 from __future__ import annotations
 
+import os
+import threading
+import time
+
 import requests
 
 URL = "https://nominatim.openstreetmap.org/reverse"
-USER_AGENT = "mogen-geocodificacion-inversa"
+# Nominatim pide un User-Agent que identifique la aplicacion y un contacto: se pone en GEOCODIFICACION_CONTACTO
+# (un correo o un sitio de la organizacion), sin escribirlo en el codigo.
+_CONTACTO = os.environ.get("GEOCODIFICACION_CONTACTO")
+USER_AGENT = "mogen-geocodificacion-inversa" + (f" ({_CONTACTO})" if _CONTACTO else "")
+# Una consulta por segundo en todo el proceso, no por predio: varios predios creados a la vez no la superan.
+_INTERVALO_S = 1.1
+_candado = threading.Lock()
+_ultima = 0.0
 _CAMPOS_REGION = ("state", "region", "province", "state_district", "county")
 
 
 def referencia(lat: float, lon: float, idioma: str = "es", timeout: float = 6.0) -> tuple[str | None, str | None]:
     """(pais, region) del punto. (None, None) si el servicio no conoce el lugar (mar abierto). Levanta si el servicio
     no responde: quien llama decide reintentar mas tarde."""
+    global _ultima
+    with _candado:
+        espera = _ultima + _INTERVALO_S - time.monotonic()
+        if espera > 0:
+            time.sleep(espera)
+        _ultima = time.monotonic()
     resp = requests.get(
         URL,
         params={"lat": round(lat, 2), "lon": round(lon, 2), "format": "jsonv2", "zoom": 5, "addressdetails": 1,
