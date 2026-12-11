@@ -177,3 +177,30 @@ def test_ky_nulo_de_la_base_llega_al_motor_como_nan():
                                    parametros_agua_rows=[fila])
     params = asyncio.run(ce.construir_parametros_agua("x", repo))
     assert math.isnan(params.ky) and params.zr_m == 0.5
+
+
+def test_la_perdida_de_lo_ya_ocurrido_se_mide_contra_la_etc_de_toda_la_temporada():
+    from motor_estres import etc_de_la_temporada
+    _, agua, fechas, siembra = _evaluar(0.2)
+    clima = clima_sintetico("2024-06-01", "2026-06-30", tmedia=14, amp=5, rango=9, seed=3)
+    clima["lluvia"] = clima["lluvia"] * 0.2
+    hoy = fechas["desarrollo"]
+    etc_total = etc_de_la_temporada(agua, siembra, fechas, CULTIVO)
+    cortado = evaluar(clima.loc[:hoy], agua.loc[:hoy], siembra, fechas, CULTIVO, (), etc_total=etc_total)
+    ingenuo = evaluar(clima.loc[:hoy], agua.loc[:hoy], siembra, fechas, CULTIVO, ())
+    hasta_hoy = agua.loc[siembra:hoy]
+    esperado = 1.1 * (hasta_hoy["etc"] - hasta_hoy["eta"]).sum() / etc_total
+    assert sum(e["valor"] for e in cortado["eventos"] if e["peligro"] == "sequia") == pytest.approx(esperado, rel=0.02)
+    assert cortado["perdida"] < ingenuo["perdida"]
+
+
+def test_el_dia_que_se_alcanza_una_etapa_cuenta_solo_en_la_fase_que_abre():
+    from motor_estres import _de_la_fase, fases
+    idx = pd.date_range("2025-01-01", periods=300, freq="D")
+    df = pd.DataFrame({"x": 1.0}, index=idx)
+    siembra = pd.Timestamp("2025-01-01")
+    f = simular(clima_sintetico("2024-06-01", "2026-06-30", tmedia=14, amp=5, rango=9, seed=3), pd.Timestamp("2025-10-15"), -34.5, CULTIVO)
+    tramos = fases(pd.Timestamp("2025-10-15"), f, CULTIVO)
+    dias = pd.concat([_de_la_fase(pd.DataFrame({"x": 1.0}, index=pd.date_range("2025-10-01", "2026-12-31")), ini, fin)
+                      for n, ini, fin in tramos if n != "cosecha"])
+    assert not dias.index.duplicated().any()

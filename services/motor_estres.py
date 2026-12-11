@@ -291,19 +291,32 @@ def _reduccion_mitigacion(r, cuando, manejo):
     return 0.0
 
 
-def _danos_hidricos(agua, siembra, fechas, c, ky):
+def _de_la_fase(df, ini, fin):
+    """Dias de una fase: desde el que empieza hasta el anterior al que empieza la siguiente. El dia en que se
+    alcanza una etapa pertenece a la fase que abre; contado en las dos, una helada o un deficit de ese dia se sumaba dos veces."""
+    return df.loc[ini:fin - pd.Timedelta(days=1)]
+
+
+def etc_de_la_temporada(agua, siembra, fechas, c):
+    """ETc total de la temporada (suma de las fases, sin la ventana de cosecha): el denominador de FAO-33."""
+    return sum(float(_de_la_fase(agua, ini, fin)["etc"].sum()) for n, ini, fin in fases(siembra, fechas, c) if n != "cosecha")
+
+
+def _danos_hidricos(agua, siembra, fechas, c, ky, etc_total=None):
     """Perdida por deficit de agua, repartida por fase. FAO-33: 1 - Ya/Ym = Ky * (1 - ETa/ETc) en toda la
     temporada; la parte de cada fase es Ky * (ETc - ETa de la fase) / ETc de la temporada, asi que las
-    partes suman el total. [(fase, perdida, primer_dia, ultimo_dia, dias_con_estres)] solo donde pasa de 0,5 %."""
+    partes suman el total. [(fase, perdida, primer_dia, ultimo_dia, dias_con_estres)] solo donde pasa de 0,5 %.
+    etc_total: ETc de la temporada completa. Al evaluar solo hasta hoy hay que pasarlo: con la ETc de la serie cortada
+    el denominador es menor y la perdida de lo ya ocurrido sale inflada."""
     tramos = [(n, ini, fin) for n, ini, fin in fases(siembra, fechas, c) if n != "cosecha"]
     if not tramos:
         return []
-    total = sum(float(agua.loc[ini:fin, "etc"].sum()) for _, ini, fin in tramos)
+    total = etc_total if etc_total is not None else sum(float(_de_la_fase(agua, ini, fin)["etc"].sum()) for _, ini, fin in tramos)
     if total <= 0:
         return []
     out = []
     for nombre, ini, fin in tramos:
-        a = agua.loc[ini:fin]
+        a = _de_la_fase(agua, ini, fin)
         valor = ky * float((a["etc"] - a["eta"]).sum()) / total
         con_estres = a.index[a["ks"] < 0.999]
         if valor >= 0.005 and len(con_estres):
@@ -311,7 +324,7 @@ def _danos_hidricos(agua, siembra, fechas, c, ky):
     return out
 
 
-def evaluar(clima, agua, siembra, fechas, c, reglas, externos=(), manejo=()):
+def evaluar(clima, agua, siembra, fechas, c, reglas, externos=(), manejo=(), etc_total=None):
     """Aplica las reglas al clima tal como viene (eventos naturales o inyectados).
     externos: [(fecha, peligro)] para eventos que no estan en el clima (ceniza, granizo).
     manejo: [{'tipo_labor', 'fecha'}] -- aplicaciones reales sobre el predio (manejo_predio),
@@ -327,7 +340,7 @@ def evaluar(clima, agua, siembra, fechas, c, reglas, externos=(), manejo=()):
     ky = float(agua["ky"].iloc[0]) if "ky" in agua.columns and len(agua) else float("nan")
     hidrico = ky == ky
     for nombre, ini, fin in fases(siembra, fechas, c):
-        p, a = clima.loc[ini:fin], agua.loc[ini:fin]
+        p, a = _de_la_fase(clima, ini, fin), _de_la_fase(agua, ini, fin)
         for r in reglas:
             if r.fase not in (nombre, "*"):
                 continue
@@ -379,7 +392,7 @@ def evaluar(clima, agua, siembra, fechas, c, reglas, externos=(), manejo=()):
                 if r.efecto == "atraso":
                     atraso += int(valor_ef)
     if hidrico:
-        for fase, valor, primero, ultimo, dias_con_estres in _danos_hidricos(agua, siembra, fechas, c, ky):
+        for fase, valor, primero, ultimo, dias_con_estres in _danos_hidricos(agua, siembra, fechas, c, ky, etc_total):
             danos.append((fase, "sequia", "parcial", valor))
             eventos.append({"fase": fase, "peligro": "sequia", "efecto": "parcial", "valor": valor,
                             "primer_dia": primero, "ultimo_dia": ultimo, "dias": dias_con_estres})

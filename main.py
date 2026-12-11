@@ -32,6 +32,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "services"))
 import services.catalogo_especies as catalogo_especies
 import services.alertas_clima as alertas_clima
 import services.cliente_appeears as cliente_appeears
+from services.zona_horaria import hoy_local
 import services.cliente_clsoilmaps as cliente_clsoilmaps
 import services.cliente_copernicus as cliente_copernicus
 import services.cliente_cr2met as cliente_cr2met
@@ -923,7 +924,7 @@ async def declarar_cultivo(id_parcela: int, datos: CultivoNuevo, tareas: Backgro
     su predio. Cualquier especie del catalogo se puede declarar; el seguimiento por fase
     solo existe para las que tienen perfil fenologico (`fenologia_disponible`)."""
     await _parcela_autorizada(id_parcela, usuario, session)
-    hoy = date.today()
+    hoy = hoy_local()
     if not (hoy - timedelta(days=SIEMBRA_DIAS_ATRAS_MAX) <= datos.fecha_siembra
             <= hoy + timedelta(days=SIEMBRA_DIAS_ADELANTE_MAX)):
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT,
@@ -1017,7 +1018,7 @@ async def fenologia_cultivo(id_cultivo: int, tareas: BackgroundTasks,
     try:
         resultado = await catalogo_especies.seguimiento_cultivo(
             cultivo["especie"], cultivo["variedad_local"], RepositorioPostgres(session), clima,
-            cultivo["fecha_siembra"], parcela["lat"], awc, date.today(), manejo=tuple(dict(m) for m in manejo),
+            cultivo["fecha_siembra"], parcela["lat"], awc, hoy_local(), manejo=tuple(dict(m) for m in manejo),
             reportes=tuple(dict(r) for r in reportes),
             et0_factores=await leer_factores_et0(session, id_parcela),
             prof_suelo_m=PROFUNDIDAD_SUELO_M.get(parcela["suelo"]["profundidad"]))
@@ -1033,7 +1034,7 @@ async def fenologia_cultivo(id_cultivo: int, tareas: BackgroundTasks,
         resultado["riego"]["humedad_suelo_nasa"] = humedad_nasa
     # Lo que llovio estos dias en el predio: es parte del mismo balance, dicho en dias y milimetros.
     if "agua_pct" in resultado["riego"]:
-        resultado["riego"]["lluvia_reciente"] = lluvia_reciente(clima["lluvia"], date.today())
+        resultado["riego"]["lluvia_reciente"] = lluvia_reciente(clima["lluvia"], hoy_local())
     # Eventos que no salen del clima: focos de calor cerca del predio desde la siembra,
     # cada uno con la fase en que estaba el cultivo. Son alerta, no perdida calculada:
     # no hay una regla de dano por incendio con respaldo.
@@ -1090,7 +1091,7 @@ async def declarar_riego(id_cultivo: int, datos: RiegoDeclarado, respuesta: Resp
     cultivo = await _cultivo_autorizado(id_cultivo, usuario, session)
     if cultivo["fecha_siembra"] is None:
         raise HTTPException(status.HTTP_409_CONFLICT, "El cultivo no tiene fecha de siembra")
-    hoy = date.today()
+    hoy = hoy_local()
     desde = max(cultivo["fecha_siembra"], hoy - timedelta(days=RIEGO_DIAS_ATRAS_MAX))
     if not desde <= datos.fecha <= hoy:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT,
@@ -1149,7 +1150,7 @@ async def declarar_labor(id_cultivo: int, datos: LaborDeclarada, respuesta: Resp
     cultivo = await _cultivo_autorizado(id_cultivo, usuario, session)
     if cultivo["fecha_siembra"] is None:
         raise HTTPException(status.HTTP_409_CONFLICT, "El cultivo no tiene fecha de siembra")
-    hoy = date.today()
+    hoy = hoy_local()
     desde = max(cultivo["fecha_siembra"], hoy - timedelta(days=RIEGO_DIAS_ATRAS_MAX))
     if not desde <= datos.fecha <= hoy:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT,
@@ -1203,7 +1204,7 @@ async def declarar_reporte(id_cultivo: int, datos: ReporteDeCampo, respuesta: Re
     reenviar lo que dejo en cola sin saber si ya llego."""
     _frenar(_REPORTES_POR_USUARIO, f"usuario:{usuario['id']}")
     cultivo = await _cultivo_autorizado(id_cultivo, usuario, session)
-    hoy = date.today()
+    hoy = hoy_local()
     # Un dia de margen: el telefono puede estar en otra zona horaria que el servidor.
     if cultivo["fecha_siembra"] is None or not cultivo["fecha_siembra"] <= datos.fecha <= hoy + timedelta(days=1):
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "La fecha del reporte debe estar entre la siembra y hoy")
@@ -1274,7 +1275,7 @@ async def indicadores_parcela(id_parcela: int, session: AsyncSession = Depends(o
     distintos los reportaron dentro de su vigencia y si ya salen 'confirmados'. `resumen`
     junta lo que anuncian hoy las senales confirmadas."""
     await _parcela_autorizada(id_parcela, usuario, session)
-    indicadores = await indicadores_locales.senales_del_predio(session, id_parcela, usuario["id"], date.today())
+    indicadores = await indicadores_locales.senales_del_predio(session, id_parcela, usuario["id"], hoy_local())
     return {"indicadores": indicadores, "resumen": indicadores_locales.resumen_por_significado(indicadores),
             "validado": False}
 
@@ -1287,7 +1288,7 @@ async def reportar_indicador(id_indicador: int, datos: ObservacionNueva, respues
     hacerlo si tiene un predio dentro de ella. Repetir el mismo reporte (mismo dia) responde
     200 y no cuenta otra vez: el telefono sin senal puede reintentar."""
     _frenar(_OBSERVACIONES_POR_USUARIO, f"usuario:{usuario['id']}")
-    hoy = date.today()
+    hoy = hoy_local()
     if not hoy - timedelta(days=indicadores_locales.OBSERVACION_DIAS_ATRAS_MAX) <= datos.fecha_observada <= hoy:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT,
                              f"La fecha debe estar entre {indicadores_locales.OBSERVACION_DIAS_ATRAS_MAX} días atrás y hoy")
@@ -1336,7 +1337,7 @@ async def admin_crear_indicador(datos: IndicadorNuevo, session: AsyncSession = D
 @app.get("/api/admin/indicadores-locales")
 async def admin_listar_indicadores(id_zona: int | None = Query(None), session: AsyncSession = Depends(obtener_sesion),
                                     _admin: dict = Depends(requerir_admin)):
-    return {"indicadores": await indicadores_locales.listar_indicadores(session, date.today(), id_zona)}
+    return {"indicadores": await indicadores_locales.listar_indicadores(session, hoy_local(), id_zona)}
 
 
 @app.post("/api/admin/indicadores-locales/{id_indicador}/estado")
@@ -1367,7 +1368,7 @@ async def clima_parcela(id_parcela: int, tareas: BackgroundTasks,
         tareas.add_task(ingesta_predio.ingerir_predio, id_parcela, jobs)
     completo = await ingesta_predio.estado_ingesta(session, id_parcela)
     estado = {f: completo[f] for f in ("cr2met", *_FUENTES_CLIMA_DIARIO)}
-    hoy = date.today()
+    hoy = hoy_local()
     serie = await leer_clima_diario(session, id_parcela, hoy - timedelta(days=dias_atras), hoy)
     if serie is not None:
         serie = serie[serie["horizonte"] != "estimado"]
@@ -1396,7 +1397,7 @@ async def alertas_clima_parcela(id_parcela: int, session: AsyncSession = Depends
     maxima), de hoy al final del pronostico. No depende del cultivo y no dispara descargas: lee lo que ya hay. Sin
     clima diario responde `alertas: []` con `hay_datos: false`, para no decir "sin alertas" cuando no se miro."""
     await _parcela_autorizada(id_parcela, usuario, session)
-    hoy = date.today()
+    hoy = hoy_local()
     serie = await leer_clima_diario(session, id_parcela, hoy - timedelta(days=1))
     if serie is not None:
         serie = serie[serie["horizonte"] != "estimado"]
@@ -1522,7 +1523,7 @@ async def ingesta_incendios(id_parcela: int, dias: int = 5, radio_grados: float 
         focos = cliente_firms.consultar_focos(map_key, bbox, dias=dias)
     except cliente_firms.ErrorFirms as error:
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, str(error))
-    hoy = date.today()
+    hoy = hoy_local()
     desde = hoy - timedelta(days=dias - 1)
     frp_max = float(focos["frp"].max()) if len(focos) else None
     await guardar_consulta_grilla(session, id_parcela, "firms_focos_detectados", desde, hoy,
@@ -1638,7 +1639,7 @@ async def ingesta_appeears(id_parcela: int, dias: int = 60, session: AsyncSessio
     token = cliente_appeears.iniciar_sesion(usuario, clave)
     os.makedirs(_CACHE_APPEEARS, exist_ok=True)
     punto = [{"latitude": lat, "longitude": lon, "id": f"parcela_{id_parcela}", "category": "parcela"}]
-    hoy, desde = date.today(), date.today() - timedelta(days=dias)
+    hoy, desde = hoy_local(), hoy_local() - timedelta(days=dias)
     rango = (desde.strftime("%m-%d-%Y"), hoy.strftime("%m-%d-%Y"))
 
     # Las cuatro se piden de entrada -- corren en paralelo del lado de AppEEARS, esperar
@@ -1725,7 +1726,7 @@ async def ingesta_appeears(id_parcela: int, dias: int = 60, session: AsyncSessio
 @app.get("/api/admin/copernicus/sentinel2/disponibilidad")
 async def disponibilidad_sentinel2(lat: float, lon: float, dias: int = 30, nube_max: float = 30.0,
                                     _admin: dict = Depends(requerir_admin)):
-    hoy = date.today()
+    hoy = hoy_local()
     desde = date.fromordinal(hoy.toordinal() - dias)
     escenas = cliente_copernicus.buscar_sentinel2(lat, lon, desde.isoformat(), hoy.isoformat(), nube_max=nube_max)
     return {"lat": lat, "lon": lon, "desde": desde.isoformat(), "hasta": hoy.isoformat(),
@@ -1735,7 +1736,7 @@ async def disponibilidad_sentinel2(lat: float, lon: float, dias: int = 30, nube_
 @app.get("/api/admin/copernicus/sentinel1/disponibilidad")
 async def disponibilidad_sentinel1(lat: float, lon: float, dias: int = 14,
                                     _admin: dict = Depends(requerir_admin)):
-    hoy = date.today()
+    hoy = hoy_local()
     desde = date.fromordinal(hoy.toordinal() - dias)
     escenas = cliente_copernicus.buscar_sentinel1(lat, lon, desde.isoformat(), hoy.isoformat())
     return {"lat": lat, "lon": lon, "desde": desde.isoformat(), "hasta": hoy.isoformat(),
@@ -1755,7 +1756,7 @@ async def ingesta_cr2met(id_parcela: int, dias: int = 90, session: AsyncSession 
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Predio no existe")
     lat, lon = centroide["lat"], centroide["lon"]
 
-    hoy = date.today()
+    hoy = hoy_local()
     desde = hoy - timedelta(days=dias)
     clima = cliente_cr2met.consultar_cr2met(lat, lon, desde.isoformat(), hoy.isoformat(), _CACHE_CR2MET)
 
@@ -1794,7 +1795,7 @@ async def ingesta_copernicus(id_parcela: int, dias: int = 30, intervalo_dias: in
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Predio no existe")
     bbox = [fila_parcela["xmin"], fila_parcela["ymin"], fila_parcela["xmax"], fila_parcela["ymax"]]
 
-    hoy = date.today()
+    hoy = hoy_local()
     desde = hoy - timedelta(days=dias)
     token = cliente_copernicus.obtener_token_oauth(client_id, client_secret)
     ndvi = cliente_copernicus.ndvi_estadistico(token, bbox, desde.isoformat(), hoy.isoformat(), intervalo_dias)

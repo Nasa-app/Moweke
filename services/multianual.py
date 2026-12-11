@@ -357,8 +357,10 @@ async def ranking_multianual(sitio: dict, repo, historia: dict[int, pd.DataFrame
                 preparada, lat, sitio, riego)
 
     # el mismo ano de cada periodo en las tres lineas de tiempo; la proyectada parte de los anos recientes
-    series = {"historico": [corregida[a] for a in historico], "reciente": [corregida[a] for a in reciente],
-              "proyectado": [proyectar(corregida[a], a, tendencia) for a in reciente]}
+    proyectada = lambda df, a: proyectar(df, a, tendencia)
+    series = {"historico": [_con_siguiente(corregida, a) for a in historico],
+              "reciente": [_con_siguiente(corregida, a) for a in reciente],
+              "proyectado": [_con_siguiente(corregida, a, proyectada) for a in reciente]}
     # ~1 s de calculo: en un hilo aparte, para no frenar a los demas usuarios mientras corre
     est = await asyncio.to_thread(lambda: {nombre: estadisticos(puntajes_por_anio(cat, sitio, df, fijos, riego, ajustes))
                                            for nombre, df in series.items()})
@@ -387,10 +389,21 @@ async def ranking_multianual(sitio: dict, repo, historia: dict[int, pd.DataFrame
     return base, resumen
 
 
+def _con_siguiente(series: dict[int, pd.DataFrame], anio: int, ajuste=None) -> pd.DataFrame:
+    """El ano `anio` de la serie, con el ano real que le sigue anotado en attrs['siguiente'] (si lo hay) para que un
+    ciclo que cruza el fin de ano se simule con el clima que de verdad viene despues, no con el mismo ano repetido.
+    `ajuste(df, ano)` lleva ambos anos a la misma linea de tiempo (la proyectada)."""
+    ajuste = ajuste or (lambda df, a: df)
+    df = ajuste(series[anio], anio).copy()
+    if anio + 1 in series:
+        df.attrs["siguiente"] = ajuste(series[anio + 1], anio + 1)
+    return df
+
+
 def _simulacion_anual(preparada: dict, lat: float, sitio: dict, riego: bool, df: pd.DataFrame) -> dict | None:
     """La simulacion por fase de una especie sobre un ano de clima (repetido una vez para cerrar ciclos que cruzan el
     fin de ano); None si el clima tiene huecos o no hay desde la fecha de siembra."""
-    ciclico = ce._clima_ciclico(df)
+    ciclico = ce._clima_ciclico(df, df.attrs.get("siguiente"))
     if ciclico is None:
         return None
     try:
@@ -449,8 +462,9 @@ async def perdidas_anuales(sitio: dict, repo, historia: dict[int, pd.DataFrame] 
         indice[nombre]["simulada"] = True
         ajustes[i] = _simulador_con_ciclo(preparada, lat, sitio, riego, ciclos.setdefault(i, {}))
 
-    series = {"reciente": [corregida[a] for a in reciente],
-              "proyectado": [proyectar(corregida[a], a, tendencia) for a in reciente]}
+    proyectada = lambda df, a: proyectar(df, a, tendencia)
+    series = {"reciente": [_con_siguiente(corregida, a) for a in reciente],
+              "proyectado": [_con_siguiente(corregida, a, proyectada) for a in reciente]}
     columnas = [indice[n]["indice"] for n in especies]
 
     def calcular():

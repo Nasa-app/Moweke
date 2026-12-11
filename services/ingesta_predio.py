@@ -73,6 +73,7 @@ from rasterio.warp import transform as reproyectar
 from services import (cliente_clsoilmaps, cliente_copernicus, cliente_cr2met, cliente_daymet, cliente_dem,
                       cliente_firms, cliente_hand, cliente_hls, cliente_openmeteo, cliente_power, cliente_soilgrids, cliente_solar, db)
 from services.motor_estres import calibrar_et0_mensual
+from services.zona_horaria import hoy_local
 from services.repositorio_clima import (CAPAS_ET0_FACTOR_MENSUAL, CAPAS_GHI_MENSUAL, CAPAS_GHI_POWER,
                                         CAPAS_DISPONIBILIDAD_OPTICA,
                                         FRACCION_MIN_CELDA, NUBOSIDAD_ESCENA_MAX_PCT, RADIO_INCENDIO_KM,
@@ -189,7 +190,7 @@ async def _soilgrids(session: AsyncSession, id_parcela: int, lat: float, lon: fl
 
 
 async def _cr2met(session: AsyncSession, id_parcela: int, lat: float, lon: float) -> str | None:
-    inicio, fin = ventana_clima(date.today())
+    inicio, fin = ventana_clima(hoy_local())
     async with _candado_cr2met:
         clima = await asyncio.to_thread(
             cliente_cr2met.consultar_cr2met, lat, lon, inicio.isoformat(), fin.isoformat(), CACHE_CR2MET)
@@ -212,7 +213,7 @@ async def _daymet(session: AsyncSession, id_parcela: int, lat: float, lon: float
     asi que lo que cae despues de su ultimo ano publicado no llega y la ventana casi nunca queda cubierta entera.
     Fuera de su cobertura (Chile, Europa...) no sale a la red y queda 'sin_cobertura'. El registro de 1991 en adelante
     que pide la historia no se guarda aca: lo baja _clima_historico."""
-    hoy = date.today()
+    hoy = hoy_local()
     inicio = min(ventana_clima(hoy)[0], inicio_traslape_daymet(hoy))
     clima = await asyncio.to_thread(cliente_daymet.consultar_daymet, *_celda(lat, lon), inicio.isoformat(), hoy.isoformat())
     filas = [_fila(id_parcela, f"daymet_{columna}", fecha.date(), fecha.date(), valor, "1km", "daymet_v4r1")
@@ -253,7 +254,7 @@ async def _clima_historico(session: AsyncSession, id_parcela: int, lat: float, l
     Daymet, se corrige contra Daymet (minima por cuantiles; ver repositorio_clima.corregir_historia_contra_daymet)
     y la fuente queda 'era5_open_meteo_corregido_daymet'; sin ninguno, guarda la serie sin corregir y lo dice.
     La calibracion de la ET0 sigue siendo solo de Chile."""
-    hoy = date.today()
+    hoy = hoy_local()
     era5 = await asyncio.to_thread(cliente_openmeteo.consultar_historia, lat, lon, f"{ANIO_INICIO_HISTORIA}-01-01",
                                    (hoy - timedelta(days=ATRASO_ERA5_DIAS)).isoformat())
     if era5[["tmin", "tmax", "lluvia"]].isna().any().any():
@@ -333,7 +334,7 @@ def _filas_diarias(id_parcela: int, clima, prefijo: str, resolucion: str, produc
 
 
 async def _power(session: AsyncSession, id_parcela: int, lat: float, lon: float) -> str | None:
-    hoy = date.today()
+    hoy = hoy_local()
     primero, ultimo = (await session.execute(text(
         "SELECT min(periodo_inicio), max(periodo_inicio) FROM cache_consulta_grilla "
         "WHERE id_parcela = :id AND capa = 'power_tmin'"), {"id": id_parcela})).one()
@@ -481,7 +482,7 @@ def resumir_disponibilidad_optica(escenas: list[dict], inicio: date, fin: date) 
 
 
 async def _sentinel2_nubes(session: AsyncSession, id_parcela: int, lat: float, lon: float) -> str | None:
-    fin = ventana_clima(date.today())[1]                      # ultimo mes completo
+    fin = ventana_clima(hoy_local())[1]                      # ultimo mes completo
     inicio = date(fin.year - 2, fin.month, 1) + timedelta(days=31)
     inicio = inicio.replace(day=1)                            # 24 meses completos
     escenas, desde = [], inicio
@@ -510,7 +511,7 @@ async def _sentinel2_ndvi(session: AsyncSession, id_parcela: int, lat: float, lo
     ultimo = (await session.execute(text(
         "SELECT max(periodo_inicio) FROM cache_consulta_grilla WHERE id_parcela = :id AND capa = 'sentinel2_visible_5d'"
     ), {"id": id_parcela})).scalar_one()
-    hoy = date.today()
+    hoy = hoy_local()
     desde = hoy - timedelta(days=DIAS_NDVI_INICIAL) if ultimo is None else ultimo - timedelta(days=DIAS_NDVI_REVISION)
     desde = _EPOCA_NDVI + timedelta(days=((desde - _EPOCA_NDVI).days // INTERVALO_NDVI_DIAS) * INTERVALO_NDVI_DIAS)
 
@@ -564,7 +565,7 @@ async def _hls_ndvi(session: AsyncSession, id_parcela: int, lat: float, lon: flo
     ultimo = (await session.execute(text(
         "SELECT max(periodo_inicio) FROM cache_consulta_grilla WHERE id_parcela = :id AND capa = 'hls_visible_5d'"
     ), {"id": id_parcela})).scalar_one()
-    hoy = date.today()
+    hoy = hoy_local()
     desde = hoy - timedelta(days=DIAS_NDVI_INICIAL) if ultimo is None else ultimo - timedelta(days=DIAS_NDVI_REVISION)
     escenas = await asyncio.to_thread(cliente_hls.buscar_escenas, [p["a"], p["b"], p["c"], p["d"]],
                                       desde.isoformat(), hoy.isoformat())
@@ -595,7 +596,7 @@ async def _hls_celdas(session: AsyncSession, id_parcela: int, lat: float, lon: f
     p = (await session.execute(text(
         "SELECT ST_XMin(geometria) AS a, ST_YMin(geometria) AS b, ST_XMax(geometria) AS c, ST_YMax(geometria) AS d, "
         "ST_AsGeoJSON(geometria) AS perimetro FROM parcela WHERE id = :id"), {"id": id_parcela})).mappings().first()
-    hoy = date.today()
+    hoy = hoy_local()
     escenas = await asyncio.to_thread(cliente_hls.buscar_escenas, [p["a"], p["b"], p["c"], p["d"]],
                                       (hoy - timedelta(days=DIAS_HLS_CELDAS)).isoformat(), hoy.isoformat())
     if not escenas:
@@ -631,7 +632,7 @@ async def _sentinel2_celdas(session: AsyncSession, id_parcela: int, lat: float, 
     ultimos = {(f.celda_i, f.celda_j): f.ultimo for f in (await session.execute(text(
         "SELECT celda_i, celda_j, max(periodo_inicio) AS ultimo FROM cache_celda "
         "WHERE id_parcela = :id AND capa = 'ndvi' GROUP BY celda_i, celda_j"), {"id": id_parcela})).all()}
-    hoy = date.today()
+    hoy = hoy_local()
     # Sentinel-2 mide cada 10 m: la imagen de trabajo de una celda no necesita mas que eso.
     lado_px = max(4, min(64, round(lado / 10)))
 

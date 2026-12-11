@@ -40,7 +40,7 @@ import pandas as pd
 
 from pheno_engine import ClimaIncompleto, Cultivo, actualizar_calendario_con_confirmacion, simular
 from motor_estres import (PROFUNDIDAD_SUELO_M, ParametrosAgua, Regla, balance_agua, balance_agua_fao56, evaluar,
-                          et0_hargreaves, factores_et0, fases, kc_diario, zona_raices_mm)
+                          et0_hargreaves, etc_de_la_temporada, factores_et0, fases, kc_diario, zona_raices_mm)
 from riego import recomendar_riego
 from cultivos_reconocidos import es_cultivo_reconocido
 
@@ -721,19 +721,40 @@ def _slug(nombre_cientifico: str) -> str:
     return re.sub(r"\s+", "_", s).strip("_")
 
 
-def _clima_ciclico(clima: pd.DataFrame | None) -> pd.DataFrame | None:
-    """El ultimo ano de clima repetido una vez, para que la simulacion fenologica tenga
-    donde completar un ciclo que empieza cerca del final de la serie. Es el mismo supuesto
-    que ya hace el metodo mensual (el ano observado como referencia), no una proyeccion.
-    None si quedan huecos de mas de 3 dias -- simular() se niega a correr sobre huecos."""
+def _diario_cerrado(clima: pd.DataFrame) -> pd.DataFrame | None:
+    """El clima en dias continuos. Los huecos de hasta 3 dias de temperatura se interpolan; los de lluvia cuentan 0 mm
+    (promediar 20 mm y 0 mm inventaba 15, 10 y 5 mm). None si queda un hueco mas largo."""
+    diario = clima.asfreq("D")
+    falta = diario[["tmin", "tmax", "lluvia"]].isna()
+    racha = falta.apply(lambda c: c.groupby((~c).cumsum()).transform("sum"))
+    if ((racha > 3) & falta).any().any():
+        return None
+    diario[["tmin", "tmax"]] = diario[["tmin", "tmax"]].interpolate(limit=3)
+    diario["lluvia"] = diario["lluvia"].fillna(0.0)
+    return diario
+
+
+def _clima_ciclico(clima: pd.DataFrame | None, siguiente: pd.DataFrame | None = None) -> pd.DataFrame | None:
+    """El ano de clima seguido de otro ano, para que la simulacion fenologica tenga donde completar un ciclo que
+    cruza el fin de ano. Ese otro ano es `siguiente`, el ano real que viene despues, si hay uno completo: en el sur
+    una papa sembrada en octubre vive su verano en enero-marzo del ano siguiente, no en el que ya paso. Sin
+    `siguiente` (el ultimo ano de la serie) se repite el mismo ano, el supuesto que ya hace el metodo mensual,
+    no una proyeccion. None si quedan huecos de mas de 3 dias -- simular() se niega a correr sobre huecos."""
     if clima is None or clima.empty:
         return None
-    diario = clima.asfreq("D").interpolate(limit=3)
-    if diario[["tmin", "tmax", "lluvia"]].isna().any().any():
+    diario = _diario_cerrado(clima)
+    if diario is None:
         return None
-    siguiente = diario.copy()
-    siguiente.index = siguiente.index + pd.DateOffset(years=1)
-    ciclico = pd.concat([diario, siguiente])
+    despues = None
+    if siguiente is not None and not siguiente.empty:
+        despues = _diario_cerrado(siguiente)
+        if despues is not None and (despues.index[0] != diario.index[-1] + pd.Timedelta(days=1)
+                                    or len(despues) < 365):
+            despues = None
+    if despues is None:
+        despues = diario.copy()
+        despues.index = despues.index + pd.DateOffset(years=1)
+    ciclico = pd.concat([diario, despues])
     return ciclico[~ciclico.index.duplicated()].sort_index()
 
 
@@ -1070,12 +1091,16 @@ async def seguimiento_cultivo(especie: str, variedad_local: str | None, repo: Re
     fin_observado = ultimo_dia("observado")
     fin_pronostico = ultimo_dia("pronostico") or fin_observado
 
+    etc_total = etc_de_la_temporada(agua, siembra, fechas, c) if "etc" in agua.columns else None
+
     def eventos_hasta(fin) -> list[dict]:
         if fin is None:
             return []
-        return evaluar(numerico.loc[:fin], agua.loc[:fin], siembra, fechas, c, reglas, manejo=manejo)["eventos"]
+        return evaluar(numerico.loc[:fin], agua.loc[:fin], siembra, fechas, c, reglas, manejo=manejo,
+                       etc_total=etc_total)["eventos"]
 
-    clave = lambda e: (e["fase"], e["peligro"], e["efecto"], e["valor"])
+    # La sequia sigue sumando deficit dia a dia: su valor cambia con el corte, asi que no entra en la clave.
+    clave = lambda e: (e["fase"], e["peligro"], e["efecto"], None if e["peligro"] == "sequia" else e["valor"])
     observados, con_pronostico = eventos_hasta(fin_observado), eventos_hasta(fin_pronostico)
     ya_observado, ya_pronosticado = {clave(e) for e in observados}, {clave(e) for e in con_pronostico}
     eventos = [{**e, "valor": float(e["valor"]),

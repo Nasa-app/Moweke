@@ -21,6 +21,8 @@ import pandas as pd
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from services.zona_horaria import hoy_local
+
 
 async def guardar_consulta_grilla(
     session: AsyncSession, id_parcela: int, capa: str, periodo_inicio: date, periodo_fin: date,
@@ -180,7 +182,7 @@ async def leer_sitio(session: AsyncSession, id_parcela: int, hoy: date | None = 
     cache_consulta_grilla: pH, arcilla y arena (SoilGrids), agua disponible (CLSoilMaps), GHI mensual
     (Explorador Solar) y el clima diario de la ventana de doce meses (CR2MET). Cada dato
     que falte queda en None -- quien llama decide que hacer, aca no se inventa nada."""
-    inicio, fin = ventana_clima(hoy or date.today())
+    inicio, fin = ventana_clima(hoy or hoy_local())
     estaticas = ["soilgrids_ph", "soilgrids_arcilla_pct", "soilgrids_arena_pct", "soilgrids_carbono_organico_g_kg",
                  "clsoilmaps_awc_total_mm",
                  "cr2met_elevacion_celda_m", *CAPAS_ET0_FACTOR_MENSUAL, *CAPAS_GHI_MENSUAL, *CAPAS_GHI_POWER]
@@ -198,7 +200,7 @@ async def leer_sitio(session: AsyncSession, id_parcela: int, hoy: date | None = 
         ghi, fuente_radiacion = [None], None
     et0_factor = [valores.get(c) for c in CAPAS_ET0_FACTOR_MENSUAL]
 
-    hoy = hoy or date.today()
+    hoy = hoy or hoy_local()
     filas_clima = (await session.execute(text("""
         SELECT periodo_inicio AS fecha, capa, valor FROM cache_consulta_grilla
         WHERE id_parcela = :id AND capa = ANY(:capas) AND valor IS NOT NULL
@@ -395,6 +397,29 @@ def _corregir(bloque: pd.DataFrame, sesgo: dict | None) -> pd.DataFrame:
     return out
 
 
+def _cerrar_huecos(serie: pd.DataFrame) -> pd.DataFrame | None:
+    """Cierra huecos de hasta 3 dias en tmin/tmax interpolando, y corta la serie en el primero
+    que no se pueda cerrar. La lluvia no se interpola: promediar 20 mm y 0 mm inventa 15, 10 y 5 mm
+    de lluvia que nadie midio. Un dia sin dato de lluvia cuenta 0 mm y queda anotado en
+    serie.attrs['dias_lluvia_sin_dato'] para que quien consuma la serie lo sepa."""
+    falta = serie[["tmin", "tmax"]].isna().any(axis=1)
+    racha = falta.groupby((~falta).cumsum()).transform("sum")   # largo de la racha de dias sin dato
+    largos = serie.index[falta & (racha > 3)]
+    if len(largos):    # un hueco de mas de 3 dias no se rellena ni a medias: la serie termina antes
+        serie = serie.loc[:largos[0] - pd.Timedelta(days=1)]
+    serie[["tmin", "tmax"]] = serie[["tmin", "tmax"]].interpolate(limit=3, limit_area="inside")
+    serie[["fuente", "horizonte"]] = serie[["fuente", "horizonte"]].ffill()
+    huecos = serie.index[serie[["tmin", "tmax"]].isna().any(axis=1)]
+    if len(huecos):
+        serie = serie.loc[:huecos[0] - pd.Timedelta(days=1)]
+    if not len(serie):
+        return None
+    sin_lluvia = serie["lluvia"].isna()
+    serie.attrs["dias_lluvia_sin_dato"] = [d.date().isoformat() for d in serie.index[sin_lluvia]]
+    serie["lluvia"] = serie["lluvia"].fillna(0.0)
+    return serie
+
+
 async def leer_clima_diario(session: AsyncSession, id_parcela: int, desde: date,
                              hoy: date | None = None) -> pd.DataFrame | None:
     """Serie diaria continua del predio desde `desde`, armada con tres horizontes. Cada
@@ -414,7 +439,7 @@ async def leer_clima_diario(session: AsyncSession, id_parcela: int, desde: date,
 
     La serie termina en el primer hueco de tmin/tmax que no se pueda cerrar interpolando
     3 dias -- pheno_engine.simular() se niega a correr sobre huecos. None si no hay nada."""
-    hoy = hoy or date.today()
+    hoy = hoy or hoy_local()
     capas = [f"{p}_{v}" for p in ("cr2met", "power", "openmeteo", "daymet") for v in ("tmin", "tmax", "lluvia", "rh")]
     filas = (await session.execute(text("""
         SELECT periodo_inicio AS fecha, capa, valor, fecha_consulta::date AS consultado
@@ -473,13 +498,8 @@ async def leer_clima_diario(session: AsyncSession, id_parcela: int, desde: date,
     primero = serie["horizonte"].first_valid_index()
     if primero is None:
         return None
-    serie = serie.loc[primero:].copy()  # la serie parte en el primer dia con dato, no antes
-    serie[["tmin", "tmax", "lluvia"]] = serie[["tmin", "tmax", "lluvia"]].interpolate(limit=3, limit_area="inside")
-    serie[["fuente", "horizonte"]] = serie[["fuente", "horizonte"]].ffill()
-    huecos = serie.index[serie[["tmin", "tmax", "lluvia"]].isna().any(axis=1)]
-    if len(huecos):
-        serie = serie.loc[:huecos[0] - pd.Timedelta(days=1)]
-    if not len(serie):
+    serie = _cerrar_huecos(serie.loc[primero:].copy())  # la serie parte en el primer dia con dato, no antes
+    if serie is None:
         return None
     redondo = lambda v: {k: round(x, 2) for k, x in v.items()} if isinstance(v, dict) else round(v, 2)
     serie.attrs["correccion_sesgo"] = {
@@ -519,7 +539,7 @@ def resumir_humedad_suelo(filas) -> dict | None:
 
 
 async def leer_humedad_suelo_nasa(session: AsyncSession, id_parcela: int, hoy: date | None = None) -> dict | None:
-    hoy = hoy or date.today()
+    hoy = hoy or hoy_local()
     filas = (await session.execute(text("""
         SELECT capa, periodo_inicio AS fecha, valor FROM cache_consulta_grilla
         WHERE id_parcela = :id AND capa IN ('power_humedad_suelo_raiz', 'power_humedad_suelo_superficie')
@@ -713,7 +733,7 @@ async def leer_mapa(session: AsyncSession, id_parcela: int, capa: str = "ndvi", 
     fecha (`fecha_comun`): asi las diferencias entre celdas son del terreno y no de la
     fecha. Si no la hay (zona nublada), cada celda muestra su ultimo dato y trae su propia
     fecha. Una celda sin dato util en DIAS_MAPA_MAX queda con valor None."""
-    hoy = hoy or date.today()
+    hoy = hoy or hoy_local()
     config = CAPAS_MAPA[capa]
     grilla = await leer_grilla(session, id_parcela)
     # Una capa fija del terreno (relieve) no tiene fecha que elegir ni nubes que descontar.
