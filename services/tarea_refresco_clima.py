@@ -31,9 +31,15 @@ from __future__ import annotations
 import argparse
 import asyncio
 import logging
+import os
 import sys
 
 from sqlalchemy import text
+
+# motor_estres y pheno_engine se importan con nombre plano (`from pheno_engine import ...`): main.py agrega services/ al
+# path, y este cron, que arranca con `python -m services.tarea_refresco_clima`, tambien tiene que hacerlo. Sin esto
+# crasheaba al arrancar con ModuleNotFoundError y nunca refrescaba el clima.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from services import db
 from services.ingesta_predio import FUENTES, FUENTES_DE_SITIO, encolar, estado_ingesta, ingerir_predio
