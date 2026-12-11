@@ -5,8 +5,9 @@ Recorre todos los predios y vuelve a correr, por cada uno, solo las fuentes que 
 falta (services/ingesta_predio.encolar decide cuales: nunca corridas, vencidas,
 interrumpidas o con error):
 
-  - predios con un cultivo activo (sembrado en el ultimo ano, o con siembra planeada):
-    todas las fuentes, incluidas las diarias (POWER y pronostico de Open-Meteo);
+  - predios con un cultivo activo (sembrado en el ultimo ano, o con siembra planeada) o con
+    lotes de ganado: todas las fuentes, incluidas las diarias (POWER y pronostico de Open-Meteo,
+    del que salen tambien el THI y el viento de las alertas de ganado);
   - el resto: solo las de sitio -- en la practica CR2MET, que vence una vez al mes
     cuando la ventana de doce meses se corre. Sin esto, el dia 1 de cada mes el ranking
     de especies se quedaria sin el mes recien terminado.
@@ -50,14 +51,16 @@ DIAS_CULTIVO_ACTIVO = 365
 
 
 async def _predios() -> list[tuple[int, bool]]:
-    """[(id_parcela, tiene_cultivo_activo)]."""
+    """[(id_parcela, tiene_cultivo_activo_o_ganado)]."""
     async with db.SessionLocal() as session:
         filas = (await session.execute(text("""
-            SELECT p.id, EXISTS (
+            SELECT p.id, (EXISTS (
                 SELECT 1 FROM predio_cultivos c
                 WHERE c.id_parcela = p.id
                   AND c.fecha_siembra >= current_date - make_interval(days => CAST(:dias AS integer))
-            ) AS activo
+            ) OR EXISTS (
+                SELECT 1 FROM lote_ganado l WHERE l.id_parcela = p.id
+            )) AS activo
             FROM parcela p ORDER BY p.id
         """), {"dias": DIAS_CULTIVO_ACTIVO})).all()
     return [(f.id, f.activo) for f in filas]
@@ -91,7 +94,7 @@ async def refrescar(intentos: int = 3, espera_s: float = 120, pausa_s: float = 1
             resumen["fuentes_corridas"] += len(corridas)
             if corridas or con_error:
                 log.info("predio %s (%s): corridas %s, con error %s", id_parcela,
-                         "cultivo activo" if activo else "sin cultivo activo", corridas or "ninguna",
+                         "cultivo activo o ganado" if activo else "sin cultivo ni ganado", corridas or "ninguna",
                          con_error or "ninguna")
             if con_error:
                 fallidos.append((id_parcela, activo))
