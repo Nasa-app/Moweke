@@ -33,7 +33,11 @@ export function IlustracionAlerta({ tipo, severidad }: { tipo: AlertaGanado['tip
           <circle cx={36} cy={34} r={10} fill="var(--blanco)" />
           <circle cx={44} cy={39} r={8} fill="var(--blanco)" />
           <ellipse cx={55} cy={37} rx={5} ry={6} fill="var(--carbon)" />
-          <path d="M14 22l8 8M14 30l8-8" stroke="var(--semaforo-rojo)" strokeWidth={3} strokeLinecap="round" />
+          <g stroke="var(--semaforo-rojo)" strokeWidth={2.5} strokeLinecap="round" fill="none">
+            <path d="M6 12l20 18M6 30l20-18" />
+            <circle cx={29} cy={9} r={3.5} />
+            <circle cx={29} cy={33} r={3.5} />
+          </g>
         </g>
       ) : null}
     </svg>

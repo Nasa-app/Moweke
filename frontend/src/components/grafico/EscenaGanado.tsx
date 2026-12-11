@@ -34,7 +34,7 @@ function Vaca({ x }: { x: number }) {
 
 function Oveja({ x }: { x: number }) {
   return (
-    <g transform={`translate(${x} 100)`} stroke="var(--carbon)" strokeWidth={1.2} strokeLinejoin="round">
+    <g transform={`translate(${x} 88) scale(1.3)`} stroke="var(--carbon)" strokeWidth={1.1} strokeLinejoin="round">
       <rect x={8} y={20} width={3} height={11} fill="var(--carbon)" />
       <rect x={26} y={20} width={3} height={11} fill="var(--carbon)" />
       <circle cx={10} cy={14} r={9} fill="var(--blanco)" />
