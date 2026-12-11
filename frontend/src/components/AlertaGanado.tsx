@@ -1,4 +1,6 @@
 import { Chip, type TonoChip } from './Chip'
+import { ComparaEnergia } from './grafico/ComparaEnergia'
+import { IlustracionAlerta } from './grafico/IlustracionAlerta'
 import type { AlertaGanado as Alerta, SeveridadGanado } from '../lib/api'
 import { fechaCorta, numero } from '../lib/formato'
 import { useI18n } from '../i18n'
@@ -7,8 +9,9 @@ const TONO: Record<SeveridadGanado, TonoChip> = { info: 'neutro', atencion: 'pre
 
 const texto = (v: unknown) => (typeof v === 'number' ? numero(v, Number.isInteger(v) ? 0 : 1) : String(v ?? '—'))
 
-// Una alerta del clima para un lote: qué pasa, cuándo, qué hacer, con qué datos y cuánto respaldo tiene la regla.
-export function AlertaGanado({ alerta }: { alerta: Alerta }) {
+// Una alerta del clima para un lote: qué pasa, cuándo, qué hacer, con qué datos y cuánto respaldo tiene la regla. La
+// comparación de energía en pilas va solo en una alerta por lote (la más fuerte): en todas, la pantalla se haría eterna.
+export function AlertaGanado({ alerta, comparar = false }: { alerta: Alerta; comparar?: boolean }) {
   const { t } = useI18n()
   const d = alerta.datos
   const cuando =
@@ -34,11 +37,17 @@ export function AlertaGanado({ alerta }: { alerta: Alerta }) {
 
   return (
     <li style={{ listStyle: 'none', padding: '10px 0', borderTop: '1px solid var(--linea)' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-        <Chip tono={TONO[alerta.severidad]}>{t(`ganado_sev_${alerta.severidad}`)}</Chip>
-        <strong style={{ fontSize: 18 }}>{t(`ganado_alerta_${alerta.tipo}`)}</strong>
-        <span className="ps-detalle">{cuando}</span>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+        <IlustracionAlerta tipo={alerta.tipo} severidad={alerta.severidad} />
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', minWidth: 0 }}>
+          <Chip tono={TONO[alerta.severidad]}>{t(`ganado_sev_${alerta.severidad}`)}</Chip>
+          <strong style={{ fontSize: 18 }}>{t(`ganado_alerta_${alerta.tipo}`)}</strong>
+          <span className="ps-detalle">{cuando}</span>
+        </div>
       </div>
+      {comparar && alerta.tipo !== 'calor' && alerta.valor !== null && alerta.valor > 0 ? (
+        <ComparaEnergia pctDeMas={alerta.valor} clave={alerta.tipo === 'frio' ? 'ganado_energia_frio' : 'ganado_energia_esquila'} />
+      ) : null}
       <p style={{ margin: '6px 0 0 0' }}>{detalle}</p>
       <p className="ps-nota" style={{ margin: '4px 0 0 0' }}>{datos}</p>
       <p className="ps-nota" style={{ margin: '2px 0 0 0' }}>

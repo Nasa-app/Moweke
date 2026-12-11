@@ -2,20 +2,19 @@ import { useState } from 'react'
 import { Screen, BarraSuperior, Titulo } from '../components/Screen'
 import { AlertaGanado } from '../components/AlertaGanado'
 import { DatosLeidosGanado } from '../components/DatosLeidosGanado'
+import { ConsumoLote } from '../components/grafico/ConsumoLote'
+import { EscenaGanado } from '../components/grafico/EscenaGanado'
+import { EtiquetaCifra } from '../components/grafico/EtiquetaCifra'
 import { SelectorParcelas } from '../components/SelectorParcelas'
 import { FormularioLote } from '../components/FormularioLote'
 import { usePredio } from '../state/PredioContext'
 import { useGanado } from '../state/useGanado'
-import { mensajeDeError, quitarLote, type GanadoHoy, type LoteEvaluado, type RangoGanado } from '../lib/api'
-import { edadDelClima } from '../lib/ganado'
+import { mensajeDeError, quitarLote, type GanadoHoy, type LoteEvaluado } from '../lib/api'
+import { animoDelDia, diaDeHoy, edadDelClima } from '../lib/ganado'
 import { numero } from '../lib/formato'
 import { useI18n } from '../i18n'
 import { Aviso } from '../components/Aviso'
 import { useAvisos } from '../state/useAvisos'
-
-function rango(r: RangoGanado, claveRango: string, claveIgual: string, t: (c: string, v?: Record<string, string | number>) => string) {
-  return numero(r.min) === numero(r.max) ? t(claveIgual, { n: numero(r.min) }) : t(claveRango, { min: numero(r.min), max: numero(r.max) })
-}
 
 // De cuándo es el clima con el que se evaluó, y qué pasa si ya es viejo: avisa, o directamente no evalúa.
 function EstadoDelClima({ datos }: { datos: GanadoHoy }) {
@@ -31,12 +30,31 @@ function EstadoDelClima({ datos }: { datos: GanadoHoy }) {
   )
 }
 
+// El campo de hoy dibujado según el clima, con los animales del predio, y debajo la mínima, la máxima y la lluvia en grande.
+function EscenaDeHoy({ datos }: { datos: GanadoHoy }) {
+  const { t } = useI18n()
+  const dia = diaDeHoy(datos.clima, datos.hoy)
+  const especies = datos.lotes.map((l) => l.especie)
+  const rango = dia && dia.tmin !== null && dia.tmax !== null ? `${numero(dia.tmin)}–${numero(dia.tmax)}` : '—'
+  const lluvia = dia?.lluvia == null ? '—' : numero(dia.lluvia, dia.lluvia < 10 ? 1 : 0)
+  return (
+    <figure style={{ margin: '14px 16px 0 16px' }} role="img" aria-label={t('ganado_escena_aria', { tmin: numero(dia?.tmin, 0), tmax: numero(dia?.tmax, 0), lluvia })}>
+      <EscenaGanado animo={animoDelDia(dia)} especies={especies} />
+      <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap', marginTop: -10, position: 'relative' }}>
+        <EtiquetaCifra cifra={rango} unidad={t('ganado_hoy_temp')} />
+        <EtiquetaCifra cifra={lluvia} unidad={t('ganado_hoy_lluvia')} />
+      </div>
+    </figure>
+  )
+}
+
 function TarjetaLote({ lote, onQuitado }: { lote: LoteEvaluado; onQuitado: () => void }) {
   const { t } = useI18n()
   const avisar = useAvisos()
   const [seguro, setSeguro] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const alertas = lote.alertas ?? []
+  const masFuerte = alertas.filter((a) => a.tipo !== 'calor' && (a.valor ?? 0) > 0).sort((a, b) => (b.valor ?? 0) - (a.valor ?? 0))[0]
 
   async function quitar() {
     if (!seguro) {
@@ -61,21 +79,12 @@ function TarjetaLote({ lote, onQuitado }: { lote: LoteEvaluado; onQuitado: () =>
         {t(`ganado_cat_${lote.categoria}`)} · {lote.n_animales === 1 ? t('ganado_lote_resumen_uno', { peso: numero(lote.peso_prom_kg) }) : t('ganado_lote_resumen', { n: lote.n_animales, peso: numero(lote.peso_prom_kg) })}
       </p>
 
-      {lote.consumo_ms_kg_dia ? (
-        <p style={{ margin: '10px 0 0 0' }}>
-          {rango(lote.consumo_ms_kg_dia, 'ganado_consumo', 'ganado_consumo_igual', t)} <span className="ps-nota">({t('ganado_estimacion')})</span>
-        </p>
-      ) : null}
-      {lote.agua_l_dia ? (
-        <p style={{ margin: '6px 0 0 0' }}>
-          {rango(lote.agua_l_dia, 'ganado_agua', 'ganado_agua_igual', t)} <span className="ps-nota">({t('ganado_estimacion')})</span>
-        </p>
-      ) : null}
+      <ConsumoLote consumo={lote.consumo_ms_kg_dia} agua={lote.agua_l_dia} />
 
       {lote.alertas ? (
         alertas.length ? (
           <ul style={{ margin: '10px 0 0 0', padding: 0 }}>
-            {alertas.map((a) => <AlertaGanado key={`${a.tipo}-${a.primer_dia}-${a.severidad}`} alerta={a} />)}
+            {alertas.map((a) => <AlertaGanado key={`${a.tipo}-${a.primer_dia}-${a.severidad}`} alerta={a} comparar={a === masFuerte} />)}
           </ul>
         ) : (
           <p className="ps-nota" style={{ margin: '10px 0 0 0' }}>{t('ganado_sin_alertas')}</p>
@@ -127,6 +136,7 @@ export default function Ganado() {
         <>
           {!datos.hay_lotes ? <p className="ps-detalle" style={{ margin: '16px 20px 0 20px' }}>{t('ganado_sin_lotes')}</p> : null}
           {datos.hay_lotes && !datos.hay_datos ? <p className="ps-detalle" style={{ margin: '16px 20px 0 20px' }}>{t('ganado_sin_clima')}</p> : null}
+          {datos.hay_lotes && datos.hay_datos ? <EscenaDeHoy datos={datos} /> : null}
           {datos.hay_lotes && datos.hay_datos ? <EstadoDelClima datos={datos} /> : null}
           {datos.hay_lotes && datos.hay_datos ? <DatosLeidosGanado datos={datos} nombrePredio={datos.predio.nombre ?? t('ganado_predio_sin_nombre')} /> : null}
           {datos.lotes.map((l) => <TarjetaLote key={l.id} lote={l} onQuitado={recargar} />)}
