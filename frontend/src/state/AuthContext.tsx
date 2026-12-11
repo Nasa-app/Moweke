@@ -29,9 +29,10 @@ interface ResultadoSesion {
 }
 
 // Nada de lo guardado para mostrar sin conexión debe pasar a la cuenta siguiente.
-function borrarDatosGuardados(): void {
+// Devuelve una promesa: quien cambia de página justo después tiene que esperarla, o la navegación corta el borrado.
+function borrarDatosGuardados(): Promise<void> {
   olvidarViejos()
-  void borrarCacheLocal()
+  return borrarCacheLocal()
 }
 
 // Con el año de vigencia a punto de cumplirse se pide un token nuevo: la cuenta no muere por usarla mucho tiempo.
@@ -61,7 +62,7 @@ async function establecerSesion(): Promise<ResultadoSesion> {
       if (!(err instanceof ApiError) || err.status !== 401) throw err
       borrarToken()
       borrarTodo()
-      borrarDatosGuardados()
+      await borrarDatosGuardados()
     }
   }
   return conCandado(async () => {
@@ -124,8 +125,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     olvidarLecturas()
     borrarToken()
     borrarTodo()
-    borrarDatosGuardados()
-    window.location.assign('/')
+    void borrarDatosGuardados().finally(() => window.location.assign('/'))
   }, [])
 
   const valor = useMemo(

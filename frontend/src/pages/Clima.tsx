@@ -111,13 +111,12 @@ export default function Clima() {
       {clima ? (
         <>
           <div className="ps-pad-16" style={{ marginTop: 14 }}>
-            <div role="tablist" aria-label={t('clima_dato_aria')} style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 6, padding: 5, borderRadius: 18, background: 'var(--cielo)' }}>
+            <div role="group" aria-label={t('clima_dato_aria')} style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 6, padding: 5, borderRadius: 18, background: 'var(--cielo)' }}>
               {PESTANAS.map((p) => (
                 <button
                   key={p}
                   type="button"
-                  role="tab"
-                  aria-selected={pestana === p}
+                  aria-pressed={pestana === p}
                   onClick={() => setPestana(p)}
                   style={{ minHeight: 48, borderRadius: 14, border: 'none', background: pestana === p ? 'var(--agua)' : 'transparent', color: pestana === p ? '#fff' : 'var(--carbon)', font: `${pestana === p ? 800 : 700} 16px 'Alegreya Sans', sans-serif`, cursor: 'pointer' }}
                 >

@@ -33,13 +33,12 @@ export default function Main() {
       </div>
 
       {cultivos && cultivos.length > 0 ? (
-        <div role="tablist" aria-label={t('inicio_cultivo_aria')} className="ps-pad-16" style={{ marginTop: 12, display: 'flex', gap: 6, overflowX: 'auto' }}>
+        <div role="group" aria-label={t('inicio_cultivo_aria')} className="ps-pad-16" style={{ marginTop: 12, display: 'flex', gap: 6, overflowX: 'auto' }}>
           {cultivos.map((c) => (
             <button
               key={c.id}
               type="button"
-              role="tab"
-              aria-selected={activo?.id === c.id}
+              aria-pressed={activo?.id === c.id}
               onClick={() => setCultivoActivo(c.id, c.especie)}
               className={`ps-pill ${activo?.id === c.id ? 'activo' : ''}`}
               style={{ padding: '0 16px', minHeight: 44, flexShrink: 0 }}

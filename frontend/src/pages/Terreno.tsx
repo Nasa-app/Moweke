@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { Screen, BarraSuperior, Titulo } from '../components/Screen'
 import { MapaCeldas } from '../components/Mapa'
@@ -39,6 +39,7 @@ export default function Terreno() {
   const [sitio, setSitio] = useState<DatosSitio | null>(null)
   const [suelo, setSuelo] = useState<SueloDeclarado | null>(null)
   const [errorSuelo, setErrorSuelo] = useState<string | null>(null)
+  const pedidoSuelo = useRef(0)
   const [nombre, setNombre] = useState('')
   const [nombreGuardado, setNombreGuardado] = useState(false)
   const [errorNombre, setErrorNombre] = useState<string | null>(null)
@@ -97,11 +98,13 @@ export default function Terreno() {
   function elegirSuelo(campo: keyof SueloDeclarado, valor: string | null) {
     if (!idParcela || !suelo) return
     const anterior = suelo
+    const pedido = ++pedidoSuelo.current    // si se responden dos preguntas seguidas, solo cuenta la respuesta de la última
     setErrorSuelo(null)
     setSuelo({ ...suelo, [campo]: valor })
     guardarSuelo(idParcela, { [campo]: valor })
-      .then((r) => setSuelo(r.suelo))
+      .then((r) => pedido === pedidoSuelo.current && setSuelo(r.suelo))
       .catch((err) => {
+        if (pedido !== pedidoSuelo.current) return
         setSuelo(anterior)
         setErrorSuelo(mensajeDeError(err, tr('terreno_error_guardar')))
       })

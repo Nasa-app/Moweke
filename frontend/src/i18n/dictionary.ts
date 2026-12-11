@@ -11,6 +11,7 @@ export type Idioma = 'es' | 'en'
 const base: Record<string, { es: string; en: string }> = {
   // navegación inferior
   nav_hoy: { es: 'Hoy', en: 'Today' },
+  nav_principal: { es: 'Menú principal', en: 'Main menu' },
   nav_cultivos: { es: 'Cultivos', en: 'Crops' },
   nav_reportar: { es: 'Reportar', en: 'Report' },
   nav_planificar: { es: 'Planificar', en: 'Plan' },

@@ -68,8 +68,13 @@ export default function Preparando() {
     let reloj: ReturnType<typeof setTimeout> | undefined
     // La consulta siguiente se agenda cuando vuelve la anterior: mientras el servidor
     // está ocupado con la ingesta, las consultas no se apilan.
-    const consultar = () =>
-      verParcela(idParcela, true)
+    // Con la pestaña oculta no se consulta: se vuelve a mirar al rato, sin gastar red ni batería.
+    const consultar = (): Promise<void> | void => {
+      if (document.hidden) {
+        reloj = setTimeout(consultar, SEGUNDOS_ENTRE_CONSULTAS * 1000)
+        return
+      }
+      return verParcela(idParcela, true)
         .then((p) => {
           if (vigente) {
             setParcela(p)
@@ -82,6 +87,7 @@ export default function Preparando() {
         .finally(() => {
           if (vigente) reloj = setTimeout(consultar, SEGUNDOS_ENTRE_CONSULTAS * 1000)
         })
+    }
     consultar()
     return () => {
       vigente = false

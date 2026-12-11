@@ -64,8 +64,12 @@ export default function Zonas() {
     if (!idParcela) return
     let vigente = true
     let reloj: ReturnType<typeof setTimeout> | undefined
-    const consultar = () =>
-      mapaParcela(idParcela, capa)
+    const consultar = (): Promise<void> | void => {
+      if (document.hidden && enCurso) {    // pestaña oculta y ingesta en curso: se mira de nuevo al rato
+        reloj = setTimeout(consultar, SEGUNDOS_ENTRE_CONSULTAS * 1000)
+        return
+      }
+      return mapaParcela(idParcela, capa)
         .then((m) => {
           if (vigente) {
             setMapa(m)
@@ -78,6 +82,7 @@ export default function Zonas() {
         .finally(() => {
           if (vigente && enCurso) reloj = setTimeout(consultar, SEGUNDOS_ENTRE_CONSULTAS * 1000)
         })
+    }
     consultar()
     return () => {
       vigente = false
@@ -126,9 +131,9 @@ export default function Zonas() {
       <Titulo>{t('zonas_titulo')}</Titulo>
 
       <div className="ps-pad-16" style={{ marginTop: 14 }}>
-        <div role="tablist" aria-label={t('zonas_capa_aria')} style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 4, padding: 4, borderRadius: 30, background: 'var(--hundido)' }}>
+        <div role="group" aria-label={t('zonas_capa_aria')} style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 4, padding: 4, borderRadius: 30, background: 'var(--hundido)' }}>
           {ORDEN.map((clave) => (
-            <button key={clave} type="button" role="tab" aria-selected={capa === clave} onClick={() => cambiarCapa(clave)} className={`ps-pill ${capa === clave ? 'activo' : ''}`} style={{ borderRadius: 26, minHeight: 48 }}>
+            <button key={clave} type="button" aria-pressed={capa === clave} onClick={() => cambiarCapa(clave)} className={`ps-pill ${capa === clave ? 'activo' : ''}`} style={{ borderRadius: 26, minHeight: 48 }}>
               {t(`zonas_capa_${clave}`)}
             </button>
           ))}

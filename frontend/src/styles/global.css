@@ -29,6 +29,12 @@ button {
   outline-offset: 2px;
 }
 
+/* Radios y casillas escondidos dentro de una tarjeta: el foco del teclado se ve en la tarjeta entera. */
+label:has(> input.visually-hidden:focus-visible) {
+  outline: 3px solid var(--verde);
+  outline-offset: 2px;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -384,7 +390,7 @@ button {
 }
 .ps-chrome-top .ps-lang button {
   min-width: 44px;
-  min-height: 40px;
+  min-height: 44px;
   font-size: 14px;
 }
 
@@ -441,7 +447,16 @@ button {
   position: relative;
   isolation: isolate;
 }
+/* La zona de toque de una esquina es de 44 px; el circulo que se ve sigue siendo de 32. */
 .ps-esquina {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ps-esquina span {
+  width: 32px;
+  height: 32px;
+  box-sizing: border-box;
   border-radius: 16px;
   background: var(--verde);
   color: var(--sobre-verde);
@@ -452,6 +467,13 @@ button {
   font-size: 14px;
   font-weight: 800;
   box-shadow: var(--sombra-1);
+}
+
+/* Botones de acercar y alejar del mapa, de tamano tactil. */
+.leaflet-bar a {
+  width: 44px;
+  height: 44px;
+  line-height: 44px;
 }
 
 /* ---- barra de un factor (0 a 100) ---- */

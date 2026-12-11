@@ -19,7 +19,7 @@ export function BottomNav() {
   if (pathname === '/') return null
 
   return (
-    <nav className="ps-nav" aria-label={t('nav_hoy')}>
+    <nav className="ps-nav" aria-label={t('nav_principal')}>
       {ITEMS.map(({ ruta, clave, Icono }) => (
         <Link key={ruta} to={ruta} className={`ps-nav-item ${pathname === ruta ? 'activo' : ''}`} aria-current={pathname === ruta ? 'page' : undefined}>
           <Icono />

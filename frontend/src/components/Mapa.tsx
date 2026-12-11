@@ -168,7 +168,7 @@ export function MapaDibujo({
     esquinas.forEach((punto, indice) => {
       const marcador = L.marker(punto, {
         draggable: true,
-        icon: L.divIcon({ className: 'ps-esquina', html: String(indice + 1), iconSize: [32, 32], iconAnchor: [16, 16] }),
+        icon: L.divIcon({ className: 'ps-esquina', html: `<span>${indice + 1}</span>`, iconSize: [44, 44], iconAnchor: [22, 22] }),
       })
       marcador.on('dragend', () => {
         const { lat, lng } = marcador.getLatLng()

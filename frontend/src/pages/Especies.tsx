@@ -83,7 +83,12 @@ export default function Especies() {
     if (!idParcela) return
     let vigente = true
     candidatasSiembra(idParcela, { categorias, limite: 3 + FILAS_MAX, riego, escenario, climaFuturo: vista === 'todas' ? undefined : vista })
-      .then((r) => vigente && setResultado({ pedido, datos: r }))
+      .then((r) => {
+        if (!vigente) return
+        setResultado({ pedido, datos: r })
+        setError(null)
+        setSinClima(false)
+      })
       .catch((err) => {
         if (!vigente) return
         if (err instanceof ApiError && err.status === 409) setSinClima(true)
