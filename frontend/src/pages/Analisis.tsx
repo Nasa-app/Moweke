@@ -11,6 +11,7 @@ import { NOMBRE_ESCENARIO, TEXTO_CATEGORIA_CLIMA, aIso, aPorcentaje, fechaCorta,
 import { useI18n } from '../i18n'
 import { tr } from '../i18n/dictionary'
 import { claveVariedad, variedadesConocidas } from '../lib/nombres'
+import { Aviso } from '../components/Aviso'
 
 const ORDEN_FACTORES: Factor[] = [
   'temperatura', 'helada', 'humedad', 'ph', 'radiacion', 'altitud', 'textura',
@@ -257,9 +258,9 @@ export default function Analisis() {
       ) : null}
 
       {error ? (
-        <p className="ps-pad ps-nota" role="alert" style={{ margin: '10px 0 0 0', color: 'var(--riesgo-texto)' }}>
-          {error}
-        </p>
+        <div className="ps-pad" style={{ margin: '10px 0 0 0' }}>
+<Aviso tono="error">{error}</Aviso>
+</div>
       ) : null}
 
       <div style={{ marginTop: 'auto', padding: '16px 16px 32px 16px' }}>

@@ -7,6 +7,7 @@ import { diaSemana, fechaCorta, numero } from '../lib/formato'
 import { usePredio } from '../state/PredioContext'
 import { useI18n } from '../i18n'
 import { tr } from '../i18n/dictionary'
+import { Aviso } from '../components/Aviso'
 
 const PESTANAS = ['Calor', 'Lluvia', 'Heladas'] as const
 type Pestana = (typeof PESTANAS)[number]
@@ -102,9 +103,9 @@ export default function Clima() {
         </Link>
       ) : null}
       {error ? (
-        <p className="ps-pad ps-nota" role="alert" style={{ margin: '12px 0 0 0', color: 'var(--riesgo-texto)' }}>
-          {error}
-        </p>
+        <div className="ps-pad" style={{ margin: '12px 0 0 0' }}>
+<Aviso tono="error">{error}</Aviso>
+</div>
       ) : null}
       {!clima && !sinClima && !error ? <p className="ps-pad ps-nota" style={{ margin: '12px 0 0 0' }}>{t('cargando')}</p> : null}
 

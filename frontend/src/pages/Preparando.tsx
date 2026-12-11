@@ -8,6 +8,7 @@ import { CLASE_ORIGEN, type Origen } from '../lib/fuentes'
 import { usePredio } from '../state/PredioContext'
 import { useI18n } from '../i18n'
 import { tr } from '../i18n/dictionary'
+import { Aviso } from '../components/Aviso'
 
 // Las fuentes de ingesta_predio.py agrupadas como las entiende quien mira su predio.
 const GRUPOS = [
@@ -175,9 +176,9 @@ export default function Preparando() {
         </div>
       ) : null}
       {error ? (
-        <p className="ps-pad ps-nota" role="alert" style={{ margin: '12px 0 0 0', color: 'var(--riesgo-texto)' }}>
-          {error}
-        </p>
+        <div className="ps-pad" style={{ margin: '12px 0 0 0' }}>
+<Aviso tono="error">{error}</Aviso>
+</div>
       ) : null}
 
       <div style={{ position: 'sticky', bottom: 'calc(84px + env(safe-area-inset-bottom, 0px))', marginTop: 'auto', padding: '14px 16px 28px 16px', background: 'var(--arena)', display: 'flex', flexDirection: 'column', gap: 6 }}>

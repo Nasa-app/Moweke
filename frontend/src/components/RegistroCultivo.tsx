@@ -3,6 +3,7 @@ import { anularLabor, declararLabor, mensajeDeError, registroCultivo, TIPOS_LABO
 import { aIso, fechaCorta, nombreEspecie } from '../lib/formato'
 import { nombreVariedad } from '../lib/nombres'
 import { useI18n } from '../i18n'
+import { Aviso } from './Aviso'
 
 // Lo que el agricultor declaró del cultivo (especie, variedad, siembra) y las labores que va anotando: riego,
 // fertilizante, pesticida y fungicida. Cada cambio avisa a la pantalla para que vuelva a pedir el seguimiento.
@@ -88,7 +89,7 @@ export function RegistroCultivo({ idCultivo, onCambio }: { idCultivo: number; on
         </div>
 
         {aviso ? <span className="ps-nota" role="status">{aviso}</span> : null}
-        {error ? <span className="ps-nota" role="alert" style={{ color: 'var(--riesgo-texto)' }}>{error}</span> : null}
+        {error ? <Aviso tono="error">{error}</Aviso> : null}
 
         {registro && registro.labores.length === 0 ? <span className="ps-nota">{t('registro_vacio')}</span> : null}
         {registro && registro.labores.length ? (

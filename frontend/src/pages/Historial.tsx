@@ -7,6 +7,7 @@ import { comunaDeParcela } from '../lib/comunas'
 import { nombreEspecie } from '../lib/formato'
 import { leer } from '../state/storage'
 import { useI18n } from '../i18n'
+import { Aviso } from '../components/Aviso'
 
 interface Temporada {
   clave: string
@@ -104,7 +105,9 @@ export default function Historial() {
       ) : null}
 
       {declaradas === null ? <p className="ps-pad ps-nota" style={{ margin: '16px 0 0 0' }}>{t('cargando')}</p> : null}
-      {fallo ? <p role="alert" className="ps-pad ps-nota" style={{ margin: '16px 0 0 0' }}>{t('cultivos_error')}</p> : null}
+      {fallo ? <div className="ps-pad" style={{ margin: '16px 0 0 0' }}>
+<Aviso tono="error">{t('cultivos_error')}</Aviso>
+</div> : null}
       {declaradas !== null && !fallo && temporadas.length === 0 ? (
         <p className="ps-pad ps-cuerpo" style={{ margin: '16px 0 0 0' }}>{t('historial_vacio')}</p>
       ) : null}

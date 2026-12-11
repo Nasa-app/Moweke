@@ -13,6 +13,9 @@ const base: Record<string, { es: string; en: string }> = {
   // navegación inferior
   nav_hoy: { es: 'Hoy', en: 'Today' },
   nav_principal: { es: 'Menú principal', en: 'Main menu' },
+  nav_saltar: { es: 'Saltar al contenido', en: 'Skip to content' },
+  aviso_cerrar: { es: 'Cerrar aviso', en: 'Dismiss message' },
+  avisos_aria: { es: 'Avisos', en: 'Messages' },
   nav_cultivos: { es: 'Cultivos', en: 'Crops' },
   nav_reportar: { es: 'Reportar', en: 'Report' },
   nav_planificar: { es: 'Planificar', en: 'Plan' },

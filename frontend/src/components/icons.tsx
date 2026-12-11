@@ -122,6 +122,23 @@ export function IconoCalor(props: Props) {
   )
 }
 
+export function IconoAlerta(props: Props) {
+  return (
+    <svg {...base(props)} stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 4l9 16H3z" />
+      <path d="M12 10v4M12 17.2v.3" />
+    </svg>
+  )
+}
+
+export function IconoCerrar(props: Props) {
+  return (
+    <svg {...base(props)} stroke="currentColor" strokeWidth={2.2} strokeLinecap="round">
+      <path d="M6 6l12 12M18 6L6 18" />
+    </svg>
+  )
+}
+
 export function IconoInfo(props: Props) {
   return (
     <svg {...base(props)} stroke="currentColor" strokeWidth={2} strokeLinecap="round">

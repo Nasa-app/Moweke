@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { CATEGORIAS_GANADO, crearLote, mensajeDeError, type CategoriaGanado, type EspecieGanado } from '../lib/api'
 import { aIso } from '../lib/formato'
 import { useI18n } from '../i18n'
+import { Aviso } from './Aviso'
 
 const CAMPO = { minHeight: 52, padding: '0 14px', borderRadius: 16, border: '2px solid var(--borde-control)', background: '#fff', color: 'var(--carbon)', font: "800 17px 'Alegreya Sans', sans-serif" } as const
 const ETIQUETA = { display: 'flex', flexDirection: 'column', gap: 6, fontSize: 18, fontWeight: 800 } as const
@@ -88,7 +89,7 @@ export function FormularioLote({ idParcela, onGuardado, onCancelar }: {
         </label>
       ) : null}
 
-      {error ? <p role="alert" className="ps-nota" style={{ margin: 0, color: 'var(--riesgo-texto)', fontWeight: 700 }}>{error}</p> : null}
+      {error ? <Aviso tono="error" style={{ margin: 0 }}>{error}</Aviso> : null}
       <button type="submit" className="ps-btn" disabled={enviando}>{t('ganado_guardar')}</button>
       <button type="button" className="ps-btn ps-btn-secundario" onClick={onCancelar}>{t('ganado_cancelar')}</button>
     </form>

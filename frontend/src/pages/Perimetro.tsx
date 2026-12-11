@@ -9,6 +9,7 @@ import { numero } from '../lib/formato'
 import { paisDelNavegador, vistaDePais } from '../lib/paises'
 import { usePredio } from '../state/PredioContext'
 import { useI18n } from '../i18n'
+import { Aviso } from '../components/Aviso'
 
 // Los mismos límites que valida POST /api/parcelas.
 const HECTAREAS_MIN = 0.05
@@ -120,9 +121,9 @@ export default function Perimetro() {
         </div>
       )}
       {errorGps ? (
-        <p className="ps-pad-16 ps-nota" role="alert" style={{ margin: '8px 0 0 0', color: 'var(--riesgo-texto)' }}>
-          {errorGps}
-        </p>
+        <div className="ps-pad-16" style={{ margin: '8px 0 0 0' }}>
+<Aviso tono="error">{errorGps}</Aviso>
+</div>
       ) : null}
 
       <div className="ps-pad-16" style={{ marginTop: elegida ? 14 : 8, position: 'relative' }}>
@@ -154,9 +155,9 @@ export default function Perimetro() {
         </p>
       ) : null}
       {error ? (
-        <p className="ps-pad-16 ps-nota" role="alert" style={{ margin: '8px 0 0 0', color: 'var(--riesgo-texto)' }}>
-          {error}
-        </p>
+        <div className="ps-pad-16" style={{ margin: '8px 0 0 0' }}>
+<Aviso tono="error">{error}</Aviso>
+</div>
       ) : null}
 
       <label className="ps-pad-16" style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 12 }}>

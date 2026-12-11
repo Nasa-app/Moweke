@@ -19,6 +19,7 @@ import {
 import { useI18n } from '../i18n'
 import { tr } from '../i18n/dictionary'
 import { PREGUNTAS_SUELO } from '../lib/suelo'
+import { Aviso } from '../components/Aviso'
 
 // Grupos de las categorías de uso de EcoCrop (el campo `categorias` de cada candidata).
 const GRUPOS = [
@@ -223,9 +224,9 @@ export default function Especies() {
         </Link>
       ) : null}
       {error ? (
-        <p className="ps-pad ps-nota" role="alert" style={{ margin: '12px 0 0 0', color: 'var(--riesgo-texto)' }}>
-          {error}
-        </p>
+        <div className="ps-pad" style={{ margin: '12px 0 0 0' }}>
+<Aviso tono="error">{error}</Aviso>
+</div>
       ) : null}
       {!ranking && !sinClima && !error ? (
         <div className="ps-pad-16" style={{ margin: '12px 16px 0 16px' }}>

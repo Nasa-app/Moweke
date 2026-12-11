@@ -6,6 +6,7 @@ import { usePredio } from '../../state/PredioContext'
 import { declararCultivo, especiesConSeguimiento, listarCultivos, mensajeDeError, type EspecieConSeguimiento } from '../../lib/api'
 import { aIso, nombreClave, nombreEspecie } from '../../lib/formato'
 import { useI18n } from '../../i18n'
+import { Aviso } from '../../components/Aviso'
 
 export default function OnbCultivos() {
   const { t } = useI18n()
@@ -144,9 +145,9 @@ export default function OnbCultivos() {
       ) : null}
 
       {error ? (
-        <p className="ps-pad ps-nota" role="alert" style={{ margin: '12px 0 0 0', color: 'var(--riesgo-texto)' }}>
-          {error}
-        </p>
+        <div className="ps-pad" style={{ margin: '12px 0 0 0' }}>
+<Aviso tono="error">{error}</Aviso>
+</div>
       ) : null}
 
       <div style={{ marginTop: 'auto', padding: '20px 16px 32px 16px' }}>

@@ -8,6 +8,8 @@ import { mensajeDeError, quitarLote, type GanadoHoy, type LoteEvaluado, type Ran
 import { edadDelClima } from '../lib/ganado'
 import { numero } from '../lib/formato'
 import { useI18n } from '../i18n'
+import { Aviso } from '../components/Aviso'
+import { useAvisos } from '../state/useAvisos'
 
 function rango(r: RangoGanado, claveRango: string, claveIgual: string, t: (c: string, v?: Record<string, string | number>) => string) {
   return r.min === r.max ? t(claveIgual, { n: numero(r.min) }) : t(claveRango, { min: numero(r.min), max: numero(r.max) })
@@ -20,8 +22,8 @@ function EstadoDelClima({ datos }: { datos: GanadoHoy }) {
   const viejo = datos.datos_vencidos === true
   return (
     <div role="status" style={{ margin: '16px 20px 0 20px' }}>
-      {datos.sin_evaluar ? <p role="alert" style={{ margin: '0 0 6px 0', color: 'var(--riesgo-texto)', fontWeight: 700 }}>{t('ganado_sin_evaluar')}</p> : null}
-      {viejo && !datos.sin_evaluar ? <p style={{ margin: '0 0 6px 0', color: 'var(--riesgo-texto)', fontWeight: 700 }}>{t('ganado_clima_vencido')}</p> : null}
+      {datos.sin_evaluar ? <Aviso tono="advertencia" rol="alert" style={{ margin: '0 0 6px 0' }}>{t('ganado_sin_evaluar')}</Aviso> : null}
+      {viejo && !datos.sin_evaluar ? <Aviso tono="advertencia" rol="ninguno" style={{ margin: '0 0 6px 0' }}>{t('ganado_clima_vencido')}</Aviso> : null}
       <p className="ps-detalle" style={{ margin: 0 }}>{t(edad.clave, { n: edad.n ?? 0 })}</p>
     </div>
   )
@@ -29,6 +31,7 @@ function EstadoDelClima({ datos }: { datos: GanadoHoy }) {
 
 function TarjetaLote({ lote, onQuitado }: { lote: LoteEvaluado; onQuitado: () => void }) {
   const { t } = useI18n()
+  const avisar = useAvisos()
   const [seguro, setSeguro] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const alertas = lote.alertas ?? []
@@ -41,6 +44,7 @@ function TarjetaLote({ lote, onQuitado }: { lote: LoteEvaluado; onQuitado: () =>
     setError(null)
     try {
       await quitarLote(lote.id)
+      avisar(t('ganado_lote_quitado'))
       onQuitado()
     } catch (err) {
       setError(mensajeDeError(err, t('ganado_error_quitar')))
@@ -86,7 +90,7 @@ function TarjetaLote({ lote, onQuitado }: { lote: LoteEvaluado; onQuitado: () =>
         </div>
       ) : null}
 
-      {error ? <p role="alert" className="ps-nota" style={{ margin: '8px 0 0 0', color: 'var(--riesgo-texto)', fontWeight: 700 }}>{error}</p> : null}
+      {error ? <Aviso tono="error" style={{ margin: '8px 0 0 0' }}>{error}</Aviso> : null}
       <button type="button" className="ps-btn-texto" onClick={quitar} style={{ marginTop: 6 }}>
         {seguro ? t('ganado_quitar_seguro') : t('ganado_quitar')}
       </button>
@@ -96,6 +100,7 @@ function TarjetaLote({ lote, onQuitado }: { lote: LoteEvaluado; onQuitado: () =>
 
 export default function Ganado() {
   const { t } = useI18n()
+  const avisar = useAvisos()
   const { idParcela } = usePredio()
   const { datos, error, recargar } = useGanado(idParcela)
   const [formAbierto, setFormAbierto] = useState(false)
@@ -110,7 +115,7 @@ export default function Ganado() {
         <p className="ps-detalle" style={{ margin: '16px 20px 0 20px' }}>{t('ganado_sin_predio')}</p>
       ) : error && !datos ? (
         <div style={{ margin: '16px 20px 0 20px' }}>
-          <p role="alert" style={{ margin: 0, color: 'var(--riesgo-texto)', fontWeight: 700 }}>{error}</p>
+          <Aviso tono="error" style={{ margin: 0 }}>{error}</Aviso>
           <button type="button" className="ps-btn ps-btn-secundario" onClick={recargar} style={{ marginTop: 10 }}>{t('ganado_reintentar')}</button>
         </div>
       ) : !datos ? (
@@ -123,7 +128,7 @@ export default function Ganado() {
           {datos.lotes.map((l) => <TarjetaLote key={l.id} lote={l} onQuitado={recargar} />)}
 
           {formAbierto ? (
-            <FormularioLote idParcela={idParcela} onCancelar={() => setFormAbierto(false)} onGuardado={() => { setFormAbierto(false); recargar() }} />
+            <FormularioLote idParcela={idParcela} onCancelar={() => setFormAbierto(false)} onGuardado={() => { setFormAbierto(false); avisar(t('ganado_lote_agregado')); recargar() }} />
           ) : (
             <div style={{ padding: '16px 16px 32px 16px' }}>
               <button type="button" className="ps-btn" onClick={() => setFormAbierto(true)}>{t('ganado_agregar')}</button>

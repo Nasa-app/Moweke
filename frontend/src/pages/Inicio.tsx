@@ -20,6 +20,7 @@ import { ComoFunciona } from '../components/ComoFunciona'
 import { useReportes } from '../state/useReportes'
 import { useI18n } from '../i18n'
 import { localeVigente } from '../i18n/dictionary'
+import { Aviso } from '../components/Aviso'
 
 // Un foco de calor se avisa en la portada si es de los últimos días; más viejo queda en Alertas.
 const DIAS_FOCO_RECIENTE = 3
@@ -216,7 +217,7 @@ export default function Inicio() {
           </>
         ) : errorCultivos ? (
           <>
-            <p role="alert" style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>{t('cultivos_error')}</p>
+            <Aviso tono="error" style={{ margin: 0 }}>{t('cultivos_error')}</Aviso>
             <button type="button" className="ps-btn-secundario" onClick={recargar} style={{ marginTop: 10 }}>{t('reintentar')}</button>
           </>
         ) : null}

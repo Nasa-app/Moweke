@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { buscarEspecies, declararCultivo, mensajeDeError, type EspecieBuscada } from '../lib/api'
 import { aIso, nombreEspecie } from '../lib/formato'
 import { useI18n } from '../i18n'
+import { Aviso } from './Aviso'
 
 const MIN_LETRAS = 2
 const ESPERA_MS = 250
@@ -82,7 +83,7 @@ export function BuscadorEspecies({ idParcela, onAgregada }: { idParcela: number;
         />
 
         {aviso && !buscable ? <span className="ps-nota" role="status" style={{ fontWeight: 800, color: 'var(--verde)' }}>{aviso}</span> : null}
-        {errorBuscar && buscable ? <span className="ps-nota" role="alert" style={{ color: 'var(--riesgo-texto)' }}>{t('buscador_error_buscar')}</span> : null}
+        {errorBuscar && buscable ? <Aviso tono="error">{t('buscador_error_buscar')}</Aviso> : null}
         {buscable && lista === null && !errorBuscar ? <span className="ps-nota" role="status">{t('buscador_buscando')}</span> : null}
         {lista && lista.length === 0 ? <span className="ps-nota" role="status">{t('buscador_sin_resultados', { q: texto })}</span> : null}
 
@@ -113,7 +114,7 @@ export function BuscadorEspecies({ idParcela, onAgregada }: { idParcela: number;
               {t('buscador_fecha')}
               <input type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} style={{ width: '100%', minWidth: 0, boxSizing: 'border-box', minHeight: 48, padding: '0 12px', borderRadius: 14, border: '2px solid var(--borde-control)', background: 'var(--blanco)', color: 'var(--carbon)', font: "700 16px 'Alegreya Sans', sans-serif" }} />
             </label>
-            {error ? <span className="ps-nota" role="alert" style={{ color: 'var(--riesgo-texto)' }}>{error}</span> : null}
+            {error ? <Aviso tono="error">{error}</Aviso> : null}
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               <button type="button" className="ps-btn" onClick={agregar} disabled={enviando || !fecha} style={{ flex: '1 1 160px', width: 'auto', minWidth: 0, boxSizing: 'border-box' }}>
                 {enviando ? t('cargando') : t('buscador_agregar')}

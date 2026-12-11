@@ -7,6 +7,7 @@ import { usePredio } from '../state/PredioContext'
 import { ApiError, listarCultivos, planRotacion, type Cultivo, type EstrategiaRotacion, type PlanRotacion } from '../lib/api'
 import { aPorcentaje, fechaCorta, nombreEspecie } from '../lib/formato'
 import { useI18n } from '../i18n'
+import { Aviso } from '../components/Aviso'
 
 const OPCIONES_MAX = 3
 
@@ -95,7 +96,9 @@ export default function Rotacion() {
           </div>
         </section>
       ) : errorCultivos ? (
-        <p role="alert" className="ps-pad-16 ps-cuerpo" style={{ marginTop: 16 }}>{t('cultivos_error')}</p>
+        <div className="ps-pad-16" style={{ marginTop: 16 }}>
+<Aviso tono="error">{t('cultivos_error')}</Aviso>
+</div>
       ) : cultivos === null ? (
         <div className="ps-pad-16" style={{ marginTop: 16 }}><Cargando texto={t('cargando')} /></div>
       ) : !actual ? (
@@ -127,7 +130,7 @@ export default function Rotacion() {
               {fallo === 'clima' ? (
                 <Link to="/terreno/preparando" className="ps-card-plana" style={{ textDecoration: 'none', color: 'var(--carbon)', fontSize: 16, fontWeight: 700 }}>{t('rotacion_reuniendo_clima')} <b style={{ color: 'var(--verde)' }}>{t('inicio_ver_avance')}</b></Link>
               ) : null}
-              {fallo === 'error' ? <p className="ps-nota" role="alert" style={{ margin: 0, color: 'var(--riesgo-texto)' }}>{t('plan_error')}</p> : null}
+              {fallo === 'error' ? <Aviso tono="error" style={{ margin: 0 }}>{t('plan_error')}</Aviso> : null}
               {datos && !mejor ? <p className="ps-cuerpo" style={{ margin: 0 }}>{t('plan_sin_opciones')}</p> : null}
 
               {mejor ? (

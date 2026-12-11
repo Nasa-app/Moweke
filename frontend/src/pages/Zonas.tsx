@@ -10,6 +10,7 @@ import { CAPAS_FIJAS, diasDesdeFecha, estadoDeImagen, fechaDelMapa, haceDias, ty
 import { usePredio } from '../state/PredioContext'
 import { useI18n } from '../i18n'
 import { tr } from '../i18n/dictionary'
+import { Aviso } from '../components/Aviso'
 
 // Cada capa de GET /api/parcelas/{id}/mapa: cómo se nombra, con qué colores (los de
 // tokens.css) y entre qué valores se reparte la escala. El verdor y la pendiente usan una
@@ -188,9 +189,9 @@ export default function Zonas() {
         </p>
       ) : null}
       {error ? (
-        <p className="ps-pad ps-nota" role="alert" style={{ margin: '10px 0 0 0', color: 'var(--riesgo-texto)' }}>
-          {error}
-        </p>
+        <div className="ps-pad" style={{ margin: '10px 0 0 0' }}>
+<Aviso tono="error">{error}</Aviso>
+</div>
       ) : null}
 
       {actual?.resumen && dominio ? (

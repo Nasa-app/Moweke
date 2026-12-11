@@ -6,6 +6,7 @@ import { usePredio } from '../state/PredioContext'
 import { indicadoresParcela, mensajeDeError, reportarIndicador, type IndicadorLocal } from '../lib/api'
 import { aIso, mesEnVentana, nombreCategoria, nombreSignificado, ventanaEnMeses } from '../lib/formato'
 import { useI18n } from '../i18n'
+import { Aviso } from '../components/Aviso'
 
 export default function Observacion() {
   const { t } = useI18n()
@@ -106,7 +107,7 @@ export default function Observacion() {
         ) : indicadores || !idParcela ? (
           <p className="ps-nota" style={{ margin: '0 4px' }}>{t('observacion_sin_indicadores')}</p>
         ) : null}
-        {error ? <p role="alert" className="ps-nota" style={{ margin: '8px 4px 0', color: 'var(--riesgo-texto)', fontWeight: 700 }}>{error}</p> : null}
+        {error ? <Aviso tono="error" style={{ margin: '8px 4px 0' }}>{error}</Aviso> : null}
       </fieldset>
 
       <div style={{ marginTop: 'auto', padding: '16px 16px 32px 16px' }}>

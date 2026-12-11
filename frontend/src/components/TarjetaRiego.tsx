@@ -4,6 +4,7 @@ import { diasEntre, fechaCorta, numero } from '../lib/formato'
 import { haceDias } from '../lib/temporalidad'
 import { useI18n } from '../i18n'
 import { tr } from '../i18n/dictionary'
+import { Aviso } from './Aviso'
 
 type RiegoConEstimacion = Extract<Riego, { estado: 'regar_ya' | 'proximos_dias' | 'sin_necesidad' }>
 
@@ -106,7 +107,7 @@ export function TarjetaRiego({ riego, idCultivo, hoy, onCambio }: {
         </button>
       )}
 
-      {error ? <p role="alert" className="ps-nota" style={{ margin: 0, color: 'var(--riesgo-texto)', fontWeight: 700 }}>{error}</p> : null}
+      {error ? <Aviso tono="error" style={{ margin: 0 }}>{error}</Aviso> : null}
       <span className="ps-nota">
         {t('riego_estimacion')}
         {r.suelo_medido ? '' : t('riego_suelo_promedio')}

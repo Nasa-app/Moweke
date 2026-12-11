@@ -1,12 +1,19 @@
 import type { MouseEvent, ReactNode } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { IconoVolver } from './icons'
+import { rutaSinMenu } from '../lib/rutas'
 import { useI18n } from '../i18n'
 
+// El contenido de cada pantalla es el <main> de la página: AnuncioDeRuta le pasa el foco al cambiar de pantalla y el enlace
+// "Saltar al contenido" lleva a él. Donde el menú inferior se esconde (flujos de una tarea) la reserva de espacio al pie se
+// reduce a la zona segura del teléfono; `sinMenu` la quita del todo (portada y pantalla de espera).
 export function Screen({ children, sinMenu }: { children: ReactNode; sinMenu?: boolean }) {
+  const { pathname } = useLocation()
   return (
     <div className="ps-app">
-      <div className="ps-screen" style={sinMenu ? { paddingBottom: 0 } : undefined}>{children}</div>
+      <main id="contenido" tabIndex={-1} className={`ps-screen ${rutaSinMenu(pathname) ? 'ps-screen-sin-menu' : ''}`} style={sinMenu ? { paddingBottom: 0 } : undefined}>
+        {children}
+      </main>
     </div>
   )
 }

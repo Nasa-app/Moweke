@@ -47,6 +47,8 @@ export const textos: Record<string, { es: string; en: string }> = {
   ganado_quitar_seguro: { es: '¿Seguro? Quitar', en: 'Sure? Remove' },
 
   // lote
+  ganado_lote_agregado: { es: 'Lote agregado', en: 'Group added' },
+  ganado_lote_quitado: { es: 'Lote quitado', en: 'Group removed' },
   ganado_lote_sin_nombre: { es: 'Lote de {especie}', en: '{especie} group' },
   ganado_lote_resumen: { es: '{n} animales · {peso} kg en promedio', en: '{n} animals · {peso} kg on average' },
   ganado_estimacion: { es: 'estimación', en: 'estimate' },

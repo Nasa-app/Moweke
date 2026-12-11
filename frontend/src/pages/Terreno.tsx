@@ -18,6 +18,7 @@ import { comunaDeParcela, leerBorrador } from '../lib/comunas'
 import { fechaCorta, nombreMes, numero } from '../lib/formato'
 import { useI18n } from '../i18n'
 import { tr } from '../i18n/dictionary'
+import { Aviso } from '../components/Aviso'
 
 const SIN_CELDAS: never[] = []
 const SIN_COLOR = () => '#000000'
@@ -162,7 +163,7 @@ export default function Terreno() {
             </button>
           </div>
           {nombreGuardado ? <span className="ps-nota" role="status" style={{ padding: '0 4px' }}>{t('terreno_nombre_guardado')}</span> : null}
-          {errorNombre ? <span className="ps-nota" role="alert" style={{ padding: '0 4px', color: 'var(--riesgo-texto)' }}>{errorNombre}</span> : null}
+          {errorNombre ? <Aviso tono="error">{errorNombre}</Aviso> : null}
           {referencia ? <SourceLink>{t('terreno_ubicacion_osm')}</SourceLink> : null}
         </form>
       ) : null}
@@ -196,9 +197,9 @@ export default function Terreno() {
         </Link>
       ) : null}
       {error ? (
-        <p className="ps-pad ps-nota" role="alert" style={{ margin: '8px 0 0 0', color: 'var(--riesgo-texto)' }}>
-          {error}
-        </p>
+        <div className="ps-pad" style={{ margin: '8px 0 0 0' }}>
+<Aviso tono="error">{error}</Aviso>
+</div>
       ) : null}
 
       <section aria-labelledby="riesgos" style={{ margin: '12px 16px 0 16px', padding: 12, borderRadius: 20, background: 'var(--hundido)' }}>
@@ -321,9 +322,7 @@ export default function Terreno() {
               <PreguntaSuelo key={p.campo} pregunta={p.pregunta} ayuda={p.ayuda} opciones={p.opciones} valor={suelo[p.campo]} onElegir={(v) => elegirSuelo(p.campo, v)} />
             ))}
             {errorSuelo ? (
-              <p className="ps-nota" role="alert" style={{ margin: 0, color: 'var(--riesgo-texto)' }}>
-                {errorSuelo}
-              </p>
+              <Aviso tono="error" style={{ margin: 0 }}>{errorSuelo}</Aviso>
             ) : null}
           </div>
         </section>

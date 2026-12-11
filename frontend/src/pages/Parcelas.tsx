@@ -9,6 +9,7 @@ import { numero } from '../lib/formato'
 import { usePredio } from '../state/PredioContext'
 import { useI18n } from '../i18n'
 import { tr } from '../i18n/dictionary'
+import { Aviso } from '../components/Aviso'
 
 // Los predios que la persona ya marcó. Uno solo está activo: es el que miran Hoy, Cultivos, Terreno y Qué sembrar.
 export default function Parcelas() {
@@ -41,9 +42,9 @@ export default function Parcelas() {
 
       {parcelas === null && !error ? <p className="ps-pad ps-nota" style={{ margin: '16px 0 0 0' }}>{t('cargando')}</p> : null}
       {error ? (
-        <p className="ps-pad ps-nota" role="alert" style={{ margin: '16px 0 0 0', color: 'var(--riesgo-texto)' }}>
-          {error}
-        </p>
+        <div className="ps-pad" style={{ margin: '16px 0 0 0' }}>
+<Aviso tono="error">{error}</Aviso>
+</div>
       ) : null}
       {parcelas && parcelas.length === 0 ? (
         <p className="ps-pad ps-cuerpo" style={{ margin: '16px 0 0 0' }}>{t('parcelas_ninguna')}</p>

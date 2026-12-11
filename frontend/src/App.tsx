@@ -4,6 +4,8 @@ import { I18nProvider } from './i18n'
 import { AuthProvider } from './state/AuthContext'
 import { PredioProvider } from './state/PredioContext'
 import { RutaPrivada } from './components/RutaPrivada'
+import { AnuncioDeRuta, SaltarAlContenido } from './components/AnuncioDeRuta'
+import { AvisosProvider } from './components/Avisos'
 import { BottomNav } from './components/BottomNav'
 import { LangSwitch } from './components/LangSwitch'
 import { EstadoConexion } from './components/EstadoConexion'
@@ -44,6 +46,9 @@ function App() {
       <AuthProvider>
         <PredioProvider>
           <BrowserRouter>
+            <AvisosProvider>
+            <SaltarAlContenido />
+            <AnuncioDeRuta />
             <div className="ps-chrome-top">
               <LangSwitch />
             </div>
@@ -87,6 +92,7 @@ function App() {
             </Routes>
             </Suspense>
             </ErrorBoundary>
+            </AvisosProvider>
           </BrowserRouter>
         </PredioProvider>
       </AuthProvider>
