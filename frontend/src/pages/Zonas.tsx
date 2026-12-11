@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
+import { Chip, type TonoChip } from '../components/Chip'
 import { Screen, BarraSuperior, Titulo } from '../components/Screen'
 import { MapaCeldas } from '../components/Mapa'
 import { mapaParcela, mensajeDeError, verParcela, type CapaMapa, type CeldaMapa, type MapaPredio, type Poligono } from '../lib/api'
 import { COLORES_NDVI, DOMINIO_NDVI, colorEnEscala } from '../lib/escalas'
 import { fechaCorta, numero } from '../lib/formato'
+import { CAPAS_FIJAS, diasDesdeFecha, estadoDeImagen, fechaDelMapa, haceDias, type EstadoImagen } from '../lib/temporalidad'
 import { usePredio } from '../state/PredioContext'
 import { useI18n } from '../i18n'
 import { tr } from '../i18n/dictionary'
@@ -41,6 +43,7 @@ const CAPAS: Record<CapaMapa, {
 }
 const ORDEN: CapaMapa[] = ['ndvi', 'altitud', 'pendiente', 'hand']
 const SEGUNDOS_ENTRE_CONSULTAS = 5
+const TONO_IMAGEN: Record<EstadoImagen, TonoChip> = { reciente: 'favorable', media: 'precaucion', vieja: 'riesgo' }
 
 export default function Zonas() {
   const { t } = useI18n()
@@ -110,6 +113,9 @@ export default function Zonas() {
   }
 
   const sinDatos = actual !== null && actual.celdas_con_dato === 0
+  const fechaImagen = actual && !CAPAS_FIJAS.has(capa) && !sinDatos ? fechaDelMapa(actual) : null
+  const diasImagen = fechaImagen ? diasDesdeFecha(fechaImagen) : null
+  const estadoImagen = diasImagen === null ? null : estadoDeImagen(diasImagen)
   const estadoCapa = actual?.estado_ingesta.estado
   const aviso = !actual
     ? t('cargando')
@@ -154,6 +160,28 @@ export default function Zonas() {
         )}
       </div>
 
+      {actual && !sinDatos ? (
+        <div className="ps-pad" role="status" style={{ margin: '10px 0 0 0', display: 'flex', flexDirection: 'column', gap: 6 }}>
+          {fechaImagen && diasImagen !== null && estadoImagen ? (
+            <>
+              <span>
+                <Chip tono={TONO_IMAGEN[estadoImagen]}>
+                  {t(`zonas_imagen_${estadoImagen}`)} · {t('zonas_imagen_fecha_edad', { fecha: fechaCorta(fechaImagen), edad: haceDias(diasImagen) })}
+                </Chip>
+              </span>
+              {estadoImagen === 'vieja' ? <span className="ps-nota">{t('zonas_imagen_vieja_aviso')}</span> : null}
+            </>
+          ) : CAPAS_FIJAS.has(capa) ? (
+            <>
+              <span>
+                <Chip tono="neutro">{t('zonas_dato_fijo')}</Chip>
+              </span>
+              <span className="ps-nota">{t('zonas_dato_fijo_detalle')}</span>
+            </>
+          ) : null}
+        </div>
+      ) : null}
+
       {aviso ? (
         <p className="ps-pad ps-cuerpo" role="status" style={{ margin: '10px 0 0 0' }}>
           {aviso}
@@ -189,7 +217,7 @@ export default function Zonas() {
               {t('zonas_fuente_detalle', { fuente: actual.fuente, m: actual.resolucion_de_la_fuente_m })}
               {capa === 'ndvi'
                 ? actual.fecha_comun
-                  ? ` · ${t('zonas_imagen_del', { fecha: fechaCorta(actual.fecha_comun) })}`
+                  ? ''
                   : ` · ${t('zonas_cada_cuadro')}`
                 : capa === 'hand'
                   ? ` · ${t('zonas_altura_cauce')}`
@@ -210,7 +238,7 @@ export default function Zonas() {
                   {elegida.properties.valor === null ? t('zonas_sin_dato') : `${t(`zonas_capa_${capa}`)}: ${config.formato(elegida.properties.valor)}`}
                 </span>
                 <span className="ps-detalle">
-                  {elegida.properties.fecha ? `${t('zonas_imagen_del_cap', { fecha: fechaCorta(elegida.properties.fecha) })} · ` : ''}
+                  {elegida.properties.fecha ? `${elegida.properties.dias_de_antiguedad !== null ? t('zonas_celda_edad', { fecha: fechaCorta(elegida.properties.fecha), edad: haceDias(elegida.properties.dias_de_antiguedad) }) : t('zonas_imagen_del_cap', { fecha: fechaCorta(elegida.properties.fecha) })} · ` : ''}
                   {t('zonas_fraccion_dentro', { n: numero(elegida.properties.fraccion_dentro * 100) })}
                 </span>
               </span>

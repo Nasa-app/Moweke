@@ -288,7 +288,7 @@ export const textos: Record<string, { es: string; en: string }> = {
   mapa_tipo: { es: 'Tipo de mapa', en: 'Map type' },
   mapa_opcion_mapa: { es: 'Mapa', en: 'Map' },
   mapa_opcion_satelite: { es: 'Satélite', en: 'Satellite' },
-  mapa_atribucion_satelite: { es: 'Imagen: Esri, Maxar, Earthstar Geographics', en: 'Imagery: Esri, Maxar, Earthstar Geographics' },
+  mapa_atribucion_satelite: { es: 'Imagen: Esri, Maxar, Earthstar Geographics · fecha de captura variable', en: 'Imagery: Esri, Maxar, Earthstar Geographics · capture date varies' },
   mapa_aria_dibujo: { es: 'Mapa para marcar las esquinas de tu predio', en: 'Map to mark the corners of your plot' },
   mapa_aria_celdas: { es: 'Mapa de tu predio dividido en cuadros', en: 'Map of your plot divided into squares' },
   mapa_listo_marcar: { es: 'Ya puedes marcar: toca cada esquina', en: 'Ready: tap each corner' },

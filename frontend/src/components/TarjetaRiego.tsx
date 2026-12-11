@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { anularRiego, declararRiego, mensajeDeError, type Riego } from '../lib/api'
 import { diasEntre, fechaCorta, numero } from '../lib/formato'
+import { haceDias } from '../lib/temporalidad'
 import { useI18n } from '../i18n'
 import { tr } from '../i18n/dictionary'
 
 type RiegoConEstimacion = Extract<Riego, { estado: 'regar_ya' | 'proximos_dias' | 'sin_necesidad' }>
 
 const dias = (n: number) => tr(n === 1 ? 'inicio_dia_uno' : 'inicio_dia_otros', { n })
-const haceDias = (n: number) => (n <= 0 ? tr('inicio_hace_hoy') : n === 1 ? tr('inicio_hace_ayer') : tr('inicio_hace_n', { n }))
 
 // Cuándo regar según el balance de agua del cultivo. Es una estimación con el clima y el suelo de
 // el predio, no una medición: la tarjeta lo dice y deja anotar un riego para que el cálculo parta de ahí.
