@@ -206,8 +206,11 @@ export const textos: Record<string, { es: string; en: string }> = {
     en: 'ERA5 (Copernicus and ECMWF), delivered by Open-Meteo.com · CC BY 4.0',
   },
   fuentesdato_pronostico_titulo: { es: 'Pronóstico', en: 'Forecast' },
-  fuentesdato_pronostico_detalle: { es: 'Los próximos 16 días', en: 'The next 16 days' },
-  fuentesdato_pronostico_nota: { es: 'Open-Meteo.com (CC BY 4.0) · todos los días', en: 'Open-Meteo.com (CC BY 4.0) · every day' },
+  fuentesdato_pronostico_detalle: { es: 'Los próximos 16 días: temperatura, lluvia, humedad y viento', en: 'The next 16 days: temperature, rain, humidity and wind' },
+  fuentesdato_pronostico_nota: {
+    es: 'Open-Meteo.com (CC BY 4.0) · todos los días · de aquí salen también los avisos de calor y frío de tu ganado',
+    en: 'Open-Meteo.com (CC BY 4.0) · every day · the heat and cold alerts for your livestock also come from here',
+  },
   fuentesdato_suelo_titulo: { es: 'Suelo', en: 'Soil' },
   fuentesdato_suelo_detalle: { es: 'Acidez, textura y agua que guarda', en: 'Acidity, texture and the water it holds' },
   fuentesdato_suelo_nota: {

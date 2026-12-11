@@ -250,7 +250,6 @@ export const textos: Record<string, { es: string; en: string }> = {
   alertas_clima_titulo: { es: 'Cambios fuertes de clima', en: 'Strong weather changes' },
   hoy_verdor_titulo: { es: 'Verdor de tus predios', en: 'Greenness of your plots' },
   hoy_verdor_imagen_aria: { es: 'Imagen satelital del verdor del predio, celda por celda', en: 'Satellite image of the greenness of the plot, cell by cell' },
-  hoy_verdor_fecha: { es: 'Imagen del {fecha}', en: 'Image from {fecha}' },
   hoy_verdor_fuente: { es: 'NASA HLS (Landsat y Sentinel-2) · 30 m', en: 'NASA HLS (Landsat and Sentinel-2) · 30 m' },
   hoy_verdor_cargando: { es: 'Buscando la imagen más reciente…', en: 'Looking for the latest image…' },
   hoy_verdor_sin_imagen: { es: 'Todavía no hay una imagen despejada de este predio: hay nubes o el satélite no pasó.', en: 'There is no clear image of this plot yet: it is cloudy or the satellite has not passed.' },

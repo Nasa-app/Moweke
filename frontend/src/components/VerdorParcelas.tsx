@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { listarParcelas, mapaParcela, type CeldaMapa, type MapaPredio, type ParcelaResumen } from '../lib/api'
 import { COLORES_NDVI, DOMINIO_NDVI, colorEnEscala } from '../lib/escalas'
 import { fechaCorta, numero } from '../lib/formato'
+import { TONO_IMAGEN, diasDesdeFecha, estadoDeImagen, fechaDelMapa, haceDias } from '../lib/temporalidad'
+import { Chip } from './Chip'
 import { useI18n } from '../i18n'
 
 const SEGUNDOS_ENTRE_CONSULTAS = 5
@@ -71,14 +73,26 @@ function TarjetaVerdor({ parcela, numeroDeParcela }: { parcela: ParcelaResumen; 
   }, [parcela.id])
 
   const conImagen = mapa !== null && mapa.celdas_con_dato > 0
+  const fechaImagen = conImagen ? fechaDelMapa(mapa) : null
+  const diasImagen = fechaImagen ? diasDesdeFecha(fechaImagen) : null
+  const estadoImagen = diasImagen === null ? null : estadoDeImagen(diasImagen)
   const sinImagen = mapa === null ? null : estado === 'sin_configurar' ? t('hoy_verdor_sin_token') : enCurso ? t('hoy_verdor_cargando') : t('hoy_verdor_sin_imagen')
 
   return (
     <article className="ps-card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
         <h3 style={{ margin: 0, fontWeight: 800, fontSize: 19 }}>{t('selector_parcela_n', { n: numeroDeParcela, ha: numero(parcela.hectareas, 2) })}</h3>
-        {conImagen && mapa.fecha_comun ? <span className="ps-detalle">{t('hoy_verdor_fecha', { fecha: fechaCorta(mapa.fecha_comun) })}</span> : null}
       </div>
+      {fechaImagen && diasImagen !== null && estadoImagen ? (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <span>
+            <Chip tono={TONO_IMAGEN[estadoImagen]}>
+              {t(`zonas_imagen_${estadoImagen}`)} · {t('zonas_imagen_fecha_edad', { fecha: fechaCorta(fechaImagen), edad: haceDias(diasImagen) })}
+            </Chip>
+          </span>
+          {estadoImagen === 'vieja' ? <span className="ps-nota">{t('zonas_imagen_vieja_aviso')}</span> : null}
+        </div>
+      ) : null}
       {conImagen ? (
         <>
           <Imagen mapa={mapa} />

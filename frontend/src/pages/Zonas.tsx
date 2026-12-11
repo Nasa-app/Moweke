@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
-import { Chip, type TonoChip } from '../components/Chip'
+import { Chip } from '../components/Chip'
 import { Screen, BarraSuperior, Titulo } from '../components/Screen'
 import { MapaCeldas } from '../components/Mapa'
 import { mapaParcela, mensajeDeError, verParcela, type CapaMapa, type CeldaMapa, type MapaPredio, type Poligono } from '../lib/api'
 import { COLORES_NDVI, DOMINIO_NDVI, colorEnEscala } from '../lib/escalas'
 import { fechaCorta, numero } from '../lib/formato'
-import { CAPAS_FIJAS, diasDesdeFecha, estadoDeImagen, fechaDelMapa, haceDias, type EstadoImagen } from '../lib/temporalidad'
+import { CAPAS_FIJAS, TONO_IMAGEN, diasDesdeFecha, estadoDeImagen, fechaDelMapa, haceDias } from '../lib/temporalidad'
 import { usePredio } from '../state/PredioContext'
 import { useI18n } from '../i18n'
 import { tr } from '../i18n/dictionary'
@@ -44,7 +44,6 @@ const CAPAS: Record<CapaMapa, {
 }
 const ORDEN: CapaMapa[] = ['ndvi', 'altitud', 'pendiente', 'hand']
 const SEGUNDOS_ENTRE_CONSULTAS = 5
-const TONO_IMAGEN: Record<EstadoImagen, TonoChip> = { reciente: 'favorable', media: 'precaucion', vieja: 'riesgo' }
 
 export default function Zonas() {
   const { t } = useI18n()

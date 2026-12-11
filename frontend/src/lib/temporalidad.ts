@@ -1,3 +1,4 @@
+import type { TonoChip } from '../components/Chip'
 import type { CapaMapa, MapaPredio } from './api'
 import { aIso, diasEntre } from './formato'
 import { tr } from '../i18n/dictionary'
@@ -17,6 +18,9 @@ export function estadoDeImagen(dias: number): EstadoImagen {
   if (dias <= DIAS_IMAGEN_RECIENTE) return 'reciente'
   return dias <= DIAS_IMAGEN_VIEJA ? 'media' : 'vieja'
 }
+
+// El tono del chip de cada estado: verde, ámbar y rojo.
+export const TONO_IMAGEN: Record<EstadoImagen, TonoChip> = { reciente: 'favorable', media: 'precaucion', vieja: 'riesgo' }
 
 export function haceDias(n: number): string {
   return n <= 0 ? tr('inicio_hace_hoy') : n === 1 ? tr('inicio_hace_ayer') : tr('inicio_hace_n', { n })
