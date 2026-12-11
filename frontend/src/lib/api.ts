@@ -32,7 +32,9 @@ export class ApiError extends Error {
 // Texto para mostrar al agricultor a partir de un error del API. FastAPI responde
 // `detail` como texto, como objeto {mensaje, ...} o como lista de errores de validación.
 export function mensajeDeError(error: unknown, porDefecto: string): string {
-  if (!(error instanceof ApiError)) return tr('api_sin_conexion')
+  if (error instanceof DOMException && error.name === 'TimeoutError') return tr('api_tiempo_agotado')
+  if (error instanceof ErrorSinRed || error instanceof TypeError) return tr('api_sin_conexion')
+  if (!(error instanceof ApiError)) return porDefecto
   const detalle = error.detail
   if (typeof detalle === 'string') return delServidor(detalle)
   if (detalle && typeof detalle === 'object' && 'mensaje' in detalle) {
@@ -90,7 +92,8 @@ async function peticion<T>(
   try {
     res = await pedir()
   } catch (error) {
-    if (metodo !== 'GET') throw error
+    // Una escritura no se repite; una lectura que ya agotó el tiempo tampoco: repetirla duplicaba la espera.
+    if (metodo !== 'GET' || (error instanceof DOMException && error.name === 'TimeoutError')) throw error
     await new Promise((resolver) => setTimeout(resolver, 1500))
     res = await pedir()
   }

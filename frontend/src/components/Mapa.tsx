@@ -35,8 +35,8 @@ const BASES: Record<Base, { url: string; opciones: () => L.TileLayerOptions }> =
 // Sobre el satélite las líneas van blancas; sobre el mapa claro, oscuras.
 const colorLinea = (base: Base) => (base === 'mapa' ? '#2b2823' : '#ffffff')
 
-function crearMapa(contenedor: HTMLElement): L.Map {
-  const mapa = L.map(contenedor, { zoomControl: true })
+function crearMapa(contenedor: HTMLElement, opciones: L.MapOptions = {}): L.Map {
+  const mapa = L.map(contenedor, { zoomControl: true, ...opciones })
   mapa.attributionControl.setPrefix(false)
   return mapa
 }
@@ -120,7 +120,8 @@ export function MapaDibujo({
 
   useEffect(() => {
     if (!contenedor.current) return
-    const nuevo = crearMapa(contenedor.current)
+    // Con el doble toque para acercar, cada toque marcaba una esquina y el gesto dejaba dos. Se acerca con los botones o pellizcando.
+    const nuevo = crearMapa(contenedor.current, { doubleClickZoom: false })
     capa.current = L.layerGroup().addTo(nuevo)
     L.control.scale({ imperial: false, position: 'bottomleft' }).addTo(nuevo)
     nuevo.on('click', (evento: L.LeafletMouseEvent) => {

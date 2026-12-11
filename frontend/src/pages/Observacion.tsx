@@ -1,26 +1,18 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Screen, BarraSuperior, Titulo } from '../components/Screen'
-import { IconoMas, IconoCheck } from '../components/icons'
+import { IconoCheck } from '../components/icons'
 import { usePredio } from '../state/PredioContext'
-import { encolarReporte } from '../lib/colaReportes'
 import { indicadoresParcela, mensajeDeError, reportarIndicador, type IndicadorLocal } from '../lib/api'
-import { mesEnVentana, nombreCategoria, nombreSignificado, ventanaEnMeses } from '../lib/formato'
+import { aIso, mesEnVentana, nombreCategoria, nombreSignificado, ventanaEnMeses } from '../lib/formato'
 import { useI18n } from '../i18n'
-
-const COLORES = [
-  { clave: 'verde', nombre: 'observacion_color_verde', color: 'var(--verde)' },
-  { clave: 'amarillo', nombre: 'observacion_color_amarillo', color: 'var(--semaforo-amarillo)' },
-  { clave: 'seco', nombre: 'observacion_color_seco', color: 'var(--ilus-tierra)' },
-]
 
 export default function Observacion() {
   const { t } = useI18n()
   const navigate = useNavigate()
-  const { idParcela, idCultivoActivo } = usePredio()
-  const hoy = new Date().toISOString().slice(0, 10)
+  const { idParcela } = usePredio()
+  const [hoy] = useState(() => aIso(new Date()))
   const [fecha, setFecha] = useState(hoy)
-  const [color, setColor] = useState('verde')
   const [indicadores, setIndicadores] = useState<IndicadorLocal[] | null>(null)
   const [marcados, setMarcados] = useState<Set<number>>(new Set())
   const [error, setError] = useState<string | null>(null)
@@ -54,21 +46,19 @@ export default function Observacion() {
     setEnviando(true)
     setError(null)
     const resultados = await Promise.allSettled(aEnviar.map((i) => reportarIndicador(i.id, fecha)))
-    const recibidos = [...enviados, ...aEnviar.filter((_, n) => resultados[n].status === 'fulfilled').map((i) => i.id)]
-    setEnviados(recibidos)
+    setEnviados([...enviados, ...aEnviar.filter((_, n) => resultados[n].status === 'fulfilled').map((i) => i.id)])
     const fallo = resultados.find((r): r is PromiseRejectedResult => r.status === 'rejected')
     if (fallo) {
       setError(mensajeDeError(fallo.reason, t('observacion_error_envio')))
       setEnviando(false)
       return
     }
-    encolarReporte({ fecha, idCultivo: idCultivoActivo, fase: null, colorHojas: color, senales: recibidos.map(String) })
     navigate('/reportar/confirmacion', { state: { enviado: true, tipo: 'senal' } })
   }
 
   return (
     <Screen>
-      <BarraSuperior volverA="/reportar" derecha={<span className="ps-contexto">Quemchi</span>} />
+      <BarraSuperior volverA="/reportar" />
       <Titulo sub={t('observacion_sub')}>{t('observacion_titulo')}</Titulo>
 
       <label className="ps-pad-16" style={{ marginTop: 14, display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -83,19 +73,6 @@ export default function Observacion() {
         />
         <span className="ps-nota">{t('observacion_hoy_por_defecto')}</span>
       </label>
-
-      <fieldset className="ps-pad-16" style={{ marginTop: 14, border: 'none', paddingBlock: 0 }}>
-        <legend style={{ padding: '0 4px', marginBottom: 8, fontSize: 18, fontWeight: 800 }}>{t('observacion_color_hojas')}</legend>
-        <div className="ps-grid-3">
-          {COLORES.map((c) => (
-            <label key={c.clave} style={{ minHeight: 56, borderRadius: 16, boxShadow: color === c.clave ? 'inset 0 0 0 3px var(--verde)' : 'none', background: color === c.clave ? '#fff' : 'var(--hundido)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, fontSize: 16, fontWeight: color === c.clave ? 800 : 700, cursor: 'pointer' }}>
-              <input type="radio" name="color" checked={color === c.clave} onChange={() => setColor(c.clave)} className="visually-hidden" />
-              <span aria-hidden="true" style={{ width: 22, height: 22, borderRadius: 11, background: c.color }} />
-              {t(c.nombre)}
-            </label>
-          ))}
-        </div>
-      </fieldset>
 
       <fieldset className="ps-pad-16" style={{ marginTop: 16, border: 'none', paddingBlock: 0 }}>
         <legend style={{ padding: '0 4px', marginBottom: 2, fontSize: 18, fontWeight: 800 }}>{t('observacion_indicadores')}</legend>
@@ -126,21 +103,14 @@ export default function Observacion() {
               })}
             </div>
           </>
-        ) : indicadores ? (
+        ) : indicadores || !idParcela ? (
           <p className="ps-nota" style={{ margin: '0 4px' }}>{t('observacion_sin_indicadores')}</p>
         ) : null}
         {error ? <p role="alert" className="ps-nota" style={{ margin: '8px 4px 0', color: 'var(--riesgo-texto)', fontWeight: 700 }}>{error}</p> : null}
       </fieldset>
 
-      <div className="ps-pad-16" style={{ marginTop: 14, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)' }}>
-        <button type="button" style={{ minHeight: 52, borderRadius: 16, border: '2px dashed var(--borde-control)', background: '#fff', color: 'var(--carbon)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, font: "800 15px 'Alegreya Sans', sans-serif", cursor: 'pointer' }}>
-          <IconoMas tamano={18} />
-          {t('observacion_otra')}
-        </button>
-      </div>
-
       <div style={{ marginTop: 'auto', padding: '16px 16px 32px 16px' }}>
-        <button type="button" onClick={enviar} disabled={enviando} className="ps-btn">
+        <button type="button" onClick={enviar} disabled={enviando || (aEnviar.length === 0 && enviados.length === 0)} className="ps-btn">
           {t('enviar')}{aEnviar.length ? ` · ${t(aEnviar.length === 1 ? 'observacion_senal_una' : 'observacion_senales', { n: aEnviar.length })}` : ''}
         </button>
       </div>

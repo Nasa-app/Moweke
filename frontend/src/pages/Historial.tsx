@@ -12,6 +12,8 @@ interface Temporada {
   clave: string
   anio: number
   especie: string
+  // El nombre tal como lo guarda el dispositivo o el servidor (en español), para comparar sin depender del idioma.
+  base: string
   detalle: string
 }
 
@@ -38,6 +40,7 @@ export default function Historial() {
   const { t } = useI18n()
   const { idParcela } = usePredio()
   const [declaradas, setDeclaradas] = useState<Declarada[] | null>(idParcela ? null : [])
+  const [fallo, setFallo] = useState(false)
 
   useEffect(() => {
     if (!idParcela) return
@@ -55,7 +58,7 @@ export default function Historial() {
           })),
         ),
       )
-      .catch(() => vigente && setDeclaradas([]))
+      .catch(() => vigente && (setDeclaradas([]), setFallo(true)))
     return () => {
       vigente = false
     }
@@ -66,19 +69,20 @@ export default function Historial() {
     clave: d.clave,
     anio: d.anio,
     especie: nombreEspecie(d.especie),
+    base: d.especie,
     detalle: d.variedad ?? t('historial_sembrado_el', { dia: d.fecha.slice(8, 10), mes: d.fecha.slice(5, 7) }),
   }))
   const contadas: Temporada[] = ANTES.flatMap(({ clave, atras }) => {
     const especie = leer<Record<string, string>>('onboarding_antes', {})[clave]
-    return especie && !SIN_CULTIVO.has(especie) ? [{ clave: `a${clave}`, anio: anioActual - atras, especie, detalle: t('historial_lo_contaste') }] : []
-  }).filter((c) => !declaradasTexto.some((d) => d.anio === c.anio && primeraPalabra(d.especie) === primeraPalabra(c.especie)))
+    return especie && !SIN_CULTIVO.has(especie) ? [{ clave: `a${clave}`, anio: anioActual - atras, especie: t(`onb_antes_${especie.toLowerCase()}`), base: especie, detalle: t('historial_lo_contaste') }] : []
+  }).filter((c) => !declaradasTexto.some((d) => d.anio === c.anio && primeraPalabra(d.base) === primeraPalabra(c.base)))
 
   const temporadas = [...declaradasTexto, ...contadas].sort((a, b) => b.anio - a.anio)
 
   // Una misma especie en dos de las últimas tres temporadas: aviso de rotación.
   const ultimas = temporadas.filter((s) => s.anio > anioActual - 3)
-  const repetida = [...new Set(ultimas.map((s) => primeraPalabra(s.especie)))]
-    .map((p) => ({ nombre: ultimas.find((s) => primeraPalabra(s.especie) === p)!.especie, anios: new Set(ultimas.filter((s) => primeraPalabra(s.especie) === p).map((s) => s.anio)).size }))
+  const repetida = [...new Set(ultimas.map((s) => primeraPalabra(s.base)))]
+    .map((p) => ({ nombre: ultimas.find((s) => primeraPalabra(s.base) === p)!.especie, anios: new Set(ultimas.filter((s) => primeraPalabra(s.base) === p).map((s) => s.anio)).size }))
     .find((e) => e.anios >= 2)
 
   const comuna = comunaDeParcela(idParcela)
@@ -100,7 +104,8 @@ export default function Historial() {
       ) : null}
 
       {declaradas === null ? <p className="ps-pad ps-nota" style={{ margin: '16px 0 0 0' }}>{t('cargando')}</p> : null}
-      {declaradas !== null && temporadas.length === 0 ? (
+      {fallo ? <p role="alert" className="ps-pad ps-nota" style={{ margin: '16px 0 0 0' }}>{t('cultivos_error')}</p> : null}
+      {declaradas !== null && !fallo && temporadas.length === 0 ? (
         <p className="ps-pad ps-cuerpo" style={{ margin: '16px 0 0 0' }}>{t('historial_vacio')}</p>
       ) : null}
 

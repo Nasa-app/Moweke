@@ -9,6 +9,8 @@ import { tr } from '../i18n/dictionary'
 export function useSeguimiento() {
   const { idParcela, idCultivoActivo, setCultivoActivo } = usePredio()
   const [cultivos, setCultivos] = useState<Cultivo[] | null>(null)
+  // Un fallo al leer los cultivos no es "no tienes cultivos": se avisa aparte y se puede reintentar.
+  const [errorCultivos, setErrorCultivos] = useState(false)
   const [seguimiento, setSeguimiento] = useState<{ idCultivo: number; fenologia: Fenologia | null; error: unknown } | null>(null)
   // Subir este número vuelve a pedir el seguimiento (por ejemplo, tras anotar un riego); mientras
   // llega lo nuevo se sigue mostrando lo anterior.
@@ -22,16 +24,17 @@ export function useSeguimiento() {
       .then((r) => {
         if (!vigente) return
         setCultivos(r.cultivos)
+        setErrorCultivos(false)
         if (!r.cultivos.some((c) => c.id === idCultivoActivo)) {
           const primero = r.cultivos[0]
           setCultivoActivo(primero ? primero.id : null, primero ? primero.especie : null)
         }
       })
-      .catch(() => vigente && setCultivos([]))
+      .catch(() => vigente && setErrorCultivos(true))
     return () => {
       vigente = false
     }
-  }, [idParcela, idCultivoActivo, setCultivoActivo])
+  }, [idParcela, idCultivoActivo, setCultivoActivo, version])
 
   useEffect(() => {
     if (!idCultivoActivo) return
@@ -53,10 +56,11 @@ export function useSeguimiento() {
   return {
     idParcela,
     cultivos,
+    errorCultivos,
     activo,
     fenologia: delActivo?.fenologia ?? null,
     aviso: delActivo?.error ? mensajeDeError(delActivo.error, tr('seguimiento_error')) : null,
-    cargando: (idParcela !== null && cultivos === null) || (activo !== null && delActivo === null),
+    cargando: (idParcela !== null && cultivos === null && !errorCultivos) || (activo !== null && delActivo === null),
     setCultivoActivo,
     recargar,
   }

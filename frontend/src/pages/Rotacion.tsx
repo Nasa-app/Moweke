@@ -47,13 +47,14 @@ export default function Rotacion() {
   const [cultivos, setCultivos] = useState<Cultivo[] | null>(null)
   const [plan, setPlan] = useState<{ idParcela: number; datos: PlanRotacion } | null>(null)
   const [fallo, setFallo] = useState<'clima' | 'error' | null>(null)
+  const [errorCultivos, setErrorCultivos] = useState(false)
 
   useEffect(() => {
     if (!idParcela) return
     let vigente = true
     listarCultivos(idParcela)
       .then((r) => vigente && setCultivos([...r.cultivos].sort((a, b) => a.fecha_siembra.localeCompare(b.fecha_siembra))))
-      .catch(() => vigente && setCultivos([]))
+      .catch(() => vigente && setErrorCultivos(true))
     return () => {
       vigente = false
     }
@@ -93,6 +94,8 @@ export default function Rotacion() {
             <Link to="/terreno/perimetro" className="ps-btn">{t('plan_sin_parcela_boton')}</Link>
           </div>
         </section>
+      ) : errorCultivos ? (
+        <p role="alert" className="ps-pad-16 ps-cuerpo" style={{ marginTop: 16 }}>{t('cultivos_error')}</p>
       ) : cultivos === null ? (
         <div className="ps-pad-16" style={{ marginTop: 16 }}><Cargando texto={t('cargando')} /></div>
       ) : !actual ? (

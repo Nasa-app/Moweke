@@ -29,6 +29,9 @@ function extremo(serie: number[] | null, elegir: (...valores: number[]) => numbe
   return { valor, mes: serie.indexOf(valor) }
 }
 
+// De dónde sale el clima del predio: CR2MET dentro de Chile; fuera, NASA POWER (corregido con Daymet donde alcanza).
+const FUENTE_CLIMA = { cr2met: 'CR2MET', power: 'NASA POWER', power_daymet: 'NASA POWER · Daymet' } as const
+
 export default function Terreno() {
   const { t } = useI18n()
   const { idParcela } = usePredio()
@@ -259,7 +262,7 @@ export default function Terreno() {
             <span style={{ fontSize: 15, fontWeight: 700 }}>
               {masFrio && masCalido ? t('terreno_temp_rango', { frio: nombreMes(masFrio.mes), calido: nombreMes(masCalido.mes) }) : t('terreno_sin_dato')}
             </span>
-            <SourceLink>CR2MET{periodo ? ` · ${periodo}` : ''}</SourceLink>
+            <SourceLink>{FUENTE_CLIMA[sitio?.fuente_clima ?? 'cr2met']}{periodo ? ` · ${periodo}` : ''}</SourceLink>
           </div>
           <div className="ps-card" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             <span className="ps-contexto">{t('terreno_lluvia_anio')}</span>
@@ -267,7 +270,7 @@ export default function Terreno() {
             <span style={{ fontSize: 15, fontWeight: 700 }}>
               {helada ? t('terreno_noche_fria', { t: numero(helada.valor, 1), mes: nombreMes(helada.mes) }) : t('terreno_sin_dato')}
             </span>
-            <SourceLink>CR2MET{periodo ? ` · ${periodo}` : ''}</SourceLink>
+            <SourceLink>{FUENTE_CLIMA[sitio?.fuente_clima ?? 'cr2met']}{periodo ? ` · ${periodo}` : ''}</SourceLink>
           </div>
           <div className="ps-card" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             <span className="ps-contexto">{t('terreno_suelo')}</span>

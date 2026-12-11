@@ -284,6 +284,10 @@ export const textos: Record<string, { es: string; en: string }> = {
     es: 'No se pudo conectar con el servidor. Revisa tu conexión.',
     en: 'Could not connect to the server. Check your connection.',
   },
+  api_tiempo_agotado: {
+    es: 'El servidor tardó demasiado en responder. Inténtalo de nuevo en un momento.',
+    en: 'The server took too long to respond. Try again in a moment.',
+  },
   tiempo_lluvia: { es: 'Lluvia', en: 'Rain' },
   tiempo_despejado: { es: 'Despejado', en: 'Clear' },
   tiempo_parcial: { es: 'Parcialmente nublado', en: 'Partly cloudy' },
@@ -303,6 +307,7 @@ export const textos: Record<string, { es: string; en: string }> = {
   servidor_sin_clima: { es: 'Todavía no hay clima diario del predio desde la fecha de siembra', en: 'There is no daily weather for your plot since the sowing date yet' },
   servidor_sin_seguimiento: { es: 'Esta especie todavía no tiene seguimiento por etapa: solo se evalúa si el sitio le sirve', en: 'This species has no stage-by-stage tracking yet: we only check whether the site suits it' },
   servidor_indicador_no_existe: { es: 'Indicador no existe', en: 'Indicator does not exist' },
+  cultivos_error: { es: 'No pudimos cargar tus cultivos. Revisa tu conexión e inténtalo de nuevo.', en: "We couldn't load your crops. Check your connection and try again." },
   seguimiento_error: { es: 'No pudimos cargar el seguimiento. Revisa tu conexión e inténtalo de nuevo.', en: "We couldn't load the tracking. Check your connection and try again." },
   perfil_anonimo: { es: 'Anónimo', en: 'Anonymous' },
 }

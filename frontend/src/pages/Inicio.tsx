@@ -25,7 +25,7 @@ const DIAS_FOCO_RECIENTE = 3
 
 export default function Inicio() {
   const { t } = useI18n()
-  const { idParcela, cultivos, activo, fenologia, aviso, cargando, recargar, setCultivoActivo } = useSeguimiento()
+  const { idParcela, cultivos, errorCultivos, activo, fenologia, aviso, cargando, recargar, setCultivoActivo } = useSeguimiento()
   const [focos, setFocos] = useState<DiaConFocos[]>([])
 
   useEffect(() => {
@@ -212,6 +212,11 @@ export default function Inicio() {
             <p style={{ margin: '4px 0 0', fontSize: 16, fontWeight: 700, color: 'var(--texto-tenue)' }}>
               <Link to="/cultivo">{t('inicio_agrega_sembraste')}</Link> {t('inicio_sin_cultivos_o')} <Link to="/especies">{t('inicio_sin_cultivos_mira')}</Link>.
             </p>
+          </>
+        ) : errorCultivos ? (
+          <>
+            <p role="alert" style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>{t('cultivos_error')}</p>
+            <button type="button" className="ps-btn-secundario" onClick={recargar} style={{ marginTop: 10 }}>{t('reintentar')}</button>
           </>
         ) : null}
         {cargando ? <p className="ps-nota">{t('cargando')}</p> : null}
