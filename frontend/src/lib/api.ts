@@ -891,9 +891,23 @@ export interface LoteEvaluado extends Lote {
   sin_parametro?: string[]
 }
 
+// Un día del clima con el que se evaluó, tal como llegó (null si falta). El viento es el medio del día.
+export interface DiaClimaGanado {
+  fecha: string
+  horizonte: string | null
+  tmin: number | null
+  tmax: number | null
+  lluvia: number | null
+  thi_max: number | null
+  viento_medio_kmh: number | null
+  viento_max_kmh: number | null
+}
+
 export interface GanadoHoy {
   id_parcela: number
   hoy: string
+  predio: { nombre: string | null; hectareas: number; lat: number; lon: number }
+  clima?: DiaClimaGanado[]
   hay_lotes: boolean
   hay_datos: boolean
   hasta?: string

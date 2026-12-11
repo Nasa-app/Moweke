@@ -1578,6 +1578,29 @@ _CAPAS_GANADO = {"thi_max": "openmeteo_thi_max", "viento_medio_kmh": "openmeteo_
 _CAPAS_FRESCURA = ("openmeteo_tmin", "openmeteo_tmax", "openmeteo_lluvia", *_CAPAS_GANADO.values())
 
 
+_COLUMNAS_CLIMA_LEIDO = ("tmin", "tmax", "lluvia", "thi_max", "viento_medio_kmh", "viento_max_kmh")
+
+
+def _predio_leido(parcela: dict) -> dict:
+    """Con que predio se calculo: el nombre, la superficie y el punto del que se pidio el clima (a ~10 m)."""
+    return {"nombre": parcela.get("nombre"), "hectareas": parcela.get("hectareas"),
+            "lat": round(parcela["lat"], 4), "lon": round(parcela["lon"], 4)}
+
+
+def _clima_leido(serie: pd.DataFrame, hoy: date) -> list[dict]:
+    """Los dias de clima que miran las alertas (de hoy en adelante), tal como llegaron: lo que el agricultor puede
+    contrastar con lo que ve afuera. Un valor que falta va como null, no como cero."""
+    dias = serie[serie.index >= pd.Timestamp(hoy)]
+    salida = []
+    for fecha, fila in dias.iterrows():
+        dia = {"fecha": fecha.date().isoformat(), "horizonte": fila.get("horizonte")}
+        for col in _COLUMNAS_CLIMA_LEIDO:
+            valor = fila.get(col)
+            dia[col] = None if valor is None or pd.isna(valor) else round(float(valor), 1)
+        salida.append(dia)
+    return salida
+
+
 @app.get("/api/parcelas/{id_parcela}/ganado/hoy")
 async def ganado_hoy(id_parcela: int, tareas: BackgroundTasks, session: AsyncSession = Depends(obtener_sesion),
                       usuario: dict = Depends(usuario_actual)):
@@ -1588,7 +1611,7 @@ async def ganado_hoy(id_parcela: int, tareas: BackgroundTasks, session: AsyncSes
     hoy = hoy_local(parcela["lon"])
     filas = (await session.execute(text(f"SELECT {_COLUMNAS_LOTE} FROM lote_ganado WHERE id_parcela = :p ORDER BY id"),
                                     {"p": id_parcela})).mappings().all()
-    base = {"id_parcela": id_parcela, "hoy": hoy.isoformat()}
+    base = {"id_parcela": id_parcela, "hoy": hoy.isoformat(), "predio": _predio_leido(parcela)}
     if not filas:
         return {**base, "hay_lotes": False, "hay_datos": False, "lotes": []}
     reglas = await _reglas_ganado(session)
@@ -1631,7 +1654,7 @@ async def ganado_hoy(id_parcela: int, tareas: BackgroundTasks, session: AsyncSes
         lote = _lote_salida(f)
         lotes.append({**lote, **motor_ganado.evaluar_lote(lote, serie, pd.Timestamp(hoy), parcela["lat"], reglas)})
     return {**base, "hay_lotes": True, "hay_datos": True, "hasta": serie.index.max().date().isoformat(),
-            **frescor, "lotes": lotes}
+            **frescor, "clima": _clima_leido(serie, hoy), "lotes": lotes}
 
 
 # ---------------------------------------------------------------- fuentes nuevas (extension

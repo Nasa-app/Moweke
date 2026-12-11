@@ -12,7 +12,7 @@ from test_motor_ganado import REGLAS
 
 HOY = date(2026, 7, 12)
 USUARIO = {"id": 7, "rol": "agricultor"}
-PARCELA = {"id": 3, "id_usuario": 7, "lat": -42.5, "lon": -73.8}
+PARCELA = {"id": 3, "id_usuario": 7, "lat": -42.5, "lon": -73.8, "nombre": "Potrero norte", "hectareas": 12.5}
 
 
 def correr(corrutina):
@@ -301,3 +301,19 @@ def test_la_edad_del_clima_sale_de_la_capa_menos_reciente_de_las_que_se_leen():
 def test_los_umbrales_de_frescura(horas, vencido, sin_evaluar):
     regla = {"vencido_horas": 24, "sin_evaluar_horas": 48}
     assert main._clima_vencido(horas, regla) is vencido and main._clima_sin_evaluar(horas, regla) is sin_evaluar
+
+
+def test_la_consulta_dice_con_que_predio_y_con_que_clima_se_calculo(monkeypatch):
+    preparar_consulta(monkeypatch, clima_de_prueba())
+    viento = [{"capa": "openmeteo_viento_medio_kmh", "fecha": date(2026, 7, 12), "valor": 16.09344}]
+    r = correr(main.ganado_hoy(3, BackgroundTasks(), SesionFalsa([Resultado(filas=[fila_lote()]), Resultado(filas=viento)]), USUARIO))
+    assert r["predio"] == {"nombre": "Potrero norte", "hectareas": 12.5, "lat": -42.5, "lon": -73.8}
+    assert [d["fecha"] for d in r["clima"]] == ["2026-07-12", "2026-07-13", "2026-07-14"]      # de hoy en adelante, no ayer
+    primero = r["clima"][0]
+    assert (primero["tmin"], primero["tmax"], primero["lluvia"], primero["viento_medio_kmh"]) == (3.0, 8.0, 5.0, 16.1)
+    assert primero["thi_max"] is None and r["clima"][1]["viento_medio_kmh"] is None       # lo que falta es null, no cero
+
+
+def test_sin_lotes_la_consulta_tambien_dice_el_predio(monkeypatch):
+    r = correr(main.ganado_hoy(3, BackgroundTasks(), SesionFalsa([Resultado()]), USUARIO))
+    assert r["predio"]["nombre"] == "Potrero norte" and "clima" not in r

@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Screen, BarraSuperior, Titulo } from '../components/Screen'
 import { AlertaGanado } from '../components/AlertaGanado'
+import { DatosLeidosGanado } from '../components/DatosLeidosGanado'
+import { SelectorParcelas } from '../components/SelectorParcelas'
 import { FormularioLote } from '../components/FormularioLote'
 import { usePredio } from '../state/PredioContext'
 import { useGanado } from '../state/useGanado'
@@ -12,7 +14,7 @@ import { Aviso } from '../components/Aviso'
 import { useAvisos } from '../state/useAvisos'
 
 function rango(r: RangoGanado, claveRango: string, claveIgual: string, t: (c: string, v?: Record<string, string | number>) => string) {
-  return r.min === r.max ? t(claveIgual, { n: numero(r.min) }) : t(claveRango, { min: numero(r.min), max: numero(r.max) })
+  return numero(r.min) === numero(r.max) ? t(claveIgual, { n: numero(r.min) }) : t(claveRango, { min: numero(r.min), max: numero(r.max) })
 }
 
 // De cuándo es el clima con el que se evaluó, y qué pasa si ya es viejo: avisa, o directamente no evalúa.
@@ -56,7 +58,7 @@ function TarjetaLote({ lote, onQuitado }: { lote: LoteEvaluado; onQuitado: () =>
     <section className="ps-card" aria-label={lote.nombre ?? t('ganado_lote_sin_nombre', { especie: t(`ganado_especie_${lote.especie}`) })} style={{ margin: '14px 16px 0 16px' }}>
       <h2 style={{ margin: 0, fontSize: 22 }}>{lote.nombre ?? t('ganado_lote_sin_nombre', { especie: t(`ganado_especie_${lote.especie}`) })}</h2>
       <p className="ps-detalle" style={{ margin: '4px 0 0 0' }}>
-        {t(`ganado_cat_${lote.categoria}`)} · {t('ganado_lote_resumen', { n: lote.n_animales, peso: numero(lote.peso_prom_kg) })}
+        {t(`ganado_cat_${lote.categoria}`)} · {lote.n_animales === 1 ? t('ganado_lote_resumen_uno', { peso: numero(lote.peso_prom_kg) }) : t('ganado_lote_resumen', { n: lote.n_animales, peso: numero(lote.peso_prom_kg) })}
       </p>
 
       {lote.consumo_ms_kg_dia ? (
@@ -110,6 +112,7 @@ export default function Ganado() {
       <BarraSuperior volverA="/hoy" />
       <Titulo sub={t('ganado_sub')}>{t('ganado_titulo')}</Titulo>
       <p className="ps-nota" style={{ margin: '10px 20px 0 20px' }}>{t('ganado_aviso')}</p>
+      <SelectorParcelas />
 
       {!idParcela ? (
         <p className="ps-detalle" style={{ margin: '16px 20px 0 20px' }}>{t('ganado_sin_predio')}</p>
@@ -125,6 +128,7 @@ export default function Ganado() {
           {!datos.hay_lotes ? <p className="ps-detalle" style={{ margin: '16px 20px 0 20px' }}>{t('ganado_sin_lotes')}</p> : null}
           {datos.hay_lotes && !datos.hay_datos ? <p className="ps-detalle" style={{ margin: '16px 20px 0 20px' }}>{t('ganado_sin_clima')}</p> : null}
           {datos.hay_lotes && datos.hay_datos ? <EstadoDelClima datos={datos} /> : null}
+          {datos.hay_lotes && datos.hay_datos ? <DatosLeidosGanado datos={datos} nombrePredio={datos.predio.nombre ?? t('ganado_predio_sin_nombre')} /> : null}
           {datos.lotes.map((l) => <TarjetaLote key={l.id} lote={l} onQuitado={recargar} />)}
 
           {formAbierto ? (
