@@ -837,6 +837,82 @@ export function anularRiego(idCultivo: number, fecha: string) {
   return peticion<{ anulado: boolean }>(`/api/cultivos/${idCultivo}/riegos/anular`, { method: 'POST', body: { fecha } })
 }
 
+// ---------------------------------------------------------------- ganado
+export type EspecieGanado = 'bovino' | 'ovino'
+export type CategoriaGanado = 'seca_o_toro' | 'lactante' | 'crecimiento' | 'mantencion' | 'gestacion_tardia' | 'lactancia' | 'cordero_engorde'
+export const CATEGORIAS_GANADO: Record<EspecieGanado, readonly CategoriaGanado[]> = {
+  bovino: ['seca_o_toro', 'lactante', 'crecimiento'],
+  ovino: ['mantencion', 'gestacion_tardia', 'lactancia', 'cordero_engorde'],
+}
+
+export interface LoteNuevo {
+  nombre: string | null
+  especie: EspecieGanado
+  categoria: CategoriaGanado
+  n_animales: number
+  peso_prom_kg: number
+  fecha_esquila: string | null
+}
+
+export interface Lote extends LoteNuevo {
+  id: number
+}
+
+// C: varias fuentes coinciden; U: una sola fuente; I: criterio de diseño, sin fuente.
+export type ConfianzaRegla = 'C' | 'U' | 'I'
+export type SeveridadGanado = 'info' | 'atencion' | 'alta' | 'critica'
+
+export interface RangoGanado {
+  min: number
+  max: number
+  regla: string
+  confianza: ConfianzaRegla
+  fuente: string
+}
+
+export interface AlertaGanado {
+  tipo: 'calor' | 'frio' | 'post_esquila'
+  severidad: SeveridadGanado
+  primer_dia: string
+  ultimo_dia: string
+  valor: number | null
+  horizonte: string
+  datos: Record<string, number | string | boolean | string[] | null>
+  regla: string
+  confianza: ConfianzaRegla
+  fuente: string
+}
+
+// Sin clima del predio el lote llega sin estimaciones (los campos opcionales).
+export interface LoteEvaluado extends Lote {
+  consumo_ms_kg_dia?: RangoGanado | null
+  agua_l_dia?: RangoGanado | null
+  alertas?: AlertaGanado[]
+  sin_parametro?: string[]
+}
+
+export interface GanadoHoy {
+  id_parcela: number
+  hoy: string
+  hay_lotes: boolean
+  hay_datos: boolean
+  hasta?: string
+  lotes: LoteEvaluado[]
+}
+
+// Lo que el clima de hoy y de los próximos días le pide a cada lote. No usa la memoria de lecturas: se pide al abrir.
+export function ganadoHoy(idParcela: number) {
+  return peticion<GanadoHoy>(`/api/parcelas/${idParcela}/ganado/hoy`)
+}
+
+export function crearLote(idParcela: number, lote: LoteNuevo) {
+  return peticion<Lote>(`/api/parcelas/${idParcela}/lotes`, { method: 'POST', body: lote })
+}
+
+export function quitarLote(idLote: number) {
+  return peticion<{ quitado: boolean }>(`/api/lotes/${idLote}/quitar`, { method: 'POST', body: {} })
+}
+
 // ---------------------------------------------------------------- indicadores locales
 // Conocimiento de la comunidad (aves, floración de especies) y lo que anuncia, por zona.
 // Informativo y sin validar: no cambia la proyección del cultivo.

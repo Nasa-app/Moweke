@@ -36,6 +36,7 @@ const Confirmacion = lazy(() => import('./pages/Confirmacion'))
 const Alertas = lazy(() => import('./pages/Alertas'))
 const Clima = lazy(() => import('./pages/Clima'))
 const Fuentes = lazy(() => import('./pages/Fuentes'))
+const Ganado = lazy(() => import('./pages/Ganado'))
 
 function App() {
   return (
@@ -81,6 +82,7 @@ function App() {
               <Route path="/alertas" element={<RutaPrivada><Alertas /></RutaPrivada>} />
               <Route path="/clima" element={<RutaPrivada><Clima /></RutaPrivada>} />
               <Route path="/fuentes" element={<RutaPrivada><Fuentes /></RutaPrivada>} />
+              <Route path="/ganado" element={<RutaPrivada><Ganado /></RutaPrivada>} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
             </Suspense>

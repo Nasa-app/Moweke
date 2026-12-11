@@ -6,6 +6,7 @@ import { EscenaTerreno } from '../components/EscenaTerreno'
 import { SelectorCultivos } from '../components/SelectorCultivos'
 import { SelectorParcelas } from '../components/SelectorParcelas'
 import { SenalesLocales } from '../components/SenalesLocales'
+import { TarjetaGanado } from '../components/TarjetaGanado'
 import { TarjetaRiego } from '../components/TarjetaRiego'
 import { IconoCalor, IconoCampana, IconoHelada, IconoIncendio, IconoInundacion, IconoLluvia, IconoPerfil, IconoSequia, IconoSiguiente, IconoTelefono } from '../components/icons'
 import { useSeguimiento } from '../state/useSeguimiento'
@@ -245,6 +246,8 @@ export default function Inicio() {
       ) : null}
 
       {idParcela ? <SenalesLocales idParcela={idParcela} /> : null}
+
+      {idParcela ? <TarjetaGanado idParcela={idParcela} /> : null}
 
       {idParcela ? (
         <div className="ps-grid-2" style={{ margin: '14px 16px 0 16px' }}>

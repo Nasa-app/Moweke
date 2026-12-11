@@ -317,7 +317,7 @@ def _celda(lat: float, lon: float) -> tuple[float, float]:
 
 
 COLUMNAS_DIARIAS = ("tmin", "tmax", "lluvia", "rh", "radiacion", "humedad_suelo_raiz", "humedad_suelo_superficie",
-                    "codigo_tiempo")
+                    "codigo_tiempo", "thi_max", "viento_medio_kmh", "viento_max_kmh")
 
 
 def _filas_diarias(id_parcela: int, clima, prefijo: str, resolucion: str, producto: str) -> list[dict]:

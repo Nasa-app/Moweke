@@ -29,6 +29,10 @@ MAPEO_COLUMNAS = {
     "weather_code": "codigo_tiempo",   # codigo WMO del dia: 0 despejado ... 3 cubierto, 6x lluvia, 7x nieve, 9x tormenta
 }
 
+# Dato por hora de la misma consulta: sirve para el ganado (indice de calor a la hora mas calida y viento del dia).
+MAPEO_HORARIO = {"temperature_2m": "temp", "relative_humidity_2m": "rh", "wind_speed_10m": "viento"}
+HORAS_MINIMAS_POR_DIA = 20
+
 DIAS_PRONOSTICO_MAX = 16  # tope real de la API
 DIAS_PASADOS_MAX = 92     # idem, para `past_days` (probado en vivo: devuelve los 92)
 
@@ -41,12 +45,33 @@ def consultar_pronostico(lat: float, lon: float, dias: int = DIAS_PRONOSTICO_MAX
         "latitude": lat, "longitude": lon, "daily": ",".join(MAPEO_COLUMNAS),
         "forecast_days": dias, "past_days": dias_pasados, "timezone": "auto",
     }
+    params["hourly"] = ",".join(MAPEO_HORARIO)
     r = requests.get(URL_BASE, params=params, timeout=timeout)
     r.raise_for_status()
-    diario = r.json()["daily"]
+    datos = r.json()
+    diario = datos["daily"]
     df = pd.DataFrame({nombre: pd.Series(diario[col], dtype=float) for col, nombre in MAPEO_COLUMNAS.items()})
     df.index = pd.to_datetime(diario["time"])
-    return df
+    return df.join(resumen_horario(datos.get("hourly")))
+
+
+def resumen_horario(horario: dict | None) -> pd.DataFrame:
+    """Del dato por hora, una fila por dia con lo que el ganado necesita y el dato diario no da: `thi_max` (el indice
+    temperatura-humedad mas alto del dia, con la humedad de esa hora y no la media del dia), `viento_medio_kmh` y
+    `viento_max_kmh`. Un dia con menos de 20 horas validas queda sin valor: mejor un hueco que un numero a medias."""
+    columnas = ["thi_max", "viento_medio_kmh", "viento_max_kmh"]
+    if not horario or not horario.get("time"):
+        return pd.DataFrame(columns=columnas, dtype=float)
+    h = pd.DataFrame({nombre: pd.Series(horario.get(col), dtype=float) for col, nombre in MAPEO_HORARIO.items()})
+    h.index = pd.to_datetime(horario["time"])
+    t_f = h["temp"] * 1.8 + 32.0
+    h["thi"] = t_f - 0.55 * (1.0 - h["rh"] / 100.0) * (t_f - 58.0)
+    por_dia = h.groupby(h.index.normalize())
+    validas = por_dia["thi"].count()
+    out = pd.DataFrame({"thi_max": por_dia["thi"].max(), "viento_medio_kmh": por_dia["viento"].mean(),
+                        "viento_max_kmh": por_dia["viento"].max()})
+    out.loc[validas < HORAS_MINIMAS_POR_DIA, ["thi_max", "viento_medio_kmh", "viento_max_kmh"]] = float("nan")
+    return out.round(1)
 
 
 URL_HISTORIA = "https://archive-api.open-meteo.com/v1/archive"

@@ -15,10 +15,11 @@ from contextlib import asynccontextmanager
 from datetime import date, datetime, timedelta
 from typing import Literal
 
+import pandas as pd
 from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Query, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import OAuth2PasswordBearer
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -40,6 +41,7 @@ import services.cliente_firms as cliente_firms
 import services.cliente_geocodificacion as cliente_geocodificacion
 import services.cliente_soilgrids as cliente_soilgrids
 import services.cliente_solar as cliente_solar
+import services.motor_ganado as motor_ganado
 import services.indicadores_locales as indicadores_locales
 import services.zonas as zonas
 from services.riego import lluvia_reciente
@@ -264,6 +266,39 @@ class CultivoNuevo(BaseModel):
 
 class RiegoDeclarado(BaseModel):
     fecha: date
+
+
+# Los lotes de ganado del predio: lo minimo para estimar consumo, agua y alertas del clima (services/motor_ganado.py).
+# Los rangos de peso aceptados por especie viven en regla_ganado ('plausibilidad_lote'); aca solo el cerco grueso.
+LOTES_MAX_POR_PARCELA = 30
+_CANDADO_LOTES = 7102       # espacio de los candados de pg_advisory_xact_lock del tope de lotes
+CATEGORIAS_GANADO = {"bovino": ("seca_o_toro", "lactante", "crecimiento"),
+                     "ovino": ("mantencion", "gestacion_tardia", "lactancia", "cordero_engorde")}
+ESQUILA_DIAS_ATRAS_MAX = 400
+
+
+class LoteNuevo(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    nombre: str | None = Field(None, max_length=60)
+    especie: Literal["bovino", "ovino"]
+    categoria: Literal["seca_o_toro", "lactante", "crecimiento", "mantencion", "gestacion_tardia", "lactancia",
+                       "cordero_engorde"]
+    n_animales: int = Field(ge=1, le=5000)
+    peso_prom_kg: float = Field(ge=5, le=1200)
+    fecha_esquila: date | None = None
+
+    @field_validator("nombre")
+    @classmethod
+    def _nombre_lote(cls, valor: str | None) -> str | None:
+        return indicadores_locales.limpiar_texto(valor) if valor and valor.strip() else None
+
+    @model_validator(mode="after")
+    def _coherente(self):
+        if self.categoria not in CATEGORIAS_GANADO[self.especie]:
+            raise ValueError(f"la categoría {self.categoria} no corresponde a la especie {self.especie}")
+        if self.fecha_esquila is not None and self.especie != "ovino":
+            raise ValueError("solo los ovinos tienen fecha de esquila")
+        return self
 
 
 # Las labores que el agricultor anota en un cultivo (manejo_predio.tipo_labor). Fungicida y pesticida atenuan el
@@ -1413,6 +1448,149 @@ async def alertas_clima_parcela(id_parcela: int, session: AsyncSession = Depends
     return {"id_parcela": id_parcela, "hoy": hoy.isoformat(), "hay_datos": True,
             "hasta": serie.index.max().date().isoformat(),
             "alertas": alertas_clima.cambios_fuertes(serie, hoy.isoformat())}
+
+
+# ---------------------------------------------------------------- ganado: lotes y lo que el clima les pide hoy
+
+async def _reglas_ganado(session: AsyncSession) -> dict:
+    """regla_ganado entera como {clave: {valor, confianza, fuente}}: son pocas filas y las lee cada consulta."""
+    filas = (await session.execute(text("SELECT clave, valor, confianza, fuente FROM regla_ganado"))).mappings().all()
+    return {f["clave"]: {"valor": json.loads(f["valor"]) if isinstance(f["valor"], str) else f["valor"],
+                         "confianza": f["confianza"], "fuente": f["fuente"]} for f in filas}
+
+
+def _validar_lote(datos: LoteNuevo, reglas: dict, hoy: date) -> None:
+    """Lo que Pydantic no sabe: el rango de peso plausible de la especie (de regla_ganado) y que la esquila sea pasada."""
+    rango = ((reglas.get("plausibilidad_lote") or {}).get("valor") or {}).get(datos.especie, {}).get("peso_kg")
+    if rango and not rango[0] <= datos.peso_prom_kg <= rango[1]:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT,
+                             f"El peso promedio de un {datos.especie} debe estar entre {rango[0]} y {rango[1]} kg")
+    if datos.fecha_esquila is not None and not hoy - timedelta(days=ESQUILA_DIAS_ATRAS_MAX) <= datos.fecha_esquila <= hoy:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT,
+                             f"La fecha de esquila debe ser de los últimos {ESQUILA_DIAS_ATRAS_MAX} días y no futura")
+
+
+def _lote_salida(fila) -> dict:
+    return {"id": fila["id"], "nombre": fila["nombre"], "especie": fila["especie"], "categoria": fila["categoria"],
+            "n_animales": fila["n_animales"], "peso_prom_kg": float(fila["peso_prom_kg"]),
+            "fecha_esquila": fila["fecha_esquila"].isoformat() if fila["fecha_esquila"] else None}
+
+
+_COLUMNAS_LOTE = "id, nombre, especie, categoria, n_animales, peso_prom_kg, fecha_esquila"
+
+
+async def _lote_autorizado(id_lote: int, usuario: dict, session: AsyncSession) -> tuple[dict, dict]:
+    """(lote, predio) solo si el predio del lote es del usuario. Uno ajeno responde 404 como uno inexistente."""
+    fila = (await session.execute(text(f"SELECT {_COLUMNAS_LOTE}, id_parcela FROM lote_ganado WHERE id = :id"),
+                                   {"id": id_lote})).mappings().first()
+    if not fila:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Lote no existe")
+    try:
+        return fila, await _parcela_autorizada(fila["id_parcela"], usuario, session)
+    except HTTPException:
+        # Mismo mensaje que un lote que no existe: los ids son seguidos y la diferencia diria cuales hay.
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Lote no existe") from None
+
+
+@app.post("/api/parcelas/{id_parcela}/lotes", status_code=status.HTTP_201_CREATED)
+async def crear_lote(id_parcela: int, datos: LoteNuevo, session: AsyncSession = Depends(obtener_sesion),
+                      usuario: dict = Depends(usuario_actual)):
+    """El agricultor declara un lote de animales del predio. El tope por predio se cuenta con un candado, para que
+    dos peticiones a la vez no lo pasen."""
+    parcela = await _parcela_autorizada(id_parcela, usuario, session)
+    _validar_lote(datos, await _reglas_ganado(session), hoy_local(parcela["lon"]))
+    await session.execute(text("SELECT pg_advisory_xact_lock(:espacio, :id)"),
+                           {"espacio": _CANDADO_LOTES, "id": id_parcela})
+    cantidad = (await session.execute(text("SELECT count(*) FROM lote_ganado WHERE id_parcela = :p"),
+                                       {"p": id_parcela})).scalar_one()
+    if cantidad >= LOTES_MAX_POR_PARCELA:
+        raise HTTPException(status.HTTP_409_CONFLICT,
+                             f"El predio ya tiene {LOTES_MAX_POR_PARCELA} lotes, el máximo permitido")
+    fila = (await session.execute(text(f"""
+        INSERT INTO lote_ganado (id_parcela, nombre, especie, categoria, n_animales, peso_prom_kg, fecha_esquila)
+        VALUES (:p, :nombre, :especie, :categoria, :n, :peso, :esquila) RETURNING {_COLUMNAS_LOTE}
+    """), {"p": id_parcela, "nombre": datos.nombre, "especie": datos.especie, "categoria": datos.categoria,
+           "n": datos.n_animales, "peso": datos.peso_prom_kg, "esquila": datos.fecha_esquila})).mappings().one()
+    await session.commit()
+    return _lote_salida(fila)
+
+
+@app.get("/api/parcelas/{id_parcela}/lotes")
+async def listar_lotes(id_parcela: int, session: AsyncSession = Depends(obtener_sesion),
+                        usuario: dict = Depends(usuario_actual)):
+    await _parcela_autorizada(id_parcela, usuario, session)
+    filas = (await session.execute(text(f"SELECT {_COLUMNAS_LOTE} FROM lote_ganado WHERE id_parcela = :p ORDER BY id"),
+                                    {"p": id_parcela})).mappings().all()
+    return {"lotes": [_lote_salida(f) for f in filas]}
+
+
+@app.put("/api/lotes/{id_lote}")
+async def editar_lote(id_lote: int, datos: LoteNuevo, session: AsyncSession = Depends(obtener_sesion),
+                       usuario: dict = Depends(usuario_actual)):
+    _, parcela = await _lote_autorizado(id_lote, usuario, session)
+    _validar_lote(datos, await _reglas_ganado(session), hoy_local(parcela["lon"]))
+    fila = (await session.execute(text(f"""
+        UPDATE lote_ganado SET nombre = :nombre, especie = :especie, categoria = :categoria, n_animales = :n,
+               peso_prom_kg = :peso, fecha_esquila = :esquila
+        WHERE id = :id AND id_parcela = :p RETURNING {_COLUMNAS_LOTE}
+    """), {"id": id_lote, "p": parcela["id"], "nombre": datos.nombre, "especie": datos.especie,
+           "categoria": datos.categoria, "n": datos.n_animales, "peso": datos.peso_prom_kg,
+           "esquila": datos.fecha_esquila})).mappings().one()
+    await session.commit()
+    return _lote_salida(fila)
+
+
+@app.post("/api/lotes/{id_lote}/quitar")
+async def quitar_lote(id_lote: int, session: AsyncSession = Depends(obtener_sesion),
+                       usuario: dict = Depends(usuario_actual)):
+    _, parcela = await _lote_autorizado(id_lote, usuario, session)
+    await session.execute(text("DELETE FROM lote_ganado WHERE id = :id AND id_parcela = :p"),
+                           {"id": id_lote, "p": parcela["id"]})
+    await session.commit()
+    return {"id": id_lote, "quitado": True}
+
+
+_CAPAS_GANADO = {"thi_max": "openmeteo_thi_max", "viento_medio_kmh": "openmeteo_viento_medio_kmh",
+                 "viento_max_kmh": "openmeteo_viento_max_kmh"}
+
+
+@app.get("/api/parcelas/{id_parcela}/ganado/hoy")
+async def ganado_hoy(id_parcela: int, tareas: BackgroundTasks, session: AsyncSession = Depends(obtener_sesion),
+                      usuario: dict = Depends(usuario_actual)):
+    """Para cada lote del predio, lo que el clima de hoy a los proximos dias le pide: materia seca y agua estimadas y
+    las alertas (calor, frio, esquila reciente) con la regla, los datos y la confianza de cada una. Es una estimacion
+    para decidir el manejo del dia, no una instruccion veterinaria. Sin clima diario responde `hay_datos: false`."""
+    parcela = await _parcela_autorizada(id_parcela, usuario, session)
+    hoy = hoy_local(parcela["lon"])
+    filas = (await session.execute(text(f"SELECT {_COLUMNAS_LOTE} FROM lote_ganado WHERE id_parcela = :p ORDER BY id"),
+                                    {"p": id_parcela})).mappings().all()
+    base = {"id_parcela": id_parcela, "hoy": hoy.isoformat()}
+    if not filas:
+        return {**base, "hay_lotes": False, "hay_datos": False, "lotes": []}
+    jobs = await ingesta_predio.encolar(session, id_parcela, _FUENTES_CLIMA_DIARIO)
+    if jobs:
+        tareas.add_task(ingesta_predio.ingerir_predio, id_parcela, jobs)
+    serie = await leer_clima_diario(session, id_parcela, hoy - timedelta(days=1))
+    if serie is not None:
+        serie = serie[serie["horizonte"] != "estimado"]
+    if serie is None or serie.empty:
+        return {**base, "hay_lotes": True, "hay_datos": False, "lotes": [_lote_salida(f) for f in filas]}
+    horarias = (await session.execute(text(
+        "SELECT capa, periodo_inicio AS fecha, valor FROM cache_consulta_grilla WHERE id_parcela = :id "
+        "AND capa IN (:c1, :c2, :c3) AND valor IS NOT NULL AND periodo_inicio >= :desde"),
+        {"id": id_parcela, "desde": hoy - timedelta(days=1),
+         **dict(zip(("c1", "c2", "c3"), _CAPAS_GANADO.values()))})).mappings().all()
+    por_columna = {col: {pd.Timestamp(f["fecha"]): f["valor"] for f in horarias if f["capa"] == capa}
+                   for col, capa in _CAPAS_GANADO.items()}
+    for col, valores in por_columna.items():
+        serie[col] = pd.Series(valores, dtype=float).reindex(serie.index)
+    reglas = await _reglas_ganado(session)
+    lotes = []
+    for f in filas:
+        lote = _lote_salida(f)
+        lotes.append({**lote, **motor_ganado.evaluar_lote(lote, serie, pd.Timestamp(hoy), parcela["lat"], reglas)})
+    return {**base, "hay_lotes": True, "hay_datos": True, "hasta": serie.index.max().date().isoformat(),
+            "lotes": lotes}
 
 
 # ---------------------------------------------------------------- fuentes nuevas (extension
