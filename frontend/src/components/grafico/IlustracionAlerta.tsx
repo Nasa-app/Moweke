@@ -1,4 +1,5 @@
 import type { AlertaGanado } from '../../lib/api'
+import { DibujoOveja } from './DibujoOveja'
 
 // El dibujo grande de cada tipo de alerta: reemplaza al ícono chico. Frío, calor y esquila reciente.
 const FONDO: Record<AlertaGanado['severidad'], string> = { info: 'var(--hundido)', atencion: 'var(--precaucion-fondo)', alta: 'var(--riesgo-fondo)', critica: 'var(--riesgo-fondo)' }
@@ -26,19 +27,14 @@ export function IlustracionAlerta({ tipo, severidad }: { tipo: AlertaGanado['tip
         </g>
       ) : null}
       {tipo === 'post_esquila' ? (
-        <g stroke="var(--carbon)" strokeWidth={1.5} strokeLinejoin="round">
-          <rect x={22} y={44} width={3} height={10} fill="var(--carbon)" />
-          <rect x={42} y={44} width={3} height={10} fill="var(--carbon)" />
-          <circle cx={26} cy={38} r={9} fill="var(--blanco)" />
-          <circle cx={36} cy={34} r={10} fill="var(--blanco)" />
-          <circle cx={44} cy={39} r={8} fill="var(--blanco)" />
-          <ellipse cx={55} cy={37} rx={5} ry={6} fill="var(--carbon)" />
-          <g stroke="var(--semaforo-rojo)" strokeWidth={2.5} strokeLinecap="round" fill="none">
+        <>
+          <DibujoOveja x={9} y={27} escala={0.9} />
+          <g transform="translate(34 4) scale(0.8)" stroke="var(--semaforo-rojo)" strokeWidth={2.5} strokeLinecap="round" fill="none">
             <path d="M6 12l20 18M6 30l20-18" />
             <circle cx={29} cy={9} r={3.5} />
             <circle cx={29} cy={33} r={3.5} />
           </g>
-        </g>
+        </>
       ) : null}
     </svg>
   )

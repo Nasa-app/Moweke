@@ -1,4 +1,5 @@
 import type { AnimoDelDia } from '../../lib/ganado'
+import { DibujoOveja } from './DibujoOveja'
 
 // El campo de hoy dibujado: el cielo, el sol, las nubes o la lluvia según el clima, y los animales que hay en el predio.
 // Solo usa los colores del sistema de diseño. Es decorativa: el clima va en texto aparte.
@@ -32,19 +33,6 @@ function Vaca({ x }: { x: number }) {
   )
 }
 
-function Oveja({ x }: { x: number }) {
-  return (
-    <g transform={`translate(${x} 88) scale(1.3)`} stroke="var(--carbon)" strokeWidth={1.1} strokeLinejoin="round">
-      <rect x={8} y={20} width={3} height={11} fill="var(--carbon)" />
-      <rect x={26} y={20} width={3} height={11} fill="var(--carbon)" />
-      <circle cx={10} cy={14} r={9} fill="var(--blanco)" />
-      <circle cx={21} cy={10} r={10} fill="var(--blanco)" />
-      <circle cx={30} cy={15} r={8} fill="var(--blanco)" />
-      <ellipse cx={42} cy={12} rx={6} ry={7} fill="var(--carbon)" />
-    </g>
-  )
-}
-
 export function EscenaGanado({ animo, especies }: { animo: AnimoDelDia; especies: Array<'bovino' | 'ovino'> }) {
   const animales = especies.slice(0, POSICIONES.length)
   return (
@@ -73,7 +61,7 @@ export function EscenaGanado({ animo, especies }: { animo: AnimoDelDia; especies
       ) : null}
       <path d="M0 98 Q90 64 180 88 T360 82 V150 H0Z" fill="var(--ilus-pasto)" />
       <path d="M0 122 Q120 92 230 114 T360 106 V150 H0Z" fill="var(--ilus-hoja)" />
-      {animales.map((e, i) => (e === 'ovino' ? <Oveja key={i} x={POSICIONES[i]} /> : <Vaca key={i} x={POSICIONES[i]} />))}
+      {animales.map((e, i) => (e === 'ovino' ? <DibujoOveja key={i} x={POSICIONES[i]} y={88} escala={1.05} /> : <Vaca key={i} x={POSICIONES[i]} />))}
     </svg>
   )
 }
