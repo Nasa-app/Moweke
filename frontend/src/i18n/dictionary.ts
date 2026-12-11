@@ -19,6 +19,7 @@ const base: Record<string, { es: string; en: string }> = {
   nav_cultivos: { es: 'Cultivos', en: 'Crops' },
   nav_reportar: { es: 'Reportar', en: 'Report' },
   nav_planificar: { es: 'Planificar', en: 'Plan' },
+  nav_ganado: { es: 'Ganado', en: 'Livestock' },
   nav_terreno: { es: 'Terreno', en: 'Land' },
 
   // acciones comunes

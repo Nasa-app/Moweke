@@ -303,11 +303,11 @@ label:has(> input.visually-hidden:focus-visible) {
   width: min(calc(100% - 24px), 406px);
   z-index: var(--z-menu);
   box-sizing: border-box;
-  padding: 8px;
+  padding: 6px;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) 64px repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr)) 60px repeat(2, minmax(0, 1fr));
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   background: var(--blanco);
   border-radius: 30px;
   box-shadow: var(--sombra-2);

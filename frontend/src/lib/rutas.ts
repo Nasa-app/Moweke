@@ -1,12 +1,13 @@
 // A qué pestaña del menú inferior pertenece cada pantalla, y en cuáles el menú se esconde.
 
-export type Seccion = 'hoy' | 'cultivo' | 'terreno' | 'planificar' | 'reportar'
+export type Seccion = 'hoy' | 'cultivo' | 'ganado' | 'terreno' | 'planificar' | 'reportar'
 
 // Una pantalla pertenece a la pestaña desde la que se llega a ella. Las que no aparecen (por ejemplo /fuentes, que se
 // abre desde varios lados) no marcan ninguna.
 const SECCIONES: ReadonlyArray<readonly [Seccion, readonly string[]]> = [
-  ['hoy', ['/hoy', '/alertas', '/clima', '/ganado', '/perfil']],
+  ['hoy', ['/hoy', '/alertas', '/clima', '/perfil']],
   ['cultivo', ['/cultivo', '/historial']],
+  ['ganado', ['/ganado']],
   ['terreno', ['/terreno', '/especies']],
   ['planificar', ['/planificar']],
   ['reportar', ['/reportar']],

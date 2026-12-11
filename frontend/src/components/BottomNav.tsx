@@ -1,11 +1,12 @@
 import { Link, useLocation } from 'react-router-dom'
-import { IconoCultivos, IconoHoy, IconoMas, IconoPlanificar, IconoTerreno } from './icons'
+import { IconoCultivos, IconoGanado, IconoHoy, IconoMas, IconoPlanificar, IconoTerreno } from './icons'
 import { rutaSinMenu, seccionDe, type Seccion } from '../lib/rutas'
 import { useI18n } from '../i18n'
 
 const ITEMS = [
   { ruta: '/hoy', seccion: 'hoy', clave: 'nav_hoy', Icono: IconoHoy },
   { ruta: '/cultivo', seccion: 'cultivo', clave: 'nav_cultivos', Icono: IconoCultivos },
+  { ruta: '/ganado', seccion: 'ganado', clave: 'nav_ganado', Icono: IconoGanado },
 ] as const
 
 const ITEMS_DERECHA = [

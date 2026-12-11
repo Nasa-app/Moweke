@@ -68,6 +68,17 @@ export function IconoReportar(props: Props) {
   )
 }
 
+export function IconoGanado(props: Props) {
+  return (
+    <svg {...base(props)} stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M7 8c-2.5 0-4.5-1-5-3 2 0 4 .5 5.5 2" />
+      <path d="M17 8c2.5 0 4.5-1 5-3-2 0-4 .5-5.5 2" />
+      <path d="M7 8c0-1.5 1.5-3 5-3s5 1.5 5 3v6c0 3-2 5-5 5s-5-2-5-5z" />
+      <path d="M10 15.5h.01M14 15.5h.01" />
+    </svg>
+  )
+}
+
 export function IconoPlanificar(props: Props) {
   return (
     <svg {...base(props)} stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
