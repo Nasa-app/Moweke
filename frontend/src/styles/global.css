@@ -303,11 +303,11 @@ label:has(> input.visually-hidden:focus-visible) {
   width: min(calc(100% - 24px), 406px);
   z-index: var(--z-menu);
   box-sizing: border-box;
-  padding: 6px;
+  padding: 8px;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr)) 60px repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   align-items: center;
-  gap: 2px;
+  gap: 4px;
   background: var(--blanco);
   border-radius: 30px;
   box-shadow: var(--sombra-2);
@@ -329,18 +329,6 @@ label:has(> input.visually-hidden:focus-visible) {
   background: var(--menta);
   color: var(--verde);
   font-weight: 800;
-}
-.ps-nav-cta {
-  justify-self: center;
-  width: 58px;
-  height: 58px;
-  border-radius: 29px;
-  background: var(--verde);
-  box-shadow: 0 6px 14px rgba(63, 97, 28, 0.3);
-  color: var(--sobre-verde);
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
 /* ---- paso a paso / progreso ---- */

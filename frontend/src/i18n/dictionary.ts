@@ -17,7 +17,6 @@ const base: Record<string, { es: string; en: string }> = {
   aviso_cerrar: { es: 'Cerrar aviso', en: 'Dismiss message' },
   avisos_aria: { es: 'Avisos', en: 'Messages' },
   nav_cultivos: { es: 'Cultivos', en: 'Crops' },
-  nav_reportar: { es: 'Reportar', en: 'Report' },
   nav_planificar: { es: 'Planificar', en: 'Plan' },
   nav_ganado: { es: 'Ganado', en: 'Livestock' },
   nav_terreno: { es: 'Terreno', en: 'Land' },
