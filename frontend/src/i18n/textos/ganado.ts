@@ -15,6 +15,13 @@ export const textos: Record<string, { es: string; en: string }> = {
   ganado_error_guardar: { es: 'No pudimos guardar el lote.', en: 'We could not save the group.' },
   ganado_error_quitar: { es: 'No pudimos quitar el lote.', en: 'We could not remove the group.' },
   ganado_reintentar: { es: 'Reintentar', en: 'Try again' },
+  ganado_clima_reciente: { es: 'Clima actualizado hace menos de 1 hora.', en: 'Weather updated less than 1 hour ago.' },
+  ganado_clima_horas: { es: 'Clima actualizado hace {n} h.', en: 'Weather updated {n} h ago.' },
+  ganado_clima_dias: { es: 'Clima actualizado hace {n} días.', en: 'Weather updated {n} days ago.' },
+  ganado_clima_desconocido: { es: 'No sabemos cuándo se actualizó el clima de tu predio.', en: 'We do not know when your plot’s weather was last updated.' },
+  ganado_clima_vencido: { es: 'El clima está desactualizado: las alertas pueden no reflejar lo que viene. Vuelve a revisar en unos minutos.', en: 'The weather is out of date: alerts may not reflect what is coming. Check again in a few minutes.' },
+  ganado_sin_evaluar: { es: 'El clima de tu predio es demasiado antiguo para evaluar a tus animales, así que no mostramos alertas ni estimaciones. Que no haya alertas aquí no significa que no haya riesgo. Vuelve en unos minutos.', en: 'The weather for your plot is too old to assess your animals, so no alerts or estimates are shown. No alerts here does not mean there is no risk. Check back in a few minutes.' },
+  ganado_tarjeta_sin_evaluar: { es: 'Clima desactualizado: sin alertas por ahora.', en: 'Weather out of date: no alerts for now.' },
   ganado_sin_clima: { es: 'Todavía no hay clima para este predio. Vuelve en unos minutos.', en: 'There is no weather for this plot yet. Check back in a few minutes.' },
 
   // formulario

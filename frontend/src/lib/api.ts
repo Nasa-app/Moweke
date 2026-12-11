@@ -897,6 +897,10 @@ export interface GanadoHoy {
   hay_lotes: boolean
   hay_datos: boolean
   hasta?: string
+  // Edad del clima con el que se evaluó (null si no se sabe), si ya pasó de lo razonable y si por eso no se evaluó nada.
+  datos_antiguedad_h?: number | null
+  datos_vencidos?: boolean
+  sin_evaluar?: boolean
   lotes: LoteEvaluado[]
 }
 

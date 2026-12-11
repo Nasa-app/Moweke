@@ -43,6 +43,8 @@ INSERT INTO regla_ganado (clave, valor, unidad, confianza, fuente, nota) VALUES
 ('post_esquila_disparadores', '{"tmin_c": 8, "lluvia_mm": 1.0, "viento_max_kmh": 30}', 'condiciones que cuentan como frio, humedo o con viento', 'I',
  'Criterio de diseño, sin fuente', 'El paquete dice "frio, humedo o con viento" sin cifras.'),
 ('plausibilidad_lote', '{"bovino": {"peso_kg": [30, 1200]}, "ovino": {"peso_kg": [5, 150]}}', 'rangos que acepta el registro de un lote', 'I',
- 'Criterio de diseño, sin fuente', 'Solo evita errores de tipeo; no es un valor biologico de referencia.')
+ 'Criterio de diseño, sin fuente', 'Solo evita errores de tipeo; no es un valor biologico de referencia.'),
+('frescura_datos', '{"vencido_horas": 24, "sin_evaluar_horas": 48, "espera_max_s": 10}', 'horas de antiguedad del clima / segundos de espera', 'I',
+ 'Criterio de diseño, sin fuente', 'Pasadas vencido_horas se avisa que el clima esta vencido y se espera su refresco hasta espera_max_s; pasadas sin_evaluar_horas no se emiten alertas.')
 ON CONFLICT (clave) DO UPDATE SET valor = EXCLUDED.valor, unidad = EXCLUDED.unidad,
   confianza = EXCLUDED.confianza, fuente = EXCLUDED.fuente, nota = EXCLUDED.nota;

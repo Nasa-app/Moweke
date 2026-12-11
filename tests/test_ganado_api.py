@@ -173,14 +173,21 @@ def clima_de_prueba():
                          "fuente": "x", "horizonte": ["observado", "pronostico", "pronostico", "pronostico"]}, index=idx)
 
 
-def preparar_consulta(monkeypatch, serie):
+def preparar_consulta(monkeypatch, serie, horas=2.0, trabajos=None):
+    """`horas`: edad del clima guardado; una lista es la edad en cada lectura (antes y despues de esperar un refresco)."""
+    lecturas = list(horas) if isinstance(horas, list) else None
+
     async def clima(session, id_parcela, desde, hoy=None):
         return serie
 
-    async def sin_trabajos(*a, **k):
-        return {}
+    async def encolados(*a, **k):
+        return trabajos or {}
+
+    async def edad(session, id_parcela, hoy):
+        return lecturas.pop(0) if lecturas is not None else horas
     monkeypatch.setattr(main, "leer_clima_diario", clima)
-    monkeypatch.setattr(main.ingesta_predio, "encolar", sin_trabajos)
+    monkeypatch.setattr(main.ingesta_predio, "encolar", encolados)
+    monkeypatch.setattr(main, "_horas_desde_actualizacion", edad)
 
 
 def test_la_consulta_de_hoy_evalua_cada_lote_con_el_clima_y_el_viento_guardado(monkeypatch):
@@ -202,3 +209,95 @@ def test_sin_clima_diario_responde_hay_datos_false_sin_inventar(monkeypatch):
     r = correr(main.ganado_hoy(3, BackgroundTasks(), SesionFalsa([Resultado(filas=[fila_lote()])]), USUARIO))
     assert r["hay_lotes"] is True and r["hay_datos"] is False and r["lotes"][0]["id"] == 11
     assert "alertas" not in r["lotes"][0]
+
+
+def consultar(monkeypatch, horas, trabajos=None, tareas=None):
+    preparar_consulta(monkeypatch, clima_de_prueba(), horas=horas, trabajos=trabajos)
+    return correr(main.ganado_hoy(3, tareas or BackgroundTasks(), SesionFalsa([Resultado(filas=[fila_lote()]), Resultado()]), USUARIO))
+
+
+def test_un_clima_reciente_se_marca_fresco_y_se_evalua(monkeypatch):
+    r = consultar(monkeypatch, 2.04)
+    assert r["datos_antiguedad_h"] == 2.0 and r["datos_vencidos"] is False and r["sin_evaluar"] is False
+    assert r["lotes"][0]["alertas"]
+
+
+def test_un_clima_vencido_se_avisa_pero_todavia_se_evalua(monkeypatch):
+    r = consultar(monkeypatch, 30.0)
+    assert r["datos_vencidos"] is True and r["sin_evaluar"] is False and r["datos_antiguedad_h"] == 30.0
+    assert r["lotes"][0]["alertas"]
+
+
+@pytest.mark.parametrize("horas", [48.5, 120.0, None])
+def test_un_clima_demasiado_viejo_o_de_edad_desconocida_no_emite_alertas(monkeypatch, horas):
+    r = consultar(monkeypatch, horas)
+    assert r["hay_datos"] is True and r["datos_vencidos"] is True and r["sin_evaluar"] is True
+    assert r["datos_antiguedad_h"] == horas
+    assert "alertas" not in r["lotes"][0] and "consumo_ms_kg_dia" not in r["lotes"][0]
+
+
+def test_con_el_clima_vencido_se_espera_el_refresco_y_se_lee_de_nuevo(monkeypatch):
+    llamadas = []
+
+    async def ingerir(id_parcela, jobs):
+        llamadas.append((id_parcela, jobs))
+    monkeypatch.setattr(main.ingesta_predio, "ingerir_predio", ingerir)
+    tareas = BackgroundTasks()
+    r = consultar(monkeypatch, [30.0, 0.1], trabajos={"open_meteo": 5}, tareas=tareas)
+    assert llamadas == [(3, {"open_meteo": 5})] and tareas.tasks == []     # se espero aqui, no quedo para despues
+    assert r["datos_vencidos"] is False and r["sin_evaluar"] is False and r["datos_antiguedad_h"] == 0.1
+
+
+def test_si_el_refresco_no_logra_actualizar_el_clima_no_se_hace_pasar_por_fresco(monkeypatch):
+    async def ingerir(id_parcela, jobs):
+        return None
+    monkeypatch.setattr(main.ingesta_predio, "ingerir_predio", ingerir)
+    r = consultar(monkeypatch, [60.0, 60.0], trabajos={"open_meteo": 5})
+    assert r["datos_vencidos"] is True and r["sin_evaluar"] is True and r["datos_antiguedad_h"] == 60.0
+
+
+def test_un_refresco_lento_se_corta_a_los_segundos_y_sigue_en_segundo_plano(monkeypatch):
+    terminado = []
+
+    async def ingerir(id_parcela, jobs):
+        await asyncio.sleep(0.3)
+        terminado.append(True)
+    monkeypatch.setattr(main.ingesta_predio, "ingerir_predio", ingerir)
+    monkeypatch.setitem(REGLAS, "frescura_datos", {**REGLAS["frescura_datos"], "valor": {"vencido_horas": 24, "sin_evaluar_horas": 48, "espera_max_s": 0.05}})
+
+    async def todo():
+        preparar_consulta(monkeypatch, clima_de_prueba(), horas=[30.0, 30.0], trabajos={"open_meteo": 5})
+        r = await main.ganado_hoy(3, BackgroundTasks(), SesionFalsa([Resultado(filas=[fila_lote()]), Resultado()]), USUARIO)
+        antes = list(terminado)
+        await asyncio.sleep(0.5)
+        return r, antes, list(terminado)
+    r, antes, despues = correr(todo())
+    assert r["datos_vencidos"] is True and antes == [] and despues == [True]
+
+
+def test_con_el_clima_fresco_el_refresco_va_en_segundo_plano(monkeypatch):
+    llamadas = []
+
+    async def ingerir(id_parcela, jobs):
+        llamadas.append(id_parcela)
+    monkeypatch.setattr(main.ingesta_predio, "ingerir_predio", ingerir)
+    tareas = BackgroundTasks()
+    consultar(monkeypatch, 5.0, trabajos={"open_meteo": 5}, tareas=tareas)
+    assert llamadas == [] and len(tareas.tasks) == 1
+
+
+def test_la_edad_del_clima_sale_de_la_capa_menos_reciente_de_las_que_se_leen():
+    sesion = SesionFalsa([Resultado(filas=[{"horas": 3.5}]), Resultado(filas=[{"horas": None}]), Resultado()])
+    assert correr(main._horas_desde_actualizacion(sesion, 3, HOY)) == 3.5
+    assert correr(main._horas_desde_actualizacion(sesion, 3, HOY)) is None
+    assert correr(main._horas_desde_actualizacion(sesion, 3, HOY)) is None
+    sql, parametros = sesion.sentencias[0]
+    assert "min(ultima)" in sql and "max(fecha_consulta)" in sql and "GROUP BY capa" in sql
+    assert {"openmeteo_tmin", "openmeteo_tmax", "openmeteo_lluvia", "openmeteo_thi_max"} <= set(parametros["capas"])
+
+
+@pytest.mark.parametrize("horas,vencido,sin_evaluar", [(0.0, False, False), (24.0, False, False), (24.1, True, False),
+                                                       (48.0, True, False), (48.1, True, True), (None, True, True)])
+def test_los_umbrales_de_frescura(horas, vencido, sin_evaluar):
+    regla = {"vencido_horas": 24, "sin_evaluar_horas": 48}
+    assert main._clima_vencido(horas, regla) is vencido and main._clima_sin_evaluar(horas, regla) is sin_evaluar

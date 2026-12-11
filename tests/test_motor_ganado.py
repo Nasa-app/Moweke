@@ -37,7 +37,7 @@ def lote(especie="bovino", categoria="lactante", n=10, peso=500.0, esquila=None)
 
 
 def test_la_siembra_de_reglas_trae_todas_las_claves_con_confianza_y_fuente():
-    assert len(REGLAS) == 13
+    assert len(REGLAS) == 14
     for clave, r in REGLAS.items():
         assert r["confianza"] in "CUI" and r["fuente"], clave
 

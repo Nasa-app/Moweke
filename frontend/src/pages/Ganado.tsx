@@ -4,12 +4,27 @@ import { AlertaGanado } from '../components/AlertaGanado'
 import { FormularioLote } from '../components/FormularioLote'
 import { usePredio } from '../state/PredioContext'
 import { useGanado } from '../state/useGanado'
-import { mensajeDeError, quitarLote, type LoteEvaluado, type RangoGanado } from '../lib/api'
+import { mensajeDeError, quitarLote, type GanadoHoy, type LoteEvaluado, type RangoGanado } from '../lib/api'
+import { edadDelClima } from '../lib/ganado'
 import { numero } from '../lib/formato'
 import { useI18n } from '../i18n'
 
 function rango(r: RangoGanado, claveRango: string, claveIgual: string, t: (c: string, v?: Record<string, string | number>) => string) {
   return r.min === r.max ? t(claveIgual, { n: numero(r.min) }) : t(claveRango, { min: numero(r.min), max: numero(r.max) })
+}
+
+// De cuándo es el clima con el que se evaluó, y qué pasa si ya es viejo: avisa, o directamente no evalúa.
+function EstadoDelClima({ datos }: { datos: GanadoHoy }) {
+  const { t } = useI18n()
+  const edad = edadDelClima(datos.datos_antiguedad_h)
+  const viejo = datos.datos_vencidos === true
+  return (
+    <div role="status" style={{ margin: '16px 20px 0 20px' }}>
+      {datos.sin_evaluar ? <p role="alert" style={{ margin: '0 0 6px 0', color: 'var(--riesgo-texto)', fontWeight: 700 }}>{t('ganado_sin_evaluar')}</p> : null}
+      {viejo && !datos.sin_evaluar ? <p style={{ margin: '0 0 6px 0', color: 'var(--riesgo-texto)', fontWeight: 700 }}>{t('ganado_clima_vencido')}</p> : null}
+      <p className="ps-detalle" style={{ margin: 0 }}>{t(edad.clave, { n: edad.n ?? 0 })}</p>
+    </div>
+  )
 }
 
 function TarjetaLote({ lote, onQuitado }: { lote: LoteEvaluado; onQuitado: () => void }) {
@@ -104,6 +119,7 @@ export default function Ganado() {
         <>
           {!datos.hay_lotes ? <p className="ps-detalle" style={{ margin: '16px 20px 0 20px' }}>{t('ganado_sin_lotes')}</p> : null}
           {datos.hay_lotes && !datos.hay_datos ? <p className="ps-detalle" style={{ margin: '16px 20px 0 20px' }}>{t('ganado_sin_clima')}</p> : null}
+          {datos.hay_lotes && datos.hay_datos ? <EstadoDelClima datos={datos} /> : null}
           {datos.lotes.map((l) => <TarjetaLote key={l.id} lote={l} onQuitado={recargar} />)}
 
           {formAbierto ? (

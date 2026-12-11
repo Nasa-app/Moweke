@@ -1452,6 +1452,29 @@ async def alertas_clima_parcela(id_parcela: int, session: AsyncSession = Depends
 
 # ---------------------------------------------------------------- ganado: lotes y lo que el clima les pide hoy
 
+_ESPERA_REFRESCO_S = 10
+_TAREAS_REFRESCO: set[asyncio.Task] = set()      # la referencia evita que el recolector cierre un refresco a medias
+
+
+async def _horas_desde_actualizacion(session: AsyncSession, id_parcela: int, hoy: date) -> float | None:
+    """Horas desde que se descargo el clima con pronostico que usan las alertas: la capa de Open-Meteo menos reciente
+    de las que se leen (cada descarga reescribe `fecha_consulta`). None si no hay ninguna: no se puede dar fe de su edad."""
+    fila = (await session.execute(text(
+        "SELECT EXTRACT(EPOCH FROM (now() - min(ultima))) / 3600.0 AS horas FROM ("
+        " SELECT max(fecha_consulta) AS ultima FROM cache_consulta_grilla WHERE id_parcela = :id AND capa = ANY(:capas) "
+        " AND valor IS NOT NULL AND periodo_inicio >= :desde GROUP BY capa) t"),
+        {"id": id_parcela, "capas": list(_CAPAS_FRESCURA), "desde": hoy - timedelta(days=1)})).mappings().first()
+    return None if not fila or fila["horas"] is None else float(fila["horas"])
+
+
+def _clima_vencido(horas: float | None, frescura: dict) -> bool:
+    return horas is None or horas > frescura.get("vencido_horas", 24)
+
+
+def _clima_sin_evaluar(horas: float | None, frescura: dict) -> bool:
+    return horas is None or horas > frescura.get("sin_evaluar_horas", 48)
+
+
 async def _reglas_ganado(session: AsyncSession) -> dict:
     """regla_ganado entera como {clave: {valor, confianza, fuente}}: son pocas filas y las lee cada consulta."""
     filas = (await session.execute(text("SELECT clave, valor, confianza, fuente FROM regla_ganado"))).mappings().all()
@@ -1552,6 +1575,7 @@ async def quitar_lote(id_lote: int, session: AsyncSession = Depends(obtener_sesi
 
 _CAPAS_GANADO = {"thi_max": "openmeteo_thi_max", "viento_medio_kmh": "openmeteo_viento_medio_kmh",
                  "viento_max_kmh": "openmeteo_viento_max_kmh"}
+_CAPAS_FRESCURA = ("openmeteo_tmin", "openmeteo_tmax", "openmeteo_lluvia", *_CAPAS_GANADO.values())
 
 
 @app.get("/api/parcelas/{id_parcela}/ganado/hoy")
@@ -1567,14 +1591,32 @@ async def ganado_hoy(id_parcela: int, tareas: BackgroundTasks, session: AsyncSes
     base = {"id_parcela": id_parcela, "hoy": hoy.isoformat()}
     if not filas:
         return {**base, "hay_lotes": False, "hay_datos": False, "lotes": []}
+    reglas = await _reglas_ganado(session)
+    frescura = (reglas.get("frescura_datos") or {}).get("valor") or {}
+    horas = await _horas_desde_actualizacion(session, id_parcela, hoy)
     jobs = await ingesta_predio.encolar(session, id_parcela, _FUENTES_CLIMA_DIARIO)
     if jobs:
-        tareas.add_task(ingesta_predio.ingerir_predio, id_parcela, jobs)
+        if _clima_vencido(horas, frescura):
+            # El dato que hay ya no sirve para decidir: se espera el refresco (con tope) en vez de servir el viejo.
+            tarea = asyncio.create_task(ingesta_predio.ingerir_predio(id_parcela, jobs))
+            _TAREAS_REFRESCO.add(tarea)
+            tarea.add_done_callback(_TAREAS_REFRESCO.discard)
+            await asyncio.wait({tarea}, timeout=frescura.get("espera_max_s", _ESPERA_REFRESCO_S))
+            horas = await _horas_desde_actualizacion(session, id_parcela, hoy)
+        else:
+            tareas.add_task(ingesta_predio.ingerir_predio, id_parcela, jobs)
     serie = await leer_clima_diario(session, id_parcela, hoy - timedelta(days=1))
     if serie is not None:
         serie = serie[serie["horizonte"] != "estimado"]
     if serie is None or serie.empty:
         return {**base, "hay_lotes": True, "hay_datos": False, "lotes": [_lote_salida(f) for f in filas]}
+    frescor = {"datos_antiguedad_h": None if horas is None else round(horas, 1),
+               "datos_vencidos": _clima_vencido(horas, frescura),
+               "sin_evaluar": _clima_sin_evaluar(horas, frescura)}
+    if frescor["sin_evaluar"]:
+        # Un clima tan viejo ya no describe lo que viene: se calla en vez de alertar (o tranquilizar) con el de ayer.
+        return {**base, "hay_lotes": True, "hay_datos": True, "hasta": serie.index.max().date().isoformat(),
+                **frescor, "lotes": [_lote_salida(f) for f in filas]}
     horarias = (await session.execute(text(
         "SELECT capa, periodo_inicio AS fecha, valor FROM cache_consulta_grilla WHERE id_parcela = :id "
         "AND capa IN (:c1, :c2, :c3) AND valor IS NOT NULL AND periodo_inicio >= :desde"),
@@ -1584,13 +1626,12 @@ async def ganado_hoy(id_parcela: int, tareas: BackgroundTasks, session: AsyncSes
                    for col, capa in _CAPAS_GANADO.items()}
     for col, valores in por_columna.items():
         serie[col] = pd.Series(valores, dtype=float).reindex(serie.index)
-    reglas = await _reglas_ganado(session)
     lotes = []
     for f in filas:
         lote = _lote_salida(f)
         lotes.append({**lote, **motor_ganado.evaluar_lote(lote, serie, pd.Timestamp(hoy), parcela["lat"], reglas)})
     return {**base, "hay_lotes": True, "hay_datos": True, "hasta": serie.index.max().date().isoformat(),
-            "lotes": lotes}
+            **frescor, "lotes": lotes}
 
 
 # ---------------------------------------------------------------- fuentes nuevas (extension

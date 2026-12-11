@@ -17,16 +17,21 @@ export function TarjetaGanado({ idParcela }: { idParcela: number }) {
     ? t('ganado_tarjeta_vacio')
     : !datos.hay_datos
       ? t('ganado_sin_clima')
-      : alertas.length === 0
-        ? t('ganado_tarjeta_sin_alertas')
-        : alertas.length === 1
-          ? t('ganado_tarjeta_uno')
-          : t('ganado_tarjeta_varias', { n: alertas.length })
+      : datos.sin_evaluar
+        ? t('ganado_tarjeta_sin_evaluar')
+        : alertas.length === 0
+          ? t('ganado_tarjeta_sin_alertas')
+          : alertas.length === 1
+            ? t('ganado_tarjeta_uno')
+            : t('ganado_tarjeta_varias', { n: alertas.length })
 
   return (
     <Link to="/ganado" className="ps-card" style={{ margin: '14px 16px 0 16px', display: 'block', textDecoration: 'none', color: 'var(--carbon)' }}>
       <strong style={{ fontSize: 20 }}>{t('ganado_tarjeta_titulo')}</strong>
       <p style={{ margin: '4px 0 0 0' }}>{resumen}</p>
+      {datos.datos_vencidos && !datos.sin_evaluar ? (
+        <p className="ps-detalle" style={{ margin: '4px 0 0 0', color: 'var(--riesgo-texto)' }}>{t('ganado_clima_vencido')}</p>
+      ) : null}
       {mayor ? (
         <p className="ps-detalle" style={{ margin: '4px 0 0 0' }}>
           {t('ganado_sev_' + mayor.severidad)} · {t('ganado_alerta_' + mayor.tipo)} · {fechaCorta(mayor.primer_dia)}
