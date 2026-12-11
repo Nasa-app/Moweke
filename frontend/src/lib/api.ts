@@ -839,6 +839,8 @@ export function anularRiego(idCultivo: number, fecha: string) {
 
 // ---------------------------------------------------------------- ganado
 export type EspecieGanado = 'bovino' | 'ovino'
+export type AlimentacionGanado = 'pradera' | 'pradera_suplemento' | 'racion'
+export const ALIMENTACIONES_GANADO: readonly AlimentacionGanado[] = ['pradera', 'pradera_suplemento', 'racion']
 export type CategoriaGanado = 'seca_o_toro' | 'lactante' | 'crecimiento' | 'mantencion' | 'gestacion_tardia' | 'lactancia' | 'cordero_engorde'
 export const CATEGORIAS_GANADO: Record<EspecieGanado, readonly CategoriaGanado[]> = {
   bovino: ['seca_o_toro', 'lactante', 'crecimiento'],
@@ -852,6 +854,7 @@ export interface LoteNuevo {
   n_animales: number
   peso_prom_kg: number
   fecha_esquila: string | null
+  alimentacion: AlimentacionGanado | null
 }
 
 export interface Lote extends LoteNuevo {

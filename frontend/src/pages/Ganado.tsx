@@ -76,15 +76,15 @@ function TarjetaLote({ lote, onQuitado }: { lote: LoteEvaluado; onQuitado: () =>
     <section className="ps-card" aria-label={lote.nombre ?? t('ganado_lote_sin_nombre', { especie: t(`ganado_especie_${lote.especie}`) })} style={{ margin: '14px 16px 0 16px' }}>
       <h2 style={{ margin: 0, fontSize: 22 }}>{lote.nombre ?? t('ganado_lote_sin_nombre', { especie: t(`ganado_especie_${lote.especie}`) })}</h2>
       <p className="ps-detalle" style={{ margin: '4px 0 0 0' }}>
-        {t(`ganado_cat_${lote.categoria}`)} · {lote.n_animales === 1 ? t('ganado_lote_resumen_uno', { peso: numero(lote.peso_prom_kg) }) : t('ganado_lote_resumen', { n: lote.n_animales, peso: numero(lote.peso_prom_kg) })}
+        {t(`ganado_cat_${lote.categoria}`)}{lote.alimentacion ? ` · ${t(`ganado_alim_${lote.alimentacion}`)}` : ''} · {lote.n_animales === 1 ? t('ganado_lote_resumen_uno', { peso: numero(lote.peso_prom_kg) }) : t('ganado_lote_resumen', { n: lote.n_animales, peso: numero(lote.peso_prom_kg) })}
       </p>
 
-      <ConsumoLote consumo={lote.consumo_ms_kg_dia} agua={lote.agua_l_dia} />
+      <ConsumoLote consumo={lote.consumo_ms_kg_dia} agua={lote.agua_l_dia} soloPradera={lote.alimentacion === 'pradera'} />
 
       {lote.alertas ? (
         alertas.length ? (
           <ul style={{ margin: '10px 0 0 0', padding: 0 }}>
-            {alertas.map((a) => <AlertaGanado key={`${a.tipo}-${a.primer_dia}-${a.severidad}`} alerta={a} comparar={a === masFuerte} />)}
+            {alertas.map((a) => <AlertaGanado key={`${a.tipo}-${a.primer_dia}-${a.severidad}`} alerta={a} comparar={a === masFuerte} alimentacion={lote.alimentacion} />)}
           </ul>
         ) : (
           <p className="ps-nota" style={{ margin: '10px 0 0 0' }}>{t('ganado_sin_alertas')}</p>

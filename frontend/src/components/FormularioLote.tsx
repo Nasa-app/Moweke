@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { CATEGORIAS_GANADO, crearLote, mensajeDeError, type CategoriaGanado, type EspecieGanado } from '../lib/api'
+import { ALIMENTACIONES_GANADO, CATEGORIAS_GANADO, crearLote, mensajeDeError, type AlimentacionGanado, type CategoriaGanado, type EspecieGanado } from '../lib/api'
 import { aIso } from '../lib/formato'
 import { useI18n } from '../i18n'
 import { Aviso } from './Aviso'
@@ -21,6 +21,7 @@ export function FormularioLote({ idParcela, onGuardado, onCancelar }: {
   const [peso, setPeso] = useState('')
   const [nombre, setNombre] = useState('')
   const [esquila, setEsquila] = useState('')
+  const [alimentacion, setAlimentacion] = useState<AlimentacionGanado>('pradera')
   const [error, setError] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
 
@@ -37,7 +38,7 @@ export function FormularioLote({ idParcela, onGuardado, onCancelar }: {
     try {
       await crearLote(idParcela, {
         nombre: nombre.trim() || null, especie, categoria, n_animales: Number(n), peso_prom_kg: Number(peso),
-        fecha_esquila: especie === 'ovino' && esquila ? esquila : null,
+        fecha_esquila: especie === 'ovino' && esquila ? esquila : null, alimentacion,
       })
       onGuardado()
     } catch (err) {
@@ -66,6 +67,16 @@ export function FormularioLote({ idParcela, onGuardado, onCancelar }: {
           {CATEGORIAS_GANADO[especie].map((c) => <option key={c} value={c}>{t(`ganado_cat_${c}`)}</option>)}
         </select>
       </label>
+
+      <fieldset style={{ border: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <legend style={{ fontSize: 18, fontWeight: 800, marginBottom: 6 }}>{t('ganado_alim')}</legend>
+        {ALIMENTACIONES_GANADO.map((a) => (
+          <label key={a} style={{ display: 'flex', alignItems: 'center', gap: 8, minHeight: 52, padding: '0 14px', borderRadius: 16, background: 'var(--blanco)', boxShadow: alimentacion === a ? '0 0 0 3px var(--verde)' : '0 0 0 2px var(--borde-control)', fontWeight: 800, fontSize: 17, cursor: 'pointer' }}>
+            <input type="radio" name="alimentacion" checked={alimentacion === a} onChange={() => setAlimentacion(a)} className="visually-hidden" />
+            {t(`ganado_alim_${a}`)}
+          </label>
+        ))}
+      </fieldset>
 
       <label style={ETIQUETA}>
         {t('ganado_n')}
