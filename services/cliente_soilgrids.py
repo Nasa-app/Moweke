@@ -86,17 +86,22 @@ def consultar_suelo_entorno(lat: float, lon: float, profundidad: str = "0-5cm", 
         return {**centro, "pixeles": 1, "vecinos": False}
     dlat = DISTANCIA_VECINOS_M / 110_574
     dlon = DISTANCIA_VECINOS_M / (111_320 * max(math.cos(math.radians(lat)), 0.01))
-    validos = []
+    validos, fallo = [], None
     for la, lo in ((lat + dlat, lon), (lat, lon + dlon), (lat - dlat, lon), (lat, lon - dlon)):
         try:
             punto = consultar_suelo(la, lo, profundidad, timeout)
-        except requests.RequestException:
+        except requests.RequestException as error:
+            fallo = error
+            if getattr(error.response, "status_code", None) == 429:    # el limite de la API: seguir pidiendo solo lo agrava
+                break
             continue
         if punto["ph"] is not None:
             validos.append(punto)
             if len(validos) >= VALIDOS_BUSCADOS:
                 break
     if not validos:
+        if fallo is not None:    # no se pudo mirar a los vecinos: eso no es "no hay dato", es algo para reintentar
+            raise fallo
         return {**centro, "pixeles": 0, "vecinos": False}
     claves = [k for k in centro if k != "profundidad"]
     mediana = {k: median(p[k] for p in validos if p[k] is not None) if any(p[k] is not None for p in validos) else None for k in claves}

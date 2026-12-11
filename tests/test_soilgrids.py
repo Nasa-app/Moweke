@@ -68,3 +68,18 @@ def test_un_error_4xx_no_se_reintenta(pedidos):
     with pytest.raises(requests.HTTPError):
         cs.consultar_suelo(37.9, -4.8)
     assert len(pedidos) == 1
+
+
+def test_si_los_vecinos_fallan_por_el_limite_no_se_dice_que_no_hay_dato(monkeypatch):
+    sin_dato = {**CAPAS, "properties": {"layers": [
+        {"name": n, "depths": [{"values": {"mean": None}}]} for n in ("phh2o", "clay", "sand", "silt", "soc")]}}
+    llamadas = []
+
+    def get(*a, **k):
+        llamadas.append(1)
+        return Respuesta(200, sin_dato) if len(llamadas) == 1 else Respuesta(429)
+
+    monkeypatch.setattr(cs.requests, "get", get)
+    with pytest.raises(requests.HTTPError):
+        cs.consultar_suelo_entorno(-42.0, -73.0)
+    assert len(llamadas) == 2      # el centro y el primer vecino: al primer 429 se deja de pedir

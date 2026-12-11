@@ -89,7 +89,8 @@ def tabla_de_escenario(escenario: dict, columnas: dict, simuladas: dict, perfile
             perdidas = np.zeros(len(punto))
             cierra, p_perdido = 1.0, 0.0
             dur = 365 - mr.DIAS_COSECHA if perenne else ciclo_ecocrop.get(nombre, np.nan)
-            viable = dificil is None or dificil >= ce.PUNTAJE_MINIMO_APTA
+            # Sin duracion del ciclo no se puede armar su linea de tiempo (int(nan) revienta): no entra en el plan.
+            viable = (dificil is None or dificil >= ce.PUNTAJE_MINIMO_APTA) and not np.isnan(dur)
         tabla[nombre] = dict(viable=bool(viable), dur=dur, perdidas=perdidas, cierra=cierra, p_perdido=p_perdido,
                              modelado=modelado, dificil=dificil)
     return mr.rellenar_no_modelados(tabla, piso=PISO_RIESGO_NO_MODELADO, por_defecto=RIESGO_SIN_REFERENCIA)

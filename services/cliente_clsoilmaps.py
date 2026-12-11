@@ -38,7 +38,12 @@ class _ArchivoZipRemoto:
 
     def __init__(self, url: str, tamano_buffer: int = 8 * 1024 * 1024, timeout: int = 60):
         self.url, self.timeout, self.tamano_buffer = url, timeout, tamano_buffer
-        self.size = int(requests.head(url, timeout=timeout).headers["content-length"])
+        cabecera = requests.head(url, timeout=timeout, allow_redirects=True)
+        cabecera.raise_for_status()
+        largo = cabecera.headers.get("content-length")
+        if largo is None:
+            raise RuntimeError("el servidor no informa el tamano del zip: no se puede leer por tramos")
+        self.size = int(largo)
         self.pos = 0
         self._buf_inicio = self._buf_fin = -1
         self._buf = b""
@@ -74,6 +79,8 @@ class _ArchivoZipRemoto:
         self.peticiones += 1
         r = requests.get(self.url, headers={"Range": f"bytes={desde}-{fin}"}, timeout=self.timeout)
         r.raise_for_status()
+        if r.status_code != 206:    # un 200 trae el zip entero (10 GB) a memoria: el servidor ignoro el Range
+            raise RuntimeError(f"el servidor respondio {r.status_code} a un pedido por tramos; se esperaba 206")
         self._buf, self._buf_inicio, self._buf_fin = r.content, desde, fin
 
 

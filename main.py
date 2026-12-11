@@ -52,7 +52,7 @@ from services import db as base_de_datos
 from services.calculos_compartidos import CalculosCompartidos
 from services.db import obtener_sesion
 from services.limite_intentos import LimiteIntentos
-from services.repositorio_clima import (CAPAS_MAPA, guardar_consulta_grilla, lado_celda_para, leer_clima_diario,
+from services.repositorio_clima import (CAPAS_MAPA, estimar_agua_disponible_mm, guardar_consulta_grilla, lado_celda_para, leer_clima_diario,
                                         leer_cercania_cauce, leer_disponibilidad_optica, leer_factores_et0,
                                         leer_historia, leer_humedad_suelo_nasa, leer_incendios, leer_mapa, leer_ndvi, leer_sitio)
 from services.repositorio_postgres import RepositorioPostgres
@@ -1000,9 +1000,16 @@ async def fenologia_cultivo(id_cultivo: int, tareas: BackgroundTasks,
 
     clima = await leer_clima_diario(session, id_parcela,
                                      cultivo["fecha_siembra"] - timedelta(days=DIAS_PREVIOS_BALANCE))
-    awc = (await session.execute(text(
-        "SELECT valor FROM cache_consulta_grilla WHERE id_parcela = :id AND capa = 'clsoilmaps_awc_total_mm'"
-    ), {"id": id_parcela})).scalar_one_or_none()
+    capas_suelo = {f["capa"]: f["valor"] for f in (await session.execute(text(
+        "SELECT capa, valor FROM cache_consulta_grilla WHERE id_parcela = :id AND valor IS NOT NULL AND capa = ANY(:capas)"
+    ), {"id": id_parcela, "capas": ["clsoilmaps_awc_total_mm", "soilgrids_arcilla_pct", "soilgrids_arena_pct",
+                                    "soilgrids_carbono_organico_g_kg"]})).mappings().all()}
+    # Igual que el ranking (leer_sitio): CLSoilMaps y, fuera de Chile, la estimacion por textura de SoilGrids. Sin esto el
+    # riego usaba un suelo de 200 mm por defecto aunque el ranking del mismo predio usara otro.
+    awc = capas_suelo.get("clsoilmaps_awc_total_mm")
+    if awc is None:
+        awc = estimar_agua_disponible_mm(capas_suelo.get("soilgrids_arcilla_pct"), capas_suelo.get("soilgrids_arena_pct"),
+                                         capas_suelo.get("soilgrids_carbono_organico_g_kg"))
     manejo = (await session.execute(text(
         "SELECT tipo_labor, fecha FROM manejo_predio WHERE id_cultivo = :id"), {"id": id_cultivo})).mappings().all()
     # Lo que el agricultor reporto haber visto (brote, flor): reancla el calendario a la fecha real.
@@ -1425,13 +1432,13 @@ async def ingesta_solar(id_parcela: int, session: AsyncSession = Depends(obtener
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Predio no existe")
     lat, lon = centroide["lat"], centroide["lon"]
 
-    if not cliente_solar.disponibilidad(lat, lon):
+    if not await asyncio.to_thread(cliente_solar.disponibilidad, lat, lon):
         for capa in ("explorador_solar_ghi", "explorador_solar_dni", "explorador_solar_difh"):
             await guardar_consulta_grilla(session, id_parcela, capa, date(2004, 1, 1), date(2016, 12, 31),
                                            None, "1km", "explorador_solar_v1", "sin_dato")
         return {"disponible": False, "parcela": id_parcela, "lat": lat, "lon": lon}
 
-    datos = cliente_solar.consultar_vista_rapida(lat, lon)
+    datos = await asyncio.to_thread(cliente_solar.consultar_vista_rapida, lat, lon)
     periodo_inicio, periodo_fin = date(2004, 1, 1), date(2016, 12, 31)  # periodo real de la climatologia
     guardado = {}
     for capa, valor in (("explorador_solar_ghi", datos["ghi_kwh_m2_dia"]),
@@ -1460,8 +1467,9 @@ async def ingesta_suelo(id_parcela: int, session: AsyncSession = Depends(obtener
 
     os.makedirs(_CACHE_CLSOILMAPS, exist_ok=True)
     destino = os.path.join(_CACHE_CLSOILMAPS, "Total_AWC_0_200cm.tif")
-    archivo = cliente_clsoilmaps.extraer_archivo(_CLSOILMAPS_ARCHIVO_INTERNO, destino)
-    valor = cliente_clsoilmaps.leer_valor_punto(archivo, lat, lon)
+    async with ingesta_predio._candado_clsoilmaps:    # el mismo candado que la ingesta: una sola extraccion de 328 MB a la vez
+        archivo = await asyncio.to_thread(cliente_clsoilmaps.extraer_archivo, _CLSOILMAPS_ARCHIVO_INTERNO, destino)
+    valor = await asyncio.to_thread(cliente_clsoilmaps.leer_valor_punto, archivo, lat, lon)
 
     # Sin dimension temporal real (mapa estatico) -- se usa el periodo de publicacion
     # (Zenodo, dic-2022) como marca, igual que el 2004-2016 del Explorador Solar.
@@ -1485,7 +1493,7 @@ async def ingesta_suelo_quimico(id_parcela: int, session: AsyncSession = Depends
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Predio no existe")
     lat, lon = centroide["lat"], centroide["lon"]
 
-    datos = cliente_soilgrids.consultar_suelo(lat, lon)
+    datos = await asyncio.to_thread(cliente_soilgrids.consultar_suelo, lat, lon)
     periodo_inicio, periodo_fin = date(2020, 1, 1), date(2020, 12, 31)  # version de SoilGrids v2.0 (2020)
     guardado = {}
     for capa, valor in (("soilgrids_ph", datos["ph"]), ("soilgrids_arcilla_pct", datos["arcilla_pct"]),
@@ -1498,7 +1506,7 @@ async def ingesta_suelo_quimico(id_parcela: int, session: AsyncSession = Depends
 
 
 @app.post("/api/admin/parcelas/{id_parcela}/ingesta/incendios")
-async def ingesta_incendios(id_parcela: int, dias: int = 5, radio_grados: float = 0.1,
+async def ingesta_incendios(id_parcela: int, dias: int = Query(5, ge=1, le=5), radio_grados: float = Query(0.1, gt=0, le=1),
                              session: AsyncSession = Depends(obtener_sesion),
                              _admin: dict = Depends(requerir_admin)):
     """NASA FIRMS -- focos de calor reales (VIIRS). Necesita FIRMS_MAP_KEY en el entorno
@@ -1520,7 +1528,7 @@ async def ingesta_incendios(id_parcela: int, dias: int = 5, radio_grados: float 
     bbox = (lon - radio_grados, lat - radio_grados, lon + radio_grados, lat + radio_grados)
 
     try:
-        focos = cliente_firms.consultar_focos(map_key, bbox, dias=dias)
+        focos = await asyncio.to_thread(cliente_firms.consultar_focos, map_key, bbox, dias=dias)
     except cliente_firms.ErrorFirms as error:
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, str(error))
     hoy = hoy_local()
@@ -1758,7 +1766,8 @@ async def ingesta_cr2met(id_parcela: int, dias: int = 90, session: AsyncSession 
 
     hoy = hoy_local()
     desde = hoy - timedelta(days=dias)
-    clima = cliente_cr2met.consultar_cr2met(lat, lon, desde.isoformat(), hoy.isoformat(), _CACHE_CR2MET)
+    clima = await asyncio.to_thread(
+        cliente_cr2met.consultar_cr2met, lat, lon, desde.isoformat(), hoy.isoformat(), _CACHE_CR2MET)
 
     filas_escritas = 0
     for fecha, fila in clima.iterrows():
@@ -1797,9 +1806,11 @@ async def ingesta_copernicus(id_parcela: int, dias: int = 30, intervalo_dias: in
 
     hoy = hoy_local()
     desde = hoy - timedelta(days=dias)
-    token = cliente_copernicus.obtener_token_oauth(client_id, client_secret)
-    ndvi = cliente_copernicus.ndvi_estadistico(token, bbox, desde.isoformat(), hoy.isoformat(), intervalo_dias)
-    vv = cliente_copernicus.backscatter_estadistico(token, bbox, desde.isoformat(), hoy.isoformat(), "VV", intervalo_dias)
+    token = await asyncio.to_thread(cliente_copernicus.obtener_token_oauth, client_id, client_secret)
+    ndvi = await asyncio.to_thread(
+        cliente_copernicus.ndvi_estadistico, token, bbox, desde.isoformat(), hoy.isoformat(), intervalo_dias)
+    vv = await asyncio.to_thread(
+        cliente_copernicus.backscatter_estadistico, token, bbox, desde.isoformat(), hoy.isoformat(), "VV", intervalo_dias)
 
     filas_escritas = 0
     for capa, serie in (("sentinel2_ndvi", ndvi), ("sentinel1_vv", vv)):

@@ -141,6 +141,7 @@ MINUTOS_ENTRE_REINTENTOS = 5
 # bajar el mismo archivo dos veces.
 _candado_cr2met = asyncio.Lock()
 _candado_clsoilmaps = asyncio.Lock()
+_CANDADO_ENCOLAR = 7101    # espacio de los candados de pg_advisory_xact_lock de encolar()
 
 
 def _fila(id_parcela: int, capa: str, inicio: date, fin: date, valor, resolucion: str, producto: str) -> dict:
@@ -848,6 +849,10 @@ async def encolar(session: AsyncSession, id_parcela: int, fuentes: tuple[str, ..
     fuentes: subconjunto a considerar. reintentar_errores_ya: salta la espera entre
     reintentos -- solo para la tarea programada, que trae su propia espera; la espera
     existe para acotar los reintentos que dispara un agricultor."""
+    # Leer el estado y recien despues insertar no es atomico: dos pedidos a la vez (dos pestanas, el cron) veian lo mismo
+    # y encolaban la misma fuente dos veces. Un candado por predio, hasta el commit, los pone en fila: el segundo ya
+    # ve la fuente pendiente. No hay indice unico porque un 'pendiente' interrumpido y viejo tiene que poder reemplazarse.
+    await session.execute(text("SELECT pg_advisory_xact_lock(:espacio, :id)"), {"espacio": _CANDADO_ENCOLAR, "id": id_parcela})
     estado = await estado_ingesta(session, id_parcela)
     jobs = {}
     for fuente in fuentes:

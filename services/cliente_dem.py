@@ -28,6 +28,7 @@ import math
 
 import numpy as np
 import rasterio
+import requests
 from rasterio.windows import Window, from_bounds
 
 URL_BASE = "https://copernicus-dem-30m.s3.amazonaws.com"
@@ -43,6 +44,24 @@ def _url_baldosa(lat_sur: int, lon_oeste: int) -> str:
     return f"{URL_BASE}/{nombre}/{nombre}.tif"
 
 
+class ErrorBaldosa(RuntimeError):
+    """No se pudo saber si la baldosa existe (red caida, servidor con error): es un fallo para reintentar, no un hueco del mapa."""
+
+
+def _baldosa_existe(url: str) -> bool:
+    """404 es mar abierto: esa baldosa no existe y se salta. Cualquier otra falla (timeout, 5xx, 403) no prueba que no
+    exista, y tratarla asi dejaba el predio guardado como 'sin cobertura' para siempre."""
+    try:
+        respuesta = requests.head(url, timeout=20, allow_redirects=True)
+    except requests.RequestException as error:
+        raise ErrorBaldosa(f"no se pudo consultar la baldosa: {type(error).__name__}") from error
+    if respuesta.status_code == 404:
+        return False
+    if respuesta.status_code != 200:
+        raise ErrorBaldosa(f"la baldosa respondio {respuesta.status_code}")
+    return True
+
+
 def leer_relieve(lon_min: float, lat_min: float, lon_max: float, lat_max: float) -> list[dict]:
     """Altitud y pendiente de la caja pedida (WGS84). Una entrada por baldosa de un grado
     que la caja toque -- casi siempre una sola: {'altitud' (m), 'pendiente' (%),
@@ -53,10 +72,10 @@ def leer_relieve(lon_min: float, lat_min: float, lon_max: float, lat_max: float)
     with rasterio.Env(**_ENTORNO):
         for lat_sur in range(math.floor(lat_min), math.floor(lat_max) + 1):
             for lon_oeste in range(math.floor(lon_min), math.floor(lon_max) + 1):
-                try:
-                    ds = rasterio.open("/vsicurl/" + _url_baldosa(lat_sur, lon_oeste))
-                except rasterio.errors.RasterioIOError:
+                url = _url_baldosa(lat_sur, lon_oeste)
+                if not _baldosa_existe(url):
                     continue
+                ds = rasterio.open("/vsicurl/" + url)
                 with ds:
                     pedida = from_bounds(lon_min, lat_min, lon_max, lat_max, ds.transform)
                     col0 = max(0, math.floor(pedida.col_off) - MARGEN_PIXELES)
