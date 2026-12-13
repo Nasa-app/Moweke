@@ -74,7 +74,9 @@ def resumen_anios(temporadas: dict[int, dict]) -> dict:
     claves = ("etc_mm", "lluvia_efectiva_mm", "neta_mm", "bruta_mm", "bruta_m3", "volumen_acumular_m3", "n_riegos")
     datos = {k: np.array([t[k] for t in temporadas.values()], float) for k in claves}
     normal = {k: round(float(np.median(v)), 1) for k, v in datos.items()}
-    seco = {k: round(float(np.percentile(v, PERCENTIL_SECO)), 1) for k, v in datos.items()}
+    # En el ano seco la necesidad es alta y la lluvia efectiva baja: esta va con el percentil opuesto.
+    seco = {k: round(float(np.percentile(v, 100 - PERCENTIL_SECO if k == "lluvia_efectiva_mm" else PERCENTIL_SECO)), 1)
+            for k, v in datos.items()}
     # el ano real mas parecido al seco, para poder nombrarlo
     anios = list(temporadas)
     ano_seco = anios[int(np.argmin(np.abs(datos["neta_mm"] - seco["neta_mm"])))]
