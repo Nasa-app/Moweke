@@ -980,6 +980,7 @@ export interface CifrasTemporada {
   bruta_mm: number
   bruta_m3: number
   volumen_acumular_m3: number
+  acumular_l_m2: number
   n_riegos: number
 }
 

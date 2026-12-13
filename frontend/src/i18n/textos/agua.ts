@@ -36,7 +36,12 @@ export const textos: Record<string, { es: string; en: string }> = {
   agua_normal: { es: 'Año normal', en: 'Normal year' },
   agua_seco: { es: 'Año seco (1 de cada 5)', en: 'Dry year (1 in 5)' },
   agua_m3: { es: '{m3} m³ de riego · {mm} mm', en: '{m3} m³ of irrigation · {mm} mm' },
-  agua_acumular: { es: 'Acumular {m3} m³', en: 'Store {m3} m³' },
+  agua_acumular: { es: 'En total: {m3} m³', en: 'In total: {m3} m³' },
+  agua_acumular_l_m2: { es: 'Acumular {l} L/m²', en: 'Store {l} L/m²' },
+  agua_balance: {
+    es: 'El cultivo usa {etc} L/m², la lluvia aporta {lluvia} L/m², el riego pone {riego} L/m²',
+    en: 'The crop uses {etc} L/m², rain supplies {lluvia} L/m², irrigation adds {riego} L/m²',
+  },
   agua_pocos_anios: { es: 'Faltan años de clima del predio para comparar ({n} de {min}).', en: 'Not enough years of plot weather to compare ({n} of {min}).' },
   agua_semanas: { es: 'Riego de las próximas semanas', en: 'Irrigation in the coming weeks' },
   agua_semana: { es: 'Semana del {fecha}', en: 'Week of {fecha}' },

@@ -64,14 +64,17 @@ def necesidad_temporada(etc: pd.Series, lluvia: pd.Series, siembra, cosecha, taw
             "lluvia_efectiva_mm": round(r["lluvia_efectiva_mm"]), "neta_mm": round(neta),
             "bruta_mm": round(neta / eficiencia), "bruta_m3": round(float(bruta_mm_dia.sum()) * superficie_m2 / 1000.0, 1),
             "bebida_m3": round(bebida_m3_dia * len(etc), 1), "n_riegos": int((r["riego_mm"] > 0).sum()),
-            "volumen_acumular_m3": round(volumen_a_acumular(m3_dia, aporte_m3_dia), 1)}
+            "volumen_acumular_m3": round(volumen := volumen_a_acumular(m3_dia, aporte_m3_dia), 1),
+            # 1 mm = 1 L/m2: lo que hay que guardar por cada m2 regado (incluye bebida y margen)
+            "acumular_l_m2": round(volumen * 1000.0 / superficie_m2)}
 
 
 def resumen_anios(temporadas: dict[int, dict]) -> dict:
     """{ano: necesidad_temporada} -> ano normal (mediana) y seco (percentil 80) de neta, bruta y volumen."""
     if len(temporadas) < MIN_ANIOS:
         return {"disponible": False, "motivo": "pocos_anios", "anios": len(temporadas), "minimo": MIN_ANIOS}
-    claves = ("etc_mm", "lluvia_efectiva_mm", "neta_mm", "bruta_mm", "bruta_m3", "volumen_acumular_m3", "n_riegos")
+    claves = ("etc_mm", "lluvia_efectiva_mm", "neta_mm", "bruta_mm", "bruta_m3", "volumen_acumular_m3", "acumular_l_m2",
+              "n_riegos")
     datos = {k: np.array([t[k] for t in temporadas.values()], float) for k in claves}
     normal = {k: round(float(np.median(v)), 1) for k, v in datos.items()}
     # En el ano seco la necesidad es alta y la lluvia efectiva baja: esta va con el percentil opuesto.

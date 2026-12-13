@@ -29,6 +29,7 @@ def test_necesidad_temporada():
                                taw=60, raw=20, eficiencia=0.5, superficie_m2=1000, bebida_m3_dia=0.1)
     assert t["neta_mm"] == 500 and t["bruta_mm"] == 1000 and t["bruta_m3"] == 1000
     assert t["volumen_acumular_m3"] == pytest.approx((1000 + 10) * 1.25, abs=1)
+    assert t["acumular_l_m2"] == pytest.approx(1262.5, abs=1)   # 1262,5 m3 / 1000 m2
     with pytest.raises(ValueError):
         ac.necesidad_temporada(pd.Series(5.0, index=idx), pd.Series(0.0, index=idx), idx[0], idx[-1],
                                60, 20, 0, 1000)
@@ -36,7 +37,7 @@ def test_necesidad_temporada():
 
 def test_resumen_normal_y_seco():
     temporadas = {2015 + i: {"etc_mm": 600, "lluvia_efectiva_mm": 100, "neta_mm": 300 + 50 * i, "bruta_mm": 0,
-                             "bruta_m3": 0, "volumen_acumular_m3": 0, "n_riegos": 10} for i in range(6)}
+                             "bruta_m3": 0, "volumen_acumular_m3": 0, "acumular_l_m2": 0, "n_riegos": 10} for i in range(6)}
     r = ac.resumen_anios(temporadas)
     assert r["normal"]["neta_mm"] == 425 and r["seco"]["neta_mm"] == 500 and r["ano_parecido_al_seco"] == 2019
     assert ac.resumen_anios(dict(list(temporadas.items())[:3]))["disponible"] is False

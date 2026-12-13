@@ -8,8 +8,9 @@ function Columna({ titulo, c }: { titulo: string; c: CifrasTemporada }) {
   return (
     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
       <span className="ps-contexto">{titulo}</span>
-      <span style={{ fontSize: 16, fontWeight: 700 }}>{t('agua_m3', { m3: numero(c.bruta_m3), mm: numero(c.bruta_mm) })}</span>
-      <span style={{ fontSize: 18, fontWeight: 800 }}>{t('agua_acumular', { m3: numero(c.volumen_acumular_m3) })}</span>
+      <span className="ps-detalle">{t('agua_balance', { etc: numero(c.etc_mm), lluvia: numero(c.lluvia_efectiva_mm), riego: numero(c.bruta_mm) })}</span>
+      <span style={{ fontSize: 18, fontWeight: 800 }}>{t('agua_acumular_l_m2', { l: numero(c.acumular_l_m2) })}</span>
+      <span className="ps-detalle">{t('agua_acumular', { m3: numero(c.volumen_acumular_m3) })}</span>
     </div>
   )
 }
