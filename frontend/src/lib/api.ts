@@ -931,6 +931,78 @@ export function quitarLote(idLote: number) {
   return peticion<{ quitado: boolean }>(`/api/lotes/${idLote}/quitar`, { method: 'POST', body: {} })
 }
 
+// ---------------------------------------------------------------- pastoreo rotativo y agua por cosecha
+export type TipoAnimal = 'vaca' | 'vaquilla_novillo' | 'ternero' | 'oveja'
+export type Rebano = Record<TipoAnimal, number> & { superficie_ha?: number; ocupacion_dias?: number }
+
+export interface AvisoPastoreo {
+  tipo: 'ocupacion_fuera_de_rango' | 'sin_pasto_utilizable' | 'potrero_bajo_minimo' | 'superficie_insuficiente' | 'dividir_rebano'
+  rango?: [number, number]
+  pasto_kg_ms_ha?: number
+  residuo?: number
+  minimo_ha?: number
+  ocupacion_ajustada_dias?: number
+  necesaria_ha?: number
+  ua_sostenibles?: number
+  ua_max?: number
+  ha_max?: number
+}
+
+export interface PlanPastoreo {
+  hoy: string
+  ua: { ua: number; cabezas: number; por_tipo: Partial<Record<TipoAnimal, number>> }
+  segmento: 'autoconsumo' | 'comercial'
+  ocupacion_dias: [number, number]
+  ocupacion_elegida_dias: number
+  demanda_ms_kg_dia: { min: number; max: number }
+  pasto_kg_ms_ha: number
+  pasto_medido: boolean
+  residuo_kg_ms_ha: number
+  descanso_dias: number
+  descanso_metodo: 'tasa' | 'defecto'
+  n_potreros: number
+  area_potrero_ha: { min: number; max: number } | null
+  superficie_ha: number
+  agua_bebida: { min_l_dia: number; max_l_dia: number }
+  crecimiento: { tasa: number | null; metodo: 'satelite' | 'modelo_clima' | 'sin_dato'; ks_proximo: number }
+  avisos: AvisoPastoreo[]
+}
+
+// Un cálculo, no se guarda: el rebaño queda en el teléfono.
+export function planPastoreo(idParcela: number, rebano: Rebano) {
+  return peticion<PlanPastoreo>(`/api/parcelas/${idParcela}/pastoreo`, { method: 'POST', body: rebano })
+}
+
+export interface CifrasTemporada {
+  etc_mm: number
+  lluvia_efectiva_mm: number
+  neta_mm: number
+  bruta_mm: number
+  bruta_m3: number
+  volumen_acumular_m3: number
+  n_riegos: number
+}
+
+export interface SemanaRiego {
+  semana: string
+  riegos: { fecha: string; neta_mm: number; bruta_mm: number }[]
+  neta_mm: number
+  bruta_mm: number
+}
+
+export interface AguaTemporada {
+  eficiencia: number
+  superficie_m2: number
+  historico:
+    | { disponible: true; anios: number; normal: CifrasTemporada; seco: CifrasTemporada; ano_parecido_al_seco: number }
+    | { disponible: false; motivo: string; anios: number; minimo: number }
+  calendario: { disponible: true; fin: string; semanas: SemanaRiego[] } | { disponible: false; motivo: string }
+}
+
+export function aguaTemporada(idCultivo: number, opciones: { eficiencia?: number; ua?: number } = {}) {
+  return peticion<AguaTemporada>(`/api/cultivos/${idCultivo}/agua-temporada`, { query: opciones })
+}
+
 // ---------------------------------------------------------------- indicadores locales
 // Conocimiento de la comunidad (aves, floración de especies) y lo que anuncia, por zona.
 // Informativo y sin validar: no cambia la proyección del cultivo.

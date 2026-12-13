@@ -44,7 +44,9 @@ import services.cliente_solar as cliente_solar
 import services.motor_ganado as motor_ganado
 import services.indicadores_locales as indicadores_locales
 import services.zonas as zonas
-from services.riego import lluvia_reciente
+from services.riego import calendario_semanal, lluvia_reciente
+import services.agua_cosecha as agua_cosecha
+import services.motor_pastoreo as motor_pastoreo
 import services.ingesta_predio as ingesta_predio
 import services.multianual as multianual
 import services.plan_rotacion as plan_rotacion
@@ -58,7 +60,8 @@ from services.repositorio_clima import (CAPAS_MAPA, estimar_agua_disponible_mm, 
                                         leer_cercania_cauce, leer_disponibilidad_optica, leer_factores_et0,
                                         leer_historia, leer_humedad_suelo_nasa, leer_incendios, leer_mapa, leer_ndvi, leer_sitio)
 from services.repositorio_postgres import RepositorioPostgres
-from motor_estres import PROFUNDIDAD_SUELO_M
+from motor_estres import PROFUNDIDAD_SUELO_M, balance_agua, et0_hargreaves, factores_et0, kc_diario, zona_raices_mm
+from pheno_engine import ClimaIncompleto, simular
 
 _CACHE_CR2MET = ingesta_predio.CACHE_CR2MET
 _CACHE_APPEEARS = os.environ.get("APPEEARS_CACHE_DIR", "/tmp/appeears_cache")
@@ -995,6 +998,20 @@ async def declarar_cultivo(id_parcela: int, datos: CultivoNuevo, tareas: Backgro
             "etapas": [u["etapa"] for u in etapas]}
 
 
+async def _awc_parcela(session: AsyncSession, id_parcela: int) -> float | None:
+    """Agua aprovechable del perfil (mm). Igual que el ranking (leer_sitio): CLSoilMaps y, fuera de Chile, la estimacion
+    por textura de SoilGrids. Sin esto el riego usaba un suelo de 200 mm por defecto aunque el ranking usara otro."""
+    capas_suelo = {f["capa"]: f["valor"] for f in (await session.execute(text(
+        "SELECT capa, valor FROM cache_consulta_grilla WHERE id_parcela = :id AND valor IS NOT NULL AND capa = ANY(:capas)"
+    ), {"id": id_parcela, "capas": ["clsoilmaps_awc_total_mm", "soilgrids_arcilla_pct", "soilgrids_arena_pct",
+                                    "soilgrids_carbono_organico_g_kg"]})).mappings().all()}
+    awc = capas_suelo.get("clsoilmaps_awc_total_mm")
+    if awc is None:
+        awc = estimar_agua_disponible_mm(capas_suelo.get("soilgrids_arcilla_pct"), capas_suelo.get("soilgrids_arena_pct"),
+                                         capas_suelo.get("soilgrids_carbono_organico_g_kg"))
+    return awc
+
+
 @app.get("/api/parcelas/{id_parcela}/cultivos")
 async def listar_cultivos(id_parcela: int, session: AsyncSession = Depends(obtener_sesion),
                            usuario: dict = Depends(usuario_actual)):
@@ -1035,16 +1052,7 @@ async def fenologia_cultivo(id_cultivo: int, tareas: BackgroundTasks,
 
     clima = await leer_clima_diario(session, id_parcela,
                                      cultivo["fecha_siembra"] - timedelta(days=DIAS_PREVIOS_BALANCE))
-    capas_suelo = {f["capa"]: f["valor"] for f in (await session.execute(text(
-        "SELECT capa, valor FROM cache_consulta_grilla WHERE id_parcela = :id AND valor IS NOT NULL AND capa = ANY(:capas)"
-    ), {"id": id_parcela, "capas": ["clsoilmaps_awc_total_mm", "soilgrids_arcilla_pct", "soilgrids_arena_pct",
-                                    "soilgrids_carbono_organico_g_kg"]})).mappings().all()}
-    # Igual que el ranking (leer_sitio): CLSoilMaps y, fuera de Chile, la estimacion por textura de SoilGrids. Sin esto el
-    # riego usaba un suelo de 200 mm por defecto aunque el ranking del mismo predio usara otro.
-    awc = capas_suelo.get("clsoilmaps_awc_total_mm")
-    if awc is None:
-        awc = estimar_agua_disponible_mm(capas_suelo.get("soilgrids_arcilla_pct"), capas_suelo.get("soilgrids_arena_pct"),
-                                         capas_suelo.get("soilgrids_carbono_organico_g_kg"))
+    awc = await _awc_parcela(session, id_parcela)
     manejo = (await session.execute(text(
         "SELECT tipo_labor, fecha FROM manejo_predio WHERE id_cultivo = :id"), {"id": id_cultivo})).mappings().all()
     # Lo que el agricultor reporto haber visto (brote, flor): reancla el calendario a la fecha real.
@@ -1655,6 +1663,166 @@ async def ganado_hoy(id_parcela: int, tareas: BackgroundTasks, session: AsyncSes
         lotes.append({**lote, **motor_ganado.evaluar_lote(lote, serie, pd.Timestamp(hoy), parcela["lat"], reglas)})
     return {**base, "hay_lotes": True, "hay_datos": True, "hasta": serie.index.max().date().isoformat(),
             **frescor, "clima": _clima_leido(serie, hoy), "lotes": lotes}
+
+
+# ---------------------------------------------------------------- agua por cosecha y calendario de riego
+
+def _temporadas_historicas(historia: dict, siembra: date, lat: float, c, params, awc: float, prof_suelo_m,
+                           et0_factores, eficiencia: float, superficie_m2: float, bebida_m3_dia: float,
+                           aporte_m3_dia: float) -> dict[int, dict]:
+    """La necesidad de riego de la misma siembra (dia y mes) en cada ano de la serie del predio. Un ano cuyo ciclo
+    no cierra dentro de la serie (o con huecos de temperatura) no entra."""
+    taw, raw = zona_raices_mm(awc, params, prof_suelo_m)
+    ultima = c.etapas[-1][0]
+    temporadas = {}
+    for anio in sorted(historia):
+        tramo = pd.concat([historia[anio]] + ([historia[anio + 1]] if anio + 1 in historia else []))
+        try:
+            s = pd.Timestamp(anio, siembra.month, min(siembra.day, 28 if siembra.month == 2 else siembra.day))
+            fechas = simular(tramo, s, lat, c)
+        except (ClimaIncompleto, ValueError):
+            continue
+        if ultima not in fechas:
+            continue
+        et0 = pd.Series(et0_hargreaves(tramo, lat) * factores_et0(et0_factores, tramo.index), index=tramo.index)
+        etc = kc_diario(tramo.index, s, fechas, c, params) * et0
+        temporadas[anio] = agua_cosecha.necesidad_temporada(
+            etc, tramo["lluvia"], s, fechas[ultima], taw, raw, eficiencia, superficie_m2, bebida_m3_dia, aporte_m3_dia)
+    return temporadas
+
+
+@app.get("/api/cultivos/{id_cultivo}/agua-temporada")
+async def agua_temporada(id_cultivo: int, eficiencia: float = Query(0.75, gt=0, le=1),
+                         superficie_m2: float | None = Query(None, gt=0, le=HECTAREAS_MAX * 10000),
+                         ua: float = Query(0, ge=0, le=5000), aporte_l_s: float = Query(0, ge=0, le=1000),
+                         session: AsyncSession = Depends(obtener_sesion), usuario: dict = Depends(usuario_actual)):
+    """Agua de riego de la siembra a la cosecha: ano normal y seco con la serie historica del predio, volumen a
+    acumular y, para la temporada en curso, el calendario semanal de riego con el pronostico. `ua`: agua de bebida de
+    ese ganado, que suma a la demanda de la fuente. `aporte_l_s`: caudal continuo que entra al estanque."""
+    cultivo = (await session.execute(text(
+        "SELECT id, id_parcela, especie, variedad_local, fecha_siembra FROM predio_cultivos WHERE id = :id"
+    ), {"id": id_cultivo})).mappings().first()
+    try:
+        if cultivo is None:
+            raise HTTPException(status.HTTP_404_NOT_FOUND)
+        parcela = await _parcela_autorizada(cultivo["id_parcela"], usuario, session)
+    except HTTPException:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Cultivo no existe")
+    if cultivo["fecha_siembra"] is None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "El cultivo no tiene fecha de siembra")
+    repo = RepositorioPostgres(session)
+    try:
+        c = await catalogo_especies.construir_cultivo(cultivo["especie"], cultivo["variedad_local"], repo)
+    except (catalogo_especies.EspecieSinPerfil, catalogo_especies.EspecieSinPerfilFenologico):
+        raise HTTPException(status.HTTP_409_CONFLICT, "Esta especie todavía no tiene seguimiento por etapa")
+    params = await catalogo_especies.construir_parametros_agua(cultivo["especie"], repo)
+    if params is None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Esta especie no tiene coeficientes de cultivo (Kc)")
+    id_parcela, hoy = cultivo["id_parcela"], hoy_local(parcela["lon"])
+    awc = await _awc_parcela(session, id_parcela) or catalogo_especies.AWC_POR_DEFECTO_MM
+    prof = PROFUNDIDAD_SUELO_M.get((parcela.get("suelo") or {}).get("profundidad"))
+    factores = await leer_factores_et0(session, id_parcela)
+    superficie = superficie_m2 or float(parcela.get("hectareas") or 0) * 10000
+    if superficie <= 0:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Falta la superficie regada")
+    reglas = await _reglas_ganado(session)
+    bebida = ua * motor_pastoreo.agua_bebida(1.0, reglas)["max_l_dia"] / 1000.0 if ua else 0.0
+    aporte = aporte_l_s * 86.4                                  # l/s -> m3/dia
+
+    historia = await leer_historia(session, id_parcela)
+    temporadas = await asyncio.to_thread(
+        _temporadas_historicas, historia, cultivo["fecha_siembra"], parcela["lat"], c, params, awc, prof, factores,
+        eficiencia, superficie, bebida, aporte)
+    resultado = {"cultivo": id_cultivo, "eficiencia": eficiencia, "superficie_m2": round(superficie),
+                 "ua_bebida": ua, "aporte_l_s": aporte_l_s, "awc_mm": round(awc),
+                 "historico": agua_cosecha.resumen_anios(temporadas)}
+
+    clima = await leer_clima_diario(session, id_parcela, cultivo["fecha_siembra"] - timedelta(days=DIAS_PREVIOS_BALANCE))
+    if clima is None:
+        resultado["calendario"] = {"disponible": False, "motivo": "sin_clima"}
+        return resultado
+    numerico = clima[["tmin", "tmax", "lluvia", "rh"]].astype(float)
+    try:
+        fechas = simular(numerico, pd.Timestamp(cultivo["fecha_siembra"]), parcela["lat"], c)
+    except (ClimaIncompleto, ValueError):
+        resultado["calendario"] = {"disponible": False, "motivo": "sin_clima"}
+        return resultado
+    riegos = tuple(pd.Timestamp(f) for f in (await session.execute(text(
+        "SELECT fecha FROM manejo_predio WHERE id_cultivo = :id AND tipo_labor = 'riego'"),
+        {"id": id_cultivo})).scalars().all())
+    agua = catalogo_especies.balance_del_cultivo(numerico, parcela["lat"], cultivo["fecha_siembra"], fechas, c, params,
+                                                 awc, False, factores, prof, riegos=riegos)
+    taw, raw = zona_raices_mm(awc, params, prof)
+    resultado["calendario"] = calendario_semanal(agua["etc"], numerico["lluvia"], clima["horizonte"], agua["agua"],
+                                                 taw, raw, hoy, eficiencia, fechas.get(c.etapas[-1][0]))
+    return resultado
+
+
+# ---------------------------------------------------------------- pastoreo rotativo (un rebano)
+
+class RebanoPastoreo(BaseModel):
+    vaca: int = Field(0, ge=0, le=5000)
+    vaquilla_novillo: int = Field(0, ge=0, le=5000)
+    ternero: int = Field(0, ge=0, le=5000)
+    oveja: int = Field(0, ge=0, le=5000)
+    superficie_ha: float | None = Field(None, gt=0, le=HECTAREAS_MAX)
+    ocupacion_dias: int | None = Field(None, ge=1, le=30)
+
+    @model_validator(mode="after")
+    def _con_animales(self):
+        if not (self.vaca or self.vaquilla_novillo or self.ternero or self.oveja):
+            raise ValueError("Indica al menos un animal")
+        return self
+
+
+@app.post("/api/parcelas/{id_parcela}/pastoreo")
+async def pastoreo(id_parcela: int, datos: RebanoPastoreo, session: AsyncSession = Depends(obtener_sesion),
+                   usuario: dict = Depends(usuario_actual)):
+    """Plan de pastoreo rotativo de un rebano: UA, potreros (cuantos y de que tamano), dias de ocupacion y descanso,
+    pasto disponible por NDVI (Sentinel-2/HLS, con radar Sentinel-1 donde hubo nubes) y agua de bebida. No guarda
+    nada: es un calculo. Sobre el techo de la v1 (60 UA o 50 ha) calcula igual y avisa."""
+    parcela = await _parcela_autorizada(id_parcela, usuario, session)
+    hoy = hoy_local(parcela["lon"])
+    reglas = await _reglas_ganado(session)
+    superficie = datos.superficie_ha or parcela.get("hectareas")
+    if not superficie:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Falta la superficie de pastoreo")
+    cabezas = {t: getattr(datos, t) for t in motor_pastoreo.TIPOS_ANIMAL}
+
+    opticos = [{"fecha": o["fecha"], "ndvi": o["ndvi"]} for o in await leer_ndvi(session, id_parcela, hoy - timedelta(days=90))]
+    radar = [{"fecha": f["periodo_inicio"] + (f["periodo_fin"] - f["periodo_inicio"]) / 2, "vv": f["valor"]}
+             for f in (await session.execute(text(
+                 "SELECT periodo_inicio, periodo_fin, valor FROM cache_consulta_grilla WHERE id_parcela = :id "
+                 "AND capa = 'sentinel1_vv' AND valor IS NOT NULL AND periodo_inicio >= :desde ORDER BY periodo_inicio"),
+                 {"id": id_parcela, "desde": hoy - timedelta(days=90)})).mappings().all()]
+    serie = motor_pastoreo.serie_ndvi(opticos, radar)
+    reciente = [p for p in serie if (pd.Timestamp(hoy) - p["fecha"]).days <= 20]
+    pasto = motor_pastoreo.pasto_por_ndvi(reciente[-1]["ndvi"], reglas) if reciente else None
+
+    ks_pasado = ks_proximo = 1.0
+    tmedia = None
+    clima = await leer_clima_diario(session, id_parcela, hoy - timedelta(days=60))
+    if clima is not None:
+        clima = clima[clima["horizonte"] != "estimado"]
+        numerico = clima[["tmin", "tmax", "lluvia"]].astype(float).dropna()
+        if len(numerico):
+            awc = await _awc_parcela(session, id_parcela) or catalogo_especies.AWC_POR_DEFECTO_MM
+            et0 = et0_hargreaves(numerico, parcela["lat"]) * factores_et0(await leer_factores_et0(session, id_parcela),
+                                                                         numerico.index)
+            # Ks del perfil: la extraccion cae linealmente bajo la mitad del agua aprovechable (motor_estres.balance_agua).
+            ks = (balance_agua(numerico, parcela["lat"], awc, et0=et0)["agua"] / 0.5).clip(upper=1.0)
+            pasado, futuro = ks[ks.index < pd.Timestamp(hoy)], ks[ks.index >= pd.Timestamp(hoy)]
+            ks_pasado = float(pasado.tail(30).mean()) if len(pasado) else 1.0
+            ks_proximo = float(futuro.mean()) if len(futuro) else ks_pasado
+            proximos = numerico[numerico.index >= pd.Timestamp(hoy)]
+            base_t = proximos if len(proximos) else numerico.tail(7)
+            tmedia = float(((base_t["tmin"] + base_t["tmax"]) / 2).mean())
+    tasa = motor_pastoreo.tasa_crecimiento(serie, hoy, tmedia, ks_pasado, ks_proximo, reglas)
+    plan = motor_pastoreo.plan_pastoreo(cabezas, float(superficie), pasto, tasa["tasa"], reglas, datos.ocupacion_dias)
+    return {"id_parcela": id_parcela, "hoy": hoy.isoformat(), "predio": _predio_leido(parcela), **plan,
+            "crecimiento": {**tasa, "ks_pasado": round(ks_pasado, 2), "ks_proximo": round(ks_proximo, 2)},
+            "ndvi": [{"fecha": p["fecha"].date().isoformat(), "ndvi": round(p["ndvi"], 3), "fuente": p["fuente"]}
+                     for p in serie]}
 
 
 # ---------------------------------------------------------------- fuentes nuevas (extension

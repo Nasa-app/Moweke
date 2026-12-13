@@ -7,6 +7,7 @@ import { EscenaGanado } from '../components/grafico/EscenaGanado'
 import { EtiquetaCifra } from '../components/grafico/EtiquetaCifra'
 import { SelectorParcelas } from '../components/SelectorParcelas'
 import { FormularioLote } from '../components/FormularioLote'
+import { TarjetaPastoreo } from '../components/TarjetaPastoreo'
 import { usePredio } from '../state/PredioContext'
 import { useGanado } from '../state/useGanado'
 import { mensajeDeError, quitarLote, type GanadoHoy, type LoteEvaluado } from '../lib/api'
@@ -140,6 +141,8 @@ export default function Ganado() {
           {datos.hay_lotes && datos.hay_datos ? <EstadoDelClima datos={datos} /> : null}
           {datos.hay_lotes && datos.hay_datos ? <DatosLeidosGanado datos={datos} nombrePredio={datos.predio.nombre ?? t('ganado_predio_sin_nombre')} /> : null}
           {datos.lotes.map((l) => <TarjetaLote key={l.id} lote={l} onQuitado={recargar} />)}
+
+          <TarjetaPastoreo idParcela={idParcela} />
 
           {formAbierto ? (
             <FormularioLote idParcela={idParcela} onCancelar={() => setFormAbierto(false)} onGuardado={() => { setFormAbierto(false); avisar(t('ganado_lote_agregado')); recargar() }} />
