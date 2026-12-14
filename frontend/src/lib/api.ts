@@ -1087,6 +1087,7 @@ export interface CanalDesague {
     motivo?: 'predio_chico' | 'pocas_celdas' | 'muy_plano' | 'sin_dem' | null
     pendiente_pct?: number
     rumbo?: string | null
+    bajada?: number[]
     desnivel_m?: number
     punto_bajo?: number[]
     trazado?: { trazado: number[][]; salida: number[]; largo_m: number; pendiente_canal_pct: number }

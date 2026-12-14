@@ -178,6 +178,16 @@ export default function Terreno() {
         </span>
         <IconoSiguiente stroke="var(--verde)" />
       </Link>
+      <Link to="/terreno/agua" className="ps-card" style={{ margin: '12px 16px 0 16px', textDecoration: 'none', color: 'var(--carbon)', display: 'flex', alignItems: 'center', gap: 12 }}>
+        <span aria-hidden="true" style={{ width: 52, height: 52, borderRadius: 14, background: 'linear-gradient(180deg, #5aaedb 0%, #3a8fc4 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinejoin="round"><path d="M12 3c3.5 4.5 6 7.6 6 11a6 6 0 0 1-12 0c0-3.4 2.5-6.5 6-11z" /></svg>
+        </span>
+        <span style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+          <span style={{ fontSize: 18, fontWeight: 800, lineHeight: 1.1 }}>{t('agua_predio_titulo')}</span>
+          <span className="ps-detalle">{t('agua_predio_enlace')}</span>
+        </span>
+        <IconoSiguiente stroke="var(--verde)" />
+      </Link>
       <Link to="/terreno/parcelas" className="ps-btn-texto" style={{ margin: '4px 20px 0 20px', justifyContent: 'flex-start', fontSize: 15 }}>
         {t('terreno_mis_parcelas')}
       </Link>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { aguaTemporada, mensajeDeError, type AguaTemporada, type CifrasTemporada, type DiaAgua, type OpcionesAgua, type Surcos } from '../lib/api'
 import { diaSemana, fechaCorta, numero } from '../lib/formato'
 import { cieloDelDia } from '../lib/tiempo'
@@ -260,7 +261,7 @@ function semanasDelMes(datos: AguaTemporada): Semana[] {
 }
 
 // Agua de riego de la siembra a la cosecha: con estanque (litros a acumular) o solo canal (surcos por grupos y horas).
-export function TarjetaAguaTemporada({ idCultivo }: { idCultivo: number }) {
+export function TarjetaAguaTemporada({ idCultivo, resumen = false }: { idCultivo: number; resumen?: boolean }) {
   const { t } = useI18n()
   const clave = `agua_${idCultivo}`
   const [op, setOp] = useState<Formulario>(() => ({ ...DEFECTO, ...leer<Formulario>(clave, DEFECTO) }))
@@ -292,6 +293,15 @@ export function TarjetaAguaTemporada({ idCultivo }: { idCultivo: number }) {
   const semanaActiva = elegida || (mes.find((x) => x.conPronostico && x.valor > 0) ?? mes[0])?.semana || null
   const riegos = datos ? riegoPorDia(datos) : new Map<string, RiegoDia>()
   const unidad = datos?.surcos ? 'h' : 'mm'
+
+  if (resumen) {
+    if (!datos || !listo) return null
+    return (
+      <Link to="/terreno/agua" aria-label={t('agua_ver_detalle')} style={{ margin: '14px 16px 0 16px', display: 'block', textDecoration: 'none' }}>
+        <ProximoRiego datos={datos} riegos={riegos} unidad={unidad} />
+      </Link>
+    )
+  }
 
   return (
     <section className="ps-card" aria-labelledby="agua-titulo" style={{ margin: '14px 16px 0 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>

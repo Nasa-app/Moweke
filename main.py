@@ -1822,6 +1822,7 @@ async def _relieve_canal(parcela: dict, lon: float | None, lat: float | None) ->
         except ValueError as e:
             raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(e))
         return {"fuente": "productor", "rumbo": trazado_canal.rumbo(*bajada), "punto_bajo": [lon, lat],
+                "bajada": [round(bajada[0], 4), round(bajada[1], 4)],
                 "trazado": trazado_canal.trazar(perimetro, bajada)}
     anillo = perimetro["coordinates"][0] if perimetro["type"] == "Polygon" else perimetro["coordinates"][0][0]
     lons, lats = [c[0] for c in anillo], [c[1] for c in anillo]

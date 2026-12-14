@@ -275,8 +275,44 @@ export function MapaCeldas({
 }
 
 // Canal de desagüe: el predio, el canal por el borde bajo y su salida. Con `onMarcar`, tocar el mapa marca el punto bajo.
-export function MapaCanal({ perimetro, trazado, salida, puntoBajo, onMarcar }: {
+// Flechas de escurrimiento: una grilla de puntos dentro del predio, cada una apuntando hacia la bajada (este, norte).
+function dentroDe(lon: number, lat: number, anillo: number[][]): boolean {
+  let dentro = false
+  for (let i = 0, j = anillo.length - 1; i < anillo.length; j = i++) {
+    const [xi, yi] = anillo[i], [xj, yj] = anillo[j]
+    if ((yi > lat) !== (yj > lat) && lon < ((xj - xi) * (lat - yi)) / (yj - yi) + xi) dentro = !dentro
+  }
+  return dentro
+}
+
+function flechas(perimetro: Poligono, bajada: number[]): L.LatLngTuple[][] {
+  const anillo = perimetro.coordinates[0]
+  const lons = anillo.map((c) => c[0]), lats = anillo.map((c) => c[1])
+  const [x0, x1, y0, y1] = [Math.min(...lons), Math.max(...lons), Math.min(...lats), Math.max(...lats)]
+  const kx = Math.cos((((y0 + y1) / 2) * Math.PI) / 180)
+  const n = 5
+  const paso = Math.max((x1 - x0) * kx, y1 - y0) / n
+  const [bx, by] = bajada
+  const largo = paso * 0.42
+  const salida: L.LatLngTuple[][] = []
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+    const lon = x0 + ((i + 0.5) * (x1 - x0)) / n, lat = y0 + ((j + 0.5) * (y1 - y0)) / n
+    if (!dentroDe(lon, lat, anillo)) continue
+    const fin: L.LatLngTuple = [lat + by * largo / 2, lon + (bx * largo) / 2 / kx]
+    const ini: L.LatLngTuple = [lat - by * largo / 2, lon - (bx * largo) / 2 / kx]
+    const punta = (giro: number): L.LatLngTuple => {
+      const c = Math.cos(giro), s = Math.sin(giro)
+      const rx = -(bx * c - by * s), ry = -(bx * s + by * c)
+      return [fin[0] + ry * largo * 0.35, fin[1] + (rx * largo * 0.35) / kx]
+    }
+    salida.push([ini, fin], [punta(0.5), fin, punta(-0.5)])
+  }
+  return salida
+}
+
+export function MapaCanal({ perimetro, trazado, salida, puntoBajo, bajada, onMarcar }: {
   perimetro: Poligono
+  bajada?: number[]
   trazado?: number[][]
   salida?: number[]
   puntoBajo?: number[] | null
@@ -306,10 +342,11 @@ export function MapaCanal({ perimetro, trazado, salida, puntoBajo, onMarcar }: {
     if (!g) return
     g.clearLayers()
     L.geoJSON(perimetro, { style: { color: colorLinea(base), weight: 2, fillOpacity: 0.08 } }).addTo(g)
+    if (bajada && (bajada[0] || bajada[1])) for (const f of flechas(perimetro, bajada)) L.polyline(f, { color: '#7fd0ff', weight: 3, opacity: 0.95, interactive: false }).addTo(g)
     if (trazado?.length) L.polyline(trazado.map(([lon, lat]) => [lat, lon] as L.LatLngTuple), { color: '#1f6fd1', weight: 7, opacity: 0.95 }).addTo(g)
     if (salida) L.circleMarker([salida[1], salida[0]], { radius: 9, color: '#fff', weight: 3, fillColor: '#1f6fd1', fillOpacity: 1 }).bindTooltip(t('desague_salida'), { permanent: true, direction: 'top' }).addTo(g)
     if (puntoBajo) L.circleMarker([puntoBajo[1], puntoBajo[0]], { radius: 7, color: '#fff', weight: 2, fillColor: '#c0392b', fillOpacity: 1 }).addTo(g)
-  }, [perimetro, trazado, salida, puntoBajo, base, t])
+  }, [perimetro, trazado, salida, puntoBajo, bajada, base, t])
 
   return (
     <div style={{ position: 'relative' }}>

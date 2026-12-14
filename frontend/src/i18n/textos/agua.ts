@@ -159,4 +159,10 @@ export const textos: Record<string, { es: string; en: string }> = {
   desague_tile_largo: { es: 'largo', en: 'length' },
   desague_ver_mapa: { es: 'Por dónde va el canal', en: 'Where the ditch goes' },
   desague_como: { es: 'Cómo se calculó', en: 'How it was calculated' },
+  agua_predio_titulo: { es: 'Agua del predio', en: 'Plot water' },
+  agua_predio_sub: { es: 'Riego, estanque, surcos y canal de desagüe.', en: 'Irrigation, tank, furrows and drainage ditch.' },
+  agua_predio_enlace: { es: 'Riego, estanque y canal de desagüe', en: 'Irrigation, tank and drainage ditch' },
+  agua_predio_sin_cultivo: { es: 'Agrega un cultivo para calcular el agua de la cosecha.', en: 'Add a crop to calculate harvest water.' },
+  agua_ver_detalle: { es: 'Ver el agua del predio', en: 'See plot water' },
+  desague_flechas: { es: 'Las flechas muestran hacia dónde corre el agua.', en: 'Arrows show which way water runs.' },
 }

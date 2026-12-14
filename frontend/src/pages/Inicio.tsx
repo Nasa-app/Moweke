@@ -247,8 +247,8 @@ export default function Inicio() {
       {activo && fenologia ? (
         <TarjetaRiego riego={fenologia.riego} idCultivo={activo.id} hoy={fenologia.hoy} onCambio={recargar} />
       ) : null}
-      {activo && fenologia ? <TarjetaAguaTemporada idCultivo={activo.id} /> : null}
-      {idParcela ? <TarjetaDesague idParcela={idParcela} /> : null}
+      {activo && fenologia ? <TarjetaAguaTemporada idCultivo={activo.id} resumen /> : null}
+      {idParcela ? <TarjetaDesague idParcela={idParcela} resumen /> : null}
 
       {idParcela ? <SenalesLocales idParcela={idParcela} /> : null}
 
