@@ -2,7 +2,7 @@
 import asyncio
 from types import SimpleNamespace
 
-from services import ingesta_predio, tarea_refresco_clima as tarea
+from services import cliente_copernicus, ingesta_predio, tarea_refresco_clima as tarea
 
 
 class SesionFalsa:
@@ -46,3 +46,49 @@ def test_los_activos_reciben_todas_las_fuentes_y_el_resto_solo_las_de_sitio(monk
     assert recibidas[1] == ingesta_predio.FUENTES
     assert recibidas[2] == ingesta_predio.FUENTES_DE_SITIO
     assert "open_meteo" in recibidas[1] and "open_meteo" not in recibidas[2]
+
+
+def _cron_con(monkeypatch, errores, bloqueo_s):
+    llamadas = []
+
+    async def predios():
+        return [(1, True), (2, True)]
+
+    async def refrescar_predio(id_parcela, fuentes, reintento):
+        llamadas.append(id_parcela)
+        return ["sentinel2_celdas"], list(errores)
+
+    monkeypatch.setattr(tarea, "_predios", predios)
+    monkeypatch.setattr(tarea, "_refrescar_predio", refrescar_predio)
+    monkeypatch.setattr(cliente_copernicus, "segundos_de_bloqueo", lambda: bloqueo_s)
+    return llamadas
+
+
+def test_lo_que_copernicus_dejo_pendiente_por_su_tope_no_es_un_error_ni_se_reintenta(monkeypatch):
+    llamadas = _cron_con(monkeypatch, ["sentinel2_celdas"], bloqueo_s=3000)
+    resumen = asyncio.run(tarea.refrescar(intentos=3, espera_s=0, pausa_s=0))
+
+    assert resumen["con_error"] == {}
+    assert resumen["pendientes_copernicus"] == {1: ["sentinel2_celdas"], 2: ["sentinel2_celdas"]}
+    assert llamadas == [1, 2]            # una sola pasada: esperar minutos no levanta el tope
+
+
+def test_un_error_de_otra_fuente_se_reintenta_aunque_copernicus_este_limitando(monkeypatch):
+    llamadas = _cron_con(monkeypatch, ["sentinel2_celdas", "open_meteo"], bloqueo_s=3000)
+    resumen = asyncio.run(tarea.refrescar(intentos=3, espera_s=0, pausa_s=0))
+
+    assert resumen["con_error"] == {1: ["open_meteo"], 2: ["open_meteo"]}
+    assert llamadas == [1, 2] * 3
+
+
+def test_sin_bloqueo_un_error_de_copernicus_sigue_contando_como_error(monkeypatch):
+    llamadas = _cron_con(monkeypatch, ["sentinel2_celdas"], bloqueo_s=0)
+    resumen = asyncio.run(tarea.refrescar(intentos=2, espera_s=0, pausa_s=0))
+
+    assert resumen["con_error"] == {1: ["sentinel2_celdas"], 2: ["sentinel2_celdas"]}
+    assert resumen["pendientes_copernicus"] == {}
+    assert llamadas == [1, 2] * 2
+
+
+def test_las_celdas_de_sentinel2_no_se_refrescan_antes_de_que_pueda_haber_una_pasada_nueva():
+    assert ingesta_predio.HORAS_VIGENCIA["sentinel2_celdas"] >= ingesta_predio.INTERVALO_NDVI_DIAS * 24

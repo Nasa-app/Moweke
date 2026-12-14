@@ -117,7 +117,9 @@ DIAS_SENSOR_VIGENTE = 3
 FUENTES_DE_SITIO = tuple(f for f in FUENTES if f not in FUENTES_DIARIAS)
 HORAS_VIGENCIA_DIARIA = 12
 # Sentinel-2 pasa cada ~5 dias: refrescar su NDVI dos veces al dia solo gastaria cuota.
-HORAS_VIGENCIA = {"sentinel2_ndvi": 72, "sentinel2_celdas": 72, "hls_ndvi": 72, "hls_celdas": 72}
+# sentinel2_celdas gasta una consulta de Copernicus por celda (~1.000 celdas en total contra 10.000 consultas al mes de la cuenta
+# gratuita): Sentinel-2 pasa cada 5 dias, asi que refrescarlas antes no trae imagenes nuevas y si gasta la cuota.
+HORAS_VIGENCIA = {"sentinel2_ndvi": 72, "sentinel2_celdas": 120, "hls_ndvi": 72, "hls_celdas": 72}
 # Medido: con 4 consultas a la vez sobre 49 celdas Copernicus respondio 429 (tope de
 # unidades de proceso por minuto). Dos a la vez queda bajo el tope.
 CONSULTAS_SIMULTANEAS_CELDAS = 2

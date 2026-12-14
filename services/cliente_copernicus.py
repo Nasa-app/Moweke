@@ -32,6 +32,7 @@ caso de uso real (NDVI/backscatter agregado por predio) sin necesitar el archivo
 from __future__ import annotations
 
 import json
+import threading
 import time
 
 import requests
@@ -41,10 +42,36 @@ URL_AUTH = "https://identity.dataspace.copernicus.eu/auth/realms/CDSE/protocol/o
 URL_STATISTICS = "https://sh.dataspace.copernicus.eu/api/v1/statistics"
 REINTENTOS_429 = 2
 ESPERA_429_MAX_S = 20.0
+# Las cuentas gratuitas tienen un tope de 300 consultas por minuto y otro mensual. Una consulta de celda tarda ~1 s, asi que
+# dos a la vez ya rondan las 110 por minuto desde un equipo lejano y bastantes mas desde el servidor: se deja un hueco entre
+# el inicio de una consulta y la siguiente, de cualquier hilo, para quedar muy por debajo del tope.
+ESPACIO_ENTRE_CONSULTAS_S = 0.5
+# Tras un 429 que sobrevive a los reintentos, no se vuelve a consultar en este proceso durante este tiempo. El bloqueo de una
+# corrida real duro mas de 20 minutos (las pasadas de reintento de 2 y 4 minutos tambien recibieron 429), asi que insistir
+# solo gasta consultas y alarga la corrida.
+BLOQUEO_429_S = 3600.0
+
+_ritmo = threading.Lock()
+_ultima_consulta = {"t": 0.0}
+_bloqueo = {"hasta": 0.0}
 
 
 class LimiteCopernicus(RuntimeError):
     """El servicio siguio respondiendo 429 despues de los reintentos."""
+
+
+def segundos_de_bloqueo() -> float:
+    """Segundos que faltan para volver a consultar tras un 429; 0 si Copernicus no esta limitando."""
+    return max(0.0, _bloqueo["hasta"] - time.monotonic())
+
+
+def _esperar_turno() -> None:
+    """Deja pasar ESPACIO_ENTRE_CONSULTAS_S desde la consulta anterior, la haya hecho el hilo que sea."""
+    with _ritmo:
+        falta = _ultima_consulta["t"] + ESPACIO_ENTRE_CONSULTAS_S - time.monotonic()
+        if falta > 0:
+            time.sleep(falta)
+        _ultima_consulta["t"] = time.monotonic()
 
 
 def obtener_token_oauth(client_id: str, client_secret: str, timeout: int = 20) -> str:
@@ -113,12 +140,17 @@ def _estadistica_agregada(token: str, coleccion: str, evalscript: str, bbox: lis
     # y con esperas cortas; si el limite sigue, sube LimiteCopernicus para que quien llama
     # corte la tanda. BUG REAL: con cinco reintentos de hasta 60 s por consulta, una tanda
     # de 42 celdas limitada desde la celda 12 quedo 18 minutos sin avanzar ni fallar.
+    restante = segundos_de_bloqueo()
+    if restante > 0:
+        raise LimiteCopernicus(f"Copernicus sigue limitando: sin consultas en este proceso por {restante:.0f} s mas")
     for intento in range(REINTENTOS_429 + 1):
+        _esperar_turno()
         r = requests.post(URL_STATISTICS, json=cuerpo, headers={"Authorization": f"Bearer {token}"}, timeout=timeout)
         if r.status_code != 429:
             break
         espera = r.headers.get("Retry-After", "")
         if intento == REINTENTOS_429:
+            _bloqueo["hasta"] = time.monotonic() + BLOQUEO_429_S
             raise LimiteCopernicus(f"Copernicus limito las consultas (429; Retry-After: {espera or 'sin dato'})")
         segundos = float(espera) if espera.replace(".", "", 1).isdigit() else 5 * 2 ** intento
         time.sleep(min(ESPERA_429_MAX_S, segundos / 1000 if segundos > 1000 else segundos))   # a veces viene en ms
