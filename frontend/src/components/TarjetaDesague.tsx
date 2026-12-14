@@ -8,6 +8,8 @@ import { MapaCanal } from './Mapa'
 
 const CAMPO = { minHeight: 44, padding: '0 10px', borderRadius: 12, border: '2px solid var(--borde-control)', background: '#fff', color: 'var(--carbon)', font: "800 16px 'Alegreya Sans', sans-serif", width: '100%' } as const
 const ETIQUETA = { display: 'flex', flexDirection: 'column', gap: 4, fontSize: 15, fontWeight: 800 } as const
+const RESUMEN = { cursor: 'pointer', fontWeight: 800, fontSize: 16, padding: '6px 0' } as const
+const AZUL = 'linear-gradient(180deg, #5aaedb 0%, #3a8fc4 100%)'
 
 // Corte del canal: trapecio a escala con la lámina de agua de diseño.
 function Corte({ s }: { s: NonNullable<CanalDesague['seccion']> }) {
@@ -57,67 +59,102 @@ export function TarjetaDesague({ idParcela }: { idParcela: number }) {
 
   const ll = datos?.lluvia_diseno
   const s = datos?.seccion
+  const r = datos?.relieve
+  const pide = !!r && (r.fuente === 'falta' || marcando)
+  const proximo = datos?.proximos_excesos[0]
+  const largo = datos?.largo_m ?? r?.trazado?.largo_m
   return (
     <section className="ps-card" aria-labelledby="desague-titulo" style={{ margin: '14px 16px 0 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
       <h2 id="desague-titulo" style={{ margin: 0, fontSize: 22, fontWeight: 800 }}>{t('desague_titulo')}</h2>
-      <p className="ps-nota" style={{ margin: 0 }}>{t('desague_sub')}</p>
       {error ? <Aviso tono="error" style={{ margin: 0 }}>{error}</Aviso> : null}
       {ll && !ll.disponible ? <Aviso tono="advertencia" style={{ margin: 0 }}>{t('desague_pocos_anios', { n: ll.anios, min: ll.minimo ?? 10 })}</Aviso> : null}
-      {datos ? (() => {
-        const r = datos.relieve
-        const pide = r.fuente === 'falta' || marcando
-        return (
-          <>
+
+      {s ? (
+        <div style={{ background: AZUL, color: '#fff', borderRadius: 22, padding: '16px 18px', display: 'flex', alignItems: 'center', gap: 12 }}>
+          {proximo ? (
+            <>
+              <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
+                <span style={{ fontSize: 15, fontWeight: 700, opacity: 0.9 }}>{t('desague_proxima', { dia: diaSemana(proximo.fecha), fecha: fechaCorta(proximo.fecha) })}</span>
+                <span style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
+                  <span style={{ fontSize: 56, fontWeight: 300, lineHeight: 1 }}>{numero(proximo.exceso_mm)}</span>
+                  <span style={{ fontSize: 22, fontWeight: 700 }}>mm</span>
+                </span>
+                <span style={{ fontSize: 14, fontWeight: 700, opacity: 0.9 }}>{t('desague_proxima_horas', { h: numero(proximo.horas, 1) })}</span>
+              </div>
+              {datos!.proximos_excesos.length > 1 ? (
+                <span style={{ fontSize: 14, fontWeight: 700, textAlign: 'right', opacity: 0.9 }}>{t('desague_mas_dias', { n: datos!.proximos_excesos.length - 1 })}</span>
+              ) : null}
+            </>
+          ) : <span style={{ fontSize: 20, fontWeight: 800 }}>{t('desague_sin_exceso')}</span>}
+        </div>
+      ) : null}
+
+      {s && ll?.disponible ? (
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
+          {[
+            { cifra: largo ? `${numero(largo)} m` : '—', nota: t('desague_tile_largo') },
+            { cifra: `${numero(s.profundidad_m * 100)} cm`, nota: t('desague_profundidad') },
+            { cifra: `${numero(s.ancho_superior_m * 100)} cm`, nota: t('desague_boca') },
+          ].map((x) => (
+            <div key={x.nota} className="ps-card" style={{ textAlign: 'center', padding: 12 }}>
+              <span style={{ display: 'block', fontSize: 22, fontWeight: 800 }}>{x.cifra}</span>
+              <span className="ps-nota">{x.nota}</span>
+            </div>
+          ))}
+        </div>
+      ) : null}
+      {datos?.avisos.map((a, i) => <Aviso key={i} tono="advertencia" rol="ninguno" style={{ margin: 0 }}>{textoAviso(a, t)}</Aviso>)}
+      {pide ? (
+        <Aviso tono="advertencia" rol="ninguno" style={{ margin: 0 }}>
+          {r!.motivo && !marcando ? `${t(`desague_motivo_${r!.motivo}`)} ` : ''}{t('desague_marca')}
+        </Aviso>
+      ) : null}
+
+      {datos && r ? (
+        <details open={pide || undefined}>
+          <summary style={RESUMEN}>{t('desague_ver_mapa')}</summary>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <MapaCanal perimetro={datos.perimetro} trazado={pide ? undefined : r.trazado?.trazado} salida={pide ? undefined : r.trazado?.salida}
               puntoBajo={r.punto_bajo ?? null} onMarcar={pide ? marcar : undefined} />
-            {pide ? (
-              <Aviso tono="advertencia" rol="ninguno" style={{ margin: 0 }}>
-                {r.motivo && !marcando ? `${t(`desague_motivo_${r.motivo}`)} ` : ''}{t('desague_marca')}
-              </Aviso>
-            ) : (
+            {!pide ? (
               <p style={{ margin: 0, fontSize: 15 }}>
                 {r.fuente === 'dem'
                   ? t('desague_cae_dem', { rumbo: r.rumbo ?? '', p: numero(r.pendiente_pct, 1), d: numero(r.desnivel_m, 1) })
                   : t('desague_cae_productor', { rumbo: r.rumbo ?? '' })}
-                {' '}<button type="button" className="ps-enlace" onClick={() => setMarcando(true)} style={{ background: 'none', border: 0, padding: 0, color: 'var(--verde)', fontWeight: 800, textDecoration: 'underline', cursor: 'pointer', font: 'inherit' }}>{t('desague_cambiar_marca')}</button>
+                {' '}<button type="button" onClick={() => setMarcando(true)} style={{ background: 'none', border: 0, padding: 0, color: 'var(--verde)', fontWeight: 800, textDecoration: 'underline', cursor: 'pointer', font: 'inherit' }}>{t('desague_cambiar_marca')}</button>
               </p>
-            )}
-          </>
-        )
-      })() : null}
-      {s && ll?.disponible ? (
-        <>
-          <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
-            <Corte s={s} />
-            <dl style={{ margin: 0, display: 'grid', gridTemplateColumns: 'auto auto', gap: '2px 10px', fontSize: 16 }}>
-              <dt style={{ color: 'var(--texto-tenue)', fontWeight: 700 }}>{t('desague_fondo')}</dt><dd style={{ margin: 0, fontWeight: 800 }}>{numero(s.fondo_m * 100)} cm</dd>
-              <dt style={{ color: 'var(--texto-tenue)', fontWeight: 700 }}>{t('desague_profundidad')}</dt><dd style={{ margin: 0, fontWeight: 800 }}>{numero(s.profundidad_m * 100)} cm</dd>
-              <dt style={{ color: 'var(--texto-tenue)', fontWeight: 700 }}>{t('desague_boca')}</dt><dd style={{ margin: 0, fontWeight: 800 }}>{numero(s.ancho_superior_m * 100)} cm</dd>
-            </dl>
+            ) : null}
           </div>
-          <p style={{ margin: 0, fontSize: 15 }}>{t('desague_caudal', { q: numero(datos!.caudal_l_s), v: numero(datos!.volumen_m3), p: numero(s.pendiente_pct, 1) })}</p>
-          <p className="ps-nota" style={{ margin: 0 }}>{t('desague_lluvia', { mm: numero(ll.mm), max: numero(ll.maximo_registrado_mm), ano: ll.ano_maximo ?? '' })}</p>
-          {datos!.excavacion_m3 ? <p style={{ margin: 0, fontSize: 15, fontWeight: 800 }}>{t('desague_excavar', { m3: numero(datos!.excavacion_m3), largo: numero(datos!.largo_m) })}</p> : null}
-        </>
+        </details>
       ) : null}
-      {datos?.avisos.map((a, i) => <Aviso key={i} tono="advertencia" rol="ninguno" style={{ margin: 0 }}>{textoAviso(a, t)}</Aviso>)}
-      {s ? (
-        <div>
-          <h3 style={{ margin: '4px 0', fontSize: 17, fontWeight: 800 }}>{t('desague_proximos')}</h3>
-          {datos!.proximos_excesos.length === 0 ? <p className="ps-nota" style={{ margin: 0 }}>{t('desague_sin_exceso')}</p> : (
-            <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 4 }}>
-              {datos!.proximos_excesos.map((e) => (
-                <li key={e.fecha} style={{ display: 'flex', gap: 8, fontSize: 15 }}>
-                  <strong style={{ minWidth: 92 }}>{diaSemana(e.fecha)} {fechaCorta(e.fecha)}</strong>
-                  <span>{t('desague_dia', { mm: numero(e.exceso_mm, 1), m3: numero(e.m3), h: numero(e.horas, 1) })}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+
+      {s && ll?.disponible ? (
+        <details>
+          <summary style={RESUMEN}>{t('desague_como')}</summary>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
+              <Corte s={s} />
+              <span style={{ fontSize: 15 }}>{t('desague_fondo')} {numero(s.fondo_m * 100)} cm · {t('desague_profundidad')} {numero(s.profundidad_m * 100)} cm</span>
+            </div>
+            <p style={{ margin: 0, fontSize: 15 }}>{t('desague_caudal', { q: numero(datos!.caudal_l_s), v: numero(datos!.volumen_m3), p: numero(s.pendiente_pct, 1) })}</p>
+            <p className="ps-nota" style={{ margin: 0 }}>{t('desague_lluvia', { mm: numero(ll.mm), max: numero(ll.maximo_registrado_mm), ano: ll.ano_maximo ?? '' })}</p>
+            {datos!.excavacion_m3 ? <p style={{ margin: 0, fontSize: 15, fontWeight: 800 }}>{t('desague_excavar', { m3: numero(datos!.excavacion_m3), largo: numero(datos!.largo_m) })}</p> : null}
+            {datos!.proximos_excesos.length > 1 ? (
+              <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 4 }}>
+                {datos!.proximos_excesos.map((e) => (
+                  <li key={e.fecha} style={{ display: 'flex', gap: 8, fontSize: 15 }}>
+                    <strong style={{ minWidth: 92 }}>{diaSemana(e.fecha)} {fechaCorta(e.fecha)}</strong>
+                    <span>{t('desague_dia', { mm: numero(e.exceso_mm, 1), m3: numero(e.m3), h: numero(e.horas, 1) })}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        </details>
       ) : null}
+
       <details>
-        <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 16, padding: '6px 0' }}>{t('desague_medidas')}</summary>
+        <summary style={RESUMEN}>{t('desague_medidas')}</summary>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
           <label style={ETIQUETA}>{t('desague_pendiente_auto')}<input inputMode="decimal" style={CAMPO} defaultValue={op.pendiente_pct ?? ''} onChange={(e) => campo('pendiente_pct', e.target.value)} /></label>
           <label style={ETIQUETA}>{t('desague_largo_auto')}<input inputMode="decimal" style={CAMPO} defaultValue={op.largo_m ?? ''} onChange={(e) => campo('largo_m', e.target.value)} /></label>

@@ -153,4 +153,10 @@ export const textos: Record<string, { es: string; en: string }> = {
   desague_cambiar_marca: { es: 'Marcar otro punto bajo', en: 'Mark another low point' },
   desague_largo_auto: { es: 'Largo (vacío: el del trazado)', en: 'Length (empty: from the layout)' },
   desague_pendiente_auto: { es: 'Pendiente (vacío: la del trazado)', en: 'Slope (empty: from the layout)' },
+  desague_proxima: { es: 'Lluvia que sobra el {dia} {fecha}', en: 'Excess rain on {dia} {fecha}' },
+  desague_proxima_horas: { es: 'El canal la saca en {h} h', en: 'The ditch drains it in {h} h' },
+  desague_mas_dias: { es: 'y {n} día(s) más', en: 'and {n} more day(s)' },
+  desague_tile_largo: { es: 'largo', en: 'length' },
+  desague_ver_mapa: { es: 'Por dónde va el canal', en: 'Where the ditch goes' },
+  desague_como: { es: 'Cómo se calculó', en: 'How it was calculated' },
 }
