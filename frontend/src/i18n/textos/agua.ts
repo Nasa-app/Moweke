@@ -55,6 +55,8 @@ export const textos: Record<string, { es: string; en: string }> = {
     es: 'Con el clima de {n} años del predio y una eficiencia de riego de {ef} %. Supone canal continuo en tus horas hábiles y agua pareja a lo largo del surco.',
     en: 'From {n} years of plot weather and {ef} % irrigation efficiency. Assumes continuous canal flow during working hours and even water along the furrow.',
   },
+  agua_datos_canal: { es: 'Datos del canal y los surcos', en: 'Canal and furrow data' },
+  agua_sin_pronostico: { es: 'Las semanas rayadas están fuera del pronóstico (unos 16 días): se completan solas al avanzar.', en: 'Striped weeks are beyond the forecast (about 16 days): they fill in as days pass.' },
   agua_sin_riegos: { es: 'Sin riegos en lo que cubre el pronóstico.', en: 'No irrigation within the forecast.' },
   agua_titulo: { es: 'Agua para esta cosecha', en: 'Water for this harvest' },
   agua_normal: { es: 'Año normal', en: 'Normal year' },
