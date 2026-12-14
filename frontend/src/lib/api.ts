@@ -1067,6 +1067,27 @@ export function aguaTemporada(idCultivo: number, opciones: OpcionesAgua = {}) {
   return peticion<AguaTemporada>(`/api/cultivos/${idCultivo}/agua-temporada`, { query: opciones })
 }
 
+// ---------------------------------------------------------------- canal de desagüe (lluvia de 10 años)
+export type AvisoDesague = { tipo: 'dividir_sectores' | 'erosiona' | 'se_embanca'; velocidad_m_s?: number; ha_max?: number }
+export interface CanalDesague {
+  id_parcela: number
+  superficie_ha: number
+  lluvia_diseno: { disponible: boolean; periodo_anos?: number; mm?: number; anios: number; minimo?: number; maximo_registrado_mm?: number; ano_maximo?: number }
+  coef_escorrentia?: number
+  caudal_l_s?: number
+  volumen_m3?: number
+  seccion?: { fondo_m: number; altura_agua_m: number; profundidad_m: number; ancho_superior_m: number; talud: number; pendiente_pct: number; velocidad_m_s: number }
+  largo_m?: number | null
+  excavacion_m3?: number | null
+  avisos: AvisoDesague[]
+  proximos_excesos: { fecha: string; exceso_mm: number; m3: number; horas: number | null }[]
+}
+export type OpcionesDesague = { pendiente_pct?: number; largo_m?: number }
+
+export function canalDesague(idParcela: number, opciones: OpcionesDesague = {}) {
+  return peticion<CanalDesague>(`/api/parcelas/${idParcela}/desague`, { query: opciones })
+}
+
 // ---------------------------------------------------------------- indicadores locales
 // Conocimiento de la comunidad (aves, floración de especies) y lo que anuncia, por zona.
 // Informativo y sin validar: no cambia la proyección del cultivo.

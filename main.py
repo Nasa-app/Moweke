@@ -48,6 +48,7 @@ from services.riego import calendario_semanal, lluvia_reciente
 import services.agua_cosecha as agua_cosecha
 import services.motor_pastoreo as motor_pastoreo
 import services.surcos as surcos
+import services.desague as desague
 import services.ingesta_predio as ingesta_predio
 import services.multianual as multianual
 import services.plan_rotacion as plan_rotacion
@@ -1804,6 +1805,37 @@ async def agua_temporada(id_cultivo: int, eficiencia: float = Query(0.75, gt=0, 
             resultado["surcos"] = {**dim, "horas_dia": horas_dia, "dias_semana": dias_semana,
                                    **surcos.rotacion(agua["etc"].loc[tramo], numerico["lluvia"].loc[tramo], dr0, taw,
                                                      raw, dim, horas_dia, dias_semana, eficiencia, superficie)}
+    return resultado
+
+
+# ---------------------------------------------------------------- canal de desague (cualquier forma de riego)
+
+@app.get("/api/parcelas/{id_parcela}/desague")
+async def canal_desague(id_parcela: int, pendiente_pct: float | None = Query(None, gt=0, le=10),
+                        largo_m: float | None = Query(None, gt=0, le=10000),
+                        superficie_ha: float | None = Query(None, gt=0, le=HECTAREAS_MAX),
+                        session: AsyncSession = Depends(obtener_sesion), usuario: dict = Depends(usuario_actual)):
+    """El canal de tierra que saca la lluvia de 10 anos del predio en un dia (services/desague.py) y los dias del
+    pronostico en que va a tener que trabajar. Sobre 50 ha calcula igual y avisa que conviene dividir en sectores."""
+    parcela = await _parcela_autorizada(id_parcela, usuario, session)
+    superficie = (superficie_ha or float(parcela.get("hectareas") or 0)) * 10000
+    if superficie <= 0:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Falta la superficie del predio")
+    hoy = hoy_local(parcela["lon"])
+    resultado = {"id_parcela": id_parcela, "superficie_ha": round(superficie / 10000, 2),
+                 **desague.disenar(await leer_historia(session, id_parcela), superficie, pendiente_pct, largo_m)}
+    clima = await leer_clima_diario(session, id_parcela, hoy - timedelta(days=30))
+    resultado["proximos_excesos"] = []
+    if clima is not None and "caudal_l_s" in resultado:
+        clima = clima[clima["horizonte"] != "estimado"]
+        numerico = clima[["tmin", "tmax", "lluvia"]].astype(float).dropna()
+        if len(numerico):
+            awc = await _awc_parcela(session, id_parcela) or catalogo_especies.AWC_POR_DEFECTO_MM
+            et0 = et0_hargreaves(numerico, parcela["lat"]) * factores_et0(await leer_factores_et0(session, id_parcela),
+                                                                         numerico.index)
+            exceso = balance_agua(numerico, parcela["lat"], awc, et0=et0)["exceso"]
+            resultado["proximos_excesos"] = desague.proximos_excesos(exceso[exceso.index >= pd.Timestamp(hoy)],
+                                                                     superficie, resultado["caudal_l_s"])
     return resultado
 
 
