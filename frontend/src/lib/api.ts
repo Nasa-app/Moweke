@@ -991,16 +991,54 @@ export interface SemanaRiego {
   bruta_mm: number
 }
 
+export interface DiaSurcos { fecha: string; grupos: [number, number]; horas: number; riego: string }
+export interface ProgramaSurcos {
+  riego: string
+  bruta_mm: number
+  horas_grupo: number
+  grupos_por_dia: number
+  grupo_excede_jornada: boolean
+  no_alcanza: boolean
+  termina: string | null
+}
+export interface Surcos {
+  largo_m: number
+  distancia_m: number
+  caudal_surco_l_s: number
+  caudal_canal_l_s: number
+  n_surcos: number
+  surcos_a_la_vez: number
+  grupos: number
+  horas_dia: number
+  dias_semana: number
+  avisos: { tipo: 'canal_menor_que_un_surco' | 'caudal_limitado_por_pendiente'; caudal_surco_l_s: number }[]
+  semanas: { semana: string; horas: number; dias: DiaSurcos[] }[]
+  programas: ProgramaSurcos[]
+}
+
+export type OpcionesAgua = {
+  eficiencia?: number
+  ua?: number
+  acumula?: boolean
+  caudal_canal_l_s?: number
+  largo_surco_m?: number
+  pendiente_pct?: number
+  horas_dia?: number
+  dias_semana?: number
+}
+
 export interface AguaTemporada {
   eficiencia: number
   superficie_m2: number
+  acumula: boolean
+  surcos?: Surcos
   historico:
     | { disponible: true; anios: number; normal: CifrasTemporada; seco: CifrasTemporada; ano_parecido_al_seco: number }
     | { disponible: false; motivo: string; anios: number; minimo: number }
   calendario: { disponible: true; fin: string; semanas: SemanaRiego[] } | { disponible: false; motivo: string }
 }
 
-export function aguaTemporada(idCultivo: number, opciones: { eficiencia?: number; ua?: number } = {}) {
+export function aguaTemporada(idCultivo: number, opciones: OpcionesAgua = {}) {
   return peticion<AguaTemporada>(`/api/cultivos/${idCultivo}/agua-temporada`, { query: opciones })
 }
 

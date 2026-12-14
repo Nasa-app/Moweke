@@ -47,6 +47,7 @@ import services.zonas as zonas
 from services.riego import calendario_semanal, lluvia_reciente
 import services.agua_cosecha as agua_cosecha
 import services.motor_pastoreo as motor_pastoreo
+import services.surcos as surcos
 import services.ingesta_predio as ingesta_predio
 import services.multianual as multianual
 import services.plan_rotacion as plan_rotacion
@@ -1695,10 +1696,20 @@ def _temporadas_historicas(historia: dict, siembra: date, lat: float, c, params,
 async def agua_temporada(id_cultivo: int, eficiencia: float = Query(0.75, gt=0, le=1),
                          superficie_m2: float | None = Query(None, gt=0, le=HECTAREAS_MAX * 10000),
                          ua: float = Query(0, ge=0, le=5000), aporte_l_s: float = Query(0, ge=0, le=1000),
+                         acumula: bool = Query(True), caudal_canal_l_s: float | None = Query(None, gt=0, le=2000),
+                         largo_surco_m: float | None = Query(None, gt=0, le=2000),
+                         distancia_surcos_m: float | None = Query(None, gt=0, le=5),
+                         caudal_surco_l_s: float | None = Query(None, gt=0, le=20),
+                         pendiente_pct: float | None = Query(None, gt=0, le=30),
+                         horas_dia: float = Query(8, gt=0, le=24), dias_semana: int = Query(6, ge=1, le=7),
                          session: AsyncSession = Depends(obtener_sesion), usuario: dict = Depends(usuario_actual)):
     """Agua de riego de la siembra a la cosecha: ano normal y seco con la serie historica del predio, volumen a
     acumular y, para la temporada en curso, el calendario semanal de riego con el pronostico. `ua`: agua de bebida de
-    ese ganado, que suma a la demanda de la fuente. `aporte_l_s`: caudal continuo que entra al estanque."""
+    ese ganado, que suma a la demanda de la fuente. `aporte_l_s`: caudal continuo que entra al estanque.
+    `acumula=false`: sin estanque, el agua llega por canal (`caudal_canal_l_s`, obligatorio) y se riega por surcos
+    en grupos, repartidos en `horas_dia` de `dias_semana` dias habiles (services/surcos.py)."""
+    if not acumula and caudal_canal_l_s is None:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Sin estanque hace falta el caudal del canal (L/s)")
     cultivo = (await session.execute(text(
         "SELECT id, id_parcela, especie, variedad_local, fecha_siembra FROM predio_cultivos WHERE id = :id"
     ), {"id": id_cultivo})).mappings().first()
@@ -1734,7 +1745,7 @@ async def agua_temporada(id_cultivo: int, eficiencia: float = Query(0.75, gt=0, 
         _temporadas_historicas, historia, cultivo["fecha_siembra"], parcela["lat"], c, params, awc, prof, factores,
         eficiencia, superficie, bebida, aporte)
     resultado = {"cultivo": id_cultivo, "eficiencia": eficiencia, "superficie_m2": round(superficie),
-                 "ua_bebida": ua, "aporte_l_s": aporte_l_s, "awc_mm": round(awc),
+                 "ua_bebida": ua, "aporte_l_s": aporte_l_s, "awc_mm": round(awc), "acumula": acumula,
                  "historico": agua_cosecha.resumen_anios(temporadas)}
 
     clima = await leer_clima_diario(session, id_parcela, cultivo["fecha_siembra"] - timedelta(days=DIAS_PREVIOS_BALANCE))
@@ -1755,6 +1766,12 @@ async def agua_temporada(id_cultivo: int, eficiencia: float = Query(0.75, gt=0, 
     taw, raw = zona_raices_mm(awc, params, prof)
     resultado["calendario"] = calendario_semanal(agua["etc"], numerico["lluvia"], clima["horizonte"], agua["agua"],
                                                  taw, raw, hoy, eficiencia, fechas.get(c.etapas[-1][0]))
+    if not acumula:
+        dim = surcos.dimensionar(superficie, caudal_canal_l_s, largo_surco_m, distancia_surcos_m, caudal_surco_l_s,
+                                 pendiente_pct)
+        riegos_cal = [r for s in resultado["calendario"].get("semanas", []) for r in s["riegos"]]
+        resultado["surcos"] = {**dim, "horas_dia": horas_dia, "dias_semana": dias_semana,
+                               **surcos.programa_semanal(riegos_cal, dim, horas_dia, dias_semana)}
     return resultado
 
 
