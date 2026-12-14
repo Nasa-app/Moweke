@@ -77,3 +77,21 @@ def test_temporadas_historicas_con_el_motor():
     assert len(t) >= 5
     r = ac.resumen_anios(t)
     assert r["disponible"] and r["seco"]["neta_mm"] >= r["normal"]["neta_mm"]
+
+
+def test_estanque_capacidad_y_falta():
+    assert ac.capacidad_estanque_m3(10, 5, profundidad_m=2) == 100
+    assert ac.capacidad_estanque_m3(diametro_m=2, profundidad_m=1) == pytest.approx(3.1416, abs=1e-3)
+    demanda = np.array([30.0, 30.0, 30.0, 30.0])
+    b = ac.balance_estanque(demanda, 100)
+    assert b == {"falta_m3": 20.0, "dias_con_falta": 1, "primer_dia_falta": 3}
+    assert ac.balance_estanque(demanda, 100, aporte_m3_dia=7)["falta_m3"] == 0
+    assert ac.aporte_necesario_m3_dia(demanda, 100) == pytest.approx(20 / 3, abs=0.02)   # lleno el 1er dia: no suma
+    assert ac.aporte_necesario_m3_dia(demanda, 200) == 0.0
+
+
+def test_necesidad_con_estanque():
+    idx = pd.date_range("2025-10-01", periods=100, freq="D")
+    t = ac.necesidad_temporada(pd.Series(5.0, index=idx), pd.Series(0.0, index=idx), idx[0], idx[-1],
+                               taw=60, raw=20, eficiencia=1.0, superficie_m2=1000, capacidad_m3=200)
+    assert t["falta_m3"] == pytest.approx(300) and t["aporte_necesario_m3_dia"] > 0

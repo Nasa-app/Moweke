@@ -982,6 +982,9 @@ export interface CifrasTemporada {
   volumen_acumular_m3: number
   acumular_l_m2: number
   n_riegos: number
+  falta_m3?: number
+  dias_con_falta?: number
+  aporte_necesario_m3_dia?: number
 }
 
 export interface SemanaRiego {
@@ -991,15 +994,18 @@ export interface SemanaRiego {
   bruta_mm: number
 }
 
-export interface DiaSurcos { fecha: string; grupos: [number, number]; horas: number; riego: string }
-export interface ProgramaSurcos {
-  riego: string
-  bruta_mm: number
-  horas_grupo: number
-  grupos_por_dia: number
-  grupo_excede_jornada: boolean
-  no_alcanza: boolean
-  termina: string | null
+export interface DiaSurcos {
+  fecha: string
+  habil: boolean
+  lluvia_mm: number
+  grupos: number[]
+  texto_grupos: string
+  regados: { grupo: number; mm: number; horas: number }[]
+  saltados: number[]
+  horas: number
+  exceso_mm: number
+  exceso_m3: number
+  horas_desague: number
 }
 export interface Surcos {
   largo_m: number
@@ -1012,8 +1018,9 @@ export interface Surcos {
   horas_dia: number
   dias_semana: number
   avisos: { tipo: 'canal_menor_que_un_surco' | 'caudal_limitado_por_pendiente'; caudal_surco_l_s: number }[]
-  semanas: { semana: string; horas: number; dias: DiaSurcos[] }[]
-  programas: ProgramaSurcos[]
+  semanas: { semana: string; horas: number; exceso_m3: number; dias: DiaSurcos[] }[]
+  area_grupo_m2: number
+  avisos_rotacion: { tipo: 'grupo_sufre'; grupo: number; fecha: string }[]
 }
 
 export type OpcionesAgua = {
@@ -1025,9 +1032,27 @@ export type OpcionesAgua = {
   pendiente_pct?: number
   horas_dia?: number
   dias_semana?: number
+  estanque_largo_m?: number
+  estanque_ancho_m?: number
+  estanque_diametro_m?: number
+  estanque_profundidad_m?: number
+  pozo_l_s?: number
+  pozo_horas_dia?: number
+}
+
+export interface DiaAgua {
+  fecha: string
+  tmin: number | null
+  tmax: number | null
+  lluvia_mm: number | null
+  codigo_tiempo: number | null
+  horizonte: string
 }
 
 export interface AguaTemporada {
+  dias?: DiaAgua[]
+  estanque: { capacidad_m3: number } | null
+  pozo: { l_s: number; horas_dia: number; m3_dia: number } | null
   eficiencia: number
   superficie_m2: number
   acumula: boolean

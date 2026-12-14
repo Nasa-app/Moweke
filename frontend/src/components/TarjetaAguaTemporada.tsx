@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { aguaTemporada, mensajeDeError, type AguaTemporada, type CifrasTemporada, type OpcionesAgua, type Surcos } from '../lib/api'
-import { fechaCorta, numero } from '../lib/formato'
+import { aguaTemporada, mensajeDeError, type AguaTemporada, type CifrasTemporada, type DiaAgua, type OpcionesAgua, type Surcos } from '../lib/api'
+import { diaSemana, fechaCorta, numero } from '../lib/formato'
+import { cieloDelDia } from '../lib/tiempo'
 import { guardar, leer } from '../state/storage'
 import { useI18n } from '../i18n'
 import { Aviso } from './Aviso'
@@ -8,7 +9,57 @@ import { Aviso } from './Aviso'
 const CAMPO = { minHeight: 44, padding: '0 10px', borderRadius: 12, border: '2px solid var(--borde-control)', background: '#fff', color: 'var(--carbon)', font: "800 16px 'Alegreya Sans', sans-serif", width: '100%' } as const
 const ETIQUETA = { display: 'flex', flexDirection: 'column', gap: 4, fontSize: 15, fontWeight: 800 } as const
 const RESUMEN = { cursor: 'pointer', fontWeight: 800, fontSize: 16, padding: '6px 0' } as const
-const DEFECTO: OpcionesAgua = { acumula: true, horas_dia: 8, dias_semana: 6 }
+type Formulario = OpcionesAgua & { forma?: 'rect' | 'circ'; con_pozo?: boolean }
+const DEFECTO: Formulario = { acumula: true, horas_dia: 8, dias_semana: 6, forma: 'rect', pozo_horas_dia: 8 }
+
+// Lo que se manda al servidor: sin los campos que no aplican a la forma, al modo ni al pozo.
+function aConsulta(f: Formulario): OpcionesAgua {
+  const { forma, con_pozo, ...o } = f
+  if (forma === 'circ') { delete o.estanque_largo_m; delete o.estanque_ancho_m } else delete o.estanque_diametro_m
+  if (o.acumula === false) { delete o.estanque_largo_m; delete o.estanque_ancho_m; delete o.estanque_diametro_m; delete o.estanque_profundidad_m }
+  else { delete o.caudal_canal_l_s; delete o.largo_surco_m; delete o.pendiente_pct }
+  if (!con_pozo || !o.pozo_l_s) { delete o.pozo_l_s; delete o.pozo_horas_dia }
+  return o
+}
+
+function completo(f: Formulario): boolean {
+  if (f.acumula === false) return !!f.caudal_canal_l_s
+  const medidas = f.forma === 'circ' ? !!f.estanque_diametro_m : !!(f.estanque_largo_m && f.estanque_ancho_m)
+  return medidas && !!f.estanque_profundidad_m
+}
+
+const m3aLs = (m3Dia: number, horas: number) => m3Dia / (3.6 * horas)
+
+// Si el estanque alcanza en año normal y seco; si no, cuánto falta y qué pozo lo compensaría.
+function EstadoEstanque({ datos }: { datos: AguaTemporada }) {
+  const { t } = useI18n()
+  const h = datos.historico
+  if (!datos.estanque || !h.disponible) return null
+  const horas = datos.pozo?.horas_dia ?? 8
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, background: 'var(--cielo)', borderRadius: 18, padding: '12px 14px' }}>
+      <span style={{ fontSize: 16, fontWeight: 800 }}>{t('agua_estanque_capacidad', { m3: numero(datos.estanque.capacidad_m3) })}</span>
+      {([['normal', h.normal], ['seco', h.seco]] as const).map(([k, c]) => {
+        const falta = c.falta_m3 ?? 0
+        const pozo = m3aLs(c.aporte_necesario_m3_dia ?? 0, horas)
+        return (
+          <div key={k} style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <span style={{ fontWeight: 800 }}>{t(k === 'normal' ? 'agua_normal' : 'agua_seco')}</span>
+            {falta <= 0 ? (
+              <span className="ps-detalle" style={{ color: 'var(--verde)', fontWeight: 800 }}>{t(datos.pozo ? 'agua_alcanza_con_pozo' : 'agua_alcanza')}</span>
+            ) : (
+              <>
+                <span className="ps-detalle" style={{ fontWeight: 800, color: 'var(--precaucion-texto)' }}>{t('agua_falta', { m3: numero(falta), d: c.dias_con_falta ?? 0 })}</span>
+                <span className="ps-detalle">{t('agua_pozo_necesario', { ls: numero(pozo, 2), h: numero(horas) })}</span>
+              </>
+            )}
+          </div>
+        )
+      })}
+      {datos.pozo ? <span className="ps-nota">{t('agua_pozo_tuyo', { ls: numero(datos.pozo.l_s, 1), h: numero(datos.pozo.horas_dia), m3: numero(datos.pozo.m3_dia) })}</span> : null}
+    </div>
+  )
+}
 
 function Cifras({ c, acumula }: { c: CifrasTemporada; acumula: boolean }) {
   const { t } = useI18n()
@@ -41,23 +92,116 @@ function sumarDias(iso: string, n: number): string {
 
 type Semana = { semana: string; valor: number; conPronostico: boolean }
 
-// El mes que viene en una barra de semanas: el alto dice cuánto riego hay (horas con canal, mm con estanque).
-function BarraMes({ semanas, unidad, elegida, onElegir }: { semanas: Semana[]; unidad: string; elegida: string | null; onElegir: (s: string) => void }) {
+const AZUL = 'linear-gradient(180deg, #5aaedb 0%, #3a8fc4 100%)'
+const AZUL_BARRA = '#2a9fd8'
+
+type RiegoDia = { valor: number; detalle: string | null; lluvia?: boolean; desague_h?: number }
+
+// Riego de cada dia: horas y grupos con canal, mm con estanque.
+function riegoPorDia(datos: AguaTemporada): Map<string, RiegoDia> {
+  const m = new Map<string, RiegoDia>()
+  if (datos.surcos) {
+    for (const sem of datos.surcos.semanas)
+      for (const d of sem.dias)
+        if (d.horas > 0 || d.saltados.length || d.horas_desague > 0)
+          m.set(d.fecha, { valor: d.horas, detalle: d.texto_grupos || null, lluvia: !d.grupos.length && d.saltados.length > 0 && d.lluvia_mm >= 1, desague_h: d.horas_desague })
+  } else if (datos.calendario.disponible) {
+    for (const sem of datos.calendario.semanas) for (const r of sem.riegos) m.set(r.fecha, { valor: r.bruta_mm, detalle: null })
+  }
+  return m
+}
+
+// Arriba, como el "ahora" de una app del clima: el proximo riego en grande y el cielo de ese dia.
+function ProximoRiego({ datos, riegos, unidad }: { datos: AguaTemporada; riegos: Map<string, RiegoDia>; unidad: string }) {
   const { t } = useI18n()
-  const maximo = Math.max(1, ...semanas.map((s) => s.valor))
+  const fecha = [...riegos.entries()].filter(([, r]) => r.valor > 0).map(([f]) => f).sort()[0]
+  if (!fecha) {
+    return (
+      <div style={{ background: AZUL, color: '#fff', borderRadius: 22, padding: '16px 18px' }}>
+        <span style={{ fontSize: 20, fontWeight: 800 }}>{t('agua_sin_riegos')}</span>
+      </div>
+    )
+  }
+  const r = riegos.get(fecha)!
+  const total = r.valor
+  const dia = datos.dias?.find((d) => d.fecha === fecha)
+  const cielo = dia ? cieloDelDia(dia.codigo_tiempo, dia.lluvia_mm) : null
   return (
-    <div role="tablist" aria-label={t('agua_semanas')} style={{ display: 'flex', gap: 6, alignItems: 'flex-end' }}>
+    <div style={{ background: AZUL, color: '#fff', borderRadius: 22, padding: '16px 18px', display: 'flex', alignItems: 'center', gap: 12 }}>
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
+        <span style={{ fontSize: 15, fontWeight: 700, opacity: 0.9 }}>{t('agua_proximo_riego', { dia: diaSemana(fecha), fecha: fechaCorta(fecha) })}</span>
+        <span style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
+          <span style={{ fontSize: 56, fontWeight: 300, lineHeight: 1 }}>{numero(total, unidad === 'h' ? 1 : 0)}</span>
+          <span style={{ fontSize: 22, fontWeight: 700 }}>{unidad}</span>
+        </span>
+        {datos.surcos && r.detalle ? <span style={{ fontSize: 14, fontWeight: 700, opacity: 0.9 }}>{t('agua_proximo_grupos', { g: r.detalle, total: datos.surcos.grupos })}</span> : null}
+      </div>
+      {cielo ? (
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, minWidth: 90 }}>
+          <cielo.Icono tamano={56} stroke="#fff" />
+          <span style={{ fontSize: 14, fontWeight: 700, textAlign: 'center' }}>{cielo.texto}</span>
+          {dia?.tmax != null ? <span style={{ fontSize: 13, fontWeight: 700, opacity: 0.9 }}>{numero(dia.tmin)}° / {numero(dia.tmax)}°</span> : null}
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
+// La semana elegida: arriba el tiempo de cada dia (temperatura, cielo, lluvia), abajo el riego en barras, alineados.
+function SemanaTiempoRiego({ semana, dias, riegos, unidad }: { semana: string; dias: DiaAgua[]; riegos: Map<string, RiegoDia>; unidad: string }) {
+  const { t } = useI18n()
+  const fechas = Array.from({ length: 7 }, (_, i) => sumarDias(semana, i))
+  const maximo = Math.max(1, ...fechas.map((f) => riegos.get(f)?.valor ?? 0))
+  const columnas = { display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))' } as const
+  return (
+    <div style={{ borderRadius: 22, overflow: 'hidden', boxShadow: 'var(--sombra-1)' }}>
+      <div style={{ ...columnas, background: AZUL, color: '#fff', padding: '12px 4px 10px 4px' }}>
+        {fechas.map((f) => {
+          const d = dias.find((x) => x.fecha === f)
+          const cielo = d ? cieloDelDia(d.codigo_tiempo, d.lluvia_mm) : null
+          const llueve = (d?.lluvia_mm ?? 0) >= 1
+          return (
+            <div key={f} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, opacity: d ? 1 : 0.45 }}>
+              <span style={{ fontSize: 15, fontWeight: 700 }}>{d?.tmax != null ? `${numero(d.tmax)}°` : '—'}</span>
+              {cielo ? <cielo.Icono tamano={26} stroke="#fff" /> : <span style={{ height: 26 }} />}
+              <span style={{ fontSize: 12, fontWeight: 800, color: '#bff0ff', minHeight: 15 }}>{llueve ? `${numero(d!.lluvia_mm)} mm` : ''}</span>
+              <span style={{ fontSize: 13, fontWeight: 700 }}>{diaSemana(f)}</span>
+              <span style={{ fontSize: 11, fontWeight: 600, opacity: 0.85 }}>{fechaCorta(f)}</span>
+            </div>
+          )
+        })}
+      </div>
+      <div style={{ background: '#fff', padding: '10px 4px 12px 4px' }}>
+        <span style={{ display: 'block', fontSize: 15, fontWeight: 800, padding: '0 8px 6px 8px' }}>{t('agua_riego_titulo', { u: unidad })}</span>
+        <div style={{ ...columnas, alignItems: 'end' }}>
+          {fechas.map((f) => {
+            const r = riegos.get(f)
+            return (
+              <div key={f} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3 }}>
+                <span style={{ fontSize: 15, fontWeight: 800, color: r?.valor ? 'var(--carbon)' : 'var(--texto-tenue)' }}>{r?.valor ? numero(r.valor, unidad === 'h' ? 1 : 0) : '0'}</span>
+                <span aria-hidden style={{ width: '70%', height: r?.valor ? 8 + 28 * (r.valor / maximo) : 6, borderRadius: 4, background: r?.valor ? AZUL_BARRA : 'var(--linea)' }} />
+                <span style={{ fontSize: 11, fontWeight: 700, color: r?.lluvia ? 'var(--agua)' : 'var(--texto-tenue)', minHeight: 14, textAlign: 'center' }}>{r?.lluvia ? t('agua_dia_lluvia') : r?.detalle ?? ''}</span>
+                {r?.desague_h ? <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--precaucion-texto)' }}>{t('agua_dia_desague', { h: numero(r.desague_h, 1) })}</span> : null}
+              </div>
+            )
+          })}
+        </div>
+        {unidad === 'h' ? <span className="ps-nota" style={{ display: 'block', padding: '4px 8px 0 8px' }}>{t('agua_grupos_nota')}</span> : null}
+      </div>
+    </div>
+  )
+}
+
+function ChipsSemanas({ semanas, elegida, onElegir, total }: { semanas: Semana[]; elegida: string | null; onElegir: (s: string) => void; total: (s: string) => string }) {
+  return (
+    <div role="tablist" style={{ display: 'flex', gap: 6, overflowX: 'auto' }}>
       {semanas.map((s) => {
         const activa = s.semana === elegida
-        const alto = s.conPronostico ? 18 + 54 * (s.valor / maximo) : 18
         return (
           <button key={s.semana} type="button" role="tab" aria-selected={activa} disabled={!s.conPronostico} onClick={() => onElegir(s.semana)}
-            style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, background: 'none', border: 0, padding: 0, cursor: s.conPronostico ? 'pointer' : 'default', font: 'inherit', color: 'var(--carbon)' }}>
-            <span style={{ fontSize: 13, fontWeight: 800 }}>{s.conPronostico ? (s.valor ? `${numero(s.valor, unidad === 'h' ? 1 : 0)} ${unidad}` : '0') : '—'}</span>
-            <span aria-hidden style={{ width: '100%', height: alto, borderRadius: 8,
-              background: !s.conPronostico ? 'repeating-linear-gradient(45deg, var(--linea), var(--linea) 4px, transparent 4px, transparent 8px)' : s.valor ? 'var(--verde)' : 'var(--linea)',
-              boxShadow: activa ? '0 0 0 3px var(--semaforo-amarillo)' : undefined }} />
-            <span style={{ fontSize: 12, fontWeight: activa ? 800 : 600 }}>{fechaCorta(s.semana)}</span>
+            style={{ flex: '1 0 auto', minHeight: 44, borderRadius: 14, border: 'none', padding: '4px 10px', background: activa ? 'var(--agua)' : 'var(--cielo)', color: activa ? '#fff' : s.conPronostico ? 'var(--carbon)' : 'var(--texto-tenue)', font: `${activa ? 800 : 700} 14px 'Alegreya Sans', sans-serif`, cursor: s.conPronostico ? 'pointer' : 'default', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+            <span>{fechaCorta(s.semana)}</span>
+            <span style={{ fontSize: 12, opacity: 0.85 }}>{s.conPronostico ? total(s.semana) : '—'}</span>
           </button>
         )
       })}
@@ -78,41 +222,26 @@ function ResumenSurcos({ s }: { s: Surcos }) {
   )
 }
 
-function DetalleSemana({ semana, datos }: { semana: string; datos: AguaTemporada }) {
+function AvisosSemana({ semana, datos }: { semana: string; datos: AguaTemporada }) {
   const { t } = useI18n()
-  const cal = datos.calendario
-  if (datos.surcos) {
-    const sem = datos.surcos.semanas.find((x) => x.semana === semana)
-    if (!sem) return <span className="ps-detalle">{t('agua_semana_sin')}</span>
-    const riegos = [...new Set(sem.dias.map((d) => d.riego))]
-    return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-        {riegos.map((r) => {
-          const p = datos.surcos!.programas.find((x) => x.riego === r)
-          return p ? (
-            <div key={r} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-              <span className="ps-contexto">{t('agua_riego_de', { fecha: fechaCorta(p.riego), mm: numero(p.bruta_mm), h: numero(p.horas_grupo, 1) })}</span>
-              {p.no_alcanza ? <Aviso tono="advertencia" rol="ninguno" style={{ margin: 0 }}>{t('agua_aviso_no_alcanza')}</Aviso> : null}
-              {p.grupo_excede_jornada ? <Aviso tono="advertencia" rol="ninguno" style={{ margin: 0 }}>{t('agua_aviso_excede')}</Aviso> : null}
-            </div>
-          ) : null
-        })}
-        <ul style={{ margin: 0, paddingLeft: 18 }}>
-          {sem.dias.map((d) => (
-            <li key={`${d.riego}-${d.fecha}`} className="ps-detalle">
-              {t('agua_dia_grupos', { fecha: fechaCorta(d.fecha), a: d.grupos[0], b: d.grupos[1], h: numero(d.horas, 1) })}
-            </li>
-          ))}
-        </ul>
-      </div>
-    )
-  }
-  if (!cal.disponible) return null
-  const s = cal.semanas.find((x) => x.semana === semana)
+  if (!datos.surcos) return null
+  const fin = sumarDias(semana, 6)
+  const dias = datos.surcos.semanas.find((x) => x.semana === semana)?.dias ?? []
+  const sufren = datos.surcos.avisos_rotacion.filter((a) => a.fecha >= semana && a.fecha <= fin)
   return (
-    <span className="ps-detalle">
-      {s?.riegos.length ? t('agua_semana_riegos', { mm: numero(s.bruta_mm), fechas: s.riegos.map((r) => fechaCorta(r.fecha)).join(', ') }) : t('agua_semana_sin')}
-    </span>
+    <>
+      {dias.filter((d) => d.exceso_m3 > 0).map((d) => (
+        <Aviso key={`e-${d.fecha}`} tono="advertencia" rol="ninguno" style={{ margin: 0 }}>
+          {t('agua_aviso_exceso', { dia: diaSemana(d.fecha), fecha: fechaCorta(d.fecha), mm: numero(d.exceso_mm), m3: numero(d.exceso_m3), h: numero(d.horas_desague, 1) })}
+        </Aviso>
+      ))}
+      {dias.filter((d) => !d.grupos.length && d.saltados.length && d.lluvia_mm >= 1).map((d) => (
+        <span key={`s-${d.fecha}`} className="ps-detalle">{t('agua_dia_saltado', { dia: diaSemana(d.fecha), fecha: fechaCorta(d.fecha), n: d.saltados.length })}</span>
+      ))}
+      {sufren.length ? (
+        <Aviso tono="advertencia" rol="ninguno" style={{ margin: 0 }}>{t('agua_aviso_sufre', { g: sufren.map((a) => a.grupo).join(', ') })}</Aviso>
+      ) : null}
+    </>
   )
 }
 
@@ -134,23 +263,23 @@ function semanasDelMes(datos: AguaTemporada): Semana[] {
 export function TarjetaAguaTemporada({ idCultivo }: { idCultivo: number }) {
   const { t } = useI18n()
   const clave = `agua_${idCultivo}`
-  const [op, setOp] = useState<OpcionesAgua>(() => leer(clave, DEFECTO))
-  const [pedidas, setPedidas] = useState<OpcionesAgua>(op)
+  const [op, setOp] = useState<Formulario>(() => ({ ...DEFECTO, ...leer<Formulario>(clave, DEFECTO) }))
+  const [pedidas, setPedidas] = useState<Formulario>(op)
   const [datos, setDatos] = useState<AguaTemporada | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [elegida, setElegida] = useState<string | null>(null)
-  const listo = pedidas.acumula !== false || !!pedidas.caudal_canal_l_s
+  const listo = completo(pedidas)
 
   useEffect(() => {
     if (!listo) return
     let vigente = true
-    aguaTemporada(idCultivo, pedidas)
+    aguaTemporada(idCultivo, aConsulta(pedidas))
       .then((d) => { if (vigente) { setDatos(d); setError(null) } })
       .catch((err) => { if (vigente) setError(mensajeDeError(err, t('agua_error'))) })
     return () => { vigente = false }
   }, [idCultivo, pedidas, listo, t])
 
-  function pedir(nuevas: OpcionesAgua) {
+  function pedir(nuevas: Formulario) {
     guardar(clave, nuevas)
     setPedidas(nuevas)
   }
@@ -160,7 +289,9 @@ export function TarjetaAguaTemporada({ idCultivo }: { idCultivo: number }) {
   const cal = datos?.calendario
   const mes = datos ? semanasDelMes(datos) : []
   // Por defecto, la primera semana que trae riego.
-  const semanaActiva = elegida ?? mes.find((x) => x.conPronostico && x.valor > 0)?.semana ?? null
+  const semanaActiva = elegida || (mes.find((x) => x.conPronostico && x.valor > 0) ?? mes[0])?.semana || null
+  const riegos = datos ? riegoPorDia(datos) : new Map<string, RiegoDia>()
+  const unidad = datos?.surcos ? 'h' : 'mm'
 
   return (
     <section className="ps-card" aria-labelledby="agua-titulo" style={{ margin: '14px 16px 0 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -170,43 +301,72 @@ export function TarjetaAguaTemporada({ idCultivo }: { idCultivo: number }) {
       <div role="radiogroup" style={{ display: 'flex', gap: 8 }}>
         {[true, false].map((v) => (
           <button key={String(v)} type="button" role="radio" aria-checked={acumula === v} className={acumula === v ? 'ps-btn' : 'ps-btn-secundario'} style={{ flex: 1, minHeight: 44 }}
-            onClick={() => { const n = { ...op, acumula: v }; setOp(n); if (v) pedir(n) }}>
+            onClick={() => { const n = { ...op, acumula: v }; setOp(n); if (completo(n)) pedir(n) }}>
             {t(v ? 'agua_si' : 'agua_no_canal')}
           </button>
         ))}
       </div>
 
-      {!acumula ? (
-        <details key={datos?.surcos ? 'calculado' : 'por_calcular'} open={!datos?.surcos}>
-          <summary style={RESUMEN}>{datos?.surcos ? t('agua_surcos_resumen', { n: datos.surcos.n_surcos, largo: numero(datos.surcos.largo_m), vez: datos.surcos.surcos_a_la_vez, g: datos.surcos.grupos }) : t('agua_datos_canal')}</summary>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          {datos?.surcos ? <ResumenSurcos s={datos.surcos} /> : null}
+      <details key={datos && listo ? 'calculado' : 'por_calcular'} open={!(datos && listo)}>
+        <summary style={RESUMEN}>
+          {datos && listo
+            ? datos.surcos
+              ? t('agua_surcos_resumen', { n: datos.surcos.n_surcos, largo: numero(datos.surcos.largo_m), vez: datos.surcos.surcos_a_la_vez, g: datos.surcos.grupos })
+              : datos.estanque ? t('agua_estanque_capacidad', { m3: numero(datos.estanque.capacidad_m3) }) : t('agua_datos_estanque')
+            : t(acumula ? 'agua_datos_estanque' : 'agua_datos_canal')}
+          {datos?.pozo && listo ? ` · ${t('agua_con_pozo_corto', { ls: numero(datos.pozo.l_s, 1) })}` : ''}
+        </summary>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          {!acumula && datos?.surcos ? <ResumenSurcos s={datos.surcos} /> : null}
+          {acumula ? (
+            <div role="radiogroup" style={{ display: 'flex', gap: 6 }}>
+              {(['rect', 'circ'] as const).map((f) => (
+                <button key={f} type="button" role="radio" aria-checked={op.forma === f} className={op.forma === f ? 'ps-btn' : 'ps-btn-secundario'} style={{ flex: 1, minHeight: 40 }}
+                  onClick={() => setOp((o) => ({ ...o, forma: f }))}>{t(`agua_forma_${f}`)}</button>
+              ))}
+            </div>
+          ) : null}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-            {(['caudal_canal_l_s', 'largo_surco_m', 'pendiente_pct', 'horas_dia', 'dias_semana'] as const).map((k) => (
+            {(acumula
+              ? (op.forma === 'circ' ? ['estanque_diametro_m', 'estanque_profundidad_m'] as const : ['estanque_largo_m', 'estanque_ancho_m', 'estanque_profundidad_m'] as const)
+              : ['caudal_canal_l_s', 'largo_surco_m', 'pendiente_pct', 'horas_dia', 'dias_semana'] as const
+            ).map((k) => (
               <label key={k} style={ETIQUETA}>
-                {t(`agua_${k === 'caudal_canal_l_s' ? 'caudal_canal' : k === 'largo_surco_m' ? 'largo_surco' : k === 'pendiente_pct' ? 'pendiente' : k}`)}
+                {t(`agua_campo_${k}`)}
                 <input type="number" inputMode="decimal" min={k === 'dias_semana' ? 1 : 0} max={k === 'dias_semana' ? 7 : k === 'horas_dia' ? 24 : undefined} step="any"
                   value={op[k] ?? ''} onChange={(ev) => cambiar(k, ev.target.value)} style={CAMPO} />
               </label>
             ))}
           </div>
-          <button type="button" className="ps-btn" disabled={!op.caudal_canal_l_s} onClick={() => pedir(op)}>{t('agua_calcular')}</button>
-          </div>
-        </details>
-      ) : null}
+          <label style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 16, fontWeight: 800, minHeight: 44 }}>
+            <input type="checkbox" checked={!!op.con_pozo} onChange={(ev) => setOp((o) => ({ ...o, con_pozo: ev.target.checked }))} style={{ width: 22, height: 22 }} />
+            {t('agua_compensar_pozo')}
+          </label>
+          {op.con_pozo ? (
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+              {(['pozo_l_s', 'pozo_horas_dia'] as const).map((k) => (
+                <label key={k} style={ETIQUETA}>
+                  {t(`agua_campo_${k}`)}
+                  <input type="number" inputMode="decimal" min={0} max={k === 'pozo_horas_dia' ? 24 : undefined} step="any"
+                    value={op[k] ?? ''} onChange={(ev) => cambiar(k, ev.target.value)} style={CAMPO} />
+                </label>
+              ))}
+            </div>
+          ) : null}
+          {acumula && !completo(op) ? <span className="ps-nota">{t('agua_faltan_medidas')}</span> : null}
+          <button type="button" className="ps-btn" disabled={!completo(op)} onClick={() => pedir(op)}>{t(acumula ? 'agua_calcular_estanque' : 'agua_calcular')}</button>
+        </div>
+      </details>
 
       {error ? <Aviso tono="error" style={{ margin: 0 }}>{error}</Aviso> : null}
 
       {datos && mes.length ? (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <span className="ps-contexto">{t('agua_semanas')}</span>
-          <BarraMes semanas={mes} unidad={datos.surcos ? 'h' : 'mm'} elegida={semanaActiva} onElegir={(x) => setElegida(x === semanaActiva ? '' : x)} />
-          {semanaActiva ? (
-            <div style={{ borderTop: '1px solid var(--linea)', paddingTop: 8 }}>
-              <span style={{ fontWeight: 800 }}>{t('agua_semana', { fecha: fechaCorta(semanaActiva) })}</span>
-              <DetalleSemana semana={semanaActiva} datos={datos} />
-            </div>
-          ) : null}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <ProximoRiego datos={datos} riegos={riegos} unidad={unidad} />
+          <ChipsSemanas semanas={mes} elegida={semanaActiva} onElegir={setElegida}
+            total={(x) => { const v = mes.find((m) => m.semana === x)?.valor ?? 0; return v ? `${numero(v, unidad === 'h' ? 1 : 0)} ${unidad}` : t('agua_semana_sin') }} />
+          {semanaActiva ? <SemanaTiempoRiego semana={semanaActiva} dias={datos.dias ?? []} riegos={riegos} unidad={unidad} /> : null}
+          {semanaActiva ? <AvisosSemana semana={semanaActiva} datos={datos} /> : null}
           {mes.some((x) => !x.conPronostico) ? <span className="ps-nota">{t('agua_sin_pronostico')}</span> : null}
         </div>
       ) : cal?.disponible ? <span className="ps-detalle">{t('agua_sin_riegos')}</span> : null}
@@ -214,8 +374,27 @@ export function TarjetaAguaTemporada({ idCultivo }: { idCultivo: number }) {
       {h ? (
         h.disponible ? (
           <>
-            <span className="ps-contexto">{t('agua_normal')}</span>
-            <Cifras c={h.normal} acumula={datos!.acumula} />
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
+              {[
+                { cifra: `${numero(h.normal.bruta_mm)}`, nota: t('agua_tile_normal') },
+                { cifra: `${numero(h.seco.bruta_mm)}`, nota: t('agua_tile_seco') },
+                datos!.acumula
+                  ? datos!.estanque
+                    ? { cifra: `${numero(datos!.estanque.capacidad_m3)}`, nota: t('agua_tile_estanque') }
+                    : { cifra: `${numero(h.seco.acumular_l_m2)}`, nota: t('agua_tile_acumular') }
+                  : { cifra: `${datos!.surcos?.grupos ?? '—'}`, nota: t('agua_tile_grupos') },
+              ].map((x) => (
+                <div key={x.nota} className="ps-card" style={{ textAlign: 'center', padding: 12 }}>
+                  <span style={{ display: 'block', fontSize: 22, fontWeight: 800 }}>{x.cifra}</span>
+                  <span className="ps-nota">{x.nota}</span>
+                </div>
+              ))}
+            </div>
+            {datos!.acumula ? <EstadoEstanque datos={datos!} /> : null}
+            <details>
+              <summary style={RESUMEN}>{t('agua_normal')}</summary>
+              <Cifras c={h.normal} acumula={datos!.acumula} />
+            </details>
             <details>
               <summary style={RESUMEN}>{t('agua_seco')}</summary>
               <Cifras c={h.seco} acumula={datos!.acumula} />

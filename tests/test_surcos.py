@@ -20,16 +20,34 @@ def test_horas_por_grupo():
     assert su.horas_por_grupo(40, 100, 0.7, 1.0) == pytest.approx(2800 / 3600)
 
 
-def test_programar_salta_domingo():
-    p = su.programar("2026-12-19", grupos=8, horas_grupo=2.0, horas_dia=8, dias_semana=6)   # sabado
-    assert p["grupos_por_dia"] == 4
-    assert [d["fecha"] for d in p["dias"]] == ["2026-12-19", "2026-12-21"]
-    assert p["dias"][1]["grupos"] == [5, 8] and p["dias"][1]["horas"] == 8.0
+def _serie(valores, inicio="2026-12-14"):          # lunes
+    import pandas as pd
+    return pd.Series(valores, index=pd.date_range(inicio, periods=len(valores), freq="D"), dtype=float)
 
 
-def test_programa_semanal_y_no_alcanza():
-    dim = su.dimensionar(5000, 2, largo_m=100, distancia_m=0.7)          # 72 surcos, 2 a la vez, 36 grupos
-    r = su.programa_semanal([{"fecha": "2026-12-14", "bruta_mm": 45}, {"fecha": "2026-12-16", "bruta_mm": 45}],
-                            dim, horas_dia=8, dias_semana=6)
-    assert r["programas"][0]["no_alcanza"] is True and r["programas"][1]["no_alcanza"] is False
-    assert r["semanas"][0]["semana"] == "2026-12-14"
+def test_rotacion_reparte_grupos_y_salta_domingo():
+    dim = su.dimensionar(5000, 6, largo_m=100, distancia_m=0.7)          # 72 surcos, 6 a la vez, 12 grupos
+    r = su.rotacion(_serie([5.0] * 7), _serie([0.0] * 7), dr0_mm=30, taw_mm=90, raw_mm=31.5, dim=dim,
+                    horas_dia=8, dias_semana=6, eficiencia=0.75, superficie_m2=5000)
+    dias = r["semanas"][0]["dias"]
+    assert dias[0]["grupos"] and all(d["horas"] <= 8.0 for d in dias)
+    assert dias[6]["habil"] is False and dias[6]["grupos"] == []
+    regados = [g for d in dias for g in d["grupos"]]
+    assert regados[:12] == list(range(1, 13))                            # pasa por todos, en orden
+
+
+def test_rotacion_salta_por_lluvia_y_desagua():
+    dim = su.dimensionar(5000, 6, largo_m=100, distancia_m=0.7)
+    r = su.rotacion(_serie([4.0, 4.0]), _serie([60.0, 0.0]), dr0_mm=20, taw_mm=90, raw_mm=31.5, dim=dim,
+                    horas_dia=8, dias_semana=6, eficiencia=0.75, superficie_m2=5000)
+    d0 = r["semanas"][0]["dias"][0]
+    assert d0["grupos"] == [] and len(d0["saltados"]) == 12             # llovio: todos se saltan
+    assert d0["exceso_mm"] == 40 and d0["exceso_m3"] == 200
+    assert d0["horas_desague"] == round(200 / (6 * 3.6), 1)
+
+
+def test_rotacion_avisa_grupo_que_sufre():
+    dim = su.dimensionar(5000, 0.5, largo_m=100, distancia_m=0.7)       # canal chico: 1 surco a la vez
+    r = su.rotacion(_serie([6.0] * 10), _serie([0.0] * 10), dr0_mm=25, taw_mm=90, raw_mm=31.5, dim=dim,
+                    horas_dia=8, dias_semana=6, eficiencia=0.75, superficie_m2=5000)
+    assert r["avisos_rotacion"] and r["avisos_rotacion"][0]["tipo"] == "grupo_sufre"

@@ -1670,7 +1670,7 @@ async def ganado_hoy(id_parcela: int, tareas: BackgroundTasks, session: AsyncSes
 
 def _temporadas_historicas(historia: dict, siembra: date, lat: float, c, params, awc: float, prof_suelo_m,
                            et0_factores, eficiencia: float, superficie_m2: float, bebida_m3_dia: float,
-                           aporte_m3_dia: float) -> dict[int, dict]:
+                           aporte_m3_dia: float, capacidad_m3: float | None = None) -> dict[int, dict]:
     """La necesidad de riego de la misma siembra (dia y mes) en cada ano de la serie del predio. Un ano cuyo ciclo
     no cierra dentro de la serie (o con huecos de temperatura) no entra."""
     taw, raw = zona_raices_mm(awc, params, prof_suelo_m)
@@ -1688,7 +1688,8 @@ def _temporadas_historicas(historia: dict, siembra: date, lat: float, c, params,
         et0 = pd.Series(et0_hargreaves(tramo, lat) * factores_et0(et0_factores, tramo.index), index=tramo.index)
         etc = kc_diario(tramo.index, s, fechas, c, params) * et0
         temporadas[anio] = agua_cosecha.necesidad_temporada(
-            etc, tramo["lluvia"], s, fechas[ultima], taw, raw, eficiencia, superficie_m2, bebida_m3_dia, aporte_m3_dia)
+            etc, tramo["lluvia"], s, fechas[ultima], taw, raw, eficiencia, superficie_m2, bebida_m3_dia, aporte_m3_dia,
+            capacidad_m3)
     return temporadas
 
 
@@ -1702,12 +1703,20 @@ async def agua_temporada(id_cultivo: int, eficiencia: float = Query(0.75, gt=0, 
                          caudal_surco_l_s: float | None = Query(None, gt=0, le=20),
                          pendiente_pct: float | None = Query(None, gt=0, le=30),
                          horas_dia: float = Query(8, gt=0, le=24), dias_semana: int = Query(6, ge=1, le=7),
+                         estanque_largo_m: float | None = Query(None, gt=0, le=1000),
+                         estanque_ancho_m: float | None = Query(None, gt=0, le=1000),
+                         estanque_diametro_m: float | None = Query(None, gt=0, le=1000),
+                         estanque_profundidad_m: float | None = Query(None, gt=0, le=30),
+                         pozo_l_s: float = Query(0, ge=0, le=200), pozo_horas_dia: float = Query(8, gt=0, le=24),
                          session: AsyncSession = Depends(obtener_sesion), usuario: dict = Depends(usuario_actual)):
     """Agua de riego de la siembra a la cosecha: ano normal y seco con la serie historica del predio, volumen a
     acumular y, para la temporada en curso, el calendario semanal de riego con el pronostico. `ua`: agua de bebida de
     ese ganado, que suma a la demanda de la fuente. `aporte_l_s`: caudal continuo que entra al estanque.
     `acumula=false`: sin estanque, el agua llega por canal (`caudal_canal_l_s`, obligatorio) y se riega por surcos
-    en grupos, repartidos en `horas_dia` de `dias_semana` dias habiles (services/surcos.py)."""
+    en grupos, repartidos en `horas_dia` de `dias_semana` dias habiles (services/surcos.py).
+    Estanque: con sus medidas (largo x ancho o diametro, por profundidad util) se calcula si alcanza, cuanto falta y
+    que caudal de pozo lo compensaria. `pozo_l_s` durante `pozo_horas_dia`: con estanque entra como aporte diario;
+    sin estanque suma al caudal del canal."""
     if not acumula and caudal_canal_l_s is None:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Sin estanque hace falta el caudal del canal (L/s)")
     cultivo = (await session.execute(text(
@@ -1738,15 +1747,22 @@ async def agua_temporada(id_cultivo: int, eficiencia: float = Query(0.75, gt=0, 
         raise HTTPException(status.HTTP_409_CONFLICT, "Falta la superficie regada")
     reglas = await _reglas_ganado(session)
     bebida = ua * motor_pastoreo.agua_bebida(1.0, reglas)["max_l_dia"] / 1000.0 if ua else 0.0
-    aporte = aporte_l_s * 86.4                                  # l/s -> m3/dia
+    pozo_m3_dia = pozo_l_s * 3.6 * pozo_horas_dia               # l/s durante las horas de bomba -> m3/dia
+    aporte = aporte_l_s * 86.4 + (pozo_m3_dia if acumula else 0.0)   # l/s continuo -> m3/dia
+    capacidad = None
+    if acumula and estanque_profundidad_m and (estanque_diametro_m or (estanque_largo_m and estanque_ancho_m)):
+        capacidad = agua_cosecha.capacidad_estanque_m3(estanque_largo_m, estanque_ancho_m, estanque_diametro_m,
+                                                       estanque_profundidad_m)
 
     historia = await leer_historia(session, id_parcela)
     temporadas = await asyncio.to_thread(
         _temporadas_historicas, historia, cultivo["fecha_siembra"], parcela["lat"], c, params, awc, prof, factores,
-        eficiencia, superficie, bebida, aporte)
+        eficiencia, superficie, bebida, aporte, capacidad)
     resultado = {"cultivo": id_cultivo, "eficiencia": eficiencia, "superficie_m2": round(superficie),
                  "ua_bebida": ua, "aporte_l_s": aporte_l_s, "awc_mm": round(awc), "acumula": acumula,
-                 "historico": agua_cosecha.resumen_anios(temporadas)}
+                 "historico": agua_cosecha.resumen_anios(temporadas),
+                 "estanque": None if capacidad is None else {"capacidad_m3": round(capacidad, 1)},
+                 "pozo": {"l_s": pozo_l_s, "horas_dia": pozo_horas_dia, "m3_dia": round(pozo_m3_dia, 1)} if pozo_l_s else None}
 
     clima = await leer_clima_diario(session, id_parcela, cultivo["fecha_siembra"] - timedelta(days=DIAS_PREVIOS_BALANCE))
     if clima is None:
@@ -1766,12 +1782,28 @@ async def agua_temporada(id_cultivo: int, eficiencia: float = Query(0.75, gt=0, 
     taw, raw = zona_raices_mm(awc, params, prof)
     resultado["calendario"] = calendario_semanal(agua["etc"], numerico["lluvia"], clima["horizonte"], agua["agua"],
                                                  taw, raw, hoy, eficiencia, fechas.get(c.etapas[-1][0]))
+    # El cielo y la temperatura de cada dia del pronostico, para dibujar el riego junto al tiempo (como la pantalla Clima).
+    lunes = hoy - timedelta(days=hoy.weekday())
+    codigos = {f["fecha"]: int(f["valor"]) for f in (await session.execute(text(
+        "SELECT periodo_inicio AS fecha, valor FROM cache_consulta_grilla WHERE id_parcela = :id "
+        "AND capa = 'openmeteo_codigo_tiempo' AND valor IS NOT NULL AND periodo_inicio >= :desde"),
+        {"id": id_parcela, "desde": lunes})).mappings().all()}
+    redondo = lambda v: None if v is None or v != v else round(float(v), 1)
+    resultado["dias"] = [{"fecha": f.date().isoformat(), "tmin": redondo(d["tmin"]), "tmax": redondo(d["tmax"]),
+                          "lluvia_mm": redondo(d["lluvia"]), "codigo_tiempo": codigos.get(f.date()),
+                          "horizonte": d["horizonte"]}
+                         for f, d in clima.loc[pd.Timestamp(lunes):].iterrows() if d["horizonte"] != "estimado"]
     if not acumula:
-        dim = surcos.dimensionar(superficie, caudal_canal_l_s, largo_surco_m, distancia_surcos_m, caudal_surco_l_s,
+        dim = surcos.dimensionar(superficie, caudal_canal_l_s + pozo_l_s, largo_surco_m, distancia_surcos_m, caudal_surco_l_s,
                                  pendiente_pct)
-        riegos_cal = [r for s in resultado["calendario"].get("semanas", []) for r in s["riegos"]]
-        resultado["surcos"] = {**dim, "horas_dia": horas_dia, "dias_semana": dias_semana,
-                               **surcos.programa_semanal(riegos_cal, dim, horas_dia, dias_semana)}
+        validos = clima.index[clima["horizonte"].isin(("observado", "pronostico"))]
+        if len(validos) and pd.Timestamp(hoy) <= validos.max():
+            tramo = slice(pd.Timestamp(hoy), validos.max())
+            ayer = pd.Timestamp(hoy) - pd.Timedelta(days=1)
+            dr0 = (1.0 - float(agua["agua"].loc[ayer])) * taw if ayer in agua.index else 0.0
+            resultado["surcos"] = {**dim, "horas_dia": horas_dia, "dias_semana": dias_semana,
+                                   **surcos.rotacion(agua["etc"].loc[tramo], numerico["lluvia"].loc[tramo], dr0, taw,
+                                                     raw, dim, horas_dia, dias_semana, eficiencia, superficie)}
     return resultado
 
 
