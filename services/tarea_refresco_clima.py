@@ -25,7 +25,8 @@ POWER publica con ~3 dias de atraso y Open-Meteo renueva su pronostico varias ve
 dia, asi que una corrida diaria basta. Correrla dos veces seguidas no repite descargas.
 
 Codigo de salida: 0 si todo quedo al dia, 1 si alguna fuente siguio con error tras los
-reintentos, 2 si falta configuracion -- para que el cron pueda alertar.
+reintentos, 2 si falta configuracion o la tarea no pudo correr (p. ej. base inalcanzable) -- para que
+el cron pueda alertar.
 """
 from __future__ import annotations
 
@@ -40,7 +41,11 @@ from sqlalchemy import text
 # motor_estres y pheno_engine se importan con nombre plano (`from pheno_engine import ...`): main.py agrega services/ al
 # path, y este cron, que arranca con `python -m services.tarea_refresco_clima`, tambien tiene que hacerlo. Sin esto
 # crasheaba al arrancar con ModuleNotFoundError y nunca refrescaba el clima.
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+# La raiz del repo tambien: lanzado como script (`python services/tarea_refresco_clima.py`), Python solo agrega services/
+# y `from services import db` fallaba con ModuleNotFoundError: No module named 'services'.
+_SERVICES = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, _SERVICES)
+sys.path.insert(0, os.path.dirname(_SERVICES))
 
 from services import db
 from services.ingesta_predio import FUENTES, FUENTES_DE_SITIO, encolar, estado_ingesta, ingerir_predio
@@ -123,7 +128,13 @@ def main() -> int:
     if db.SessionLocal is None:
         log.error("DATABASE_URL no esta definida en el entorno")
         return 2
-    resumen = asyncio.run(refrescar(max(1, args.intentos), max(0.0, args.espera), max(0.0, args.pausa)))
+    try:
+        resumen = asyncio.run(refrescar(max(1, args.intentos), max(0.0, args.espera), max(0.0, args.pausa)))
+    except Exception:
+        # Base inalcanzable al leer los predios (o cualquier falla fuera de un predio): salir con un codigo
+        # que el cron pueda alertar, no con un traceback suelto.
+        log.exception("la tarea no pudo completarse")
+        return 2
     log.info("listo: %s predios, %s fuentes corridas, %s predios con error", resumen["predios"],
              resumen["fuentes_corridas"], len(resumen["con_error"]))
     return 1 if resumen["con_error"] else 0
