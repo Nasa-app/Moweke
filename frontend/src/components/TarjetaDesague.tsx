@@ -4,6 +4,7 @@ import { diaSemana, fechaCorta, numero } from '../lib/formato'
 import { guardar, leer } from '../state/storage'
 import { useI18n } from '../i18n'
 import { Aviso } from './Aviso'
+import { MapaCanal } from './Mapa'
 
 const CAMPO = { minHeight: 44, padding: '0 10px', borderRadius: 12, border: '2px solid var(--borde-control)', background: '#fff', color: 'var(--carbon)', font: "800 16px 'Alegreya Sans', sans-serif", width: '100%' } as const
 const ETIQUETA = { display: 'flex', flexDirection: 'column', gap: 4, fontSize: 15, fontWeight: 800 } as const
@@ -34,6 +35,7 @@ export function TarjetaDesague({ idParcela }: { idParcela: number }) {
   const [pedidas, setPedidas] = useState<OpcionesDesague>(op)
   const [datos, setDatos] = useState<CanalDesague | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [marcando, setMarcando] = useState(false)
 
   useEffect(() => {
     let vigente = true
@@ -48,6 +50,10 @@ export function TarjetaDesague({ idParcela }: { idParcela: number }) {
     setOp((o) => { const x = { ...o }; if (v === '' || !(n > 0)) delete x[k]; else x[k] = n; return x })
   }
   function calcular() { guardar(clave, op); setPedidas(op) }
+  function marcar(lon: number, lat: number) {
+    const nuevas = { ...op, punto_bajo_lon: +lon.toFixed(6), punto_bajo_lat: +lat.toFixed(6) }
+    setOp(nuevas); guardar(clave, nuevas); setPedidas(nuevas); setMarcando(false)
+  }
 
   const ll = datos?.lluvia_diseno
   const s = datos?.seccion
@@ -57,6 +63,28 @@ export function TarjetaDesague({ idParcela }: { idParcela: number }) {
       <p className="ps-nota" style={{ margin: 0 }}>{t('desague_sub')}</p>
       {error ? <Aviso tono="error" style={{ margin: 0 }}>{error}</Aviso> : null}
       {ll && !ll.disponible ? <Aviso tono="advertencia" style={{ margin: 0 }}>{t('desague_pocos_anios', { n: ll.anios, min: ll.minimo ?? 10 })}</Aviso> : null}
+      {datos ? (() => {
+        const r = datos.relieve
+        const pide = r.fuente === 'falta' || marcando
+        return (
+          <>
+            <MapaCanal perimetro={datos.perimetro} trazado={pide ? undefined : r.trazado?.trazado} salida={pide ? undefined : r.trazado?.salida}
+              puntoBajo={r.punto_bajo ?? null} onMarcar={pide ? marcar : undefined} />
+            {pide ? (
+              <Aviso tono="advertencia" rol="ninguno" style={{ margin: 0 }}>
+                {r.motivo && !marcando ? `${t(`desague_motivo_${r.motivo}`)} ` : ''}{t('desague_marca')}
+              </Aviso>
+            ) : (
+              <p style={{ margin: 0, fontSize: 15 }}>
+                {r.fuente === 'dem'
+                  ? t('desague_cae_dem', { rumbo: r.rumbo ?? '', p: numero(r.pendiente_pct, 1), d: numero(r.desnivel_m, 1) })
+                  : t('desague_cae_productor', { rumbo: r.rumbo ?? '' })}
+                {' '}<button type="button" className="ps-enlace" onClick={() => setMarcando(true)} style={{ background: 'none', border: 0, padding: 0, color: 'var(--verde)', fontWeight: 800, textDecoration: 'underline', cursor: 'pointer', font: 'inherit' }}>{t('desague_cambiar_marca')}</button>
+              </p>
+            )}
+          </>
+        )
+      })() : null}
       {s && ll?.disponible ? (
         <>
           <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
@@ -91,8 +119,8 @@ export function TarjetaDesague({ idParcela }: { idParcela: number }) {
       <details>
         <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 16, padding: '6px 0' }}>{t('desague_medidas')}</summary>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-          <label style={ETIQUETA}>{t('desague_pendiente')}<input inputMode="decimal" style={CAMPO} defaultValue={op.pendiente_pct ?? ''} placeholder="0,3" onChange={(e) => campo('pendiente_pct', e.target.value)} /></label>
-          <label style={ETIQUETA}>{t('desague_largo')}<input inputMode="decimal" style={CAMPO} defaultValue={op.largo_m ?? ''} onChange={(e) => campo('largo_m', e.target.value)} /></label>
+          <label style={ETIQUETA}>{t('desague_pendiente_auto')}<input inputMode="decimal" style={CAMPO} defaultValue={op.pendiente_pct ?? ''} onChange={(e) => campo('pendiente_pct', e.target.value)} /></label>
+          <label style={ETIQUETA}>{t('desague_largo_auto')}<input inputMode="decimal" style={CAMPO} defaultValue={op.largo_m ?? ''} onChange={(e) => campo('largo_m', e.target.value)} /></label>
         </div>
         <button type="button" className="ps-btn-secundario" onClick={calcular} style={{ marginTop: 8, width: '100%' }}>{t('pastoreo_calcular')}</button>
       </details>

@@ -273,3 +273,48 @@ export function MapaCeldas({
     </div>
   )
 }
+
+// Canal de desagüe: el predio, el canal por el borde bajo y su salida. Con `onMarcar`, tocar el mapa marca el punto bajo.
+export function MapaCanal({ perimetro, trazado, salida, puntoBajo, onMarcar }: {
+  perimetro: Poligono
+  trazado?: number[][]
+  salida?: number[]
+  puntoBajo?: number[] | null
+  onMarcar?: (lon: number, lat: number) => void
+}) {
+  const { t } = useI18n()
+  const div = useRef<HTMLDivElement>(null)
+  const mapa = useRef<L.Map | null>(null)
+  const capas = useRef<L.LayerGroup | null>(null)
+  const marcar = useRef(onMarcar)
+  useEffect(() => { marcar.current = onMarcar }, [onMarcar])
+  const [base, setBase] = useBase()
+
+  useEffect(() => {
+    if (!div.current) return
+    const m = crearMapa(div.current)
+    m.on('click', (e: L.LeafletMouseEvent) => marcar.current?.(e.latlng.lng, e.latlng.lat))
+    mapa.current = m
+    capas.current = L.layerGroup().addTo(m)
+    m.fitBounds(L.geoJSON(perimetro).getBounds(), { paddingTopLeft: [24, 56], paddingBottomRight: [24, 64] })
+    return () => { m.remove(); mapa.current = null }
+  }, [perimetro])
+  useCapaBase(mapa, base)
+
+  useEffect(() => {
+    const g = capas.current
+    if (!g) return
+    g.clearLayers()
+    L.geoJSON(perimetro, { style: { color: colorLinea(base), weight: 2, fillOpacity: 0.08 } }).addTo(g)
+    if (trazado?.length) L.polyline(trazado.map(([lon, lat]) => [lat, lon] as L.LatLngTuple), { color: '#1f6fd1', weight: 7, opacity: 0.95 }).addTo(g)
+    if (salida) L.circleMarker([salida[1], salida[0]], { radius: 9, color: '#fff', weight: 3, fillColor: '#1f6fd1', fillOpacity: 1 }).bindTooltip(t('desague_salida'), { permanent: true, direction: 'top' }).addTo(g)
+    if (puntoBajo) L.circleMarker([puntoBajo[1], puntoBajo[0]], { radius: 7, color: '#fff', weight: 2, fillColor: '#c0392b', fillOpacity: 1 }).addTo(g)
+  }, [perimetro, trazado, salida, puntoBajo, base, t])
+
+  return (
+    <div style={{ position: 'relative' }}>
+      <div ref={div} style={{ height: 240, borderRadius: 14, overflow: 'hidden', cursor: onMarcar ? 'crosshair' : undefined }} aria-label={t('desague_mapa')} role="img" />
+      <SelectorBase base={base} onCambio={setBase} />
+    </div>
+  )
+}

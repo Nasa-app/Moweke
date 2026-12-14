@@ -37,6 +37,7 @@ from services.zona_horaria import hoy_local
 import services.cliente_clsoilmaps as cliente_clsoilmaps
 import services.cliente_copernicus as cliente_copernicus
 import services.cliente_cr2met as cliente_cr2met
+import services.cliente_dem as cliente_dem
 import services.cliente_firms as cliente_firms
 import services.cliente_geocodificacion as cliente_geocodificacion
 import services.cliente_soilgrids as cliente_soilgrids
@@ -49,6 +50,7 @@ import services.agua_cosecha as agua_cosecha
 import services.motor_pastoreo as motor_pastoreo
 import services.surcos as surcos
 import services.desague as desague
+import services.trazado_canal as trazado_canal
 import services.ingesta_predio as ingesta_predio
 import services.multianual as multianual
 import services.plan_rotacion as plan_rotacion
@@ -1810,10 +1812,36 @@ async def agua_temporada(id_cultivo: int, eficiencia: float = Query(0.75, gt=0, 
 
 # ---------------------------------------------------------------- canal de desague (cualquier forma de riego)
 
+async def _relieve_canal(parcela: dict, lon: float | None, lat: float | None) -> dict:
+    """Hacia donde cae el predio (DEM 30 m) y por donde va el canal. Si el productor marco el punto bajo, manda eso;
+    si el DEM no es confiable (predio chico o plano) y no hay punto, se lo pide."""
+    perimetro = parcela["perimetro"]
+    if lon is not None and lat is not None:
+        try:
+            bajada = trazado_canal.bajada_desde_punto(perimetro, lon, lat)
+        except ValueError as e:
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(e))
+        return {"fuente": "productor", "rumbo": trazado_canal.rumbo(*bajada), "punto_bajo": [lon, lat],
+                "trazado": trazado_canal.trazar(perimetro, bajada)}
+    anillo = perimetro["coordinates"][0] if perimetro["type"] == "Polygon" else perimetro["coordinates"][0][0]
+    lons, lats = [c[0] for c in anillo], [c[1] for c in anillo]
+    try:
+        baldosas = await asyncio.to_thread(cliente_dem.leer_relieve, min(lons), min(lats), max(lons), max(lats))
+    except Exception:   # red o servidor del DEM: el canal se calcula igual, falta el trazado
+        return {"fuente": "falta", "motivo": "sin_dem"}
+    plano = trazado_canal.plano(baldosas, perimetro, float(parcela["hectareas"]))
+    if not plano["confiable"]:
+        return {"fuente": "falta", **plano}
+    return {"fuente": "dem", **plano,
+            "trazado": trazado_canal.trazar(perimetro, tuple(plano["bajada"]), plano["pendiente_pct"])}
+
+
 @app.get("/api/parcelas/{id_parcela}/desague")
 async def canal_desague(id_parcela: int, pendiente_pct: float | None = Query(None, gt=0, le=10),
                         largo_m: float | None = Query(None, gt=0, le=10000),
                         superficie_ha: float | None = Query(None, gt=0, le=HECTAREAS_MAX),
+                        punto_bajo_lon: float | None = Query(None, ge=-180, le=180),
+                        punto_bajo_lat: float | None = Query(None, ge=-90, le=90),
                         session: AsyncSession = Depends(obtener_sesion), usuario: dict = Depends(usuario_actual)):
     """El canal de tierra que saca la lluvia de 10 anos del predio en un dia (services/desague.py) y los dias del
     pronostico en que va a tener que trabajar. Sobre 50 ha calcula igual y avisa que conviene dividir en sectores."""
@@ -1822,7 +1850,13 @@ async def canal_desague(id_parcela: int, pendiente_pct: float | None = Query(Non
     if superficie <= 0:
         raise HTTPException(status.HTTP_409_CONFLICT, "Falta la superficie del predio")
     hoy = hoy_local(parcela["lon"])
-    resultado = {"id_parcela": id_parcela, "superficie_ha": round(superficie / 10000, 2),
+    relieve = await _relieve_canal(parcela, punto_bajo_lon, punto_bajo_lat)
+    trazado = relieve.get("trazado")
+    if trazado:
+        pendiente_pct = pendiente_pct or trazado["pendiente_canal_pct"]
+        largo_m = largo_m or trazado["largo_m"]
+    resultado = {"id_parcela": id_parcela, "superficie_ha": round(superficie / 10000, 2), "relieve": relieve,
+                 "perimetro": parcela["perimetro"],
                  **desague.disenar(await leer_historia(session, id_parcela), superficie, pendiente_pct, largo_m)}
     clima = await leer_clima_diario(session, id_parcela, hoy - timedelta(days=30))
     resultado["proximos_excesos"] = []

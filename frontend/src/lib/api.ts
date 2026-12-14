@@ -1081,8 +1081,18 @@ export interface CanalDesague {
   excavacion_m3?: number | null
   avisos: AvisoDesague[]
   proximos_excesos: { fecha: string; exceso_mm: number; m3: number; horas: number | null }[]
+  perimetro: Poligono
+  relieve: {
+    fuente: 'dem' | 'productor' | 'falta'
+    motivo?: 'predio_chico' | 'pocas_celdas' | 'muy_plano' | 'sin_dem' | null
+    pendiente_pct?: number
+    rumbo?: string | null
+    desnivel_m?: number
+    punto_bajo?: number[]
+    trazado?: { trazado: number[][]; salida: number[]; largo_m: number; pendiente_canal_pct: number }
+  }
 }
-export type OpcionesDesague = { pendiente_pct?: number; largo_m?: number }
+export type OpcionesDesague = { pendiente_pct?: number; largo_m?: number; punto_bajo_lon?: number; punto_bajo_lat?: number }
 
 export function canalDesague(idParcela: number, opciones: OpcionesDesague = {}) {
   return peticion<CanalDesague>(`/api/parcelas/${idParcela}/desague`, { query: opciones })
