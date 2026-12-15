@@ -31,7 +31,7 @@ function textoAviso(a: AvisoDesague, t: ReturnType<typeof useI18n>['t']) {
   return t(`desague_${a.tipo}`, { v: numero(a.velocidad_m_s, 2) })
 }
 
-export function TarjetaDesague({ idParcela, resumen = false }: { idParcela: number; resumen?: boolean }) {
+export function TarjetaDesague({ idParcela, resumen = false, incrustada = false }: { idParcela: number; resumen?: boolean; incrustada?: boolean }) {
   const { t } = useI18n()
   const clave = `desague_${idParcela}`
   const [op, setOp] = useState<OpcionesDesague>(() => leer<OpcionesDesague>(clave, {}))
@@ -89,8 +89,8 @@ export function TarjetaDesague({ idParcela, resumen = false }: { idParcela: numb
   }
 
   return (
-    <section className="ps-card" aria-labelledby="desague-titulo" style={{ margin: '14px 16px 0 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-      <h2 id="desague-titulo" style={{ margin: 0, fontSize: 22, fontWeight: 800 }}>{t('desague_titulo')}</h2>
+    <section className={incrustada ? undefined : 'ps-card'} aria-labelledby={incrustada ? undefined : 'desague-titulo'} style={{ margin: incrustada ? 0 : '14px 16px 0 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+      {incrustada ? null : <h2 id="desague-titulo" style={{ margin: 0, fontSize: 22, fontWeight: 800 }}>{t('desague_titulo')}</h2>}
       {error ? <Aviso tono="error" style={{ margin: 0 }}>{error}</Aviso> : null}
       {ll && !ll.disponible ? <Aviso tono="advertencia" style={{ margin: 0 }}>{t('desague_pocos_anios', { n: ll.anios, min: ll.minimo ?? 10 })}</Aviso> : null}
 

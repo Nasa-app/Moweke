@@ -11,6 +11,8 @@ import { usePredio } from '../state/PredioContext'
 import { useI18n } from '../i18n'
 import { tr } from '../i18n/dictionary'
 import { Aviso } from '../components/Aviso'
+import { TarjetaAguaTemporada } from '../components/TarjetaAguaTemporada'
+import { TarjetaDesague } from '../components/TarjetaDesague'
 
 // Cada capa de GET /api/parcelas/{id}/mapa: cómo se nombra, con qué colores (los de
 // tokens.css) y entre qué valores se reparte la escala. El verdor y la pendiente usan una
@@ -47,7 +49,7 @@ const SEGUNDOS_ENTRE_CONSULTAS = 5
 
 export default function Zonas() {
   const { t } = useI18n()
-  const { idParcela } = usePredio()
+  const { idParcela, idCultivoActivo } = usePredio()
   const [capa, setCapa] = useState<CapaMapa>('ndvi')
   const [perimetro, setPerimetro] = useState<Poligono | null>(null)
   const [mapa, setMapa] = useState<MapaPredio | null>(null)
@@ -281,7 +283,14 @@ export default function Zonas() {
                   </span>
                   <span className="ps-nota">{t('hidrico_nota', { d: numero(hidrico.desnivel_m, 1) })}</span>
                   {!hidrico.confiable && hidrico.motivo ? <Aviso tono="advertencia" rol="ninguno" style={{ margin: 0 }}>{t(`hidrico_motivo_${hidrico.motivo}`)}</Aviso> : null}
-                  <Link to="/terreno/agua" className="ps-btn-texto" style={{ justifyContent: 'flex-start' }}>{t('hidrico_ver_canal')}</Link>
+                  <details style={{ borderTop: '1px solid var(--linea)', paddingTop: 4 }}>
+                    <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 17, padding: '8px 0' }}>{t('desague_titulo')}</summary>
+                    {idParcela ? <TarjetaDesague idParcela={idParcela} incrustada /> : null}
+                  </details>
+                  <details style={{ borderTop: '1px solid var(--linea)', paddingTop: 4 }}>
+                    <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 17, padding: '8px 0' }}>{t('hidrico_riego')}</summary>
+                    {idCultivoActivo ? <TarjetaAguaTemporada idCultivo={idCultivoActivo} incrustada /> : <span className="ps-nota">{t('agua_predio_sin_cultivo')}</span>}
+                  </details>
                 </>
               )
           ) : null}

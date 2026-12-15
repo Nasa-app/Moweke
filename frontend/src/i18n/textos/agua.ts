@@ -175,5 +175,5 @@ export const textos: Record<string, { es: string; en: string }> = {
   hidrico_motivo_predio_chico: { es: 'El predio es chico para el relieve satelital: las líneas pueden no coincidir con el terreno.', en: 'Plot too small for satellite relief: lines may not match the ground.' },
   hidrico_motivo_muy_plano: { es: 'El predio es muy plano: el satélite no distingue bien hacia dónde corre el agua.', en: 'Plot too flat: the satellite cannot tell well where water runs.' },
   hidrico_error: { es: 'No se pudo calcular el sistema hídrico.', en: 'Could not calculate the water system.' },
-  hidrico_ver_canal: { es: 'Ver el canal de desagüe', en: 'See the drainage ditch' },
+  hidrico_riego: { es: 'Riego', en: 'Irrigation' },
 }

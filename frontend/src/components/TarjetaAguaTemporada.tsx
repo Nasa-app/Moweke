@@ -261,7 +261,7 @@ function semanasDelMes(datos: AguaTemporada): Semana[] {
 }
 
 // Agua de riego de la siembra a la cosecha: con estanque (litros a acumular) o solo canal (surcos por grupos y horas).
-export function TarjetaAguaTemporada({ idCultivo, resumen = false }: { idCultivo: number; resumen?: boolean }) {
+export function TarjetaAguaTemporada({ idCultivo, resumen = false, incrustada = false }: { idCultivo: number; resumen?: boolean; incrustada?: boolean }) {
   const { t } = useI18n()
   const clave = `agua_${idCultivo}`
   const [op, setOp] = useState<Formulario>(() => ({ ...DEFECTO, ...leer<Formulario>(clave, DEFECTO) }))
@@ -304,8 +304,8 @@ export function TarjetaAguaTemporada({ idCultivo, resumen = false }: { idCultivo
   }
 
   return (
-    <section className="ps-card" aria-labelledby="agua-titulo" style={{ margin: '14px 16px 0 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-      <h2 id="agua-titulo" style={{ margin: 0, fontSize: 21, fontWeight: 800 }}>{t('agua_titulo')}</h2>
+    <section className={incrustada ? undefined : 'ps-card'} aria-labelledby={incrustada ? undefined : 'agua-titulo'} style={{ margin: incrustada ? 0 : '14px 16px 0 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+      {incrustada ? null : <h2 id="agua-titulo" style={{ margin: 0, fontSize: 21, fontWeight: 800 }}>{t('agua_titulo')}</h2>}
 
       <span style={{ fontSize: 15, fontWeight: 800 }}>{t('agua_puede_acumular')}</span>
       <div role="radiogroup" style={{ display: 'flex', gap: 8 }}>
