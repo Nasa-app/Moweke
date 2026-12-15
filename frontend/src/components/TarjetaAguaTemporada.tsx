@@ -24,6 +24,12 @@ function aConsulta(f: Formulario): OpcionesAgua {
   return o
 }
 
+// Mismas opciones aunque cambie el orden de las claves: con lo mismo del servidor no se vuelve a pedir el cálculo.
+function mismasOpciones(a: Formulario, b: Formulario): boolean {
+  const huella = (f: Formulario) => JSON.stringify(Object.entries(f).filter(([, v]) => v !== undefined).sort(([x], [y]) => (x < y ? -1 : 1)))
+  return huella(a) === huella(b)
+}
+
 function completo(f: Formulario): boolean {
   if (f.acumula === false) return !!f.caudal_canal_l_s
   const medidas = f.forma === 'circ' ? !!f.estanque_diametro_m : !!(f.estanque_largo_m && f.estanque_ancho_m)
@@ -281,7 +287,8 @@ export function TarjetaAguaTemporada({ idCultivo, resumen = false, incrustada = 
       const guardada = c.riego?.[String(idCultivo)] as Formulario | undefined
       if (!vigente || !guardada || !Object.keys(guardada).length) return
       const n = { ...DEFECTO, ...guardada }
-      setOp(n); setPedidas(n); guardar(clave, n)
+      setOp(n); guardar(clave, n)
+      setPedidas((antes) => (mismasOpciones(antes, n) ? antes : n))
     }).catch(() => {})
     return () => { vigente = false }
   }, [idParcela, idCultivo, clave])

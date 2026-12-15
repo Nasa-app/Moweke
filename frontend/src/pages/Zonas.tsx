@@ -275,7 +275,11 @@ export default function Zonas() {
           {verHidrico ? (
             errorHidrico ? <Aviso tono="error" style={{ margin: 0 }}>{t('hidrico_error')}</Aviso>
               : !hidrico ? <span className="ps-nota">{t('cargando')}</span>
-              : !hidrico.disponible ? <span className="ps-nota">{t('desague_motivo_sin_dem')}</span>
+              : !hidrico.disponible ? (
+                hidrico.motivo === 'perimetro_aproximado' ? (
+                  <Aviso tono="advertencia" rol="ninguno" style={{ margin: 0 }}>{t('hidrico_motivo_perimetro_aproximado')}{' '}<Link to="/terreno/perimetro" style={{ color: 'var(--verde)', fontWeight: 800 }}>{t('desague_dibujar')}</Link></Aviso>
+                ) : <span className="ps-nota">{t('desague_motivo_sin_dem')}</span>
+              )
               : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, auto)', justifyContent: 'start', gap: 'var(--space-2) var(--space-5)', fontSize: 15, fontWeight: 800 }}>

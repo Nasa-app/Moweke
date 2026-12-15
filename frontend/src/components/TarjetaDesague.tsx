@@ -27,6 +27,17 @@ function Corte({ s }: { s: NonNullable<CanalDesague['seccion']> }) {
   )
 }
 
+// El alta deja un cuadrado aproximado: sobre un predio que el productor no dibujó no hay canal ni bajada que mostrar.
+function AvisoPerimetroAproximado() {
+  const { t } = useI18n()
+  return (
+    <Aviso tono="advertencia" rol="ninguno" style={{ margin: 0 }}>
+      {t('desague_motivo_perimetro_aproximado')}{' '}
+      <Link to="/terreno/perimetro" style={{ color: 'var(--verde)', fontWeight: 800 }}>{t('desague_dibujar')}</Link>
+    </Aviso>
+  )
+}
+
 function textoAviso(a: AvisoDesague, t: ReturnType<typeof useI18n>['t']) {
   if (a.tipo === 'dividir_sectores') return t('desague_dividir_sectores', { ha: a.ha_max ?? 50 })
   return t(`desague_${a.tipo}`, { v: numero(a.velocidad_m_s, 2) })
@@ -83,7 +94,8 @@ export function TarjetaDesague({ idParcela, resumen = false, incrustada = false 
   const ll = datos?.lluvia_diseno
   const s = datos?.seccion
   const r = datos?.relieve
-  const pide = !!r && (r.fuente === 'falta' || marcando)
+  const aproximado = r?.motivo === 'perimetro_aproximado'
+  const pide = !!r && !aproximado && (r.fuente === 'falta' || marcando)
   const proximo = datos?.proximos_excesos[0]
   const largo = datos?.largo_m ?? r?.trazado?.largo_m
   const banda = s ? (
@@ -111,7 +123,7 @@ export function TarjetaDesague({ idParcela, resumen = false, incrustada = false 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
             <MapaCanal perimetro={datos.perimetro} trazado={pide ? undefined : r.trazado?.trazado} salida={pide ? undefined : r.trazado?.salida}
               puntoBajo={r.punto_bajo ?? null} bajada={pide ? undefined : r.bajada} onMarcar={pide ? marcar : undefined} />
-            {!pide ? (
+            {aproximado ? <AvisoPerimetroAproximado /> : !pide ? (
               <p style={{ margin: 0, fontSize: 15, lineHeight: 1.4 }}>
                 {r.fuente === 'dem'
                   ? t('desague_cae_dem', { rumbo: r.rumbo ?? '', p: numero(r.pendiente_pct, 1), d: numero(r.desnivel_m, 1) })
@@ -141,7 +153,7 @@ export function TarjetaDesague({ idParcela, resumen = false, incrustada = false 
           <>
             <MapaCanal perimetro={datos.perimetro} trazado={pide ? undefined : r.trazado?.trazado} salida={pide ? undefined : r.trazado?.salida}
               puntoBajo={r.punto_bajo ?? null} bajada={pide ? undefined : r.bajada} onMarcar={pide ? marcar : undefined} />
-            {pide ? (
+            {aproximado ? <AvisoPerimetroAproximado /> : pide ? (
               <Aviso tono="advertencia" rol="ninguno" style={{ margin: 0 }}>{r.motivo && !marcando ? `${t(`desague_motivo_${r.motivo}`)} ` : ''}{t('desague_marca')}</Aviso>
             ) : (
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 'var(--space-3)', fontSize: 15 }}>
@@ -221,7 +233,7 @@ export function TarjetaDesague({ idParcela, resumen = false, incrustada = false 
         </div>
       ) : null}
       {datos?.avisos.map((a, i) => <Aviso key={i} tono="advertencia" rol="ninguno" style={{ margin: 0 }}>{textoAviso(a, t)}</Aviso>)}
-      {pide ? (
+      {aproximado ? <AvisoPerimetroAproximado /> : pide ? (
         <Aviso tono="advertencia" rol="ninguno" style={{ margin: 0 }}>
           {r!.motivo && !marcando ? `${t(`desague_motivo_${r!.motivo}`)} ` : ''}{t('desague_marca')}
         </Aviso>

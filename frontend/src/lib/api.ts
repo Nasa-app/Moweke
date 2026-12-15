@@ -1084,7 +1084,7 @@ export interface CanalDesague {
   perimetro: Poligono
   relieve: {
     fuente: 'dem' | 'productor' | 'falta'
-    motivo?: 'predio_chico' | 'pocas_celdas' | 'muy_plano' | 'sin_dem' | null
+    motivo?: 'predio_chico' | 'pocas_celdas' | 'muy_plano' | 'sin_dem' | 'perimetro_aproximado' | null
     pendiente_pct?: number
     rumbo?: string | null
     bajada?: number[]
@@ -1102,7 +1102,7 @@ export function canalDesague(idParcela: number, opciones: OpcionesDesague = {}) 
 export interface SistemaHidrico {
   disponible: boolean
   confiable?: boolean
-  motivo?: 'predio_chico' | 'muy_plano' | 'sin_dem' | null
+  motivo?: 'predio_chico' | 'muy_plano' | 'sin_dem' | 'perimetro_aproximado' | null
   alto?: { punto: number[]; altitud_m: number }
   bajo?: { punto: number[]; altitud_m: number }
   desnivel_m?: number

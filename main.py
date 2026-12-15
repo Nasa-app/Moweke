@@ -11,6 +11,7 @@ import json
 import math
 import os
 import sys
+import time
 from contextlib import asynccontextmanager
 from datetime import date, datetime, timedelta
 from typing import Literal
@@ -1814,22 +1815,39 @@ async def agua_temporada(id_cultivo: int, eficiencia: float = Query(0.75, gt=0, 
 
 # ---------------------------------------------------------------- canal de desague (cualquier forma de riego)
 
+# Si el DEM no responde, no se vuelve a pedir en cada apertura de Hoy: un hilo esperando hasta 3 minutos por visita
+# agota el pool. Por predio y dentro del proceso; pasado el plazo se reintenta.
+_DEM_FALLIDO_HASTA: dict[int, float] = {}
+ESPERA_TRAS_FALLA_DEM_S = 600.0
+
+
+def _perimetro_dibujado(parcela: dict) -> bool:
+    """El relieve y el canal solo valen sobre un poligono que el productor dibujo: el cuadrado aproximado del alta
+    (origen_perimetro = 'aproximado') es un lugar inventado y las lineas trazadas en sus bordes no existen."""
+    return parcela.get("origen_perimetro") == "dibujado"
+
+
 async def _relieve_predio(session: AsyncSession, parcela: dict) -> dict | None:
     """Plano de ajuste y sistema hidrico del DEM de 30 m. Se calcula una vez por poligono y queda en
-    relieve_parcela; None si el DEM no responde (no se guarda, se reintenta la proxima vez)."""
+    relieve_parcela; None si el DEM no responde (no se guarda, se reintenta pasado un rato)."""
     perimetro = parcela["perimetro"]
     guardado = await repositorio_agua.leer_relieve(session, parcela["id"], perimetro)
     if guardado:
         return guardado
+    if _DEM_FALLIDO_HASTA.get(parcela["id"], 0.0) > time.monotonic():
+        return None
     anillo = perimetro["coordinates"][0] if perimetro["type"] == "Polygon" else perimetro["coordinates"][0][0]
     lons, lats = [c[0] for c in anillo], [c[1] for c in anillo]
+    hectareas = float(parcela["hectareas"])
+
     try:
         baldosas = await asyncio.to_thread(cliente_dem.leer_relieve, min(lons), min(lats), max(lons), max(lats))
     except Exception:   # red o servidor del DEM
+        _DEM_FALLIDO_HASTA[parcela["id"]] = time.monotonic() + ESPERA_TRAS_FALLA_DEM_S
         return None
-    hectareas = float(parcela["hectareas"])
-    calculado = {"plano": trazado_canal.plano(baldosas, perimetro, hectareas),
-                 "sistema_hidrico": sistema_hidrico.analizar(baldosas, perimetro, hectareas)}
+    calculado = await asyncio.to_thread(lambda: {"plano": trazado_canal.plano(baldosas, perimetro, hectareas),
+                                                 "sistema_hidrico": sistema_hidrico.analizar(baldosas, perimetro, hectareas)})
+    _DEM_FALLIDO_HASTA.pop(parcela["id"], None)
     if calculado["sistema_hidrico"].get("disponible"):
         await repositorio_agua.guardar_relieve(session, parcela["id"], perimetro, calculado["plano"],
                                                calculado["sistema_hidrico"])
@@ -1840,6 +1858,8 @@ async def _relieve_canal(session: AsyncSession, parcela: dict, lon: float | None
     """Hacia donde cae el predio y por donde va el canal. Si el productor marco el punto bajo, manda eso;
     si el DEM no es confiable (predio chico o plano) y no hay punto, se lo pide."""
     perimetro = parcela["perimetro"]
+    if not _perimetro_dibujado(parcela):
+        return {"fuente": "falta", "motivo": "perimetro_aproximado"}
     if lon is not None and lat is not None:
         try:
             bajada = trazado_canal.bajada_desde_punto(perimetro, lon, lat)
@@ -1863,13 +1883,10 @@ async def sistema_hidrico_predio(id_parcela: int, session: AsyncSession = Depend
                                  usuario: dict = Depends(usuario_actual)):
     """Lineas centrales de desague (D8 sobre el DEM de 30 m), punto mas alto y mas bajo del predio."""
     parcela = await _parcela_autorizada(id_parcela, usuario, session)
+    if not _perimetro_dibujado(parcela):
+        return {"disponible": False, "motivo": "perimetro_aproximado"}
     relieve = await _relieve_predio(session, parcela)
     return relieve["sistema_hidrico"] if relieve else {"disponible": False, "motivo": "sin_dem"}
-
-
-class ConfigAgua(BaseModel):
-    desague: dict | None = None
-    riego: dict[str, dict] | None = None
 
 
 @app.get("/api/parcelas/{id_parcela}/agua-config")
@@ -1881,14 +1898,18 @@ async def leer_config_agua(id_parcela: int, session: AsyncSession = Depends(obte
 
 
 @app.put("/api/parcelas/{id_parcela}/agua-config")
-async def guardar_config_agua(id_parcela: int, cuerpo: ConfigAgua, session: AsyncSession = Depends(obtener_sesion),
-                              usuario: dict = Depends(usuario_actual)):
-    """Guarda solo lo que viene (desague y/o riego de algunos cultivos); lo demas se conserva."""
+async def guardar_config_agua(id_parcela: int, cuerpo: repositorio_agua.ConfigAgua,
+                              session: AsyncSession = Depends(obtener_sesion), usuario: dict = Depends(usuario_actual)):
+    """Guarda solo lo que viene (desague y/o riego de algunos cultivos); lo demas se conserva. Los rangos son los de
+    GET /desague y GET /cultivos/{id}/agua-temporada, y los cultivos tienen que ser de este predio."""
     await _parcela_autorizada(id_parcela, usuario, session)
+    ids = {int(k) for k in (cuerpo.riego or {})}
+    if ids - await repositorio_agua.cultivos_del_predio(session, id_parcela, ids):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Hay un cultivo que no es de este predio")
     try:
-        return await repositorio_agua.guardar_config(session, id_parcela, cuerpo.desague, cuerpo.riego)
+        return await repositorio_agua.guardar_config(session, id_parcela, cuerpo)
     except ValueError:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "id de cultivo invalido")
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Demasiados cultivos con configuracion")
 
 
 @app.get("/api/parcelas/{id_parcela}/desague")

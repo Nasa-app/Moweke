@@ -91,8 +91,9 @@ class SesionRelieve:
 def test_relieve_canal_del_endpoint(monkeypatch):
     import asyncio
     import main
+    monkeypatch.setattr(main, "_DEM_FALLIDO_HASTA", {})
     pol = cuadrado(300)
-    parcela = {"id": 1, "perimetro": pol, "hectareas": 9.0}
+    parcela = {"id": 1, "perimetro": pol, "hectareas": 9.0, "origen_perimetro": "dibujado"}
     descargas = []
     monkeypatch.setattr(main.cliente_dem, "leer_relieve", lambda *a: descargas.append(a) or baldosa_inclinada(0.0, 0.02))
     ses = SesionRelieve()
@@ -100,10 +101,10 @@ def test_relieve_canal_del_endpoint(monkeypatch):
     assert r["fuente"] == "dem" and r["rumbo"] == "sur" and r["trazado"]["largo_m"] == pytest.approx(300, abs=2)
     r2 = asyncio.run(main._relieve_canal(ses, parcela, None, None))      # segunda vez: de la base, sin descargar
     assert r2 == r and len(descargas) == 1 and ses.inserciones == 1
-    otro = {"id": 1, "perimetro": cuadrado(310), "hectareas": 9.6}         # cambio el poligono: se recalcula
+    otro = {"id": 1, "perimetro": cuadrado(310), "hectareas": 9.6, "origen_perimetro": "dibujado"}         # cambio el poligono: se recalcula
     asyncio.run(main._relieve_canal(ses, otro, None, None))
     assert len(descargas) == 2
-    chico = {"id": 2, "perimetro": cuadrado(80), "hectareas": 0.64}
+    chico = {"id": 2, "perimetro": cuadrado(80), "hectareas": 0.64, "origen_perimetro": "dibujado"}
     assert asyncio.run(main._relieve_canal(SesionRelieve(), chico, None, None))["motivo"] == "predio_chico"
     r = asyncio.run(main._relieve_canal(SesionRelieve(), chico, LON0 - 0.001, LAT0 + 0.0003))
     assert r["fuente"] == "productor" and r["rumbo"] == "oeste"
