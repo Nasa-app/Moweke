@@ -51,6 +51,7 @@ import services.motor_pastoreo as motor_pastoreo
 import services.surcos as surcos
 import services.desague as desague
 import services.trazado_canal as trazado_canal
+import services.sistema_hidrico as sistema_hidrico
 import services.ingesta_predio as ingesta_predio
 import services.multianual as multianual
 import services.plan_rotacion as plan_rotacion
@@ -1835,6 +1836,21 @@ async def _relieve_canal(parcela: dict, lon: float | None, lat: float | None) ->
         return {"fuente": "falta", **plano}
     return {"fuente": "dem", **plano,
             "trazado": trazado_canal.trazar(perimetro, tuple(plano["bajada"]), plano["pendiente_pct"])}
+
+
+@app.get("/api/parcelas/{id_parcela}/sistema-hidrico")
+async def sistema_hidrico_predio(id_parcela: int, session: AsyncSession = Depends(obtener_sesion),
+                                 usuario: dict = Depends(usuario_actual)):
+    """Lineas centrales de desague (D8 sobre el DEM de 30 m), punto mas alto y mas bajo del predio."""
+    parcela = await _parcela_autorizada(id_parcela, usuario, session)
+    perimetro = parcela["perimetro"]
+    anillo = perimetro["coordinates"][0] if perimetro["type"] == "Polygon" else perimetro["coordinates"][0][0]
+    lons, lats = [c[0] for c in anillo], [c[1] for c in anillo]
+    try:
+        baldosas = await asyncio.to_thread(cliente_dem.leer_relieve, min(lons), min(lats), max(lons), max(lats))
+    except Exception:
+        return {"disponible": False, "motivo": "sin_dem"}
+    return sistema_hidrico.analizar(baldosas, perimetro, float(parcela["hectareas"]))
 
 
 @app.get("/api/parcelas/{id_parcela}/desague")

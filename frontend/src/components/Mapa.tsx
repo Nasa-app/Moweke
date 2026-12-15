@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { RefObject } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
-import type { CeldaMapa, Poligono } from '../lib/api'
+import type { CeldaMapa, Poligono, SistemaHidrico } from '../lib/api'
 import type { Punto } from '../lib/geometria'
 import { guardar, leer } from '../state/storage'
 import { useI18n } from '../i18n'
@@ -209,8 +209,10 @@ export function MapaCeldas({
   elegida,
   onElegir,
   etiqueta,
+  hidrico,
 }: {
   etiqueta?: string
+  hidrico?: SistemaHidrico | null
   perimetro: Poligono
   celdas: CeldaMapa[]
   colorDe: (valor: number) => string
@@ -264,7 +266,15 @@ export function MapaCeldas({
       },
     }).addTo(grupo)
     L.geoJSON(perimetro as GeoJSON.Polygon, { style: { color: colorLinea(base), weight: 3, fill: false }, interactive: false }).addTo(grupo)
-  }, [celdas, colorDe, elegida, perimetro, base])
+    if (hidrico?.disponible) {
+      const tope = Math.max(1, ...(hidrico.lineas ?? []).map((l) => l.celdas))
+      for (const l of hidrico.lineas ?? []) {
+        L.polyline([[l.desde[1], l.desde[0]], [l.hasta[1], l.hasta[0]]], { color: '#1f6fd1', weight: 3 + 6 * Math.sqrt(l.celdas / tope), opacity: 0.95, lineCap: 'round', interactive: false }).addTo(grupo)
+      }
+      if (hidrico.alto) L.circleMarker([hidrico.alto.punto[1], hidrico.alto.punto[0]], { radius: 9, color: '#fff', weight: 3, fillColor: '#c0392b', fillOpacity: 1 }).bindTooltip(t('hidrico_alto_corto'), { permanent: true, direction: 'top' }).addTo(grupo)
+      if (hidrico.bajo) L.circleMarker([hidrico.bajo.punto[1], hidrico.bajo.punto[0]], { radius: 9, color: '#fff', weight: 3, fillColor: '#1f6fd1', fillOpacity: 1 }).bindTooltip(t('hidrico_bajo_corto'), { permanent: true, direction: 'top' }).addTo(grupo)
+    }
+  }, [celdas, colorDe, elegida, perimetro, base, hidrico, t])
 
   return (
     <div style={{ position: 'relative' }}>

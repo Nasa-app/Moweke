@@ -3,7 +3,7 @@ import { Link, Navigate } from 'react-router-dom'
 import { Chip } from '../components/Chip'
 import { Screen, BarraSuperior, Titulo } from '../components/Screen'
 import { MapaCeldas } from '../components/Mapa'
-import { mapaParcela, mensajeDeError, verParcela, type CapaMapa, type CeldaMapa, type MapaPredio, type Poligono } from '../lib/api'
+import { mapaParcela, mensajeDeError, sistemaHidrico, verParcela, type SistemaHidrico, type CapaMapa, type CeldaMapa, type MapaPredio, type Poligono } from '../lib/api'
 import { COLORES_NDVI, DOMINIO_NDVI, colorEnEscala } from '../lib/escalas'
 import { fechaCorta, numero } from '../lib/formato'
 import { CAPAS_FIJAS, TONO_IMAGEN, diasDesdeFecha, estadoDeImagen, fechaDelMapa, haceDias } from '../lib/temporalidad'
@@ -52,6 +52,9 @@ export default function Zonas() {
   const [perimetro, setPerimetro] = useState<Poligono | null>(null)
   const [mapa, setMapa] = useState<MapaPredio | null>(null)
   const [elegida, setElegida] = useState<CeldaMapa | null>(null)
+  const [verHidrico, setVerHidrico] = useState(false)
+  const [hidrico, setHidrico] = useState<SistemaHidrico | null>(null)
+  const [errorHidrico, setErrorHidrico] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -107,6 +110,15 @@ export default function Zonas() {
 
   if (!idParcela) return <Navigate to="/terreno/perimetro" replace />
 
+  function alternarHidrico() {
+    const nuevo = !verHidrico
+    setVerHidrico(nuevo)
+    if (nuevo && !hidrico && idParcela) {
+      setErrorHidrico(false)
+      sistemaHidrico(idParcela).then(setHidrico).catch(() => setErrorHidrico(true))
+    }
+  }
+
   function cambiarCapa(nueva: CapaMapa) {
     setCapa(nueva)
     setElegida(null)
@@ -154,6 +166,7 @@ export default function Zonas() {
             colorDe={colorDe}
             elegida={elegida ? `${elegida.properties.i},${elegida.properties.j}` : null}
             onElegir={setElegida}
+            hidrico={verHidrico ? hidrico : null}
           />
         ) : (
           <div className="ps-mapa" aria-hidden="true" />
@@ -246,6 +259,32 @@ export default function Zonas() {
           ) : (
             <span className="ps-cuerpo">{t('zonas_toca_cuadro')}</span>
           )}
+        </div>
+        <div className="ps-card" style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <button type="button" aria-pressed={verHidrico} className={verHidrico ? 'ps-btn' : 'ps-btn-secundario'} onClick={alternarHidrico} style={{ minHeight: 48 }}>
+            {t('hidrico_boton')}
+          </button>
+          {verHidrico ? (
+            errorHidrico ? <Aviso tono="error" style={{ margin: 0 }}>{t('hidrico_error')}</Aviso>
+              : !hidrico ? <span className="ps-nota">{t('cargando')}</span>
+              : !hidrico.disponible ? <span className="ps-nota">{t('desague_motivo_sin_dem')}</span>
+              : (
+                <>
+                  <span style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 16, fontWeight: 800 }}>
+                    <span aria-hidden="true" style={{ width: 28, height: 6, borderRadius: 3, background: '#1f6fd1' }} />{t('hidrico_lineas')}
+                  </span>
+                  <span style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 16, fontWeight: 800 }}>
+                    <span aria-hidden="true" style={{ width: 16, height: 16, borderRadius: 8, background: '#c0392b', border: '2px solid #fff', boxShadow: '0 0 0 1px #c0392b' }} />{t('hidrico_alto', { m: numero(hidrico.alto?.altitud_m) })}
+                  </span>
+                  <span style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 16, fontWeight: 800 }}>
+                    <span aria-hidden="true" style={{ width: 16, height: 16, borderRadius: 8, background: '#1f6fd1', border: '2px solid #fff', boxShadow: '0 0 0 1px #1f6fd1' }} />{t('hidrico_bajo', { m: numero(hidrico.bajo?.altitud_m) })}
+                  </span>
+                  <span className="ps-nota">{t('hidrico_nota', { d: numero(hidrico.desnivel_m, 1) })}</span>
+                  {!hidrico.confiable && hidrico.motivo ? <Aviso tono="advertencia" rol="ninguno" style={{ margin: 0 }}>{t(`hidrico_motivo_${hidrico.motivo}`)}</Aviso> : null}
+                  <Link to="/terreno/agua" className="ps-btn-texto" style={{ justifyContent: 'flex-start' }}>{t('hidrico_ver_canal')}</Link>
+                </>
+              )
+          ) : null}
         </div>
       </section>
 

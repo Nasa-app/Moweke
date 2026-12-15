@@ -1099,6 +1099,20 @@ export function canalDesague(idParcela: number, opciones: OpcionesDesague = {}) 
   return peticion<CanalDesague>(`/api/parcelas/${idParcela}/desague`, { query: opciones })
 }
 
+export interface SistemaHidrico {
+  disponible: boolean
+  confiable?: boolean
+  motivo?: 'predio_chico' | 'muy_plano' | 'sin_dem' | null
+  alto?: { punto: number[]; altitud_m: number }
+  bajo?: { punto: number[]; altitud_m: number }
+  desnivel_m?: number
+  lineas?: { desde: number[]; hasta: number[]; celdas: number }[]
+}
+
+export function sistemaHidrico(idParcela: number) {
+  return peticion<SistemaHidrico>(`/api/parcelas/${idParcela}/sistema-hidrico`)
+}
+
 // ---------------------------------------------------------------- indicadores locales
 // Conocimiento de la comunidad (aves, floración de especies) y lo que anuncia, por zona.
 // Informativo y sin validar: no cambia la proyección del cultivo.
