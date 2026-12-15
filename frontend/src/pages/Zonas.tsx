@@ -13,6 +13,7 @@ import { tr } from '../i18n/dictionary'
 import { Aviso } from '../components/Aviso'
 import { TarjetaAguaTemporada } from '../components/TarjetaAguaTemporada'
 import { TarjetaDesague } from '../components/TarjetaDesague'
+import { Desplegable, TablaDatos } from '../components/TablaDatos'
 
 // Cada capa de GET /api/parcelas/{id}/mapa: cómo se nombra, con qué colores (los de
 // tokens.css) y entre qué valores se reparte la escala. El verdor y la pendiente usan una
@@ -44,11 +45,9 @@ const CAPAS: Record<CapaMapa, {
     formato: (v) => `${numero(v, 1)} m`,
   },
 }
-// Sistema hídrico: dos niveles de desplegable y la leyenda con muestras alineadas al texto.
-const NIVEL_2 = { cursor: 'pointer', fontWeight: 800, fontSize: 19, padding: 'var(--space-2) 0' } as const
-const NIVEL_3 = { cursor: 'pointer', fontWeight: 800, fontSize: 17, padding: 'var(--space-4) 0 var(--space-3)' } as const
-const FILA_LEYENDA = { display: 'flex', alignItems: 'flex-start', gap: 'var(--space-3)', fontSize: 16, fontWeight: 800, lineHeight: 1.3 } as const
-const MUESTRA = { width: 28, flexShrink: 0 } as const
+// Sistema hídrico: leyenda en una fila.
+const LEYENDA = { display: 'inline-flex', alignItems: 'center', gap: 'var(--space-2)' } as const
+const PUNTO = { width: 14, height: 14, borderRadius: 7, border: '2px solid #fff', boxShadow: '0 0 0 1px rgba(0,0,0,.25)' } as const
 
 const ORDEN: CapaMapa[] = ['ndvi', 'altitud', 'pendiente', 'hand']
 const SEGUNDOS_ENTRE_CONSULTAS = 5
@@ -278,28 +277,28 @@ export default function Zonas() {
               : !hidrico ? <span className="ps-nota">{t('cargando')}</span>
               : !hidrico.disponible ? <span className="ps-nota">{t('desague_motivo_sin_dem')}</span>
               : (
-                <details open>
-                  <summary style={NIVEL_2}>{t('hidrico_desague')}</summary>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', paddingTop: 'var(--space-2)' }}>
-                  <span style={FILA_LEYENDA}>
-                    <span aria-hidden="true" style={{ ...MUESTRA, height: 6, borderRadius: 3, marginTop: 8, background: '#1f6fd1' }} /><span>{t('hidrico_lineas')}</span>
-                  </span>
-                  <span style={FILA_LEYENDA}>
-                    <span aria-hidden="true" style={{ ...MUESTRA, display: 'flex', justifyContent: 'center', marginTop: 2 }}><span style={{ width: 16, height: 16, borderRadius: 8, background: '#c0392b', border: '2px solid #fff', boxShadow: '0 0 0 1px #c0392b' }} /></span>{t('hidrico_alto', { m: numero(hidrico.alto?.altitud_m) })}
-                  </span>
-                  <span style={FILA_LEYENDA}>
-                    <span aria-hidden="true" style={{ ...MUESTRA, display: 'flex', justifyContent: 'center', marginTop: 2 }}><span style={{ width: 16, height: 16, borderRadius: 8, background: '#1f6fd1', border: '2px solid #fff', boxShadow: '0 0 0 1px #1f6fd1' }} /></span>{t('hidrico_bajo', { m: numero(hidrico.bajo?.altitud_m) })}
-                  </span>
-                  <span className="ps-nota">{t('hidrico_nota', { d: numero(hidrico.desnivel_m, 1) })}</span>
-                  {!hidrico.confiable && hidrico.motivo ? <Aviso tono="advertencia" rol="ninguno" style={{ margin: 0 }}>{t(`hidrico_motivo_${hidrico.motivo}`)}</Aviso> : null}
-                  <details style={{ borderTop: '1px solid var(--linea)', marginTop: 'var(--space-2)' }}>
-                    <summary style={NIVEL_3}>{t('hidrico_ubicacion_canal')}</summary>
-                    <div style={{ borderLeft: '3px solid var(--menta)', paddingLeft: 'var(--space-4)', marginBottom: 'var(--space-2)' }}>
-                      {idParcela ? <TarjetaDesague idParcela={idParcela} incrustada /> : null}
-                    </div>
-                  </details>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, auto)', justifyContent: 'start', gap: 'var(--space-2) var(--space-5)', fontSize: 15, fontWeight: 800 }}>
+                    <span style={LEYENDA}><span aria-hidden="true" style={{ width: 22, height: 5, borderRadius: 3, background: '#1f6fd1' }} />{t('hidrico_ley_desague')}</span>
+                    <span style={LEYENDA}><span aria-hidden="true" style={{ ...PUNTO, background: '#c0392b' }} />{t('hidrico_alto_corto')}</span>
+                    <span style={LEYENDA}><span aria-hidden="true" style={{ ...PUNTO, background: '#1f6fd1' }} />{t('hidrico_bajo_corto')}</span>
                   </div>
-                </details>
+                  <TablaDatos filas={[
+                    [t('hidrico_fila_alto'), `${numero(hidrico.alto?.altitud_m)} m`],
+                    [t('hidrico_fila_bajo'), `${numero(hidrico.bajo?.altitud_m)} m`],
+                    [t('hidrico_fila_desnivel'), `${numero(hidrico.desnivel_m, 1)} m`],
+                    [t('hidrico_fila_lineas'), `${hidrico.lineas?.length ?? 0}`],
+                  ]} />
+                  {!hidrico.confiable && hidrico.motivo ? <Aviso tono="advertencia" rol="ninguno" style={{ margin: 0 }}>{t(`hidrico_motivo_${hidrico.motivo}`)}</Aviso> : null}
+                  <div>
+                    <Desplegable titulo={t('hidrico_desague')} nivel={2}>
+                      {idParcela ? <TarjetaDesague idParcela={idParcela} incrustada /> : null}
+                    </Desplegable>
+                    <Desplegable titulo={t('hidrico_como_leer')}>
+                      <span className="ps-nota">{t('hidrico_nota', { d: numero(hidrico.desnivel_m, 1) })}</span>
+                    </Desplegable>
+                  </div>
+                </div>
               )
           ) : null}
         </div>

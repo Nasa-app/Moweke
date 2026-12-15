@@ -6,6 +6,7 @@ import { guardar, leer } from '../state/storage'
 import { useI18n } from '../i18n'
 import { Aviso } from './Aviso'
 import { MapaCanal } from './Mapa'
+import { Desplegable, TablaColumnas, TablaDatos } from './TablaDatos'
 
 const CAMPO = { minHeight: 44, padding: '0 10px', borderRadius: 12, border: '2px solid var(--borde-control)', background: '#fff', color: 'var(--carbon)', font: "800 16px 'Alegreya Sans', sans-serif", width: '100%' } as const
 const ETIQUETA = { display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', fontSize: 15, fontWeight: 800 } as const
@@ -100,6 +101,76 @@ export function TarjetaDesague({ idParcela, resumen = false, incrustada = false 
           </div>
         </details>
       ) : null
+  if (incrustada) {
+    const formulario = (
+      <>
+        <p className="ps-nota" style={{ margin: 0 }}>{t('desague_auto_nota')}</p>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-3)', alignItems: 'end' }}>
+          <label style={ETIQUETA}>{t('desague_pendiente')}<input inputMode="decimal" style={CAMPO} placeholder={r?.trazado ? numero(r.trazado.pendiente_canal_pct, 1) : '0,3'} defaultValue={op.pendiente_pct ?? ''} onChange={(e) => campo('pendiente_pct', e.target.value)} /></label>
+          <label style={ETIQUETA}>{t('desague_largo')}<input inputMode="decimal" style={CAMPO} placeholder={r?.trazado ? numero(r.trazado.largo_m) : ''} defaultValue={op.largo_m ?? ''} onChange={(e) => campo('largo_m', e.target.value)} /></label>
+        </div>
+        <button type="button" className="ps-btn-secundario" onClick={calcular} style={{ width: '100%' }}>{t('pastoreo_calcular')}</button>
+      </>
+    )
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+        {error ? <Aviso tono="error" style={{ margin: 0 }}>{error}</Aviso> : null}
+        {ll && !ll.disponible ? <Aviso tono="advertencia" style={{ margin: 0 }}>{t('desague_pocos_anios', { n: ll.anios, min: ll.minimo ?? 10 })}</Aviso> : null}
+        {datos && r ? (
+          <>
+            <MapaCanal perimetro={datos.perimetro} trazado={pide ? undefined : r.trazado?.trazado} salida={pide ? undefined : r.trazado?.salida}
+              puntoBajo={r.punto_bajo ?? null} bajada={pide ? undefined : r.bajada} onMarcar={pide ? marcar : undefined} />
+            {pide ? (
+              <Aviso tono="advertencia" rol="ninguno" style={{ margin: 0 }}>{r.motivo && !marcando ? `${t(`desague_motivo_${r.motivo}`)} ` : ''}{t('desague_marca')}</Aviso>
+            ) : (
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 'var(--space-3)', fontSize: 15 }}>
+                <span>{t('desague_cae_corto', { rumbo: r.rumbo ?? '', p: r.pendiente_pct != null ? `${numero(r.pendiente_pct, 1)} %` : '' })}</span>
+                <button type="button" onClick={() => setMarcando(true)} style={{ background: 'none', border: 0, padding: 0, color: 'var(--verde)', fontWeight: 800, textDecoration: 'underline', cursor: 'pointer', font: 'inherit', whiteSpace: 'nowrap' }}>{t('desague_cambiar_marca_corto')}</button>
+              </div>
+            )}
+          </>
+        ) : null}
+        {s && ll?.disponible ? (
+          <TablaDatos filas={[
+            [t('desague_fila_largo'), largo ? `${numero(largo)} m` : '—'],
+            [t('desague_fila_profundidad'), `${numero(s.profundidad_m * 100)} cm`],
+            [t('desague_fila_boca'), `${numero(s.ancho_superior_m * 100)} cm`],
+            [t('desague_fila_fondo'), `${numero(s.fondo_m * 100)} cm`],
+            [t('desague_fila_pendiente'), `${numero(s.pendiente_pct, 1)} %`],
+            [t('desague_fila_caudal'), `${numero(datos!.caudal_l_s)} L/s`],
+            ...(datos!.excavacion_m3 ? [[t('desague_fila_excavar'), `${numero(datos!.excavacion_m3)} m³`] as [string, string]] : []),
+          ]} />
+        ) : null}
+        {datos?.avisos.map((a, i) => <Aviso key={i} tono="advertencia" rol="ninguno" style={{ margin: 0 }}>{textoAviso(a, t)}</Aviso>)}
+        <div>
+          {s ? (
+            <Desplegable titulo={t('desague_proximos_corto')} resumen={datos!.proximos_excesos.length ? t('desague_n_dias', { n: datos!.proximos_excesos.length }) : t('desague_ninguno')}>
+              {datos!.proximos_excesos.length ? (
+                <TablaColumnas columnas={[t('desague_col_dia'), 'mm', 'm³', t('desague_col_horas')]}
+                  filas={datos!.proximos_excesos.map((e) => [`${diaSemana(e.fecha)} ${fechaCorta(e.fecha)}`, numero(e.exceso_mm, 1), numero(e.m3), `${numero(e.horas, 1)} h`])} />
+              ) : <span className="ps-nota">{t('desague_sin_exceso')}</span>}
+            </Desplegable>
+          ) : null}
+          {s && ll?.disponible ? (
+            <Desplegable titulo={t('desague_como')}>
+              <div style={{ display: 'flex', gap: 'var(--space-4)', alignItems: 'center' }}>
+                <Corte s={s} />
+                <span className="ps-nota">{t('desague_corte_nota')}</span>
+              </div>
+              <TablaDatos filas={[
+                [t('desague_fila_lluvia'), `${numero(ll.mm)} mm`],
+                [t('desague_fila_record'), `${numero(ll.maximo_registrado_mm)} mm (${ll.ano_maximo ?? ''})`],
+                [t('desague_fila_volumen'), `${numero(datos!.volumen_m3)} m³`],
+                [t('desague_fila_talud'), '1:1'],
+              ]} />
+            </Desplegable>
+          ) : null}
+          <Desplegable titulo={t('desague_medidas')} resumen={op.pendiente_pct || op.largo_m ? t('desague_a_mano') : t('desague_del_trazado')}>{formulario}</Desplegable>
+        </div>
+      </div>
+    )
+  }
+
   if (resumen) {
     if (!proximo) return null
     return <Link to="/terreno/agua" aria-label={t('agua_ver_detalle')} style={{ margin: 'var(--space-4) var(--space-4) 0', display: 'block', textDecoration: 'none' }}>{banda}</Link>
