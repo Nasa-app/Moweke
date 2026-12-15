@@ -45,9 +45,9 @@ const CAPAS: Record<CapaMapa, {
   },
 }
 // Sistema hídrico: dos niveles de desplegable y la leyenda con muestras alineadas al texto.
-const NIVEL_2 = { cursor: 'pointer', fontWeight: 800, fontSize: 19, padding: '4px 0' } as const
-const NIVEL_3 = { cursor: 'pointer', fontWeight: 800, fontSize: 17, padding: '10px 0 8px' } as const
-const FILA_LEYENDA = { display: 'flex', alignItems: 'flex-start', gap: 12, fontSize: 16, fontWeight: 800, lineHeight: 1.3 } as const
+const NIVEL_2 = { cursor: 'pointer', fontWeight: 800, fontSize: 19, padding: 'var(--space-2) 0' } as const
+const NIVEL_3 = { cursor: 'pointer', fontWeight: 800, fontSize: 17, padding: 'var(--space-4) 0 var(--space-3)' } as const
+const FILA_LEYENDA = { display: 'flex', alignItems: 'flex-start', gap: 'var(--space-3)', fontSize: 16, fontWeight: 800, lineHeight: 1.3 } as const
 const MUESTRA = { width: 28, flexShrink: 0 } as const
 
 const ORDEN: CapaMapa[] = ['ndvi', 'altitud', 'pendiente', 'hand']
@@ -269,7 +269,7 @@ export default function Zonas() {
             <span className="ps-cuerpo">{t('zonas_toca_cuadro')}</span>
           )}
         </div>
-        <div className="ps-card" style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div className="ps-card" style={{ marginTop: 'var(--space-4)', padding: 'var(--space-5)', display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
           <button type="button" aria-pressed={verHidrico} className={verHidrico ? 'ps-btn' : 'ps-btn-secundario'} onClick={alternarHidrico} style={{ minHeight: 48 }}>
             {t('hidrico_boton')}
           </button>
@@ -280,7 +280,7 @@ export default function Zonas() {
               : (
                 <details open>
                   <summary style={NIVEL_2}>{t('hidrico_desague')}</summary>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingTop: 4 }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', paddingTop: 'var(--space-2)' }}>
                   <span style={FILA_LEYENDA}>
                     <span aria-hidden="true" style={{ ...MUESTRA, height: 6, borderRadius: 3, marginTop: 8, background: '#1f6fd1' }} /><span>{t('hidrico_lineas')}</span>
                   </span>
@@ -292,9 +292,9 @@ export default function Zonas() {
                   </span>
                   <span className="ps-nota">{t('hidrico_nota', { d: numero(hidrico.desnivel_m, 1) })}</span>
                   {!hidrico.confiable && hidrico.motivo ? <Aviso tono="advertencia" rol="ninguno" style={{ margin: 0 }}>{t(`hidrico_motivo_${hidrico.motivo}`)}</Aviso> : null}
-                  <details style={{ borderTop: '1px solid var(--linea)', marginTop: 4 }}>
+                  <details style={{ borderTop: '1px solid var(--linea)', marginTop: 'var(--space-2)' }}>
                     <summary style={NIVEL_3}>{t('hidrico_ubicacion_canal')}</summary>
-                    <div style={{ borderLeft: '3px solid var(--menta)', paddingLeft: 12, marginBottom: 4 }}>
+                    <div style={{ borderLeft: '3px solid var(--menta)', paddingLeft: 'var(--space-4)', marginBottom: 'var(--space-2)' }}>
                       {idParcela ? <TarjetaDesague idParcela={idParcela} incrustada /> : null}
                     </div>
                   </details>
@@ -303,7 +303,7 @@ export default function Zonas() {
               )
           ) : null}
         </div>
-        <div className="ps-card" style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div className="ps-card" style={{ marginTop: 'var(--space-4)', padding: 'var(--space-5)', display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
           <button type="button" aria-pressed={verRiego} className={verRiego ? 'ps-btn' : 'ps-btn-secundario'} onClick={() => setVerRiego((v) => !v)} style={{ minHeight: 48 }}>
             {t('hidrico_riego')}
           </button>

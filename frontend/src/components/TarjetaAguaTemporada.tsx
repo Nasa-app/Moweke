@@ -8,8 +8,8 @@ import { useI18n } from '../i18n'
 import { Aviso } from './Aviso'
 
 const CAMPO = { minHeight: 44, padding: '0 10px', borderRadius: 12, border: '2px solid var(--borde-control)', background: '#fff', color: 'var(--carbon)', font: "800 16px 'Alegreya Sans', sans-serif", width: '100%' } as const
-const ETIQUETA = { display: 'flex', flexDirection: 'column', gap: 4, fontSize: 15, fontWeight: 800 } as const
-const RESUMEN = { cursor: 'pointer', fontWeight: 800, fontSize: 16, padding: '6px 0' } as const
+const ETIQUETA = { display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', fontSize: 15, fontWeight: 800 } as const
+const RESUMEN = { cursor: 'pointer', fontWeight: 800, fontSize: 16, padding: 'var(--space-3) 0' } as const
 type Formulario = OpcionesAgua & { forma?: 'rect' | 'circ'; con_pozo?: boolean }
 const DEFECTO: Formulario = { acumula: true, horas_dia: 8, dias_semana: 6, forma: 'rect', pozo_horas_dia: 8 }
 
@@ -118,7 +118,7 @@ function ProximoRiego({ datos, riegos, unidad }: { datos: AguaTemporada; riegos:
   const fecha = [...riegos.entries()].filter(([, r]) => r.valor > 0).map(([f]) => f).sort()[0]
   if (!fecha) {
     return (
-      <div style={{ background: AZUL, color: '#fff', borderRadius: 22, padding: '16px 18px' }}>
+      <div style={{ background: AZUL, color: '#fff', borderRadius: 22, padding: 'var(--space-5)' }}>
         <span style={{ fontSize: 20, fontWeight: 800 }}>{t('agua_sin_riegos')}</span>
       </div>
     )
@@ -128,7 +128,7 @@ function ProximoRiego({ datos, riegos, unidad }: { datos: AguaTemporada; riegos:
   const dia = datos.dias?.find((d) => d.fecha === fecha)
   const cielo = dia ? cieloDelDia(dia.codigo_tiempo, dia.lluvia_mm) : null
   return (
-    <div style={{ background: AZUL, color: '#fff', borderRadius: 22, padding: '16px 18px', display: 'flex', alignItems: 'center', gap: 12 }}>
+    <div style={{ background: AZUL, color: '#fff', borderRadius: 22, padding: 'var(--space-5)', display: 'flex', alignItems: 'center', gap: 12 }}>
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
         <span style={{ fontSize: 15, fontWeight: 700, opacity: 0.9 }}>{t('agua_proximo_riego', { dia: diaSemana(fecha), fecha: fechaCorta(fecha) })}</span>
         <span style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
@@ -297,14 +297,14 @@ export function TarjetaAguaTemporada({ idCultivo, resumen = false, incrustada = 
   if (resumen) {
     if (!datos || !listo) return null
     return (
-      <Link to="/terreno/agua" aria-label={t('agua_ver_detalle')} style={{ margin: '14px 16px 0 16px', display: 'block', textDecoration: 'none' }}>
+      <Link to="/terreno/agua" aria-label={t('agua_ver_detalle')} style={{ margin: 'var(--space-4) var(--space-4) 0', display: 'block', textDecoration: 'none' }}>
         <ProximoRiego datos={datos} riegos={riegos} unidad={unidad} />
       </Link>
     )
   }
 
   return (
-    <section className={incrustada ? undefined : 'ps-card'} aria-labelledby={incrustada ? undefined : 'agua-titulo'} style={{ margin: incrustada ? 0 : '14px 16px 0 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+    <section className={incrustada ? undefined : 'ps-card'} aria-labelledby={incrustada ? undefined : 'agua-titulo'} style={{ margin: incrustada ? 0 : 'var(--space-4) var(--space-4) 0', padding: incrustada ? 0 : 'var(--space-5)', display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
       {incrustada ? null : <h2 id="agua-titulo" style={{ margin: 0, fontSize: 21, fontWeight: 800 }}>{t('agua_titulo')}</h2>}
 
       <span style={{ fontSize: 15, fontWeight: 800 }}>{t('agua_puede_acumular')}</span>
@@ -326,7 +326,7 @@ export function TarjetaAguaTemporada({ idCultivo, resumen = false, incrustada = 
             : t(acumula ? 'agua_datos_estanque' : 'agua_datos_canal')}
           {datos?.pozo && listo ? ` · ${t('agua_con_pozo_corto', { ls: numero(datos.pozo.l_s, 1) })}` : ''}
         </summary>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
           {!acumula && datos?.surcos ? <ResumenSurcos s={datos.surcos} /> : null}
           {acumula ? (
             <div role="radiogroup" style={{ display: 'flex', gap: 6 }}>
@@ -336,7 +336,7 @@ export function TarjetaAguaTemporada({ idCultivo, resumen = false, incrustada = 
               ))}
             </div>
           ) : null}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-3)' }}>
             {(acumula
               ? (op.forma === 'circ' ? ['estanque_diametro_m', 'estanque_profundidad_m'] as const : ['estanque_largo_m', 'estanque_ancho_m', 'estanque_profundidad_m'] as const)
               : ['caudal_canal_l_s', 'largo_surco_m', 'pendiente_pct', 'horas_dia', 'dias_semana'] as const
@@ -353,7 +353,7 @@ export function TarjetaAguaTemporada({ idCultivo, resumen = false, incrustada = 
             {t('agua_compensar_pozo')}
           </label>
           {op.con_pozo ? (
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-3)' }}>
               {(['pozo_l_s', 'pozo_horas_dia'] as const).map((k) => (
                 <label key={k} style={ETIQUETA}>
                   {t(`agua_campo_${k}`)}
@@ -384,7 +384,7 @@ export function TarjetaAguaTemporada({ idCultivo, resumen = false, incrustada = 
       {h ? (
         h.disponible ? (
           <>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 'var(--space-3)' }}>
               {[
                 { cifra: `${numero(h.normal.bruta_mm)}`, nota: t('agua_tile_normal') },
                 { cifra: `${numero(h.seco.bruta_mm)}`, nota: t('agua_tile_seco') },
@@ -394,7 +394,7 @@ export function TarjetaAguaTemporada({ idCultivo, resumen = false, incrustada = 
                     : { cifra: `${numero(h.seco.acumular_l_m2)}`, nota: t('agua_tile_acumular') }
                   : { cifra: `${datos!.surcos?.grupos ?? '—'}`, nota: t('agua_tile_grupos') },
               ].map((x) => (
-                <div key={x.nota} className="ps-card" style={{ textAlign: 'center', padding: 12 }}>
+                <div key={x.nota} className="ps-card" style={{ textAlign: 'center', padding: 'var(--space-4) var(--space-2)' }}>
                   <span style={{ display: 'block', fontSize: 22, fontWeight: 800 }}>{x.cifra}</span>
                   <span className="ps-nota">{x.nota}</span>
                 </div>
