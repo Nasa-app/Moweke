@@ -83,6 +83,23 @@ export function TarjetaDesague({ idParcela, resumen = false, incrustada = false 
           ) : <span style={{ fontSize: 20, fontWeight: 800 }}>{t('desague_sin_exceso')}</span>}
         </div>
   ) : null
+  const bloqueMapa = datos && r ? (
+        <details open={pide || incrustada || undefined}>
+          <summary style={incrustada ? { display: 'none' } : RESUMEN}>{t('desague_ver_mapa')}</summary>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <MapaCanal perimetro={datos.perimetro} trazado={pide ? undefined : r.trazado?.trazado} salida={pide ? undefined : r.trazado?.salida}
+              puntoBajo={r.punto_bajo ?? null} bajada={pide ? undefined : r.bajada} onMarcar={pide ? marcar : undefined} />
+            {!pide ? (
+              <p style={{ margin: 0, fontSize: 15 }}>
+                {r.fuente === 'dem'
+                  ? t('desague_cae_dem', { rumbo: r.rumbo ?? '', p: numero(r.pendiente_pct, 1), d: numero(r.desnivel_m, 1) })
+                  : t('desague_cae_productor', { rumbo: r.rumbo ?? '' })}
+                {' '}{t('desague_flechas')}{' '}<button type="button" onClick={() => setMarcando(true)} style={{ background: 'none', border: 0, padding: 0, color: 'var(--verde)', fontWeight: 800, textDecoration: 'underline', cursor: 'pointer', font: 'inherit' }}>{t('desague_cambiar_marca')}</button>
+              </p>
+            ) : null}
+          </div>
+        </details>
+      ) : null
   if (resumen) {
     if (!proximo) return null
     return <Link to="/terreno/agua" aria-label={t('agua_ver_detalle')} style={{ margin: '14px 16px 0 16px', display: 'block', textDecoration: 'none' }}>{banda}</Link>
@@ -94,6 +111,7 @@ export function TarjetaDesague({ idParcela, resumen = false, incrustada = false 
       {error ? <Aviso tono="error" style={{ margin: 0 }}>{error}</Aviso> : null}
       {ll && !ll.disponible ? <Aviso tono="advertencia" style={{ margin: 0 }}>{t('desague_pocos_anios', { n: ll.anios, min: ll.minimo ?? 10 })}</Aviso> : null}
 
+      {incrustada ? bloqueMapa : null}
       {banda}
 
       {s && ll?.disponible ? (
@@ -117,23 +135,7 @@ export function TarjetaDesague({ idParcela, resumen = false, incrustada = false 
         </Aviso>
       ) : null}
 
-      {datos && r ? (
-        <details open={pide || undefined}>
-          <summary style={RESUMEN}>{t('desague_ver_mapa')}</summary>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <MapaCanal perimetro={datos.perimetro} trazado={pide ? undefined : r.trazado?.trazado} salida={pide ? undefined : r.trazado?.salida}
-              puntoBajo={r.punto_bajo ?? null} bajada={pide ? undefined : r.bajada} onMarcar={pide ? marcar : undefined} />
-            {!pide ? (
-              <p style={{ margin: 0, fontSize: 15 }}>
-                {r.fuente === 'dem'
-                  ? t('desague_cae_dem', { rumbo: r.rumbo ?? '', p: numero(r.pendiente_pct, 1), d: numero(r.desnivel_m, 1) })
-                  : t('desague_cae_productor', { rumbo: r.rumbo ?? '' })}
-                {' '}{t('desague_flechas')}{' '}<button type="button" onClick={() => setMarcando(true)} style={{ background: 'none', border: 0, padding: 0, color: 'var(--verde)', fontWeight: 800, textDecoration: 'underline', cursor: 'pointer', font: 'inherit' }}>{t('desague_cambiar_marca')}</button>
-              </p>
-            ) : null}
-          </div>
-        </details>
-      ) : null}
+      {incrustada ? null : bloqueMapa}
 
       {s && ll?.disponible ? (
         <details>

@@ -55,6 +55,7 @@ export default function Zonas() {
   const [mapa, setMapa] = useState<MapaPredio | null>(null)
   const [elegida, setElegida] = useState<CeldaMapa | null>(null)
   const [verHidrico, setVerHidrico] = useState(false)
+  const [verRiego, setVerRiego] = useState(false)
   const [hidrico, setHidrico] = useState<SistemaHidrico | null>(null)
   const [errorHidrico, setErrorHidrico] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -284,16 +285,18 @@ export default function Zonas() {
                   <span className="ps-nota">{t('hidrico_nota', { d: numero(hidrico.desnivel_m, 1) })}</span>
                   {!hidrico.confiable && hidrico.motivo ? <Aviso tono="advertencia" rol="ninguno" style={{ margin: 0 }}>{t(`hidrico_motivo_${hidrico.motivo}`)}</Aviso> : null}
                   <details style={{ borderTop: '1px solid var(--linea)', paddingTop: 4 }}>
-                    <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 17, padding: '8px 0' }}>{t('desague_titulo')}</summary>
+                    <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 17, padding: '8px 0' }}>{t('hidrico_ubicacion_canal')}</summary>
                     {idParcela ? <TarjetaDesague idParcela={idParcela} incrustada /> : null}
-                  </details>
-                  <details style={{ borderTop: '1px solid var(--linea)', paddingTop: 4 }}>
-                    <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 17, padding: '8px 0' }}>{t('hidrico_riego')}</summary>
-                    {idCultivoActivo ? <TarjetaAguaTemporada idCultivo={idCultivoActivo} incrustada /> : <span className="ps-nota">{t('agua_predio_sin_cultivo')}</span>}
                   </details>
                 </>
               )
           ) : null}
+        </div>
+        <div className="ps-card" style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <button type="button" aria-pressed={verRiego} className={verRiego ? 'ps-btn' : 'ps-btn-secundario'} onClick={() => setVerRiego((v) => !v)} style={{ minHeight: 48 }}>
+            {t('hidrico_riego')}
+          </button>
+          {verRiego ? (idCultivoActivo ? <TarjetaAguaTemporada idCultivo={idCultivoActivo} incrustada /> : <span className="ps-nota">{t('agua_predio_sin_cultivo')}</span>) : null}
         </div>
       </section>
 
