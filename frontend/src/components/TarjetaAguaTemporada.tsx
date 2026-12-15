@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { aguaTemporada, mensajeDeError, type AguaTemporada, type CifrasTemporada, type DiaAgua, type OpcionesAgua, type Surcos } from '../lib/api'
+import { aguaTemporada, guardarConfigAgua, leerConfigAgua, mensajeDeError, type AguaTemporada, type CifrasTemporada, type DiaAgua, type OpcionesAgua, type Surcos } from '../lib/api'
 import { diaSemana, fechaCorta, numero } from '../lib/formato'
 import { cieloDelDia } from '../lib/tiempo'
 import { guardar, leer } from '../state/storage'
+import { usePredio } from '../state/PredioContext'
 import { useI18n } from '../i18n'
 import { Aviso } from './Aviso'
 
@@ -270,6 +271,20 @@ export function TarjetaAguaTemporada({ idCultivo, resumen = false, incrustada = 
   const [error, setError] = useState<string | null>(null)
   const [elegida, setElegida] = useState<string | null>(null)
   const listo = completo(pedidas)
+  const { idParcela } = usePredio()
+
+  // La configuración guardada en el servidor para este cultivo manda sobre la del teléfono.
+  useEffect(() => {
+    if (!idParcela) return
+    let vigente = true
+    leerConfigAgua(idParcela).then((c) => {
+      const guardada = c.riego?.[String(idCultivo)] as Formulario | undefined
+      if (!vigente || !guardada || !Object.keys(guardada).length) return
+      const n = { ...DEFECTO, ...guardada }
+      setOp(n); setPedidas(n); guardar(clave, n)
+    }).catch(() => {})
+    return () => { vigente = false }
+  }, [idParcela, idCultivo, clave])
 
   useEffect(() => {
     if (!listo) return
@@ -283,6 +298,7 @@ export function TarjetaAguaTemporada({ idCultivo, resumen = false, incrustada = 
   function pedir(nuevas: Formulario) {
     guardar(clave, nuevas)
     setPedidas(nuevas)
+    if (idParcela) guardarConfigAgua(idParcela, { riego: { [String(idCultivo)]: nuevas as Record<string, number | boolean | string> } }).catch(() => {})
   }
   const cambiar = (k: keyof OpcionesAgua, v: string) => setOp((o) => ({ ...o, [k]: v === '' ? undefined : Number(v) }))
   const acumula = op.acumula !== false

@@ -1113,6 +1113,20 @@ export function sistemaHidrico(idParcela: number) {
   return peticion<SistemaHidrico>(`/api/parcelas/${idParcela}/sistema-hidrico`)
 }
 
+// Lo que el productor ingresó para el agua, guardado en el servidor (antes solo en el teléfono).
+export interface ConfigAgua {
+  desague: OpcionesDesague
+  riego: Record<string, Record<string, number | boolean | string>>
+}
+
+export function leerConfigAgua(idParcela: number) {
+  return peticion<ConfigAgua>(`/api/parcelas/${idParcela}/agua-config`)
+}
+
+export function guardarConfigAgua(idParcela: number, cambios: Partial<ConfigAgua>) {
+  return peticion<ConfigAgua>(`/api/parcelas/${idParcela}/agua-config`, { method: 'PUT', body: cambios })
+}
+
 // ---------------------------------------------------------------- indicadores locales
 // Conocimiento de la comunidad (aves, floración de especies) y lo que anuncia, por zona.
 // Informativo y sin validar: no cambia la proyección del cultivo.

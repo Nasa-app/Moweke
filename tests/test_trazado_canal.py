@@ -59,19 +59,58 @@ def test_punto_marcado_y_pendiente_minima():
     assert tr2["pendiente_canal_pct"] == tc.PENDIENTE_CANAL_MIN_PCT
 
 
+class _Fila:
+    def __init__(self, fila=None):
+        self.fila = fila
+
+    def mappings(self):
+        return self
+
+    def first(self):
+        return self.fila
+
+
+class SesionRelieve:
+    """Guarda lo que se inserta en relieve_parcela y lo devuelve en la lectura siguiente."""
+    def __init__(self):
+        self.guardado, self.inserciones = None, 0
+
+    async def execute(self, sentencia, parametros=None):
+        sql = str(sentencia)
+        if "INSERT INTO relieve_parcela" in sql:
+            self.inserciones += 1
+            self.guardado = {"huella_perimetro": parametros["h"], "plano": parametros["plano"],
+                             "sistema_hidrico": parametros["sis"]}
+            return _Fila()
+        return _Fila(self.guardado)
+
+    async def commit(self):
+        pass
+
+
 def test_relieve_canal_del_endpoint(monkeypatch):
     import asyncio
     import main
     pol = cuadrado(300)
     parcela = {"id": 1, "perimetro": pol, "hectareas": 9.0}
-    monkeypatch.setattr(main.cliente_dem, "leer_relieve", lambda *a: baldosa_inclinada(0.0, 0.02))
-    r = asyncio.run(main._relieve_canal(parcela, None, None))
+    descargas = []
+    monkeypatch.setattr(main.cliente_dem, "leer_relieve", lambda *a: descargas.append(a) or baldosa_inclinada(0.0, 0.02))
+    ses = SesionRelieve()
+    r = asyncio.run(main._relieve_canal(ses, parcela, None, None))
     assert r["fuente"] == "dem" and r["rumbo"] == "sur" and r["trazado"]["largo_m"] == pytest.approx(300, abs=2)
+    r2 = asyncio.run(main._relieve_canal(ses, parcela, None, None))      # segunda vez: de la base, sin descargar
+    assert r2 == r and len(descargas) == 1 and ses.inserciones == 1
+    otro = {"id": 1, "perimetro": cuadrado(310), "hectareas": 9.6}         # cambio el poligono: se recalcula
+    asyncio.run(main._relieve_canal(ses, otro, None, None))
+    assert len(descargas) == 2
     chico = {"id": 2, "perimetro": cuadrado(80), "hectareas": 0.64}
-    assert asyncio.run(main._relieve_canal(chico, None, None))["motivo"] == "predio_chico"
-    r = asyncio.run(main._relieve_canal(chico, LON0 - 0.001, LAT0 + 0.0003))
+    assert asyncio.run(main._relieve_canal(SesionRelieve(), chico, None, None))["motivo"] == "predio_chico"
+    r = asyncio.run(main._relieve_canal(SesionRelieve(), chico, LON0 - 0.001, LAT0 + 0.0003))
     assert r["fuente"] == "productor" and r["rumbo"] == "oeste"
+
     def falla(*a):
         raise OSError("sin red")
     monkeypatch.setattr(main.cliente_dem, "leer_relieve", falla)
-    assert asyncio.run(main._relieve_canal(parcela, None, None)) == {"fuente": "falta", "motivo": "sin_dem"}
+    ses = SesionRelieve()
+    assert asyncio.run(main._relieve_canal(ses, parcela, None, None)) == {"fuente": "falta", "motivo": "sin_dem"}
+    assert ses.inserciones == 0

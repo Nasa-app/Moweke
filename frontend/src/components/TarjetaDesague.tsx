@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { canalDesague, mensajeDeError, type AvisoDesague, type CanalDesague, type OpcionesDesague } from '../lib/api'
+import { canalDesague, guardarConfigAgua, leerConfigAgua, mensajeDeError, type AvisoDesague, type CanalDesague, type OpcionesDesague } from '../lib/api'
 import { diaSemana, fechaCorta, numero } from '../lib/formato'
 import { guardar, leer } from '../state/storage'
 import { useI18n } from '../i18n'
@@ -40,23 +40,44 @@ export function TarjetaDesague({ idParcela, resumen = false, incrustada = false 
   const [datos, setDatos] = useState<CanalDesague | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [marcando, setMarcando] = useState(false)
+  const [configLista, setConfigLista] = useState(false)
+  const [version, setVersion] = useState(0)
+
+  // Lo guardado en el servidor manda sobre lo del teléfono; si no responde, queda lo del teléfono.
+  useEffect(() => {
+    let vigente = true
+    leerConfigAgua(idParcela)
+      .then((c) => {
+        if (!vigente || !c.desague || !Object.keys(c.desague).length) return
+        setOp(c.desague); setPedidas(c.desague); guardar(clave, c.desague); setVersion((v) => v + 1)
+      })
+      .catch(() => {})
+      .finally(() => { if (vigente) setConfigLista(true) })
+    return () => { vigente = false }
+  }, [idParcela, clave])
 
   useEffect(() => {
+    if (!configLista) return
     let vigente = true
     canalDesague(idParcela, pedidas)
       .then((d) => { if (vigente) { setDatos(d); setError(null) } })
       .catch((err) => { if (vigente) setError(mensajeDeError(err, t('desague_error'))) })
     return () => { vigente = false }
-  }, [idParcela, pedidas, t])
+  }, [idParcela, pedidas, t, configLista])
 
   function campo(k: keyof OpcionesDesague, v: string) {
     const n = Number(v.replace(',', '.'))
     setOp((o) => { const x = { ...o }; if (v === '' || !(n > 0)) delete x[k]; else x[k] = n; return x })
   }
-  function calcular() { guardar(clave, op); setPedidas(op) }
+  function persistir(nuevas: OpcionesDesague) {
+    guardar(clave, nuevas)
+    setPedidas(nuevas)
+    guardarConfigAgua(idParcela, { desague: nuevas }).catch(() => {})
+  }
+  function calcular() { persistir(op) }
   function marcar(lon: number, lat: number) {
     const nuevas = { ...op, punto_bajo_lon: +lon.toFixed(6), punto_bajo_lat: +lat.toFixed(6) }
-    setOp(nuevas); guardar(clave, nuevas); setPedidas(nuevas); setMarcando(false)
+    setOp(nuevas); persistir(nuevas); setMarcando(false)
   }
 
   const ll = datos?.lluvia_diseno
@@ -106,8 +127,8 @@ export function TarjetaDesague({ idParcela, resumen = false, incrustada = false 
       <>
         <p className="ps-nota" style={{ margin: 0 }}>{t('desague_auto_nota')}</p>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-3)', alignItems: 'end' }}>
-          <label style={ETIQUETA}>{t('desague_pendiente')}<input inputMode="decimal" style={CAMPO} placeholder={r?.trazado ? numero(r.trazado.pendiente_canal_pct, 1) : '0,3'} defaultValue={op.pendiente_pct ?? ''} onChange={(e) => campo('pendiente_pct', e.target.value)} /></label>
-          <label style={ETIQUETA}>{t('desague_largo')}<input inputMode="decimal" style={CAMPO} placeholder={r?.trazado ? numero(r.trazado.largo_m) : ''} defaultValue={op.largo_m ?? ''} onChange={(e) => campo('largo_m', e.target.value)} /></label>
+          <label style={ETIQUETA}>{t('desague_pendiente')}<input key={`p${version}`} inputMode="decimal" style={CAMPO} placeholder={r?.trazado ? numero(r.trazado.pendiente_canal_pct, 1) : '0,3'} defaultValue={op.pendiente_pct ?? ''} onChange={(e) => campo('pendiente_pct', e.target.value)} /></label>
+          <label style={ETIQUETA}>{t('desague_largo')}<input key={`l${version}`} inputMode="decimal" style={CAMPO} placeholder={r?.trazado ? numero(r.trazado.largo_m) : ''} defaultValue={op.largo_m ?? ''} onChange={(e) => campo('largo_m', e.target.value)} /></label>
         </div>
         <button type="button" className="ps-btn-secundario" onClick={calcular} style={{ width: '100%' }}>{t('pastoreo_calcular')}</button>
       </>
@@ -240,8 +261,8 @@ export function TarjetaDesague({ idParcela, resumen = false, incrustada = false 
         <summary style={RESUMEN}>{t('desague_medidas')}</summary>
         <p className="ps-nota" style={{ margin: '0 0 var(--space-3)' }}>{t('desague_auto_nota')}</p>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-3)', alignItems: 'end' }}>
-          <label style={ETIQUETA}>{t('desague_pendiente')}<input inputMode="decimal" style={CAMPO} placeholder={r?.trazado ? numero(r.trazado.pendiente_canal_pct, 1) : '0,3'} defaultValue={op.pendiente_pct ?? ''} onChange={(e) => campo('pendiente_pct', e.target.value)} /></label>
-          <label style={ETIQUETA}>{t('desague_largo')}<input inputMode="decimal" style={CAMPO} placeholder={r?.trazado ? numero(r.trazado.largo_m) : ''} defaultValue={op.largo_m ?? ''} onChange={(e) => campo('largo_m', e.target.value)} /></label>
+          <label style={ETIQUETA}>{t('desague_pendiente')}<input key={`p${version}`} inputMode="decimal" style={CAMPO} placeholder={r?.trazado ? numero(r.trazado.pendiente_canal_pct, 1) : '0,3'} defaultValue={op.pendiente_pct ?? ''} onChange={(e) => campo('pendiente_pct', e.target.value)} /></label>
+          <label style={ETIQUETA}>{t('desague_largo')}<input key={`l${version}`} inputMode="decimal" style={CAMPO} placeholder={r?.trazado ? numero(r.trazado.largo_m) : ''} defaultValue={op.largo_m ?? ''} onChange={(e) => campo('largo_m', e.target.value)} /></label>
         </div>
         <button type="button" className="ps-btn-secundario" onClick={calcular} style={{ marginTop: 'var(--space-4)', width: '100%' }}>{t('pastoreo_calcular')}</button>
       </details>
