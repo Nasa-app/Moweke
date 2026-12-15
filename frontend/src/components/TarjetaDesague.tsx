@@ -74,11 +74,11 @@ export function TarjetaDesague({ idParcela, resumen = false, incrustada = false 
                   <span style={{ fontSize: 56, fontWeight: 300, lineHeight: 1 }}>{numero(proximo.exceso_mm)}</span>
                   <span style={{ fontSize: 22, fontWeight: 700 }}>mm</span>
                 </span>
-                <span style={{ fontSize: 14, fontWeight: 700, opacity: 0.9 }}>{t('desague_proxima_horas', { h: numero(proximo.horas, 1) })}</span>
+                <span style={{ fontSize: 14, fontWeight: 700, opacity: 0.9 }}>
+                  {t('desague_proxima_horas', { h: numero(proximo.horas, 1) })}
+                  {datos!.proximos_excesos.length > 1 ? ` · ${t('desague_mas_dias', { n: datos!.proximos_excesos.length - 1 })}` : ''}
+                </span>
               </div>
-              {datos!.proximos_excesos.length > 1 ? (
-                <span style={{ fontSize: 14, fontWeight: 700, textAlign: 'right', opacity: 0.9 }}>{t('desague_mas_dias', { n: datos!.proximos_excesos.length - 1 })}</span>
-              ) : null}
             </>
           ) : <span style={{ fontSize: 20, fontWeight: 800 }}>{t('desague_sin_exceso')}</span>}
         </div>
@@ -86,11 +86,11 @@ export function TarjetaDesague({ idParcela, resumen = false, incrustada = false 
   const bloqueMapa = datos && r ? (
         <details open={pide || incrustada || undefined}>
           <summary style={incrustada ? { display: 'none' } : RESUMEN}>{t('desague_ver_mapa')}</summary>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <MapaCanal perimetro={datos.perimetro} trazado={pide ? undefined : r.trazado?.trazado} salida={pide ? undefined : r.trazado?.salida}
               puntoBajo={r.punto_bajo ?? null} bajada={pide ? undefined : r.bajada} onMarcar={pide ? marcar : undefined} />
             {!pide ? (
-              <p style={{ margin: 0, fontSize: 15 }}>
+              <p style={{ margin: 0, fontSize: 15, lineHeight: 1.4 }}>
                 {r.fuente === 'dem'
                   ? t('desague_cae_dem', { rumbo: r.rumbo ?? '', p: numero(r.pendiente_pct, 1), d: numero(r.desnivel_m, 1) })
                   : t('desague_cae_productor', { rumbo: r.rumbo ?? '' })}
@@ -106,7 +106,7 @@ export function TarjetaDesague({ idParcela, resumen = false, incrustada = false 
   }
 
   return (
-    <section className={incrustada ? undefined : 'ps-card'} aria-labelledby={incrustada ? undefined : 'desague-titulo'} style={{ margin: incrustada ? 0 : '14px 16px 0 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+    <section className={incrustada ? undefined : 'ps-card'} aria-labelledby={incrustada ? undefined : 'desague-titulo'} style={{ margin: incrustada ? 0 : '14px 16px 0 16px', display: 'flex', flexDirection: 'column', gap: 12 }}>
       {incrustada ? null : <h2 id="desague-titulo" style={{ margin: 0, fontSize: 22, fontWeight: 800 }}>{t('desague_titulo')}</h2>}
       {error ? <Aviso tono="error" style={{ margin: 0 }}>{error}</Aviso> : null}
       {ll && !ll.disponible ? <Aviso tono="advertencia" style={{ margin: 0 }}>{t('desague_pocos_anios', { n: ll.anios, min: ll.minimo ?? 10 })}</Aviso> : null}
@@ -140,10 +140,13 @@ export function TarjetaDesague({ idParcela, resumen = false, incrustada = false 
       {s && ll?.disponible ? (
         <details>
           <summary style={RESUMEN}>{t('desague_como')}</summary>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingBottom: 4 }}>
             <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
               <Corte s={s} />
-              <span style={{ fontSize: 15 }}>{t('desague_fondo')} {numero(s.fondo_m * 100)} cm · {t('desague_profundidad')} {numero(s.profundidad_m * 100)} cm</span>
+              <dl style={{ margin: 0, display: 'grid', gridTemplateColumns: 'auto auto', gap: '2px 10px', fontSize: 15 }}>
+                <dt style={{ color: 'var(--texto-tenue)', fontWeight: 700 }}>{t('desague_fondo')}</dt><dd style={{ margin: 0, fontWeight: 800 }}>{numero(s.fondo_m * 100)} cm</dd>
+                <dt style={{ color: 'var(--texto-tenue)', fontWeight: 700 }}>{t('desague_profundidad')}</dt><dd style={{ margin: 0, fontWeight: 800 }}>{numero(s.profundidad_m * 100)} cm</dd>
+              </dl>
             </div>
             <p style={{ margin: 0, fontSize: 15 }}>{t('desague_caudal', { q: numero(datos!.caudal_l_s), v: numero(datos!.volumen_m3), p: numero(s.pendiente_pct, 1) })}</p>
             <p className="ps-nota" style={{ margin: 0 }}>{t('desague_lluvia', { mm: numero(ll.mm), max: numero(ll.maximo_registrado_mm), ano: ll.ano_maximo ?? '' })}</p>
@@ -164,11 +167,12 @@ export function TarjetaDesague({ idParcela, resumen = false, incrustada = false 
 
       <details>
         <summary style={RESUMEN}>{t('desague_medidas')}</summary>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-          <label style={ETIQUETA}>{t('desague_pendiente_auto')}<input inputMode="decimal" style={CAMPO} defaultValue={op.pendiente_pct ?? ''} onChange={(e) => campo('pendiente_pct', e.target.value)} /></label>
-          <label style={ETIQUETA}>{t('desague_largo_auto')}<input inputMode="decimal" style={CAMPO} defaultValue={op.largo_m ?? ''} onChange={(e) => campo('largo_m', e.target.value)} /></label>
+        <p className="ps-nota" style={{ margin: '0 0 8px' }}>{t('desague_auto_nota')}</p>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, alignItems: 'end' }}>
+          <label style={ETIQUETA}>{t('desague_pendiente')}<input inputMode="decimal" style={CAMPO} placeholder={r?.trazado ? numero(r.trazado.pendiente_canal_pct, 1) : '0,3'} defaultValue={op.pendiente_pct ?? ''} onChange={(e) => campo('pendiente_pct', e.target.value)} /></label>
+          <label style={ETIQUETA}>{t('desague_largo')}<input inputMode="decimal" style={CAMPO} placeholder={r?.trazado ? numero(r.trazado.largo_m) : ''} defaultValue={op.largo_m ?? ''} onChange={(e) => campo('largo_m', e.target.value)} /></label>
         </div>
-        <button type="button" className="ps-btn-secundario" onClick={calcular} style={{ marginTop: 8, width: '100%' }}>{t('pastoreo_calcular')}</button>
+        <button type="button" className="ps-btn-secundario" onClick={calcular} style={{ marginTop: 10, width: '100%' }}>{t('pastoreo_calcular')}</button>
       </details>
     </section>
   )
