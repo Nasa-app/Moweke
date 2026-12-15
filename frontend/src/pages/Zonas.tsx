@@ -272,7 +272,9 @@ export default function Zonas() {
               : !hidrico ? <span className="ps-nota">{t('cargando')}</span>
               : !hidrico.disponible ? <span className="ps-nota">{t('desague_motivo_sin_dem')}</span>
               : (
-                <>
+                <details open style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 18, padding: '8px 0' }}>{t('hidrico_desague')}</summary>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                   <span style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 16, fontWeight: 800 }}>
                     <span aria-hidden="true" style={{ width: 28, height: 6, borderRadius: 3, background: '#1f6fd1' }} />{t('hidrico_lineas')}
                   </span>
@@ -288,7 +290,8 @@ export default function Zonas() {
                     <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 17, padding: '8px 0' }}>{t('hidrico_ubicacion_canal')}</summary>
                     {idParcela ? <TarjetaDesague idParcela={idParcela} incrustada /> : null}
                   </details>
-                </>
+                  </div>
+                </details>
               )
           ) : null}
         </div>
