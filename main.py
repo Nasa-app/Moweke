@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 import math
 import os
 import sys
@@ -19,9 +20,11 @@ from typing import Literal
 import pandas as pd
 from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Query, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from fastapi.security import OAuth2PasswordBearer
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from sqlalchemy import select, text
+from sqlalchemy.exc import ProgrammingError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 # catalogo_especies.py (y lo que importa: pheno_engine/motor_estres) usa imports planos
@@ -139,6 +142,46 @@ _ORIGENES = [o.strip() for o in os.environ.get(
     "CORS_ORIGENES", "http://localhost:5173,http://127.0.0.1:5173").split(",") if o.strip()]
 app.add_middleware(CORSMiddleware, allow_origins=_ORIGENES, allow_credentials=False,
                    allow_methods=["GET", "POST", "PUT"], allow_headers=["Authorization", "Content-Type"])
+
+_log = logging.getLogger("uvicorn.error")
+
+# Desplegar la API antes que la migracion o el seed deja una funcion sin su tabla o su regla. Eso no es un error del
+# usuario ni un 500 sin explicacion: se responde 503 con un mensaje claro y el detalle queda en el log del servidor.
+_MENSAJE_ACTUALIZANDO = "Esta función se está actualizando. Inténtalo de nuevo en unos minutos."
+_SQLSTATE_ESQUEMA = {"42P01", "42703"}    # tabla o columna inexistente
+_ERRORES_ESQUEMA = {"UndefinedTableError", "UndefinedColumnError"}
+
+
+def _esquema_desactualizado(exc: BaseException) -> bool:
+    """True si el error de la base es una tabla o columna que no existe (falta aplicar una migracion de database/)."""
+    visto: set[int] = set()
+    actual: BaseException | None = exc
+    while actual is not None and id(actual) not in visto:
+        visto.add(id(actual))
+        if getattr(actual, "sqlstate", None) in _SQLSTATE_ESQUEMA or type(actual).__name__ in _ERRORES_ESQUEMA:
+            return True
+        actual = getattr(actual, "orig", None) or actual.__cause__ or actual.__context__
+    return False
+
+
+def _respuesta_actualizando() -> JSONResponse:
+    return JSONResponse({"detail": _MENSAJE_ACTUALIZANDO}, status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                        headers={"Retry-After": "60"})
+
+
+@app.exception_handler(motor_pastoreo.ReglaFaltante)
+async def _regla_faltante(_request: Request, exc: motor_pastoreo.ReglaFaltante) -> JSONResponse:
+    _log.error("%s: falta correr database/seed_ganado.sql", exc)
+    return _respuesta_actualizando()
+
+
+@app.exception_handler(ProgrammingError)
+async def _esquema_de_la_base(_request: Request, exc: ProgrammingError) -> JSONResponse:
+    if not _esquema_desactualizado(exc):
+        raise exc    # cualquier otro error de SQL sigue siendo un 500 con su traza
+    _log.error("El esquema de la base esta desactualizado (aplicar las migraciones de database/): %s", getattr(exc, "orig", exc))
+    return _respuesta_actualizando()
+
 
 _oauth2 = OAuth2PasswordBearer(tokenUrl="/api/auth/login", auto_error=False)
 

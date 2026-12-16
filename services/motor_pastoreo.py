@@ -25,10 +25,14 @@ import pandas as pd
 TIPOS_ANIMAL = ("vaca", "vaquilla_novillo", "ternero", "oveja")
 
 
+class ReglaFaltante(KeyError):
+    """Una regla de regla_ganado que el codigo necesita no esta cargada: falta correr database/seed_ganado.sql."""
+
+
 def _r(reglas: dict, clave: str) -> dict:
     regla = reglas.get(clave)
     if regla is None:
-        raise KeyError(f"falta la regla {clave} en regla_ganado")
+        raise ReglaFaltante(f"falta la regla {clave} en regla_ganado")
     return regla["valor"]
 
 
