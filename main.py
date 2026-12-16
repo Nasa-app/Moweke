@@ -1496,7 +1496,8 @@ async def alertas_clima_parcela(id_parcela: int, session: AsyncSession = Depends
                                  usuario: dict = Depends(usuario_actual)):
     """Los cambios fuertes de clima que vienen para el predio (helada, calor, lluvia fuerte, saltos bruscos de la
     maxima), de hoy al final del pronostico. No depende del cultivo y no dispara descargas: lee lo que ya hay. Sin
-    clima diario responde `alertas: []` con `hay_datos: false`, para no decir "sin alertas" cuando no se miro."""
+    clima diario responde `alertas: []` con `hay_datos: false`, para no decir "sin alertas" cuando no se miro. Calor,
+    lluvia fuerte y salto brusco usan los umbrales de la historia del predio (`umbrales`); sin ella, los por defecto."""
     await _parcela_autorizada(id_parcela, usuario, session)
     hoy = hoy_local()
     serie = await leer_clima_diario(session, id_parcela, hoy - timedelta(days=1))
@@ -1504,9 +1505,10 @@ async def alertas_clima_parcela(id_parcela: int, session: AsyncSession = Depends
         serie = serie[serie["horizonte"] != "estimado"]
     if serie is None or serie.empty:
         return {"id_parcela": id_parcela, "hoy": hoy.isoformat(), "hay_datos": False, "alertas": []}
+    umbrales = alertas_clima.umbrales_locales(await leer_historia(session, id_parcela))
     return {"id_parcela": id_parcela, "hoy": hoy.isoformat(), "hay_datos": True,
-            "hasta": serie.index.max().date().isoformat(),
-            "alertas": alertas_clima.cambios_fuertes(serie, hoy.isoformat())}
+            "hasta": serie.index.max().date().isoformat(), "umbrales": umbrales,
+            "alertas": alertas_clima.cambios_fuertes(serie, hoy.isoformat(), umbrales)}
 
 
 # ---------------------------------------------------------------- ganado: lotes y lo que el clima les pide hoy

@@ -146,6 +146,11 @@ export default function Alertas() {
             {t('explorar_alertas_ninguna', { fecha: fechaCorta(clima.hasta ?? clima.hoy) })}
           </div>
         ) : null}
+        {clima?.umbrales ? (
+          <p className="ps-nota" style={{ margin: 0 }}>
+            {t(clima.umbrales.origen === 'local' ? 'alertas_umbrales_local' : 'alertas_umbrales_defecto', { calor: numero(clima.umbrales.calor_c), lluvia: numero(clima.umbrales.lluvia_fuerte_mm), anios: clima.umbrales.anios })}
+          </p>
+        ) : null}
         {clima && !clima.hay_datos ? <p className="ps-nota" style={{ margin: 0 }}>{t('explorar_alertas_sin_datos')}</p> : null}
         {climaFalla ? <p className="ps-nota" style={{ margin: 0 }}>{t('explorar_alertas_fallo')}</p> : null}
         {idParcela && !clima && !climaFalla ? <p className="ps-nota" style={{ margin: 0 }}>{t('cargando')}</p> : null}

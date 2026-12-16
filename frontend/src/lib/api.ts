@@ -327,6 +327,8 @@ export interface AlertasClima {
   hay_datos: boolean
   // Último día revisado (fin del pronóstico); solo viene cuando hay datos.
   hasta?: string
+  // Umbrales con que se midió: de la historia del predio ('local') o los de referencia ('defecto').
+  umbrales?: { origen: 'local' | 'defecto'; anios: number; calor_c: number; lluvia_fuerte_mm: number; salto_c: number }
   alertas: AlertaClima[]
 }
 

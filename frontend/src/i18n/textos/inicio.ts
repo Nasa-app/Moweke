@@ -253,6 +253,14 @@ export const textos: Record<string, { es: string; en: string }> = {
   alertas_el_dia: { es: 'El {fecha}', en: 'On {fecha}' },
   alertas_del_al: { es: 'Del {desde} al {hasta}', en: 'From {desde} to {hasta}' },
   alertas_clima_titulo: { es: 'Cambios fuertes de clima', en: 'Strong weather changes' },
+  alertas_umbrales_local: {
+    es: 'Para tu predio, calor es desde {calor} °C y lluvia fuerte desde {lluvia} mm al día: los extremos de los últimos {anios} años.',
+    en: 'For your plot, heat starts at {calor} °C and heavy rain at {lluvia} mm a day: the extremes of the last {anios} years.',
+  },
+  alertas_umbrales_defecto: {
+    es: 'Aún no hay historia de tu predio: calor desde {calor} °C y lluvia fuerte desde {lluvia} mm al día son valores de referencia.',
+    en: 'There is no history for your plot yet: heat from {calor} °C and heavy rain from {lluvia} mm a day are reference values.',
+  },
   alertas_tira_titulo: { es: 'Qué días', en: 'Which days' },
   alertas_tira_leyenda: { es: 'El día de hoy va con borde oscuro; "!" marca un aviso fuerte.', en: 'Today has a dark outline; "!" marks a strong alert.' },
   hoy_verdor_titulo: { es: 'Verdor de tus predios', en: 'Greenness of your plots' },
