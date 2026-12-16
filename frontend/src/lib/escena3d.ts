@@ -1,0 +1,228 @@
+// Cálculos de la vista "Sol, viento y sombras": la posición del sol, la sombra sobre el predio y la zona que abrigan los
+// árboles del viento. Funciones puras sobre la escena que entrega /api/parcelas/{id}/escena-3d (services/escena_3d.py):
+// metros locales, x hacia el este, y hacia el norte, grillas fila por fila desde el sur.
+
+export interface Grilla {
+  nx: number
+  ny: number
+  x0: number
+  y0: number
+}
+export interface Relieve extends Grilla {
+  paso_m: number
+  base_msnm: number
+  alturas: number[]
+}
+export interface Arboles extends Grilla {
+  celda_m: number
+  alturas: number[]
+}
+export interface VientoMes {
+  desde_grados: number
+  sector: string
+  frecuencia_pct: number
+  velocidad_media_ms: number
+  dias: number
+}
+export interface Escena {
+  disponible: true
+  origen: { lon: number; lat: number }
+  relieve: Relieve
+  arboles: Arboles | null
+  perimetro: [number, number][]
+  viento_mensual: (VientoMes | null)[] | null
+  limites: string[]
+}
+
+export const ALTURA_ARBOL_MIN_M = 3
+export const PROTECCION_FUERTE = 10 // veces la altura del árbol, a sotavento
+export const PROTECCION_MAXIMA = 15
+const RAD = Math.PI / 180
+
+export function diaDelAnio(mes: number, dia: number): number {
+  return Math.round((Date.UTC(2025, mes - 1, dia) - Date.UTC(2025, 0, 1)) / 86_400_000) + 1
+}
+
+export function fechaDelDia(n: number): { mes: number; dia: number } {
+  const f = new Date(Date.UTC(2025, 0, n))
+  return { mes: f.getUTCMonth() + 1, dia: f.getUTCDate() }
+}
+
+// Azimut (grados desde el norte, en sentido horario) y elevación del sol. Fórmulas de la NOAA (Spencer), las mismas de
+// services/infra_arboles.posicion_solar: error de décimas de grado.
+export function posicionSolar(lat: number, lon: number, mes: number, dia: number, horaLocal: number, utcOffset: number) {
+  const n = diaDelAnio(mes, dia)
+  const g = ((2 * Math.PI) / 365) * (n - 1 + (horaLocal - 12) / 24)
+  const ecuacion = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g))
+  const decl = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g)
+    - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g)
+  const solar = horaLocal * 60 + ecuacion + 4 * lon - 60 * utcOffset
+  const ha = (solar / 4 - 180) * RAD
+  const la = lat * RAD
+  const cosCenit = Math.sin(la) * Math.sin(decl) + Math.cos(la) * Math.cos(decl) * Math.cos(ha)
+  const elevacion = 90 - Math.acos(Math.max(-1, Math.min(1, cosCenit))) / RAD
+  const azimut = (Math.atan2(Math.sin(ha), Math.cos(ha) * Math.sin(la) - Math.tan(decl) * Math.cos(la)) / RAD + 180 + 360) % 360
+  return { azimut, elevacion }
+}
+
+// Diferencia con UTC (horas) en la zona horaria, el día dado a mediodía: Chile cambia de hora en abril y septiembre.
+export function offsetUtc(anio: number, mes: number, dia: number, zona = 'America/Santiago'): number {
+  const instante = new Date(Date.UTC(anio, mes - 1, dia, 16))
+  const partes = new Intl.DateTimeFormat('en-US', { timeZone: zona, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' })
+    .formatToParts(instante)
+  const v = (t: string) => Number(partes.find((p) => p.type === t)?.value)
+  const local = Date.UTC(v('year'), v('month') - 1, v('day'), v('hour'), v('minute'))
+  return Math.round((local - instante.getTime()) / 900_000) / 4
+}
+
+// Hora local de salida y de puesta del sol (centro del disco en el horizonte), o null si no sale o no se pone.
+export function salidaYPuesta(lat: number, lon: number, mes: number, dia: number, utcOffset: number) {
+  let salida: number | null = null
+  let puesta: number | null = null
+  let antes = posicionSolar(lat, lon, mes, dia, 0, utcOffset).elevacion
+  for (let m = 2; m <= 24 * 60; m += 2) {
+    const h = m / 60
+    const e = posicionSolar(lat, lon, mes, dia, h, utcOffset).elevacion
+    if (antes < 0 && e >= 0 && salida === null) salida = h - (2 / 60) * (e / (e - antes))
+    if (antes >= 0 && e < 0) puesta = h - (2 / 60) * (e / (e - antes))
+    antes = e
+  }
+  return { salida, puesta }
+}
+
+// Vector unitario hacia un azimut y elevación: [este, arriba, norte].
+export function haciaElSol(azimut: number, elevacion: number): [number, number, number] {
+  const a = azimut * RAD
+  const e = elevacion * RAD
+  return [Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)]
+}
+
+const SECTORES_16 = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSO', 'SO', 'OSO', 'O', 'ONO', 'NO', 'NNO']
+
+// Nombre del punto cardinal en palabras (8 rumbos), para quien no lee "NNO".
+export function rumboEnPalabras(grados: number): string {
+  const ocho = ['norte', 'noreste', 'este', 'sureste', 'sur', 'suroeste', 'oeste', 'noroeste']
+  return ocho[Math.floor((((grados % 360) + 360 + 22.5) % 360) / 45)]
+}
+
+export function sector16(grados: number): string {
+  return SECTORES_16[Math.floor((((grados % 360) + 360 + 11.25) % 360) / 22.5)]
+}
+
+// Altura del suelo (m sobre la base de la escena) en (x, y), interpolada.
+export function alturaSuelo(r: Relieve, x: number, y: number): number {
+  const fx = Math.max(0, Math.min(r.nx - 1.0001, (x - r.x0) / r.paso_m))
+  const fy = Math.max(0, Math.min(r.ny - 1.0001, (y - r.y0) / r.paso_m))
+  const i = Math.floor(fx)
+  const j = Math.floor(fy)
+  const tx = fx - i
+  const ty = fy - j
+  const a = r.alturas
+  const k = j * r.nx + i
+  return a[k] * (1 - tx) * (1 - ty) + a[k + 1] * tx * (1 - ty) + a[k + r.nx] * (1 - tx) * ty + a[k + r.nx + 1] * tx * ty
+}
+
+export function dentroDelPoligono(x: number, y: number, anillo: [number, number][]): boolean {
+  let dentro = false
+  for (let i = 0, j = anillo.length - 1; i < anillo.length; j = i++) {
+    const [xi, yi] = anillo[i]
+    const [xj, yj] = anillo[j]
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) dentro = !dentro
+  }
+  return dentro
+}
+
+// Celdas de la grilla de árboles que caen dentro del predio.
+export function mascaraPredio(g: Arboles, anillo: [number, number][]): Uint8Array {
+  const m = new Uint8Array(g.nx * g.ny)
+  for (let j = 0; j < g.ny; j++)
+    for (let i = 0; i < g.nx; i++) m[j * g.nx + i] = dentroDelPoligono(g.x0 + (i + 0.5) * g.celda_m, g.y0 + (j + 0.5) * g.celda_m, anillo) ? 1 : 0
+  return m
+}
+
+// Zona abrigada del viento: a sotavento de un árbol, a menos de 10 alturas (2 = fuerte) o de 15 (1 = algo de abrigo).
+// La misma regla geométrica de services/infra_arboles.abrigo; no mide la porosidad de la cortina.
+export function abrigo(g: Arboles, vientoDesde: number): Uint8Array {
+  const { nx, ny, celda_m: c, alturas: h } = g
+  const salida = new Uint8Array(nx * ny)
+  let hmax = 0
+  for (const v of h) if (v >= ALTURA_ARBOL_MIN_M && v > hmax) hmax = v
+  if (hmax === 0) return salida
+  const di = Math.sin(vientoDesde * RAD) // hacia donde viene el viento: ahí está el árbol que abriga
+  const dj = Math.cos(vientoDesde * RAD)
+  const pasos = Math.ceil((PROTECCION_MAXIMA * hmax) / c)
+  for (let j = 0; j < ny; j++)
+    for (let i = 0; i < nx; i++) {
+      let nivel = 0
+      for (let d = 1; d <= pasos && nivel < 2; d++) {
+        const ii = Math.round(i + di * d)
+        const jj = Math.round(j + dj * d)
+        if (ii < 0 || jj < 0 || ii >= nx || jj >= ny) break
+        const alt = h[jj * nx + ii]
+        if (alt < ALTURA_ARBOL_MIN_M) continue
+        const dist = d * c
+        if (dist <= PROTECCION_FUERTE * alt) nivel = 2
+        else if (dist <= PROTECCION_MAXIMA * alt) nivel = Math.max(nivel, 1)
+      }
+      salida[j * nx + i] = nivel
+    }
+  return salida
+}
+
+// Celdas a la sombra (1) con el sol en (azimut, elevación): el rayo hacia el sol topa con un cerro o un árbol. Cuenta el
+// relieve y los árboles; el suelo bajo una copa también es sombra. Con el sol bajo el horizonte, todo es sombra.
+export function sombra(r: Relieve, g: Arboles, azimut: number, elevacion: number): Uint8Array {
+  const { nx, ny, celda_m: c, alturas: h } = g
+  const salida = new Uint8Array(nx * ny)
+  if (elevacion <= 0.5) return salida.fill(1)
+  const suelo = new Float32Array(nx * ny)
+  let techo = 0
+  for (let j = 0; j < ny; j++)
+    for (let i = 0; i < nx; i++) {
+      const k = j * nx + i
+      suelo[k] = alturaSuelo(r, g.x0 + (i + 0.5) * c, g.y0 + (j + 0.5) * c)
+      techo = Math.max(techo, suelo[k] + h[k])
+    }
+  const tan = Math.tan(elevacion * RAD)
+  const di = Math.sin(azimut * RAD)
+  const dj = Math.cos(azimut * RAD)
+  for (let j = 0; j < ny; j++)
+    for (let i = 0; i < nx; i++) {
+      const k = j * nx + i
+      if (h[k] >= ALTURA_ARBOL_MIN_M) {
+        salida[k] = 1
+        continue
+      }
+      const z0 = suelo[k]
+      for (let d = 1; ; d++) {
+        const rayo = z0 + d * c * tan
+        if (rayo > techo) break
+        const ii = Math.round(i + di * d)
+        const jj = Math.round(j + dj * d)
+        if (ii < 0 || jj < 0 || ii >= nx || jj >= ny) break
+        const kk = jj * nx + ii
+        if (suelo[kk] + h[kk] > rayo) {
+          salida[k] = 1
+          break
+        }
+      }
+    }
+  return salida
+}
+
+// Porcentaje del predio marcado en una máscara (sombra o abrigo).
+export function porcentaje(mascara: Uint8Array, predio: Uint8Array, minimo = 1): number {
+  let total = 0
+  let marcadas = 0
+  for (let k = 0; k < predio.length; k++)
+    if (predio[k]) {
+      total++
+      if (mascara[k] >= minimo) marcadas++
+    }
+  return total ? Math.round((100 * marcadas) / total) : 0
+}
+
+export function horaTexto(h: number): string {
+  const total = Math.round(h * 60)
+  return `${Math.floor(total / 60) % 24}:${String(total % 60).padStart(2, '0')}`
+}

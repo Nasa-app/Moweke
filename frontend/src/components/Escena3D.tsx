@@ -1,0 +1,469 @@
+import { useEffect, useRef } from 'react'
+import * as THREE from 'three'
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
+import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js'
+import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js'
+import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js'
+import { alturaSuelo, haciaElSol, ALTURA_ARBOL_MIN_M, type Escena, type VientoMes } from '../lib/escena3d'
+
+// Terreno 3D del predio: relieve, árboles, sol con su arco, sombras, puntos cardinales y líneas de viento. Ejes de three:
+// x = este, y = arriba, z = sur (el norte queda hacia -z). Los colores salen de la ilustración (tokens: --ilus-*).
+export type Capa = 'ninguna' | 'sombra' | 'abrigo'
+
+interface Props {
+  escena: Escena
+  azimut: number
+  elevacion: number
+  arco: { azimut: number; elevacion: number; hora: number }[]
+  viento: VientoMes | null
+  abrigoViento: Uint8Array | null // abrigo del viento del mes: frena las líneas de viento
+  capa: Capa
+  mascara: Uint8Array | null // lo que pinta la capa elegida sobre el suelo
+  predio: Uint8Array | null
+  onRumbo?: (grados: number) => void // hacia dónde mira la cámara (0 = norte), para la rosa de los vientos
+}
+
+const PARTICULAS = 320
+const ESTELA = 9
+const ALTURA_VIENTO_M = 14
+const ACELERA_VIENTO = 14 // el viento real se vería inmóvil a esta escala
+const TRAMO_ESTELA_M = 12 // separación entre los puntos de la estela
+
+interface Estado {
+  renderer: THREE.WebGLRenderer
+  escenaGl: THREE.Scene
+  camara: THREE.PerspectiveCamera
+  controles: OrbitControls
+  sol: THREE.DirectionalLight
+  cielo: THREE.HemisphereLight
+  disco: THREE.Mesh
+  arco: THREE.Group
+  textura: THREE.CanvasTexture
+  lienzo: HTMLCanvasElement
+  centro: THREE.Vector3
+  radio: number
+  viento: { geom: LineSegmentsGeometry; mat: LineMaterial; lineas: LineSegments2; pos: Float32Array; edad: Float32Array; hist: Float32Array }
+  params: { viento: VientoMes | null; abrigo: Uint8Array | null }
+}
+
+function letrero(texto: string, fondo: string, color: string, px = 128): THREE.Sprite {
+  const c = document.createElement('canvas')
+  c.width = c.height = px
+  const g = c.getContext('2d')!
+  g.fillStyle = fondo
+  g.beginPath()
+  g.arc(px / 2, px / 2, px / 2 - 4, 0, Math.PI * 2)
+  g.fill()
+  g.fillStyle = color
+  g.font = `800 ${Math.round(px * (texto.length > 2 ? 0.34 : 0.52))}px 'Alegreya Sans', system-ui, sans-serif`
+  g.textAlign = 'center'
+  g.textBaseline = 'middle'
+  g.fillText(texto, px / 2, px / 2 + px * 0.03)
+  const t = new THREE.CanvasTexture(c)
+  t.colorSpace = THREE.SRGBColorSpace
+  return new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true }))
+}
+
+function colorCielo(elev: number): THREE.Color {
+  const noche = new THREE.Color('#1b2a3a')
+  const alba = new THREE.Color('#e8b98a')
+  const dia = new THREE.Color('#dceef6')
+  if (elev <= -6) return noche
+  if (elev <= 0) return noche.clone().lerp(alba, (elev + 6) / 6)
+  if (elev <= 12) return alba.clone().lerp(dia, elev / 12)
+  return dia
+}
+
+export function Escena3D({ escena, azimut, elevacion, arco, viento, abrigoViento, capa, mascara, predio, onRumbo }: Props) {
+  const caja = useRef<HTMLDivElement>(null)
+  const estado = useRef<Estado | null>(null)
+  const rumbo = useRef(onRumbo)
+  useEffect(() => { rumbo.current = onRumbo }, [onRumbo])
+
+  // Montaje: todo lo que no cambia con la hora, la fecha ni la capa.
+  useEffect(() => {
+    const div = caja.current!
+    const r = escena.relieve
+    const a = escena.arboles
+    const ancho = (r.nx - 1) * r.paso_m
+    const largo = (r.ny - 1) * r.paso_m
+    const diag = Math.hypot(ancho, largo)
+    const xc = r.x0 + ancho / 2
+    const yc = r.y0 + largo / 2
+    let zmax = 0
+    for (const v of r.alturas) zmax = Math.max(zmax, v)
+    const centro = new THREE.Vector3(xc, zmax * 0.3, -yc)
+    const radio = diag * 0.5
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true })
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+    renderer.shadowMap.enabled = true
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap
+    div.appendChild(renderer.domElement)
+    renderer.domElement.style.display = 'block'
+    renderer.domElement.style.touchAction = 'none'
+
+    const escenaGl = new THREE.Scene()
+    const camara = new THREE.PerspectiveCamera(45, 1, 5, diag * 8)
+    camara.position.set(xc + diag * 0.4, zmax + diag * 0.75, -yc + diag * 1.05)
+    const controles = new OrbitControls(camara, renderer.domElement)
+    controles.target.copy(centro)
+    controles.maxPolarAngle = Math.PI * 0.47
+    controles.minDistance = diag * 0.15
+    controles.maxDistance = diag * 2.2
+    controles.enableDamping = true
+
+    // Suelo: la textura lleva el color del pasto, el predio y la capa elegida (sombra o abrigo).
+    const lienzo = document.createElement('canvas')
+    const gx = a?.nx ?? 64
+    const gy = a?.ny ?? 64
+    const celda = a?.celda_m ?? ancho / 63
+    const ax0 = a?.x0 ?? r.x0
+    const ay0 = a?.y0 ?? r.y0
+    lienzo.width = gx
+    lienzo.height = gy
+    const textura = new THREE.CanvasTexture(lienzo)
+    textura.colorSpace = THREE.SRGBColorSpace
+    const pos = new Float32Array(r.nx * r.ny * 3)
+    const uv = new Float32Array(r.nx * r.ny * 2)
+    for (let j = 0; j < r.ny; j++)
+      for (let i = 0; i < r.nx; i++) {
+        const k = j * r.nx + i
+        const x = r.x0 + i * r.paso_m
+        const y = r.y0 + j * r.paso_m
+        pos.set([x, r.alturas[k], -y], k * 3)
+        uv.set([(x - ax0) / (gx * celda), (y - ay0) / (gy * celda)], k * 2)
+      }
+    const indices: number[] = []
+    for (let j = 0; j < r.ny - 1; j++)
+      for (let i = 0; i < r.nx - 1; i++) {
+        const k = j * r.nx + i
+        indices.push(k, k + 1, k + r.nx, k + 1, k + r.nx + 1, k + r.nx)
+      }
+    const geoSuelo = new THREE.BufferGeometry()
+    geoSuelo.setAttribute('position', new THREE.BufferAttribute(pos, 3))
+    geoSuelo.setAttribute('uv', new THREE.BufferAttribute(uv, 2))
+    geoSuelo.setIndex(indices)
+    geoSuelo.computeVertexNormals()
+    const suelo = new THREE.Mesh(geoSuelo, new THREE.MeshLambertMaterial({ map: textura }))
+    suelo.receiveShadow = true
+    escenaGl.add(suelo)
+
+    // Árboles: un cono por celda con dosel de 3 m o más, de la altura medida.
+    if (a) {
+      const celdas: number[] = []
+      a.alturas.forEach((h, k) => { if (h >= ALTURA_ARBOL_MIN_M) celdas.push(k) })
+      const geo = new THREE.ConeGeometry(0.5, 1, 7)
+      geo.translate(0, 0.5, 0)
+      const arboles = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial(), celdas.length)
+      const m = new THREE.Matrix4()
+      const oscuro = new THREE.Color('#1d4939')
+      const claro = new THREE.Color('#617f26')
+      const col = new THREE.Color()
+      celdas.forEach((k, n) => {
+        const i = k % a.nx
+        const j = Math.floor(k / a.nx)
+        const x = a.x0 + (i + 0.5) * a.celda_m
+        const y = a.y0 + (j + 0.5) * a.celda_m
+        const h = a.alturas[k]
+        m.makeScale(a.celda_m * 1.05, h, a.celda_m * 1.05)
+        m.setPosition(x, alturaSuelo(r, x, y) - 0.5, -y)
+        arboles.setMatrixAt(n, m)
+        arboles.setColorAt(n, col.copy(claro).lerp(oscuro, Math.min(1, h / 20)))
+      })
+      arboles.castShadow = true
+      arboles.receiveShadow = true
+      escenaGl.add(arboles)
+    }
+
+    // Borde del predio: un tubo blanco sobre el suelo.
+    const camino = new THREE.CurvePath<THREE.Vector3>()
+    const p = escena.perimetro
+    for (let n = 0; n < p.length - 1; n++) {
+      const [x1, y1] = p[n]
+      const [x2, y2] = p[n + 1]
+      const tramos = Math.max(1, Math.ceil(Math.hypot(x2 - x1, y2 - y1) / 8))
+      for (let s = 0; s < tramos; s++) {
+        const pa = [x1 + ((x2 - x1) * s) / tramos, y1 + ((y2 - y1) * s) / tramos]
+        const pb = [x1 + ((x2 - x1) * (s + 1)) / tramos, y1 + ((y2 - y1) * (s + 1)) / tramos]
+        camino.add(new THREE.LineCurve3(
+          new THREE.Vector3(pa[0], alturaSuelo(r, pa[0], pa[1]) + 1.5, -pa[1]),
+          new THREE.Vector3(pb[0], alturaSuelo(r, pb[0], pb[1]) + 1.5, -pb[1])))
+      }
+    }
+    const borde = new THREE.Mesh(new THREE.TubeGeometry(camino, Math.max(64, camino.curves.length * 2), diag * 0.0018 + 0.6, 6, false),
+      new THREE.MeshBasicMaterial({ color: '#ffffff' }))
+    escenaGl.add(borde)
+
+    // Puntos cardinales en el borde de la escena.
+    const margen = diag * 0.06
+    const cardinales: [string, number, number, string][] = [
+      ['N', xc, r.y0 + largo + margen, '#a9542f'], ['S', xc, r.y0 - margen, '#33302c'],
+      ['E', r.x0 + ancho + margen, yc, '#33302c'], ['O', r.x0 - margen, yc, '#33302c']]
+    for (const [txt, x, y, fondo] of cardinales) {
+      const s = letrero(txt, fondo, '#ffffff')
+      s.position.set(x, zmax * 0.5 + diag * 0.03, -y)
+      s.scale.setScalar(diag * 0.05)
+      s.renderOrder = 10
+      escenaGl.add(s)
+    }
+
+    // Sol, cielo y arco.
+    const cielo = new THREE.HemisphereLight('#ffffff', '#5f6b3a', 0.9)
+    escenaGl.add(cielo)
+    const sol = new THREE.DirectionalLight('#fff4dc', 2.2)
+    sol.castShadow = true
+    sol.shadow.mapSize.set(2048, 2048)
+    const cam = sol.shadow.camera
+    cam.left = cam.bottom = -diag * 0.6
+    cam.right = cam.top = diag * 0.6
+    cam.near = 1
+    cam.far = radio * 3
+    sol.shadow.bias = -0.0004
+    sol.shadow.normalBias = 1.5
+    sol.target.position.copy(centro)
+    escenaGl.add(sol, sol.target)
+    const disco = new THREE.Mesh(new THREE.SphereGeometry(diag * 0.025, 24, 16), new THREE.MeshBasicMaterial({ color: '#f7c948' }))
+    escenaGl.add(disco)
+    const grupoArco = new THREE.Group()
+    escenaGl.add(grupoArco)
+
+    // Viento: estelas que avanzan a favor del viento a unos metros sobre el suelo.
+    const segmentos = PARTICULAS * (ESTELA - 1)
+    const geomViento = new LineSegmentsGeometry()
+    geomViento.setPositions(new Float32Array(segmentos * 6))
+    const colores = new Float32Array(segmentos * 6)
+    for (let q = 0; q < PARTICULAS; q++)
+      for (let s = 0; s < ESTELA - 1; s++) {
+        const f0 = 1 - s / (ESTELA - 1)
+        const f1 = 1 - (s + 1) / (ESTELA - 1)
+        const o = (q * (ESTELA - 1) + s) * 6
+        colores.set([0.55 + 0.45 * f0, 0.75 + 0.25 * f0, 0.9 + 0.1 * f0, 0.55 + 0.45 * f1, 0.75 + 0.25 * f1, 0.9 + 0.1 * f1], o)
+      }
+    geomViento.setColors(colores)
+    const matViento = new LineMaterial({ vertexColors: true, linewidth: 2, transparent: true, opacity: 0.85, depthWrite: false })
+    const lineasViento = new LineSegments2(geomViento, matViento)
+    lineasViento.frustumCulled = false
+    escenaGl.add(lineasViento)
+    const posV = new Float32Array(PARTICULAS * 2)
+    const edad = new Float32Array(PARTICULAS)
+    const recorrido = new Float32Array(PARTICULAS)
+    const hist = new Float32Array(PARTICULAS * ESTELA * 3)
+    const nueva = (q: number, entrada: boolean, desde: number) => {
+      // Entran por el lado de donde viene el viento, repartidas a lo ancho.
+      let x = r.x0 + Math.random() * ancho
+      let y = r.y0 + Math.random() * largo
+      if (entrada) {
+        const sx = Math.sin((desde * Math.PI) / 180)
+        const sy = Math.cos((desde * Math.PI) / 180)
+        if (Math.abs(sx) * Math.random() > Math.abs(sy) * Math.random()) x = sx > 0 ? r.x0 + ancho : r.x0
+        else y = sy > 0 ? r.y0 + largo : r.y0
+      }
+      posV[q * 2] = x
+      posV[q * 2 + 1] = y
+      edad[q] = Math.random() * 4
+      const z = alturaSuelo(r, x, y) + ALTURA_VIENTO_M
+      for (let s = 0; s < ESTELA; s++) hist.set([x, z, -y], (q * ESTELA + s) * 3)
+    }
+    for (let q = 0; q < PARTICULAS; q++) nueva(q, false, 0)
+
+    const st: Estado = {
+      renderer, escenaGl, camara, controles, sol, cielo, disco, arco: grupoArco, textura, lienzo, centro, radio,
+      viento: { geom: geomViento, mat: matViento, lineas: lineasViento, pos: posV, edad, hist },
+      params: { viento: null, abrigo: null },
+    }
+    estado.current = st
+
+    const ajustar = () => {
+      const w = div.clientWidth
+      const h = div.clientHeight
+      renderer.setSize(w, h, false)
+      renderer.domElement.style.width = '100%'
+      renderer.domElement.style.height = '100%'
+      camara.aspect = w / Math.max(1, h)
+      camara.updateProjectionMatrix()
+      matViento.resolution.set(w, h)
+    }
+    ajustar()
+    const obs = new ResizeObserver(ajustar)
+    obs.observe(div)
+
+    let ultimo = performance.now()
+    let rumboPrevio = NaN
+    let cuadro = 0
+    const buffer = (geomViento.attributes.instanceStart as THREE.InterleavedBufferAttribute).data
+    const animar = () => {
+      cuadro = requestAnimationFrame(animar)
+      const ahora = performance.now()
+      const dt = Math.min(0.05, (ahora - ultimo) / 1000)
+      ultimo = ahora
+      controles.update()
+      const v = st.params.viento
+      lineasViento.visible = v !== null
+      if (v) {
+        const hacia = ((v.desde_grados + 180) * Math.PI) / 180
+        const ux = Math.sin(hacia)
+        const uy = Math.cos(hacia)
+        const rapidez = Math.max(1.5, v.velocidad_media_ms) * ACELERA_VIENTO
+        const ab = st.params.abrigo
+        const arr = buffer.array as Float32Array
+        for (let q = 0; q < PARTICULAS; q++) {
+          let x = posV[q * 2]
+          let y = posV[q * 2 + 1]
+          let freno = 1
+          if (ab && a) {
+            const i = Math.floor((x - a.x0) / a.celda_m)
+            const j = Math.floor((y - a.y0) / a.celda_m)
+            if (i >= 0 && j >= 0 && i < a.nx && j < a.ny) freno = [1, 0.6, 0.3][ab[j * a.nx + i]]
+          }
+          const paso = rapidez * freno * dt
+          x += ux * paso
+          y += uy * paso
+          recorrido[q] += paso
+          edad[q] += dt
+          if (x < r.x0 || x > r.x0 + ancho || y < r.y0 || y > r.y0 + largo || edad[q] > 9) {
+            nueva(q, true, v.desde_grados)
+            continue
+          }
+          posV[q * 2] = x
+          posV[q * 2 + 1] = y
+          const base = q * ESTELA * 3
+          if (recorrido[q] >= TRAMO_ESTELA_M) {
+            recorrido[q] = 0
+            hist.copyWithin(base + 3, base, base + (ESTELA - 1) * 3)
+          }
+          hist.set([x, alturaSuelo(r, x, y) + ALTURA_VIENTO_M, -y], base)
+        }
+        for (let q = 0; q < PARTICULAS; q++)
+          for (let s = 0; s < ESTELA - 1; s++) {
+            const b = (q * ESTELA + s) * 3
+            const o = (q * (ESTELA - 1) + s) * 6
+            arr[o] = hist[b]; arr[o + 1] = hist[b + 1]; arr[o + 2] = hist[b + 2]
+            arr[o + 3] = hist[b + 3]; arr[o + 4] = hist[b + 4]; arr[o + 5] = hist[b + 5]
+          }
+        buffer.needsUpdate = true
+      }
+      renderer.render(escenaGl, camara)
+      const dx = controles.target.x - camara.position.x
+      const dn = -(controles.target.z - camara.position.z)
+      const rumboAhora = ((Math.atan2(dx, dn) * 180) / Math.PI + 360) % 360
+      if (!(Math.abs(rumboAhora - rumboPrevio) < 0.5)) {
+        rumboPrevio = rumboAhora
+        rumbo.current?.(rumboAhora)
+      }
+    }
+    animar()
+
+    return () => {
+      cancelAnimationFrame(cuadro)
+      obs.disconnect()
+      controles.dispose()
+      escenaGl.traverse((o) => {
+        const malla = o as THREE.Mesh
+        malla.geometry?.dispose()
+        const mat = malla.material as THREE.Material | THREE.Material[] | undefined
+        for (const x of Array.isArray(mat) ? mat : mat ? [mat] : []) {
+          ;(x as THREE.MeshBasicMaterial).map?.dispose()
+          x.dispose()
+        }
+      })
+      renderer.dispose()
+      div.removeChild(renderer.domElement)
+      estado.current = null
+    }
+  }, [escena])
+
+  // Sol: luz, color del cielo, disco y sombras.
+  useEffect(() => {
+    const st = estado.current
+    if (!st) return
+    const [e, u, n] = haciaElSol(azimut, Math.max(elevacion, -8))
+    const dir = new THREE.Vector3(e, u, -n)
+    st.disco.position.copy(st.centro).addScaledVector(dir, st.radio)
+    st.disco.visible = elevacion > -1
+    st.sol.position.copy(st.centro).addScaledVector(dir, st.radio * 1.4)
+    const altura = Math.max(0, Math.sin((elevacion * Math.PI) / 180))
+    st.sol.intensity = elevacion > 0 ? 1.2 + 2.2 * Math.min(1, altura * 1.6) : 0
+    st.sol.castShadow = elevacion > 0
+    st.cielo.intensity = elevacion > 0 ? 0.45 + 0.35 * altura : 0.3
+    const fondo = colorCielo(elevacion)
+    st.escenaGl.background = fondo
+  }, [escena, azimut, elevacion])
+
+  // Arco del sol del día, con marcas cada dos horas.
+  useEffect(() => {
+    const st = estado.current
+    if (!st) return
+    for (const hijo of [...st.arco.children]) {
+      st.arco.remove(hijo)
+      const m = hijo as THREE.Mesh
+      m.geometry?.dispose()
+      const mat = m.material as THREE.SpriteMaterial
+      mat.map?.dispose()
+      mat.dispose()
+    }
+    const sobre = arco.filter((s) => s.elevacion > -0.5)
+    if (sobre.length < 2) return
+    const punto = (s: { azimut: number; elevacion: number }) => {
+      const [e, u, n] = haciaElSol(s.azimut, s.elevacion)
+      return st.centro.clone().addScaledVector(new THREE.Vector3(e, u, -n), st.radio)
+    }
+    const linea = new THREE.Line(new THREE.BufferGeometry().setFromPoints(sobre.map(punto)),
+      new THREE.LineDashedMaterial({ color: '#d9a85b', dashSize: st.radio * 0.03, gapSize: st.radio * 0.02 }))
+    linea.computeLineDistances()
+    st.arco.add(linea)
+    for (const s of sobre)
+      if (Math.abs(s.hora - Math.round(s.hora)) < 1e-6 && Math.round(s.hora) % 2 === 0 && s.elevacion > 2) {
+        const l = letrero(`${Math.round(s.hora)}h`, 'rgba(255,255,255,0.85)', '#6b4a12', 96)
+        l.position.copy(punto(s))
+        l.scale.setScalar(st.radio * 0.07)
+        st.arco.add(l)
+      }
+  }, [escena, arco])
+
+  // Viento del mes.
+  useEffect(() => {
+    const st = estado.current
+    if (!st) return
+    st.params.viento = viento
+    st.params.abrigo = abrigoViento
+    st.viento.mat.linewidth = viento ? 1.5 + Math.min(4, viento.velocidad_media_ms * 0.7) : 2
+  }, [escena, viento, abrigoViento])
+
+  // Color del suelo: pasto, predio y la capa elegida.
+  useEffect(() => {
+    const st = estado.current
+    const a = escena.arboles
+    if (!st) return
+    const { lienzo, textura } = st
+    const g = lienzo.getContext('2d')!
+    const img = g.createImageData(lienzo.width, lienzo.height)
+    const pastoDentro = [163, 180, 108]
+    const pastoFuera = [196, 201, 170]
+    const tonoSombra = [96, 58, 168]
+    const abrigoFuerte = [43, 100, 128]
+    const abrigoLeve = [142, 195, 221]
+    for (let j = 0; j < lienzo.height; j++)
+      for (let i = 0; i < lienzo.width; i++) {
+        const k = j * lienzo.width + i
+        let c = predio && predio[k] ? pastoDentro : pastoFuera
+        const m = mascara && a ? mascara[k] : 0
+        if (capa === 'sombra' && m) c = mezclar(c, tonoSombra, 0.8)
+        if (capa === 'abrigo' && m === 2) c = mezclar(c, abrigoFuerte, 0.7)
+        if (capa === 'abrigo' && m === 1) c = mezclar(c, abrigoLeve, 0.7)
+        const o = ((lienzo.height - 1 - j) * lienzo.width + i) * 4
+        img.data[o] = c[0]
+        img.data[o + 1] = c[1]
+        img.data[o + 2] = c[2]
+        img.data[o + 3] = 255
+      }
+    g.putImageData(img, 0, 0)
+    textura.needsUpdate = true
+  }, [escena, capa, mascara, predio])
+
+  return <div ref={caja} style={{ position: 'absolute', inset: 0 }} />
+}
+
+function mezclar(a: number[], b: number[], t: number): number[] {
+  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]
+}
