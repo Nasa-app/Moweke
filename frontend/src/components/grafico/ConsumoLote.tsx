@@ -21,13 +21,16 @@ function Dato({ titulo, rango, unidad, escalaUnidad, color }: { titulo: string; 
 }
 
 // Lo que el lote come y bebe al día, como pila de bloques con su cifra grande. Si hay un rango, la pila es el punto medio.
-export function ConsumoLote({ consumo, agua }: { consumo?: RangoGanado | null; agua?: RangoGanado | null }) {
+export function ConsumoLote({ consumo, agua, soloPradera = false }: { consumo?: RangoGanado | null; agua?: RangoGanado | null; soloPradera?: boolean }) {
   const { t } = useI18n()
   if (!consumo && !agua) return null
   return (
-    <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'center', gap: 12, flexWrap: 'wrap', marginTop: 12 }}>
-      {consumo ? <Dato titulo={t('ganado_come')} rango={consumo} unidad={t('ganado_unidad_ms')} escalaUnidad={t('ganado_escala_kg')} color="var(--ilus-sol)" /> : null}
-      {agua ? <Dato titulo={t('ganado_bebe')} rango={agua} unidad={t('ganado_unidad_agua')} escalaUnidad={t('ganado_escala_l')} color="var(--agua)" /> : null}
+    <div style={{ marginTop: 12 }}>
+      <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'center', gap: 12, flexWrap: 'wrap' }}>
+        {consumo ? <Dato titulo={t('ganado_come')} rango={consumo} unidad={t('ganado_unidad_ms')} escalaUnidad={t('ganado_escala_kg')} color="var(--ilus-sol)" /> : null}
+        {agua ? <Dato titulo={t('ganado_bebe')} rango={agua} unidad={t('ganado_unidad_agua')} escalaUnidad={t('ganado_escala_l')} color="var(--agua)" /> : null}
+      </div>
+      {soloPradera && consumo ? <p className="ps-nota" style={{ margin: '8px 0 0 0', textAlign: 'center' }}>{t('ganado_come_pradera')}</p> : null}
     </div>
   )
 }

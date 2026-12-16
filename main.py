@@ -286,6 +286,7 @@ class LoteNuevo(BaseModel):
     n_animales: int = Field(ge=1, le=5000)
     peso_prom_kg: float = Field(ge=5, le=1200)
     fecha_esquila: date | None = None
+    alimentacion: Literal["pradera", "pradera_suplemento", "racion"] | None = None
 
     @field_validator("nombre")
     @classmethod
@@ -1496,10 +1497,11 @@ def _validar_lote(datos: LoteNuevo, reglas: dict, hoy: date) -> None:
 def _lote_salida(fila) -> dict:
     return {"id": fila["id"], "nombre": fila["nombre"], "especie": fila["especie"], "categoria": fila["categoria"],
             "n_animales": fila["n_animales"], "peso_prom_kg": float(fila["peso_prom_kg"]),
-            "fecha_esquila": fila["fecha_esquila"].isoformat() if fila["fecha_esquila"] else None}
+            "fecha_esquila": fila["fecha_esquila"].isoformat() if fila["fecha_esquila"] else None,
+            "alimentacion": fila["alimentacion"]}
 
 
-_COLUMNAS_LOTE = "id, nombre, especie, categoria, n_animales, peso_prom_kg, fecha_esquila"
+_COLUMNAS_LOTE = "id, nombre, especie, categoria, n_animales, peso_prom_kg, fecha_esquila, alimentacion"
 
 
 async def _lote_autorizado(id_lote: int, usuario: dict, session: AsyncSession) -> tuple[dict, dict]:
@@ -1530,10 +1532,12 @@ async def crear_lote(id_parcela: int, datos: LoteNuevo, session: AsyncSession = 
         raise HTTPException(status.HTTP_409_CONFLICT,
                              f"El predio ya tiene {LOTES_MAX_POR_PARCELA} lotes, el máximo permitido")
     fila = (await session.execute(text(f"""
-        INSERT INTO lote_ganado (id_parcela, nombre, especie, categoria, n_animales, peso_prom_kg, fecha_esquila)
-        VALUES (:p, :nombre, :especie, :categoria, :n, :peso, :esquila) RETURNING {_COLUMNAS_LOTE}
+        INSERT INTO lote_ganado (id_parcela, nombre, especie, categoria, n_animales, peso_prom_kg, fecha_esquila,
+                                 alimentacion)
+        VALUES (:p, :nombre, :especie, :categoria, :n, :peso, :esquila, :alimentacion) RETURNING {_COLUMNAS_LOTE}
     """), {"p": id_parcela, "nombre": datos.nombre, "especie": datos.especie, "categoria": datos.categoria,
-           "n": datos.n_animales, "peso": datos.peso_prom_kg, "esquila": datos.fecha_esquila})).mappings().one()
+           "n": datos.n_animales, "peso": datos.peso_prom_kg, "esquila": datos.fecha_esquila,
+           "alimentacion": datos.alimentacion})).mappings().one()
     await session.commit()
     return _lote_salida(fila)
 
@@ -1554,11 +1558,11 @@ async def editar_lote(id_lote: int, datos: LoteNuevo, session: AsyncSession = De
     _validar_lote(datos, await _reglas_ganado(session), hoy_local(parcela["lon"]))
     fila = (await session.execute(text(f"""
         UPDATE lote_ganado SET nombre = :nombre, especie = :especie, categoria = :categoria, n_animales = :n,
-               peso_prom_kg = :peso, fecha_esquila = :esquila
+               peso_prom_kg = :peso, fecha_esquila = :esquila, alimentacion = :alimentacion
         WHERE id = :id AND id_parcela = :p RETURNING {_COLUMNAS_LOTE}
     """), {"id": id_lote, "p": parcela["id"], "nombre": datos.nombre, "especie": datos.especie,
            "categoria": datos.categoria, "n": datos.n_animales, "peso": datos.peso_prom_kg,
-           "esquila": datos.fecha_esquila})).mappings().one()
+           "esquila": datos.fecha_esquila, "alimentacion": datos.alimentacion})).mappings().one()
     await session.commit()
     return _lote_salida(fila)
 
