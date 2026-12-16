@@ -53,6 +53,50 @@ class EntradaMateriales(BaseModel):
     en_cauce: bool | None = None
 
 
+TIPOS_PUNTO = ("acceso", "casa", "corrales", "estanque", "potrero")
+TOPE_PUNTOS = 12
+TOPE_POLIGONOS = 10
+TOPE_VERTICES = 500
+
+
+class PuntoCamino(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid")
+    nombre: str = Field(min_length=1, max_length=30, pattern=r"^[A-Za-z0-9_ -]+$")
+    tipo: Literal["acceso", "casa", "corrales", "estanque", "potrero"]
+    lon: float = Field(ge=-180, le=180)
+    lat: float = Field(ge=-90, le=90)
+
+
+class ZonaEvitar(BaseModel):
+    """Un poligono que el camino debe esquivar (cultivo, bosque, lo que el productor marque): anillo de [lon, lat]."""
+    model_config = ConfigDict(strict=True, extra="forbid")
+    motivo: Literal["bosque", "cultivo", "otro"] = "otro"
+    anillo: list[list[float]] = Field(min_length=4, max_length=TOPE_VERTICES)
+
+    @field_validator("anillo")
+    @classmethod
+    def _anillo(cls, v):
+        if any(len(p) != 2 or not -180 <= p[0] <= 180 or not -90 <= p[1] <= 90 for p in v) or v[0] != v[-1]:
+            raise ValueError("anillo invalido: pares [lon, lat] y cerrado")
+        return v
+
+
+class EntradaCaminos(BaseModel):
+    """Cuerpo de POST infraestructura/caminos: los puntos a unir (exactamente un acceso) y lo que hay que esquivar."""
+    model_config = ConfigDict(strict=True, extra="forbid")
+    puntos: list[PuntoCamino] = Field(min_length=2, max_length=TOPE_PUNTOS)
+    evitar: list[ZonaEvitar] = Field(default_factory=list, max_length=TOPE_POLIGONOS)
+
+    @field_validator("puntos")
+    @classmethod
+    def _puntos(cls, v):
+        if sum(p.tipo == "acceso" for p in v) != 1:
+            raise ValueError("debe haber exactamente un acceso")
+        if len({p.nombre for p in v}) != len(v):
+            raise ValueError("nombres repetidos")
+        return v
+
+
 def kwp_de_plan_hidrico(plan: dict | None) -> float:
     """kWp de bombeo de la combinacion principal de un plan hidrico guardado; 0 si no bombea o no hay plan."""
     try:

@@ -17,7 +17,9 @@ from contextlib import asynccontextmanager
 from datetime import date, datetime, timedelta
 from typing import Literal
 
+import numpy as np
 import pandas as pd
+import rasterio.features as rasterio_features
 from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Query, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -43,6 +45,7 @@ import services.cliente_clsoilmaps as cliente_clsoilmaps
 import services.cliente_copernicus as cliente_copernicus
 import services.cliente_cr2met as cliente_cr2met
 import services.cliente_dem as cliente_dem
+import services.cliente_hand as cliente_hand
 import services.cliente_firms as cliente_firms
 import services.cliente_geocodificacion as cliente_geocodificacion
 import services.cliente_soilgrids as cliente_soilgrids
@@ -62,6 +65,8 @@ import services.repositorio_infra as repositorio_infra
 import services.infra_hidrica as infra_hidrica
 import services.infra_energia as infra_energia
 import services.infra_materiales as infra_materiales
+import services.infra_caminos as infra_caminos
+import services.cliente_worldcover as cliente_worldcover
 import services.ingesta_predio as ingesta_predio
 import services.multianual as multianual
 import services.plan_rotacion as plan_rotacion
@@ -2216,6 +2221,95 @@ async def leer_infra_materiales(id_parcela: int, session: AsyncSession = Depends
     guardado = await repositorio_infra.leer_plan(session, id_parcela, SUBMODULO_MATERIALES)
     if guardado is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Todavía no hay un plan de materiales")
+    return guardado
+
+
+SUBMODULO_CAMINOS = "caminos"
+
+
+def _leer_grillas_caminos(perimetro: dict, hectareas: float, lon_min: float, lat_min: float, lon_max: float, lat_max: float) -> dict:
+    """DEM, HAND y cobertura de la caja del predio (bloqueante: va en un hilo). El DEM es obligatorio; HAND y cobertura
+    son opcionales: si fallan, la ruta se calcula sin ellos y la respuesta lo dice."""
+    baldosas = cliente_dem.leer_relieve(lon_min, lat_min, lon_max, lat_max)
+    mejor = None
+    for b in baldosas:
+        dentro = ~rasterio_features.geometry_mask([perimetro], out_shape=b["altitud"].shape, transform=b["transform"],
+                                                  all_touched=True)
+        dentro &= np.isfinite(b["altitud"]) & (b["altitud"] > -100)
+        if mejor is None or dentro.sum() > mejor[1].sum():
+            mejor = (b, dentro)
+    if mejor is None:
+        return {"dem": None}
+    dem, dentro = mejor
+    faltan = []
+    try:
+        hand = infra_caminos.remuestrear(cliente_hand.leer_hand(lon_min, lat_min, lon_max, lat_max), "altitud",
+                                         dem["transform"], dem["altitud"].shape, vacio=np.nan)
+    except Exception:   # red o servidor del HAND
+        hand = None
+        faltan.append("hand")
+    try:
+        clase = infra_caminos.remuestrear(cliente_worldcover.leer_cobertura(lon_min, lat_min, lon_max, lat_max), "clase",
+                                          dem["transform"], dem["altitud"].shape, vacio=0)
+    except Exception:   # red o servidor de WorldCover
+        clase = None
+        faltan.append("cobertura")
+    return {"dem": dem, "dentro": dentro, "hand": hand, "clase": clase, "faltan": faltan}
+
+
+@app.post("/api/parcelas/{id_parcela}/infraestructura/caminos")
+async def calcular_infra_caminos(id_parcela: int, datos: repositorio_infra.EntradaCaminos,
+                                 session: AsyncSession = Depends(obtener_sesion), usuario: dict = Depends(usuario_actual)):
+    """Red de caminos de menor costo entre el acceso, la casa, los corrales, el estanque y los potreros: pendiente bajo 8 %,
+    entre 8 y 12 % solo en tramos cortos y en zigzag sobre 12 %; esquiva lo anegable (HAND bajo 2 m), el arbolado, los cultivos
+    y lo que el productor marque. Marca alcantarillas, cunetas, ripio por arcilla, meses sin paso y laderas de sombra, y
+    cita la Ley 20.283 cuando la ruta cruza arbolado. Guarda el resultado."""
+    parcela = await _parcela_autorizada(id_parcela, usuario, session)
+    if not _perimetro_dibujado(parcela):
+        raise HTTPException(status.HTTP_409_CONFLICT, "Dibuja el perímetro del predio antes de trazar caminos")
+    perimetro = parcela["perimetro"]
+    anillo = perimetro["coordinates"][0] if perimetro["type"] == "Polygon" else perimetro["coordinates"][0][0]
+    lons, lats = [c[0] for c in anillo], [c[1] for c in anillo]
+    try:
+        grillas = await asyncio.to_thread(_leer_grillas_caminos, perimetro, float(parcela["hectareas"]),
+                                          min(lons), min(lats), max(lons), max(lats))
+    except Exception:   # red o servidor del DEM
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "El relieve no responde, intenta de nuevo en un rato")
+    if grillas["dem"] is None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "No hay relieve para este predio")
+    dem = grillas["dem"]
+    evitar = None
+    if datos.evitar:
+        poligonos = [{"type": "Polygon", "coordinates": [z.anillo]} for z in datos.evitar]
+        evitar = ~rasterio_features.geometry_mask(poligonos, out_shape=dem["altitud"].shape, transform=dem["transform"],
+                                                  all_touched=True)
+    sitio = await leer_sitio(session, id_parcela)
+    relieve = await _relieve_predio(session, parcela)
+    lineas = (relieve["sistema_hidrico"].get("lineas") or []) if relieve and relieve["sistema_hidrico"].get("disponible") else []
+    plan = await asyncio.to_thread(
+        infra_caminos.planificar, z=dem["altitud"], dentro=grillas["dentro"], transform=dem["transform"], lat=parcela["lat"],
+        hectareas=float(parcela["hectareas"]), puntos=[p.model_dump() for p in datos.puntos], hand=grillas["hand"],
+        clase=grillas["clase"], evitar=evitar, arcilla_pct=sitio["arcilla_pct"],
+        lluvia_mensual_mm=infra_caminos.lluvia_mensual_mediana(await leer_historia(session, id_parcela)), lineas=lineas)
+    if plan.get("disponible"):
+        plan["fuentes"] = {"relieve": "Copernicus GLO-30 (30 m)", "hand": "ASF HAND sobre GLO-30" if grillas["hand"] is not None else None,
+                           "cobertura": "ESA WorldCover 2021 (10 m)" if grillas["clase"] is not None else None,
+                           "suelo": "SoilGrids", "sin_leer": grillas["faltan"]}
+        if grillas["faltan"]:
+            for r in plan["rutas"]:
+                r["confianza"] = "baja"
+        await repositorio_infra.guardar_plan(session, id_parcela, SUBMODULO_CAMINOS, datos.model_dump(), plan)
+    return plan
+
+
+@app.get("/api/parcelas/{id_parcela}/infraestructura/caminos")
+async def leer_infra_caminos(id_parcela: int, session: AsyncSession = Depends(obtener_sesion),
+                             usuario: dict = Depends(usuario_actual)):
+    """El ultimo plan de caminos del predio, o 404 si todavia no hay."""
+    await _parcela_autorizada(id_parcela, usuario, session)
+    guardado = await repositorio_infra.leer_plan(session, id_parcela, SUBMODULO_CAMINOS)
+    if guardado is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Todavía no hay un plan de caminos")
     return guardado
 
 
