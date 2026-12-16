@@ -250,3 +250,28 @@ def test_agua_somera_arma_el_mapa_y_pide_solo_lo_que_falta(monkeypatch):
     assert len(r["mapa"]["features"]) == 9 and "celdas" not in r
     assert {f["properties"]["nivel"] for f in r["mapa"]["features"]} <= {"segundo", "poco"}
     assert r["cargando"] == ["verdor_verano"] and r["chequeo_agua"] == {"plantas": True}
+
+
+def test_agua_somera_no_encola_si_algo_falla_antes_de_responder(monkeypatch):
+    """FastAPI descarta las tareas en segundo plano si el pedido termina en error: un job encolado antes de un fallo quedaba
+    'pendiente' sin que nadie lo corriera hasta que vencia (MINUTOS_JOB_VIGENTE)."""
+    usar_parcela(monkeypatch, "dibujado")
+    monkeypatch.setitem(PARCELA, "hectareas", 10)
+    encoladas = []
+
+    async def encolar(session, id_parcela, fuentes):
+        encoladas.append(fuentes)
+        return {"relieve": 1}
+
+    async def grilla(session, id_parcela):
+        return []
+
+    async def config_rota(session, id_parcela):
+        raise RuntimeError("columna chequeo_agua inexistente")
+
+    monkeypatch.setattr(main.ingesta_predio, "encolar", encolar)
+    monkeypatch.setattr(main, "leer_grilla", grilla)
+    monkeypatch.setattr(main.repositorio_agua, "leer_config", config_rota)
+    with pytest.raises(RuntimeError):
+        correr(main.agua_somera_predio(3, main.BackgroundTasks(), SesionFalsa([Resultado([])]), USUARIO))
+    assert encoladas == []

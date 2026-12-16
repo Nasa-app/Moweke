@@ -2035,13 +2035,16 @@ async def agua_somera_predio(id_parcela: int, tareas: BackgroundTasks, session: 
     parcela = await _parcela_autorizada(id_parcela, usuario, session)
     if not _perimetro_dibujado(parcela):
         return {"disponible": False, "motivo": "perimetro_aproximado"}
+    # Todo lo que puede fallar va ANTES de encolar: FastAPI descarta las tareas en segundo plano si el pedido termina en
+    # error, y un job encolado sin tarea queda 'pendiente' hasta que vence (MINUTOS_JOB_VIGENTE).
+    grilla = [c for c in await leer_grilla(session, id_parcela) if c["fraccion"] >= FRACCION_MIN_CELDA]
+    celdas, verano = await _celdas_agua_somera(session, id_parcela, grilla)
+    resultado = agua_somera.evaluar(celdas, float(parcela["hectareas"] or 0))
+    chequeo = (await repositorio_agua.leer_config(session, id_parcela))["chequeo_agua"]
     jobs = await ingesta_predio.encolar(session, id_parcela, _FUENTES_AGUA_SOMERA)
     if jobs:
         tareas.add_task(ingesta_predio.ingerir_predio, id_parcela, jobs)
     estado = await ingesta_predio.estado_ingesta(session, id_parcela)
-    grilla = [c for c in await leer_grilla(session, id_parcela) if c["fraccion"] >= FRACCION_MIN_CELDA]
-    celdas, verano = await _celdas_agua_somera(session, id_parcela, grilla)
-    resultado = agua_somera.evaluar(celdas, float(parcela["hectareas"] or 0))
     cargando = [f for f in _FUENTES_AGUA_SOMERA if estado[f]["estado"] in ("pendiente", "en_proceso", "sin_iniciar")]
     if resultado.get("disponible") and resultado["por_celda"]:
         geometria = {(c["i"], c["j"]): c["geometria"] for c in grilla}
@@ -2053,7 +2056,7 @@ async def agua_somera_predio(id_parcela: int, tareas: BackgroundTasks, session: 
         resultado.pop("celdas", None)
     return {**resultado, "cargando": cargando, "ventana_verano": verano,
             "fuentes": {f: estado[f]["estado"] for f in _FUENTES_AGUA_SOMERA},
-            "chequeo_agua": (await repositorio_agua.leer_config(session, id_parcela))["chequeo_agua"]}
+            "chequeo_agua": chequeo}
 
 
 SUBMODULO_AGUA_SUBTERRANEA = "agua_subterranea"
