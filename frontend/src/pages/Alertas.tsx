@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Screen, BarraSuperior, Titulo } from '../components/Screen'
 import { Chip, type TonoChip } from '../components/Chip'
+import { TiraDias, type FilaTira, type TonoDia } from '../components/grafico/TiraDias'
 import { IconoIncendio } from '../components/icons'
 import { useSeguimiento } from '../state/useSeguimiento'
 import { alertasClimaParcela, verParcela, type AlertasClima, type EventoDano, type Horizonte, type ParcelaDetalle } from '../lib/api'
-import { fechaCorta, nombreClave, nombreEfecto, nombreEspecie, nombreFase, nombreHorizonte, numero, textoAlertaClima } from '../lib/formato'
+import { diasDesde, diasEntre, fechaCorta, nombreClave, nombreEfecto, nombreEspecie, nombreFase, nombreHorizonte, numero, textoAlertaClima } from '../lib/formato'
 import { useI18n } from '../i18n'
 
 const TONO: Record<Horizonte, TonoChip> = { observado: 'riesgo', pronostico: 'precaucion', estimado: 'neutro' }
@@ -16,10 +17,10 @@ function TarjetaEvento({ evento }: { evento: EventoDano }) {
   return (
     <article className="ps-card" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
-        <h3 style={{ margin: 0, fontWeight: 800, fontSize: 21 }}>{nombreClave(evento.peligro)}</h3>
+        <h3 style={{ margin: 0, fontWeight: 700, fontSize: 'var(--fs-xl)' }}>{nombreClave(evento.peligro)}</h3>
         <Chip tono={TONO[evento.horizonte]}>{nombreHorizonte(evento.horizonte)}</Chip>
       </div>
-      <span style={{ fontSize: 16, fontWeight: 700 }}>{nombreEfecto(evento.efecto)}</span>
+      <span style={{ fontSize: 'var(--fs-md)', fontWeight: 700 }}>{nombreEfecto(evento.efecto)}</span>
       <span className="ps-detalle">
         {unDia ? t('alertas_el_dia', { fecha: fechaCorta(evento.primer_dia) }) : t('alertas_del_al', { desde: fechaCorta(evento.primer_dia), hasta: fechaCorta(evento.ultimo_dia) })} · {nombreFase(evento.fase).toLowerCase()}
       </span>
@@ -56,6 +57,21 @@ export default function Alertas() {
     }
   }, [idParcela])
 
+  const diasTira = clima?.hay_datos ? diasDesde(clima.hoy, Math.min(Math.max(diasEntre(clima.hoy, clima.hasta ?? clima.hoy) + 1, 1), 16)) : []
+  const filasTira: FilaTira[] = []
+  for (const tipo of ['helada', 'calor', 'lluvia_fuerte', 'calentamiento_brusco', 'enfriamiento_brusco'] as const) {
+    const delTipo = (clima?.alertas ?? []).filter((a) => a.tipo === tipo)
+    if (!delTipo.length) continue
+    filasTira.push({
+      clave: tipo,
+      etiqueta: t(`alerta_clima_${tipo}`),
+      resumen: delTipo.map((a) => (a.primer_dia === a.ultimo_dia ? t('alertas_el_dia', { fecha: fechaCorta(a.primer_dia) }) : t('alertas_del_al', { desde: fechaCorta(a.primer_dia), hasta: fechaCorta(a.ultimo_dia) }))).join('; '),
+      celdas: diasTira.map<TonoDia | null>((dia) => {
+        const delDia = delTipo.filter((a) => a.primer_dia <= dia && a.ultimo_dia >= dia)
+        return delDia.length ? (delDia.some((a) => a.fuerte) ? 'fuerte' : 'aviso') : null
+      }),
+    })
+  }
   const incendios = parcela?.incendios_cercanos
   const focos = [...(incendios?.dias_con_focos ?? [])].reverse()
   const eventos = (fenologia?.fases ?? []).flatMap((f) => f.eventos)
@@ -65,21 +81,21 @@ export default function Alertas() {
       <BarraSuperior volverA="/hoy" />
       <Titulo>{t('alertas_titulo')}</Titulo>
 
-      <h2 style={{ margin: '18px 20px 0 20px', fontSize: 20, fontWeight: 800 }}>{t('alertas_emergencias')}</h2>
+      <h2 style={{ margin: '18px 20px 0 20px', fontSize: 'var(--fs-xl)', fontWeight: 700 }}>{t('alertas_emergencias')}</h2>
       <div className="ps-pad-16" style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 10 }}>
         {focos.length ? (
           focos.slice(0, 5).map((dia) => (
             <article key={dia.fecha} className="ps-card" style={{ boxShadow: '0 0 0 3px var(--riesgo-texto), var(--sombra-1)', display: 'flex', flexDirection: 'column', gap: 8 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
-                <h3 style={{ margin: 0, fontWeight: 800, fontSize: 21 }}>{t('alertas_foco_titulo')}</h3>
+                <h3 style={{ margin: 0, fontWeight: 700, fontSize: 'var(--fs-xl)' }}>{t('alertas_foco_titulo')}</h3>
                 <Chip tono="riesgo">{fechaCorta(dia.fecha)}</Chip>
               </div>
-              <span style={{ fontSize: 16, fontWeight: 700 }}>
+              <span style={{ fontSize: 'var(--fs-md)', fontWeight: 700 }}>
                 {t(dia.focos === 1 ? 'alertas_focos_uno' : 'alertas_focos_otros', { n: dia.focos })}
                 {dia.distancia_min_km !== null ? t('alertas_la_mas_cercana', { km: numero(dia.distancia_min_km, 1) }) : ''}
               </span>
               <span className="ps-nota">{t('alertas_foco_nota')}</span>
-              <a href="tel:132" style={{ minHeight: 48, borderRadius: 14, border: '2px solid var(--riesgo-texto)', color: 'var(--riesgo-texto)', textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, fontWeight: 800 }}>
+              <a href="tel:132" style={{ minHeight: 48, borderRadius: 14, border: '2px solid var(--riesgo-texto)', color: 'var(--riesgo-texto)', textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'var(--fs-md)', fontWeight: 700 }}>
                 {t('inicio_bomberos')}
               </a>
             </article>
@@ -87,7 +103,7 @@ export default function Alertas() {
         ) : (
           <div className="ps-card-plana" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <IconoIncendio stroke="var(--favorable-texto)" />
-            <span style={{ flex: 1, fontSize: 16, fontWeight: 700 }}>
+            <span style={{ flex: 1, fontSize: 'var(--fs-md)', fontWeight: 700 }}>
               {!idParcela
                 ? t('alertas_marca_parcela')
                 : !incendios
@@ -100,18 +116,25 @@ export default function Alertas() {
         )}
       </div>
 
-      <h2 style={{ margin: '22px 20px 0 20px', fontSize: 20, fontWeight: 800 }}>{t('alertas_clima_titulo')}</h2>
+      <h2 style={{ margin: '22px 20px 0 20px', fontSize: 'var(--fs-xl)', fontWeight: 700 }}>{t('alertas_clima_titulo')}</h2>
       <div className="ps-pad-16" style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 10 }}>
         {!idParcela ? <p className="ps-nota" style={{ margin: 0 }}>{t('alertas_marca_parcela')}</p> : null}
+        {filasTira.length ? (
+          <div className="ps-card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <span className="ps-contexto">{t('alertas_tira_titulo')}</span>
+            <TiraDias dias={diasTira} filas={filasTira} />
+            <span className="ps-nota">{t('alertas_tira_leyenda')}</span>
+          </div>
+        ) : null}
         {clima?.alertas.map((a) => {
           const { titulo, cifra } = textoAlertaClima(a)
           return (
             <article key={`${a.tipo}-${a.primer_dia}`} className="ps-card" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
-                <h3 style={{ margin: 0, fontWeight: 800, fontSize: 21 }}>{titulo}</h3>
+                <h3 style={{ margin: 0, fontWeight: 700, fontSize: 'var(--fs-xl)' }}>{titulo}</h3>
                 <Chip tono={a.fuerte ? 'riesgo' : 'precaucion'}>{nombreHorizonte(a.horizonte)}</Chip>
               </div>
-              <span style={{ fontSize: 16, fontWeight: 700 }}>{cifra}</span>
+              <span style={{ fontSize: 'var(--fs-md)', fontWeight: 700 }}>{cifra}</span>
               <span className="ps-detalle">
                 {a.primer_dia === a.ultimo_dia ? t('alertas_el_dia', { fecha: fechaCorta(a.primer_dia) }) : t('alertas_del_al', { desde: fechaCorta(a.primer_dia), hasta: fechaCorta(a.ultimo_dia) })}
               </span>
@@ -119,7 +142,7 @@ export default function Alertas() {
           )
         })}
         {clima?.hay_datos && clima.alertas.length === 0 ? (
-          <div className="ps-card-plana" style={{ fontSize: 16, fontWeight: 700 }}>
+          <div className="ps-card-plana" style={{ fontSize: 'var(--fs-md)', fontWeight: 700 }}>
             {t('explorar_alertas_ninguna', { fecha: fechaCorta(clima.hasta ?? clima.hoy) })}
           </div>
         ) : null}
@@ -128,7 +151,7 @@ export default function Alertas() {
         {idParcela && !clima && !climaFalla ? <p className="ps-nota" style={{ margin: 0 }}>{t('cargando')}</p> : null}
       </div>
 
-      <h2 style={{ margin: '22px 20px 0 20px', fontSize: 20, fontWeight: 800 }}>
+      <h2 style={{ margin: '22px 20px 0 20px', fontSize: 'var(--fs-xl)', fontWeight: 700 }}>
         {t('alertas_cultivo')}
         {activo ? ` · ${nombreEspecie(activo.especie)}` : ''}
       </h2>
@@ -141,7 +164,7 @@ export default function Alertas() {
         ) : null}
         {aviso ? <p className="ps-cuerpo" style={{ margin: 0 }}>{aviso}</p> : null}
         {fenologia && eventos.length === 0 ? (
-          <div className="ps-card-plana" style={{ fontSize: 16, fontWeight: 700 }}>
+          <div className="ps-card-plana" style={{ fontSize: 'var(--fs-md)', fontWeight: 700 }}>
             {t('alertas_sin_danos', { fecha: fechaCorta(fenologia.horizontes.pronostico_hasta) })}
           </div>
         ) : null}

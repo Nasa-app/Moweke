@@ -32,10 +32,10 @@ function Avisos({ estrategia }: { estrategia: EstrategiaRotacion }) {
   if (!estrategia.advertencias.length) return null
   return (
     <details>
-      <summary className="ps-nota" style={{ cursor: 'pointer', fontWeight: 800, minHeight: 32, display: 'flex', alignItems: 'center' }}>{t('plan_avisos', { n: estrategia.advertencias.length })}</summary>
+      <summary className="ps-nota" style={{ cursor: 'pointer', fontWeight: 700, minHeight: 44, display: 'flex', alignItems: 'center' }}>{t('plan_avisos', { n: estrategia.advertencias.length })}</summary>
       <ul style={{ margin: '4px 0 0 0', paddingLeft: 18 }}>
         {estrategia.advertencias.map((a) => (
-          <li key={a} className="ps-nota">{a}</li>
+          <li key={a} className="ps-lectura">{a}</li>
         ))}
       </ul>
     </details>
@@ -83,7 +83,7 @@ export default function Rotacion() {
   return (
     <Screen>
       <div style={{ padding: '48px 20px 0 20px', display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}>
-        <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: 30, lineHeight: 1 }}>{t('planificar_titulo')}</h1>
+        <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: 'var(--fs-2xl)', lineHeight: 1 }}>{t('planificar_titulo')}</h1>
         {idParcela ? <span className="ps-contexto">{t('rotacion_segun_parcela')}</span> : null}
       </div>
 
@@ -115,7 +115,7 @@ export default function Rotacion() {
           <section aria-labelledby="plan-actual" className="ps-pad-16" style={{ marginTop: 16 }}>
             <h2 id="plan-actual" className="ps-h2" style={{ margin: '0 4px' }}>{t('plan_actual')}</h2>
             <Link to="/cultivo" className="ps-card" style={{ marginTop: 10, textDecoration: 'none', color: 'var(--carbon)', display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <b style={{ fontSize: 22, fontWeight: 800 }}>{nombreEspecie(actual.especie)}</b>
+              <b style={{ fontSize: 'var(--fs-xl)', fontWeight: 800 }}>{nombreEspecie(actual.especie)}</b>
               <span className="ps-detalle">{t('plan_sembrado_el', { fecha: fechaCorta(actual.fecha_siembra) })}</span>
               {antes.length ? (
                 <span className="ps-nota">{t('plan_antes')}: {antes.map((c) => `${nombreEspecie(c.especie)} (${c.fecha_siembra.slice(0, 4)})`).join(' · ')}</span>
@@ -128,7 +128,7 @@ export default function Rotacion() {
             <div style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 10 }}>
               {!datos && !fallo ? <Cargando texto={t('plan_calculando')} detalle={t('especies_buscando_detalle')} /> : null}
               {fallo === 'clima' ? (
-                <Link to="/terreno/preparando" className="ps-card-plana" style={{ textDecoration: 'none', color: 'var(--carbon)', fontSize: 16, fontWeight: 700 }}>{t('rotacion_reuniendo_clima')} <b style={{ color: 'var(--verde)' }}>{t('inicio_ver_avance')}</b></Link>
+                <Link to="/terreno/preparando" className="ps-card-plana" style={{ textDecoration: 'none', color: 'var(--carbon)', fontSize: 'var(--fs-md)', fontWeight: 700 }}>{t('rotacion_reuniendo_clima')} <b style={{ color: 'var(--verde)' }}>{t('inicio_ver_avance')}</b></Link>
               ) : null}
               {fallo === 'error' ? <Aviso tono="error" style={{ margin: 0 }}>{t('plan_error')}</Aviso> : null}
               {datos && !mejor ? <p className="ps-cuerpo" style={{ margin: 0 }}>{t('plan_sin_opciones')}</p> : null}
@@ -140,7 +140,7 @@ export default function Rotacion() {
                     {mejor.puntaje !== null ? <CompatRing porcentaje={aPorcentaje(mejor.puntaje)} /> : null}
                   </div>
                   <span className="ps-contexto">{t('plan_proximo')}</span>
-                  <b style={{ fontSize: 24, fontWeight: 800, lineHeight: 1.1 }}>{nombreEspecie(mejor.secuencia[0])}</b>
+                  <b style={{ fontSize: 'var(--fs-xl)', fontWeight: 800, lineHeight: 1.1 }}>{nombreEspecie(mejor.secuencia[0])}</b>
                   {mejor.secuencia.length > 1 ? (
                     <>
                       <span className="ps-contexto">{t('plan_luego')}</span>
@@ -159,15 +159,15 @@ export default function Rotacion() {
               {otras.map((e) => (
                 <article key={e.secuencia.join('>') + e.tipo} className="ps-card-plana" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-                    <b style={{ fontSize: 17, fontWeight: 800 }}>{e.tipo === 'base' ? t('plan_repetir', { especie: nombreEspecie(e.secuencia[0]) }) : nombreEspecie(e.secuencia[0])}</b>
-                    {e.puntaje !== null ? <b style={{ fontSize: 17, fontWeight: 800, color: 'var(--verde)' }}>{t('plan_puntaje', { n: aPorcentaje(e.puntaje) })}</b> : null}
+                    <b style={{ fontSize: 'var(--fs-lg)', fontWeight: 700 }}>{e.tipo === 'base' ? t('plan_repetir', { especie: nombreEspecie(e.secuencia[0]) }) : nombreEspecie(e.secuencia[0])}</b>
+                    {e.puntaje !== null ? <b style={{ fontSize: 'var(--fs-lg)', fontWeight: 700, color: 'var(--verde)' }}>{t('plan_puntaje', { n: aPorcentaje(e.puntaje) })}</b> : null}
                   </div>
                   <Secuencia especies={e.secuencia} />
-                  <span className="ps-nota" style={{ color: e.cumple_reglas ? undefined : 'var(--riesgo-texto)', fontWeight: e.cumple_reglas ? undefined : 800 }}>{e.cumple_reglas ? t('plan_cumple') : t('plan_no_cumple')} · {t('plan_temporadas', { n: e.temporadas })}</span>
+                  <span className="ps-nota" style={{ color: e.cumple_reglas ? undefined : 'var(--riesgo-texto)', fontWeight: e.cumple_reglas ? undefined : 700 }}>{e.cumple_reglas ? t('plan_cumple') : t('plan_no_cumple')} · {t('plan_temporadas', { n: e.temporadas })}</span>
                   <Avisos estrategia={e} />
                 </article>
               ))}
-              {datos ? <p className="ps-nota" style={{ margin: '4px 4px 0 4px' }}>{t('plan_nota')}</p> : null}
+              {datos ? <p className="ps-lectura" style={{ margin: '4px 4px 0 4px' }}>{t('plan_nota')}</p> : null}
             </div>
           </section>
         </>
@@ -175,10 +175,10 @@ export default function Rotacion() {
 
       <div className="ps-pad-16" style={{ margin: '14px 16px 12px 16px', display: 'flex', flexDirection: 'column', gap: 6 }}>
         <div className="ps-grid-2">
-          <Link to="/especies" className="ps-card" style={{ textDecoration: 'none', color: 'var(--carbon)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, fontSize: 16, fontWeight: 800, minHeight: 56 }}>
+          <Link to="/especies" className="ps-card" style={{ textDecoration: 'none', color: 'var(--carbon)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, fontSize: 'var(--fs-md)', fontWeight: 700, minHeight: 56 }}>
             {t('planificar_especies')}
           </Link>
-          <Link to="/historial" className="ps-card" style={{ textDecoration: 'none', color: 'var(--carbon)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, fontSize: 16, fontWeight: 800, minHeight: 56 }}>
+          <Link to="/historial" className="ps-card" style={{ textDecoration: 'none', color: 'var(--carbon)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, fontSize: 'var(--fs-md)', fontWeight: 700, minHeight: 56 }}>
             {t('planificar_historial')}
           </Link>
         </div>

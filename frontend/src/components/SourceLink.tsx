@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 // handoff). Enlaza siempre a Fuentes.
 export function SourceLink({ children }: { children: React.ReactNode }) {
   return (
-    <Link to="/fuentes" className="ps-nota" style={{ textDecoration: 'none' }}>
+    <Link to="/fuentes" className="ps-atribucion" style={{ textDecoration: 'none' }}>
       {children}
     </Link>
   )

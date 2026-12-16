@@ -288,6 +288,9 @@ export const textos: Record<string, { es: string; en: string }> = {
   precision_datos_al: { es: 'datos al {fecha}', en: 'data as of {fecha}' },
   compat_aria: { es: '{porcentaje}% compatible con tu terreno', en: '{porcentaje}% compatible with your land' },
   stepdots_aria: { es: 'Paso {paso} de {total}', en: 'Step {paso} of {total}' },
+  mapa_gesto_rueda_ctrl: { es: 'Usa Ctrl + rueda para acercar el mapa', en: 'Use Ctrl + scroll to zoom the map' },
+  mapa_gesto_rueda_cmd: { es: 'Usa ⌘ + rueda para acercar el mapa', en: 'Use ⌘ + scroll to zoom the map' },
+  mapa_gesto_dedos: { es: 'Usa dos dedos para mover el mapa', en: 'Use two fingers to move the map' },
   mapa_tipo: { es: 'Tipo de mapa', en: 'Map type' },
   mapa_opcion_mapa: { es: 'Mapa', en: 'Map' },
   mapa_opcion_satelite: { es: 'Satélite', en: 'Satellite' },
@@ -304,6 +307,10 @@ export const textos: Record<string, { es: string; en: string }> = {
   api_sin_conexion: {
     es: 'No se pudo conectar con el servidor. Revisa tu conexión.',
     en: 'Could not connect to the server. Check your connection.',
+  },
+  api_servicio_caido: {
+    es: 'El servicio no está respondiendo por ahora. Inténtalo de nuevo en unos minutos.',
+    en: 'The service is not responding right now. Try again in a few minutes.',
   },
   api_tiempo_agotado: {
     es: 'El servidor tardó demasiado en responder. Inténtalo de nuevo en un momento.',

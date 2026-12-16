@@ -15,6 +15,7 @@ export const textos: Record<string, { es: string; en: string }> = {
   explorar_helada_ninguna: { es: 'Sin heladas esta semana', en: 'No frost this week' },
   explorar_pronostico: { es: 'Pronóstico', en: 'Forecast' },
   explorar_sin_datos: { es: 'No pudimos traer el tiempo de tu zona. Prueba de nuevo en un rato.', en: 'We could not get the weather for your area. Try again in a while.' },
+  explorar_cargando: { es: 'Buscando el tiempo de tu zona…', en: 'Looking up the weather for your area…' },
   explorar_tu_ubicacion: { es: 'Tu ubicación', en: 'Your location' },
   explorar_sin_ubicacion: { es: 'Permite la ubicación para ver el tiempo donde estás.', en: 'Allow location access to see the weather where you are.' },
   explorar_reintentar_ubicacion: { es: 'Usar mi ubicación', en: 'Use my location' },
@@ -138,7 +139,8 @@ export const textos: Record<string, { es: string; en: string }> = {
   },
   reportar_agregar_siembra: { es: 'Agregar qué sembraste', en: 'Add what you planted' },
   reportar_titulo_especie: { es: '¿Cómo está tu {especie}?', en: 'How is your {especie} doing?' },
-  reportar_leyenda: { es: 'Elige la foto que más se parece', en: 'Choose the picture that looks most like yours' },
+  reportar_grupo: { es: 'Etapa de tu cultivo', en: 'Stage of your crop' },
+  reportar_leyenda: { es: 'Elige la etapa que más se parece', en: 'Choose the stage that looks most like yours' },
 
   // observación
   observacion_hoy_por_defecto: {

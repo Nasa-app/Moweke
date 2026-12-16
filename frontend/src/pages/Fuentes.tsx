@@ -27,15 +27,15 @@ export default function Fuentes() {
                 <span key={o} className={`ps-chip ${CLASE_ORIGEN[o]}`}>{t(CLAVE_ORIGEN[o])}</span>
               ))}
             </span>
-            <h2 style={{ margin: 0, fontWeight: 800, fontSize: 20 }}>{f.titulo}</h2>
-            <span style={{ fontSize: 16, fontWeight: 700 }}>{f.detalle}</span>
-            <span className="ps-nota">{f.nota}</span>
+            <h2 style={{ margin: 0, fontWeight: 700, fontSize: 'var(--fs-xl)' }}>{f.titulo}</h2>
+            <span style={{ fontSize: 'var(--fs-md)', fontWeight: 700 }}>{f.detalle}</span>
+            <span className="ps-lectura">{f.nota}</span>
           </article>
         ))}
         <article className="ps-card" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <h2 style={{ margin: 0, fontWeight: 800, fontSize: 20 }}>{t('fuentes_tus_parcelas')}</h2>
-          <span style={{ fontSize: 16, fontWeight: 700 }}>{t('fuentes_lo_que_marcas')}</span>
-          <span className="ps-nota">{t('fuentes_se_guarda')}</span>
+          <h2 style={{ margin: 0, fontWeight: 700, fontSize: 'var(--fs-xl)' }}>{t('fuentes_tus_parcelas')}</h2>
+          <span style={{ fontSize: 'var(--fs-md)', fontWeight: 700 }}>{t('fuentes_lo_que_marcas')}</span>
+          <span className="ps-lectura">{t('fuentes_se_guarda')}</span>
         </article>
       </div>
 
@@ -43,11 +43,11 @@ export default function Fuentes() {
         <h2 className="ps-h2">{t('fuentes_que_tan_seguro')}</h2>
         <div role="img" aria-label={t('fuentes_confianza_aria')} style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 6 }}>
           {[1, 1, 1, 0].map((activo, i) => (
-            <span key={i} style={{ height: 12, borderRadius: 6, background: activo ? 'var(--verde)' : '#fff' }} />
+            <span key={i} style={{ height: 12, borderRadius: 6, background: activo ? 'var(--verde)' : 'var(--blanco)' }} />
           ))}
         </div>
-        <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--verde)' }}>{t('fuentes_basado_comuna')}</span>
-        <span className="ps-nota">{t('fuentes_sube_a_4')}</span>
+        <span style={{ fontSize: 'var(--fs-md)', fontWeight: 700, color: 'var(--verde)' }}>{t('fuentes_basado_comuna')}</span>
+        <span className="ps-lectura">{t('fuentes_sube_a_4')}</span>
       </section>
 
       <Link to="/terreno/perimetro" className="ps-pad-16 ps-btn-secundario" style={{ margin: '16px 16px 32px 16px', gap: 8, textDecoration: 'none' }}>

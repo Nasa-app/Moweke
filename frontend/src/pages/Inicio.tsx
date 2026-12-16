@@ -86,7 +86,7 @@ export default function Inicio() {
           <span className="ps-contexto">
             {new Date().toLocaleDateString(localeVigente(), { weekday: 'long', day: 'numeric', month: 'short' })}
           </span>
-          <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: 30, lineHeight: 1.05 }}>{t('inicio_titulo')}</h1>
+          <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: 'var(--fs-2xl)', lineHeight: 1.05 }}>{t('inicio_titulo')}</h1>
         </div>
         <Link to="/perfil" aria-label={t('hoy_mi_perfil')} style={{ width: 44, height: 44, borderRadius: 22, background: 'var(--hundido)', color: 'var(--carbon)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <IconoPerfil />
@@ -100,24 +100,24 @@ export default function Inicio() {
           <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
             <IconoIncendio stroke="#fff" tamano={28} />
             <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-              <span style={{ fontSize: 14, fontWeight: 700, opacity: 0.9 }}>{t('emergencia_aviso')}</span>
-              <h2 id="emerg" style={{ margin: 0, fontSize: 22, fontWeight: 800, lineHeight: 1.1 }}>{t('inicio_foco_titulo')}</h2>
-              <span style={{ fontSize: 16, fontWeight: 700 }}>
+              <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, opacity: 0.9 }}>{t('emergencia_aviso')}</span>
+              <h2 id="emerg" style={{ margin: 0, fontSize: 'var(--fs-xl)', fontWeight: 700, lineHeight: 1.1 }}>{t('inicio_foco_titulo')}</h2>
+              <span style={{ fontSize: 'var(--fs-md)', fontWeight: 700 }}>
                 {focoReciente.distancia_min_km !== null ? t('inicio_foco_distancia', { km: numero(focoReciente.distancia_min_km, 1) }) : ''}
                 {t('inicio_foco_visto', { fecha: fechaCorta(focoReciente.fecha) })}
               </span>
             </div>
           </div>
           <div className="ps-grid-2">
-            <Link to="/alertas" style={{ minHeight: 52, borderRadius: 16, background: '#fff', color: 'var(--riesgo-texto)', textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18, fontWeight: 800 }}>
+            <Link to="/alertas" style={{ minHeight: 52, borderRadius: 16, background: 'var(--blanco)', color: 'var(--riesgo-texto)', textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'var(--fs-lg)', fontWeight: 700 }}>
               {t('inicio_ver_detalle')}
             </Link>
-            <a href="tel:132" style={{ minHeight: 52, borderRadius: 16, border: '2px solid #fff', color: '#fff', textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, fontSize: 17, fontWeight: 800 }}>
+            <a href="tel:132" style={{ minHeight: 52, borderRadius: 16, border: '2px solid var(--blanco)', color: 'var(--blanco)', textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, fontSize: 'var(--fs-lg)', fontWeight: 700 }}>
               <IconoTelefono stroke="#fff" />
               {t('inicio_bomberos')}
             </a>
           </div>
-          <span style={{ fontSize: 14, fontWeight: 700, opacity: 0.95 }}>{t('inicio_foco_aviso')}</span>
+          <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, opacity: 0.95 }}>{t('inicio_foco_aviso')}</span>
         </section>
       ) : null}
 
@@ -131,11 +131,11 @@ export default function Inicio() {
           >
             {cielo ? <span style={{ color: 'var(--agua)', display: 'flex' }}><cielo.Icono tamano={28} /></span> : null}
             <span style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.05 }}>
-              <span style={{ fontSize: 18, fontWeight: 800 }}>
+              <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 700 }}>
                 {diaClima.tmax !== null ? `${numero(diaClima.tmax)}°` : ''}
-                {diaClima.tmin !== null ? <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--texto-tenue)' }}> / {numero(diaClima.tmin)}°</span> : null}
+                {diaClima.tmin !== null ? <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--texto-tenue)' }}> / {numero(diaClima.tmin)}°</span> : null}
               </span>
-              {cielo ? <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--texto-tenue)' }}>{cielo.texto}</span> : null}
+              {cielo ? <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--texto-tenue)' }}>{cielo.texto}</span> : null}
             </span>
           </Link>
         ) : null}
@@ -148,14 +148,14 @@ export default function Inicio() {
             {alertas.slice(0, 3).map(({ clave, Icono }) => (
               <Icono key={clave} tamano={26} />
             ))}
-            {alertas.length > 3 ? <span style={{ fontSize: 15, fontWeight: 800 }}>+{alertas.length - 3}</span> : null}
+            {alertas.length > 3 ? <span style={{ fontSize: 'var(--fs-md)', fontWeight: 700 }}>+{alertas.length - 3}</span> : null}
           </Link>
         ) : null}
-        <span style={{ position: 'absolute', left: '4%', bottom: '10%', minHeight: 30, padding: '0 12px', borderRadius: 15, background: 'var(--blanco)', boxShadow: 'var(--sombra-1)', fontSize: 15, fontWeight: 800, display: 'flex', alignItems: 'center' }}>
+        <span style={{ position: 'absolute', left: '4%', bottom: '10%', minHeight: 30, padding: '0 12px', borderRadius: 15, background: 'var(--blanco)', boxShadow: 'var(--sombra-1)', fontSize: 'var(--fs-md)', fontWeight: 700, display: 'flex', alignItems: 'center' }}>
           {t(`inicio_luna_${fasesLunares().fases[fasesLunares().actual].tipo}`)}
         </span>
         {activo ? (
-          <span style={{ position: 'absolute', left: '24%', top: '52%', minHeight: 30, padding: '0 12px', borderRadius: 15, background: 'var(--blanco)', boxShadow: 'var(--sombra-1)', fontSize: 15, fontWeight: 800, display: 'flex', alignItems: 'center' }}>
+          <span style={{ position: 'absolute', left: '24%', top: '52%', minHeight: 30, padding: '0 12px', borderRadius: 15, background: 'var(--blanco)', boxShadow: 'var(--sombra-1)', fontSize: 'var(--fs-md)', fontWeight: 700, display: 'flex', alignItems: 'center' }}>
             {nombreEspecie(activo.especie)}
           </span>
         ) : null}
@@ -166,25 +166,25 @@ export default function Inicio() {
       <div className="ps-pad-16" style={{ marginTop: 14, textAlign: 'center' }}>
         {!idParcela ? (
           <>
-            <h2 style={{ margin: 0, fontSize: 22, fontWeight: 800, lineHeight: 1.1 }}>{t('inicio_sin_parcela_titulo')}</h2>
-            <p style={{ margin: '4px 0 0', fontSize: 16, fontWeight: 700, color: 'var(--texto-tenue)' }}>
+            <h2 style={{ margin: 0, fontSize: 'var(--fs-xl)', fontWeight: 700, lineHeight: 1.1 }}>{t('inicio_sin_parcela_titulo')}</h2>
+            <p style={{ margin: '4px 0 0', fontSize: 'var(--fs-md)', fontWeight: 700, color: 'var(--texto-tenue)' }}>
               <Link to="/terreno/perimetro">{t('inicio_sin_parcela_link')}</Link> {t('inicio_sin_parcela_resto')}
             </p>
           </>
         ) : activo ? (
           <>
-            <h2 style={{ margin: 0, fontSize: 26, fontWeight: 800, lineHeight: 1.1 }}>
+            <h2 style={{ margin: 0, fontSize: 'var(--fs-2xl)', fontWeight: 700, lineHeight: 1.1 }}>
               {nombreEspecie(activo.especie)}
               {fenologia?.fase_actual ? `: ${nombreFase(fenologia.fase_actual).toLowerCase()}` : ''}
             </h2>
-            <p style={{ margin: '4px 0 0', fontSize: 17, fontWeight: 700, color: 'var(--texto-tenue)' }}>
+            <p style={{ margin: '4px 0 0', fontSize: 'var(--fs-lg)', fontWeight: 700, color: 'var(--texto-tenue)' }}>
               {t(activo.fecha_siembra > hoy ? 'inicio_siembra_planeada' : 'inicio_sembrado', { fecha: fechaCorta(activo.fecha_siembra) })}
               {proxima?.fecha ? t('inicio_etapa_hacia', { etapa: nombreClave(proxima.etapa).toLowerCase(), fecha: fechaCorta(proxima.fecha) }) : ''}
             </p>
-            {aviso ? <p className="ps-nota" style={{ margin: '6px 0 0' }}>{aviso}</p> : null}
-            {fenologia?.calendario_aproximado ? <p className="ps-nota" role="note" style={{ margin: '6px 0 0' }}>{t('main_calendario_aproximado')}</p> : null}
+            {aviso ? <p className="ps-lectura" style={{ margin: '6px 0 0' }}>{aviso}</p> : null}
+            {fenologia?.calendario_aproximado ? <p className="ps-lectura" role="note" style={{ margin: '6px 0 0' }}>{t('main_calendario_aproximado')}</p> : null}
             {ultimoReporte ? (
-              <p className="ps-nota" style={{ margin: '6px 0 0' }}>
+              <p className="ps-lectura" style={{ margin: '6px 0 0' }}>
                 {t('inicio_ultimo_reporte', { fase: t(`reportar_fase_${ultimoReporte.fase}`).toLowerCase(), fecha: fechaCorta(ultimoReporte.fecha) })}
                 {reportesPendientes.length ? ` · ${t('reportes_por_enviar').toLowerCase()}` : ''}
               </p>
@@ -197,7 +197,7 @@ export default function Inicio() {
                   return (
                     <li key={e.etapa} aria-current={actual ? 'step' : undefined} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                       <span aria-hidden="true" style={{ height: 8, borderRadius: 4, background: pasada ? 'var(--verde)' : actual ? 'var(--menta)' : 'var(--hundido)' }} />
-                      <span style={{ fontSize: 14, fontWeight: actual || pasada ? 800 : 600, color: actual ? 'var(--verde)' : 'var(--texto-tenue)', lineHeight: 1.1 }}>
+                      <span style={{ fontSize: 'var(--fs-sm)', fontWeight: actual || pasada ? 700 : 500, color: actual ? 'var(--verde)' : 'var(--texto-tenue)', lineHeight: 1.1 }}>
                         {nombreClave(e.etapa)}
                         <span className="visually-hidden">{pasada ? t('inicio_etapa_paso') : actual ? t('inicio_etapa_ahora') : ''}</span>
                       </span>
@@ -206,14 +206,14 @@ export default function Inicio() {
                 })}
               </ol>
             ) : null}
-            <Link to="/reportar" className="ps-btn-secundario" style={{ marginTop: 18, width: '100%', boxSizing: 'border-box', minHeight: 56, display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}>
+            <Link to="/reportar" className="ps-btn" style={{ marginTop: 18, width: '100%', boxSizing: 'border-box', minHeight: 56, display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}>
               {t('inicio_cuentanos')}
             </Link>
           </>
         ) : cultivos ? (
           <>
-            <h2 style={{ margin: 0, fontSize: 22, fontWeight: 800, lineHeight: 1.1 }}>{t('inicio_sin_cultivos_titulo')}</h2>
-            <p style={{ margin: '4px 0 0', fontSize: 16, fontWeight: 700, color: 'var(--texto-tenue)' }}>
+            <h2 style={{ margin: 0, fontSize: 'var(--fs-xl)', fontWeight: 700, lineHeight: 1.1 }}>{t('inicio_sin_cultivos_titulo')}</h2>
+            <p style={{ margin: '4px 0 0', fontSize: 'var(--fs-md)', fontWeight: 700, color: 'var(--texto-tenue)' }}>
               <Link to="/cultivo">{t('inicio_agrega_sembraste')}</Link> {t('inicio_sin_cultivos_o')} <Link to="/especies">{t('inicio_sin_cultivos_mira')}</Link>.
             </p>
           </>
@@ -232,7 +232,7 @@ export default function Inicio() {
         <Link to="/alertas" className="ps-card" style={{ margin: '14px 16px 0 16px', textDecoration: 'none', color: 'var(--carbon)', display: 'flex', alignItems: 'center', gap: 12, boxShadow: '0 0 0 2px var(--semaforo-amarillo), var(--sombra-1)' }}>
           <span style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
             <span className="ps-contexto">{nombreHorizonte('pronostico')}</span>
-            <span style={{ fontSize: 19, fontWeight: 800, lineHeight: 1.15 }}>
+            <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 700, lineHeight: 1.15 }}>
               {t('inicio_peligro_hacia', { peligro: nombreClave(porVenir[0].peligro), fecha: fechaCorta(porVenir[0].primer_dia) })}
             </span>
             <span className="ps-detalle">
@@ -256,10 +256,10 @@ export default function Inicio() {
 
       {idParcela ? (
         <div className="ps-grid-2" style={{ margin: '14px 16px 0 16px' }}>
-          <Link to="/clima" className="ps-card" style={{ textDecoration: 'none', color: 'var(--carbon)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 17, fontWeight: 800, minHeight: 56 }}>
+          <Link to="/clima" className="ps-card" style={{ textDecoration: 'none', color: 'var(--carbon)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'var(--fs-lg)', fontWeight: 700, minHeight: 56 }}>
             {t('clima_titulo')}
           </Link>
-          <Link to="/alertas" className="ps-card" style={{ textDecoration: 'none', color: 'var(--carbon)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 17, fontWeight: 800, minHeight: 56 }}>
+          <Link to="/alertas" className="ps-card" style={{ textDecoration: 'none', color: 'var(--carbon)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'var(--fs-lg)', fontWeight: 700, minHeight: 56 }}>
             {t('alertas_titulo')}
           </Link>
         </div>

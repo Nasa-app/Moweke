@@ -63,23 +63,23 @@ export default function Observacion() {
       <Titulo sub={t('observacion_sub')}>{t('observacion_titulo')}</Titulo>
 
       <label className="ps-pad-16" style={{ marginTop: 14, display: 'flex', flexDirection: 'column', gap: 6 }}>
-        <span style={{ fontSize: 18, fontWeight: 800 }}>{t('observacion_fecha')}</span>
+        <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 700 }}>{t('observacion_fecha')}</span>
         <input
           type="date"
           value={fecha}
           max={hoy}
           required
           onChange={(e) => setFecha(e.target.value)}
-          style={{ minHeight: 52, padding: '0 14px', borderRadius: 16, border: '2px solid var(--borde-control)', background: '#fff', color: 'var(--carbon)', font: "800 17px 'Alegreya Sans', sans-serif" }}
+          style={{ minHeight: 52, padding: '0 14px', borderRadius: 16, border: '2px solid var(--borde-control)', background: 'var(--blanco)', color: 'var(--carbon)', font: "700 var(--fs-lg) 'Alegreya Sans', sans-serif" }}
         />
         <span className="ps-nota">{t('observacion_hoy_por_defecto')}</span>
       </label>
 
       <fieldset className="ps-pad-16" style={{ marginTop: 16, border: 'none', paddingBlock: 0 }}>
-        <legend style={{ padding: '0 4px', marginBottom: 2, fontSize: 18, fontWeight: 800 }}>{t('observacion_indicadores')}</legend>
+        <legend style={{ padding: '0 4px', marginBottom: 2, fontSize: 'var(--fs-lg)', fontWeight: 700 }}>{t('observacion_indicadores')}</legend>
         {indicadores && indicadores.length ? (
           <>
-            <p className="ps-nota" style={{ margin: '0 4px 8px' }}>{t('observacion_indicadores_sub')}</p>
+            <p className="ps-lectura" style={{ margin: '0 4px 8px' }}>{t('observacion_indicadores_sub')}</p>
             <div className="ps-grid-2">
               {indicadores.map((i) => {
                 const cuenta = mesEnVentana(fecha, i.mes_desde, i.mes_hasta)
@@ -90,7 +90,7 @@ export default function Observacion() {
                     style={{ position: 'relative', borderRadius: 20, background: 'var(--blanco)', boxShadow: activo ? '0 0 0 3px var(--verde)' : 'var(--sombra-1)', cursor: cuenta ? 'pointer' : 'not-allowed', opacity: cuenta ? 1 : 0.6, display: 'flex', flexDirection: 'column', padding: '14px 10px', minHeight: 90 }}
                   >
                     <input type="checkbox" checked={activo} disabled={!cuenta} onChange={() => alternar(i.id)} className="visually-hidden" />
-                    <span style={{ fontSize: 17, fontWeight: 800, lineHeight: 1.1, color: activo ? 'var(--verde)' : undefined }}>{i.nombre}</span>
+                    <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 700, lineHeight: 1.1, color: activo ? 'var(--verde)' : undefined }}>{i.nombre}</span>
                     <span className="ps-detalle">{nombreCategoria(i.categoria)} · {i.evento}</span>
                     <span className="ps-detalle">{nombreSignificado(i.significado)}</span>
                     <span className="ps-nota">{cuenta ? ventanaEnMeses(i.mes_desde, i.mes_hasta) : t('observacion_fuera_de_mes')}</span>

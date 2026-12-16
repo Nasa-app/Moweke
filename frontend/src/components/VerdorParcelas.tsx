@@ -81,7 +81,7 @@ function TarjetaVerdor({ parcela, numeroDeParcela }: { parcela: ParcelaResumen; 
   return (
     <article className="ps-card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
-        <h3 style={{ margin: 0, fontWeight: 800, fontSize: 19 }}>{t('selector_parcela_n', { n: numeroDeParcela, ha: numero(parcela.hectareas, 2) })}</h3>
+        <h3 style={{ margin: 0, fontWeight: 700, fontSize: 'var(--fs-lg)' }}>{t('selector_parcela_n', { n: numeroDeParcela, ha: numero(parcela.hectareas, 2) })}</h3>
       </div>
       {fechaImagen && diasImagen !== null && estadoImagen ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -90,7 +90,7 @@ function TarjetaVerdor({ parcela, numeroDeParcela }: { parcela: ParcelaResumen; 
               {t(`zonas_imagen_${estadoImagen}`)} · {t('zonas_imagen_fecha_edad', { fecha: fechaCorta(fechaImagen), edad: haceDias(diasImagen) })}
             </Chip>
           </span>
-          {estadoImagen === 'vieja' ? <span className="ps-nota">{t('zonas_imagen_vieja_aviso')}</span> : null}
+          {estadoImagen === 'vieja' ? <span className="ps-atribucion">{t('zonas_imagen_vieja_aviso')}</span> : null}
         </div>
       ) : null}
       {conImagen ? (
@@ -101,10 +101,10 @@ function TarjetaVerdor({ parcela, numeroDeParcela }: { parcela: ParcelaResumen; 
             <span>{t('zonas_bajo_ndvi')}</span>
             <span>{t('zonas_alto_ndvi')}</span>
           </div>
-          <span className="ps-nota">{t('hoy_verdor_fuente')}</span>
+          <span className="ps-atribucion">{t('hoy_verdor_fuente')}</span>
         </>
       ) : (
-        <p className="ps-nota" style={{ margin: 0 }}>{falla ? t('hoy_verdor_error') : (sinImagen ?? t('cargando'))}</p>
+        <p className="ps-atribucion" style={{ margin: 0 }}>{falla ? t('hoy_verdor_error') : (sinImagen ?? t('cargando'))}</p>
       )}
     </article>
   )

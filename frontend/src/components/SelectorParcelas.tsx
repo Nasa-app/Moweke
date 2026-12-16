@@ -56,7 +56,7 @@ export function SelectorParcelas() {
         to="/terreno/perimetro"
         aria-label={t('selector_parcela_agregar_aria')}
         className="ps-pill"
-        style={{ flex: 'none', minHeight: 44, padding: '0 14px', gap: 6, textDecoration: 'none', background: 'transparent', border: '2px dashed var(--borde-control)', boxSizing: 'border-box', color: 'var(--verde)', fontWeight: 800 }}
+        style={{ flex: 'none', minHeight: 44, padding: '0 14px', gap: 6, textDecoration: 'none', background: 'transparent', border: '2px dashed var(--borde-control)', boxSizing: 'border-box', color: 'var(--verde)', fontWeight: 700 }}
       >
         <IconoMas tamano={18} />
         {t('selector_parcela_agregar')}

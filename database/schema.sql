@@ -520,6 +520,7 @@ CREATE TABLE lote_ganado (
   n_animales INT NOT NULL CHECK (n_animales BETWEEN 1 AND 5000),
   peso_prom_kg REAL NOT NULL CHECK (peso_prom_kg BETWEEN 5 AND 1200),
   fecha_esquila DATE,
+  alimentacion VARCHAR CHECK (alimentacion IS NULL OR alimentacion IN ('pradera', 'pradera_suplemento', 'racion')),
   creado TIMESTAMPTZ NOT NULL DEFAULT now(),
   CHECK ((especie = 'bovino' AND categoria IN ('seca_o_toro', 'lactante', 'crecimiento'))
       OR (especie = 'ovino' AND categoria IN ('mantencion', 'gestacion_tardia', 'lactancia', 'cordero_engorde'))),

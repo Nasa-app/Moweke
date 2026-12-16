@@ -14,11 +14,12 @@ export default function Reportar() {
   const { t } = useI18n()
   const navigate = useNavigate()
   const { idCultivoActivo, especieActiva } = usePredio()
-  const [fase, setFase] = useState<FaseReporte>('hojas')
+  const [fase, setFase] = useState<FaseReporte | null>(null)
   const [enviando, setEnviando] = useState(false)
 
   // Se guarda en el teléfono y se intenta subir al momento: si no hay señal, queda en cola y sube después.
   async function enviar() {
+    if (fase === null) return
     setEnviando(true)
     encolarReporte({ fecha: aIso(new Date()), idCultivo: idCultivoActivo, fase, colorHojas: null, senales: [] })
     const enCola = await sincronizarCola().catch(() => 1)
@@ -43,10 +44,10 @@ export default function Reportar() {
   return (
     <Screen>
       <BarraSuperior volverA="/cultivo" />
-      <Titulo>{t('reportar_titulo_especie', { especie: nombreEspecie(especieActiva).toLowerCase() })}</Titulo>
+      <Titulo sub={t('reportar_leyenda')}>{t('reportar_titulo_especie', { especie: nombreEspecie(especieActiva).toLowerCase() })}</Titulo>
 
       <fieldset className="ps-pad-16" style={{ marginTop: 16, border: 'none', paddingBlock: 0 }}>
-        <legend className="visually-hidden">{t('reportar_leyenda')}</legend>
+        <legend className="visually-hidden">{t('reportar_grupo')}</legend>
         <div className="ps-grid-2">
           {FASES_REPORTE.map((f) => (
             <label
@@ -54,14 +55,14 @@ export default function Reportar() {
               style={{ position: 'relative', borderRadius: 20, background: 'var(--blanco)', boxShadow: fase === f ? '0 0 0 3px var(--verde)' : 'var(--sombra-1)', cursor: 'pointer', display: 'flex', flexDirection: 'column', minHeight: 110, justifyContent: 'center', alignItems: 'center' }}
             >
               <input type="radio" name="fase" checked={fase === f} onChange={() => setFase(f)} className="visually-hidden" />
-              <span style={{ fontSize: 17, fontWeight: 800, color: fase === f ? 'var(--verde)' : undefined }}>{t(`reportar_fase_${f}`)}</span>
+              <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 700, color: fase === f ? 'var(--verde)' : undefined }}>{t(`reportar_fase_${f}`)}</span>
             </label>
           ))}
         </div>
       </fieldset>
 
       <div style={{ marginTop: 'auto', padding: '16px 16px 32px 16px' }}>
-        <button type="button" onClick={enviar} disabled={enviando} className="ps-btn">
+        <button type="button" onClick={enviar} disabled={enviando || fase === null} className="ps-btn">
           {enviando ? t('cargando') : t('enviar')}
         </button>
       </div>

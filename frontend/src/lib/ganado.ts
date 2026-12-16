@@ -1,7 +1,10 @@
+import type { TonoChip } from '../components/Chip'
 import type { DiaClimaGanado, SeveridadGanado } from './api'
 
 // De menor a mayor: sirve para ordenar y para elegir la alerta más fuerte.
 export const ORDEN_SEVERIDAD: Record<SeveridadGanado, number> = { info: 0, atencion: 1, alta: 2, critica: 3 }
+
+export const TONO_SEVERIDAD: Record<SeveridadGanado, TonoChip> = { info: 'neutro', atencion: 'precaucion', alta: 'riesgo', critica: 'riesgo' }
 
 // Cómo se ve el día en la escena del campo: cielo y clima dibujados. Los cortes son solo para el dibujo (no una regla
 // de manejo): lluvia desde 2 mm, calor desde 28 °C de máxima, frío hasta 10 °C de máxima.

@@ -25,8 +25,8 @@ export default function OnbDatos() {
           <IconoUbicacion stroke="#fff" />
         </span>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          <span style={{ fontSize: 18, fontWeight: 800, lineHeight: 1.2 }}>{t('onb_datos_sigue_titulo')}</span>
-          <span style={{ fontSize: 16, fontWeight: 600, lineHeight: 1.35, color: 'var(--texto-tenue)' }}>
+          <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 700, lineHeight: 1.2 }}>{t('onb_datos_sigue_titulo')}</span>
+          <span style={{ fontSize: 'var(--fs-md)', fontWeight: 500, lineHeight: 1.35, color: 'var(--texto-tenue)' }}>
             {t('onb_datos_sigue_texto')}
           </span>
         </div>
@@ -34,14 +34,14 @@ export default function OnbDatos() {
 
       <section aria-label={t('onb_privacidad_titulo')} className="ps-pad-16" style={{ margin: '18px 16px 0 16px', background: 'var(--cielo)', color: 'var(--carbon)', borderRadius: 20, padding: 14, display: 'flex', flexDirection: 'column', gap: 12 }}>
         <h2 className="ps-h2">{t('onb_priv_titulo')}</h2>
-        <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 8, fontSize: 16, fontWeight: 700, lineHeight: 1.3 }}>
+        <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 8, fontSize: 'var(--fs-md)', fontWeight: 700, lineHeight: 1.3 }}>
           <li>{t('onb_priv_nombre')}</li>
           <li>{t('onb_priv_uso')}</li>
           <li>{t('onb_priv_borrar')}</li>
         </ul>
         <label style={{ display: 'flex', alignItems: 'center', gap: 12, minHeight: 48, padding: '0 12px', borderRadius: 14, background: 'var(--blanco)', cursor: 'pointer' }}>
           <input type="checkbox" defaultChecked={leerBorrador().acepto} onChange={(e) => guardarBorrador({ acepto: e.target.checked })} style={{ width: 24, height: 24, accentColor: 'var(--verde)' }} />
-          <span style={{ flex: 1, fontSize: 16, fontWeight: 800 }}>{t('onb_acepto')}</span>
+          <span style={{ flex: 1, fontSize: 'var(--fs-md)', fontWeight: 700 }}>{t('onb_acepto')}</span>
         </label>
       </section>
 

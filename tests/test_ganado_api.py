@@ -66,7 +66,7 @@ def entorno(monkeypatch):
 
 def fila_lote(**extra):
     return {"id": 11, "nombre": None, "especie": "bovino", "categoria": "lactante", "n_animales": 40,
-            "peso_prom_kg": 500.0, "fecha_esquila": None, **extra}
+            "peso_prom_kg": 500.0, "fecha_esquila": None, "alimentacion": None, **extra}
 
 
 def lote_nuevo(**extra):
@@ -80,6 +80,7 @@ def lote_nuevo(**extra):
     {"peso_prom_kg": float("nan")}, {"peso_prom_kg": float("inf")}, {"peso_prom_kg": 4}, {"peso_prom_kg": 1201},
     {"nombre": "<script>alert(1)</script>"}, {"nombre": "x" * 61},
     {"id_parcela": 99},                                # campos que no existen se rechazan, no se ignoran
+    {"alimentacion": "pasto"}, {"alimentacion": ""},   # solo las tres alimentaciones conocidas
 ])
 def test_un_lote_invalido_no_pasa_la_validacion(extra):
     with pytest.raises(ValidationError):
@@ -89,6 +90,23 @@ def test_un_lote_invalido_no_pasa_la_validacion(extra):
 def test_un_ovino_acepta_su_categoria_y_la_fecha_de_esquila():
     o = lote_nuevo(especie="ovino", categoria="lactancia", peso_prom_kg=70, fecha_esquila=HOY)
     assert o.fecha_esquila == HOY and o.nombre is None
+
+
+@pytest.mark.parametrize("alimentacion", ["pradera", "pradera_suplemento", "racion", None])
+def test_la_alimentacion_es_opcional_y_acepta_solo_las_tres_conocidas(alimentacion):
+    assert lote_nuevo(alimentacion=alimentacion).alimentacion == alimentacion
+    assert lote_nuevo().alimentacion is None
+
+
+def test_la_alimentacion_se_guarda_al_crear_y_al_editar_y_se_devuelve():
+    sesion = SesionFalsa([Resultado(), Resultado(escalar=0), Resultado(filas=[fila_lote(alimentacion="pradera")])])
+    r = correr(main.crear_lote(3, lote_nuevo(alimentacion="pradera"), sesion, USUARIO))
+    assert r["alimentacion"] == "pradera" and sesion.sentencias[2][1]["alimentacion"] == "pradera"
+    assert ":alimentacion" in sesion.sentencias[2][0]
+
+
+def test_un_lote_sin_alimentacion_declarada_se_devuelve_con_null_no_con_un_supuesto():
+    assert main._lote_salida(fila_lote())["alimentacion"] is None
 
 
 def test_crea_el_lote_con_candado_conteo_e_insercion_y_confirma():

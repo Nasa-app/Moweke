@@ -93,7 +93,7 @@ export default function Analisis() {
 
       <section aria-labelledby="especie" className="ps-pad-16" style={{ marginTop: 14 }}>
         <div className="ps-card" style={{ borderRadius: 24, display: 'flex', flexDirection: 'column', gap: 2 }}>
-          <h1 id="especie" style={{ margin: 0, fontSize: 28, fontWeight: 800, lineHeight: 1.05 }}>{nombre}</h1>
+          <h1 id="especie" style={{ margin: 0, fontSize: 'var(--fs-2xl)', fontWeight: 800, lineHeight: 1.05 }}>{nombre}</h1>
           {candidata?.nombre_cientifico ? <span className="ps-contexto" style={{ fontStyle: 'italic' }}>{candidata.nombre_cientifico}</span> : null}
           {escenario !== 'observado' ? (
             <span className="ps-nota" role="status">
@@ -108,7 +108,7 @@ export default function Analisis() {
                 <CompatRing porcentaje={compat} tamano={72} />
               </span>
               <span style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                <span style={{ fontSize: 22, fontWeight: 800, lineHeight: 1.1 }}>{t('analisis_pct_compatible', { n: compat })}</span>
+                <span style={{ fontSize: 'var(--fs-xl)', fontWeight: 800, lineHeight: 1.1 }}>{t('analisis_pct_compatible', { n: compat })}</span>
                 <span className="ps-detalle">
                   {candidata.factor_limitante && compat < 100 ? t('analisis_limita', { factor: nombreClave(candidata.factor_limitante).toLowerCase() }) : t('analisis_compatible')}
                 </span>
@@ -142,7 +142,7 @@ export default function Analisis() {
                 >
                   <CompatRing porcentaje={aPorcentaje(v.puntaje)} tamano={44} />
                   <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-                    <span style={{ fontSize: 18, fontWeight: 800, lineHeight: 1.15 }}>
+                    <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 700, lineHeight: 1.15 }}>
                       {v.rango && v.nombre ? `${v.rango[0].toUpperCase()}${v.rango.slice(1)} ${v.nombre}` : t('analisis_especie_sin_variedad')}
                     </span>
                     <span className="ps-contexto" style={{ fontStyle: 'italic' }}>{v.nombre_cientifico}</span>
@@ -152,7 +152,7 @@ export default function Analisis() {
               </li>
             ))}
           </ul>
-          <p className="ps-pad ps-nota" style={{ margin: '8px 0 0 0' }}>
+          <p className="ps-pad ps-lectura" style={{ margin: '8px 0 0 0' }}>
             {t('analisis_variedad_nota')}
           </p>
         </section>
@@ -169,8 +169,8 @@ export default function Analisis() {
               return (
                 <li key={factor} className="ps-card-plana" style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '12px 14px' }}>
                   <span style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
-                    <span style={{ fontSize: 17, fontWeight: 800 }}>{nombreClave(factor)}</span>
-                    <span style={{ fontSize: 17, fontWeight: 800 }}>{aPorcentaje(valor)}%</span>
+                    <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 700 }}>{nombreClave(factor)}</span>
+                    <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 700 }}>{aPorcentaje(valor)}%</span>
                   </span>
                   <span className="ps-barra" role="img" aria-label={t('analisis_factor_aria', { factor: nombreClave(factor), n: aPorcentaje(valor) })}>
                     <span style={{ width: `${aPorcentaje(valor)}%`, background: colorDeFactor(valor) }} />
@@ -181,23 +181,23 @@ export default function Analisis() {
             })}
           </ul>
           {candidata.clima && serie ? (
-            <p className="ps-pad ps-nota" style={{ margin: '8px 0 0 0' }}>
+            <p className="ps-pad ps-lectura" style={{ margin: '8px 0 0 0' }}>
               {t('analisis_nota_barras', { desde: serie.periodo_reciente[0], hasta: serie.periodo_reciente[1] })}
             </p>
           ) : null}
           {candidata.clima && serie ? <ClimaEnElTiempo clima={candidata.clima} serie={serie} apta={!!candidata.apta} /> : null}
           {candidata.metodo === 'simulacion_por_fase' ? (
-            <p className="ps-pad ps-nota" style={{ margin: '8px 0 0 0' }}>
+            <p className="ps-pad ps-lectura" style={{ margin: '8px 0 0 0' }}>
               {t('analisis_nota_menor')}
             </p>
           ) : null}
           {candidata.correcciones?.some((c) => c.tipo === 'encalado') ? (
-            <p className="ps-pad ps-nota" style={{ margin: '8px 0 0 0' }}>
+            <p className="ps-pad ps-lectura" style={{ margin: '8px 0 0 0' }}>
               {t('analisis_nota_encalado')}
             </p>
           ) : null}
           {candidata.correcciones?.some((c) => c.tipo === 'fertilizacion') ? (
-            <p className="ps-pad ps-nota" style={{ margin: '8px 0 0 0' }}>
+            <p className="ps-pad ps-lectura" style={{ margin: '8px 0 0 0' }}>
               {t('analisis_nota_fertilidad')}
             </p>
           ) : null}
@@ -207,7 +207,7 @@ export default function Analisis() {
             </p>
           ) : null}
           {candidata.fuera_de_rangos_ecocrop ? (
-            <p className="ps-pad ps-nota" style={{ margin: '8px 0 0 0' }}>
+            <p className="ps-pad ps-lectura" style={{ margin: '8px 0 0 0' }}>
               {t('analisis_nota_fuera_rango')}
             </p>
           ) : null}
@@ -218,7 +218,7 @@ export default function Analisis() {
           <div className="ps-pad-16" style={{ marginTop: 10 }}>
             <div className="ps-card" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               {candidata.mes_inicio_temporada && candidata.duracion_temporada_meses ? (
-                <span style={{ fontSize: 18, fontWeight: 800, lineHeight: 1.2 }}>
+                <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 700, lineHeight: 1.2 }}>
                   {t(candidata.duracion_temporada_meses === 1 ? 'analisis_temporada_uno' : 'analisis_temporada_otros', { mes: nombreMes(candidata.mes_inicio_temporada - 1), n: candidata.duracion_temporada_meses })}
                 </span>
               ) : null}
@@ -240,11 +240,11 @@ export default function Analisis() {
           </h2>
           <div className="ps-pad-16" style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 10 }}>
             <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-              <span style={{ fontSize: 15, fontWeight: 800 }}>{t('analisis_fecha_siembra')}</span>
+              <span style={{ fontSize: 'var(--fs-md)', fontWeight: 700 }}>{t('analisis_fecha_siembra')}</span>
               <input type="date" value={fechaSiembra} onChange={(e) => setFechaSiembra(e.target.value)} required style={campoEstilo} />
             </label>
             <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-              <span style={{ fontSize: 15, fontWeight: 800 }}>
+              <span style={{ fontSize: 'var(--fs-md)', fontWeight: 700 }}>
                 {t('analisis_variedad')} <span className="ps-nota">({t('opcional').toLowerCase()})</span>
               </span>
               <input value={variedad} onChange={(e) => setVariedad(e.target.value)} maxLength={120} list="variedades-conocidas"
@@ -277,9 +277,9 @@ function FilaPeriodo({ nombre, periodo }: { nombre: string; periodo: PeriodoClim
   const tipico = aPorcentaje(periodo.tipico)
   return (
     <li className="ps-card-plana" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '12px 14px' }}>
-      <span style={{ fontSize: 17, fontWeight: 800 }}>{nombre}</span>
+      <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 700 }}>{nombre}</span>
       <span style={{ textAlign: 'right', display: 'flex', flexDirection: 'column' }}>
-        <span style={{ fontSize: 17, fontWeight: 800 }} aria-label={t('analisis_periodo_aria', { n: tipico })}>{t('analisis_pct_compatible', { n: tipico })}</span>
+        <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 700 }} aria-label={t('analisis_periodo_aria', { n: tipico })}>{t('analisis_pct_compatible', { n: tipico })}</span>
         <span className="ps-detalle">{t('analisis_pct_dificil', { n: aPorcentaje(periodo.dificil) })}</span>
       </span>
     </li>
@@ -306,7 +306,7 @@ function ClimaEnElTiempo({ clima, serie, apta }: { clima: NonNullable<Candidata[
         <FilaPeriodo nombre={t('analisis_rango_anios', { desde: serie.periodo_reciente[0], hasta: serie.periodo_reciente[1] })} periodo={clima.reciente} />
         <FilaPeriodo nombre={t('analisis_hacia', { horizonte: serie.horizonte })} periodo={clima.proyectado} />
       </ul>
-      <p className="ps-pad ps-nota" style={{ margin: '8px 0 0 0' }}>
+      <p className="ps-pad ps-lectura" style={{ margin: '8px 0 0 0' }}>
         {t('analisis_clima_nota', { horizonte: serie.horizonte })}
       </p>
     </>
@@ -320,5 +320,5 @@ const campoEstilo: React.CSSProperties = {
   border: '2px solid var(--borde-control)',
   background: 'var(--blanco)',
   color: 'var(--carbon)',
-  font: "700 17px 'Alegreya Sans', sans-serif",
+  font: "700 var(--fs-lg) 'Alegreya Sans', sans-serif",
 }

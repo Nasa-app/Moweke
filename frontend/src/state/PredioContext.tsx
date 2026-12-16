@@ -1,5 +1,7 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { guardar, leer } from './storage'
+import { useAuth } from './AuthContext'
+import { listarParcelas } from '../lib/api'
 
 // Guarda qué predio y qué cultivo está mirando el agricultor ahora, para que cada
 // pantalla (Hoy, Cultivo, Terreno, Reportar...) sepa de qué predio hablar sin tener que
@@ -31,6 +33,27 @@ export function PredioProvider({ children }: { children: ReactNode }) {
     setEspecieActiva(especie)
     guardar('especie_activa', especie)
   }, [])
+
+  // El predio activo vive solo en el teléfono. Con la cuenta ya lista se compara con los predios reales: si falta (otro
+  // dispositivo, datos del sitio borrados) o ya no es de esta cuenta, se pasa al primero; sin predios queda vacío.
+  const { usuario } = useAuth()
+  const idUsuario = usuario?.id ?? null
+  useEffect(() => {
+    if (idUsuario === null) return
+    let vigente = true
+    listarParcelas()
+      .then(({ parcelas }) => {
+        if (!vigente || (idParcela !== null && parcelas.some((p) => p.id === idParcela))) return
+        const primera = parcelas[0]?.id ?? null
+        if (primera === idParcela) return
+        setParcelaActiva(primera)
+        setCultivoActivo(null)
+      })
+      .catch(() => {})
+    return () => {
+      vigente = false
+    }
+  }, [idUsuario, idParcela, setParcelaActiva, setCultivoActivo])
 
   const valor = useMemo(
     () => ({ idParcela, idCultivoActivo, especieActiva, setParcelaActiva, setCultivoActivo }),

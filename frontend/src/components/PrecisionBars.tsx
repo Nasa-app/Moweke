@@ -22,7 +22,7 @@ export function PrecisionBars({ nivel, fecha }: { nivel: 1 | 2 | 3 | 4; fecha?: 
         ))}
       </svg>
       <span>
-        <b style={{ fontWeight: 800 }}>{t(`precision_confianza_${nivel}`)}</b>
+        <b style={{ fontWeight: 700 }}>{t(`precision_confianza_${nivel}`)}</b>
         {fecha ? <span className="ps-nota"> · {t('precision_datos_al', { fecha })}</span> : null}
       </span>
     </span>

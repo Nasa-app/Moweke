@@ -32,8 +32,8 @@ class Guarda extends Component<{ children: ReactNode; ruta: string }, Estado> {
     if (!this.state.fallo) return this.props.children
     return (
       <div role="alert" style={{ minHeight: '100dvh', boxSizing: 'border-box', padding: '72px 24px 24px', display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'center', textAlign: 'center', background: 'var(--arena)', color: 'var(--carbon)' }}>
-        <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: 28 }}>{tr(this.state.sinConexion ? 'api_sin_conexion' : 'error_pantalla_titulo')}</h1>
-        {this.state.sinConexion ? null : <p style={{ margin: 0, fontSize: 17, fontWeight: 700 }}>{tr('error_pantalla_texto')}</p>}
+        <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: 'var(--fs-2xl)' }}>{tr(this.state.sinConexion ? 'api_sin_conexion' : 'error_pantalla_titulo')}</h1>
+        {this.state.sinConexion ? null : <p style={{ margin: 0, fontSize: 'var(--fs-lg)', fontWeight: 700 }}>{tr('error_pantalla_texto')}</p>}
         <button type="button" className="ps-btn" onClick={() => window.location.reload()} style={{ maxWidth: 320 }}>
           {tr('error_pantalla_recargar')}
         </button>

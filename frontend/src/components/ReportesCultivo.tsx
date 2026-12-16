@@ -23,7 +23,7 @@ export function ReportesCultivo({ idCultivo, calendarioAproximado = false }: { i
           <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 6 }}>
             {filas.map((r) => (
               <li key={`${r.fase}-${r.fecha}-${r.porEnviar}`} style={{ display: 'flex', alignItems: 'center', gap: 8, minHeight: 36 }}>
-                <span style={{ flex: 1, fontSize: 16, fontWeight: 800 }}>{t(`reportar_fase_${r.fase}`)}</span>
+                <span style={{ flex: 1, fontSize: 'var(--fs-md)', fontWeight: 700 }}>{t(`reportar_fase_${r.fase}`)}</span>
                 {r.porEnviar ? <span className="ps-chip ps-chip-precaucion">{t('reportes_por_enviar')}</span> : null}
                 <span className="ps-detalle">{fechaCorta(r.fecha)}</span>
               </li>

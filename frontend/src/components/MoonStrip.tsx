@@ -33,7 +33,7 @@ export function MoonStrip() {
         <h2 id="luna" className="ps-h2">
           {t('hoy_fases_luna')}
         </h2>
-        <Link to="/fuentes" className="ps-nota" style={{ textDecoration: 'none' }}>
+        <Link to="/fuentes" className="ps-atribucion" style={{ textDecoration: 'none' }}>
           {t('hoy_saber_williche')}
         </Link>
       </div>
@@ -53,19 +53,19 @@ export function MoonStrip() {
               gap: 3,
             }}
           >
-            <span style={{ fontSize: 12, fontWeight: 800, color: 'var(--verde)', lineHeight: 1, height: 12 }}>
+            <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--verde)', lineHeight: 1, height: 12 }}>
               {i === actual ? t('moonstrip_ahora') : ''}
             </span>
             <IconoFase tipo={fase.tipo} />
-            <span style={{ fontSize: 14, fontWeight: 800 }}>{fase.nombre}</span>
-            <span className="ps-nota">{fechaCorta(fase.fechaIso)}</span>
+            <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 700 }}>{fase.nombre}</span>
+            <span className="ps-atribucion">{fechaCorta(fase.fechaIso)}</span>
           </li>
         ))}
       </ol>
       {nota ? (
-        <p style={{ margin: '6px 4px 0', fontSize: 15, fontWeight: 700, color: 'var(--verde-oscuro)', lineHeight: 1.3 }}>{nota}</p>
+        <p style={{ margin: '6px 4px 0', fontSize: 'var(--fs-md)', fontWeight: 700, color: 'var(--verde-oscuro)', lineHeight: 1.3 }}>{nota}</p>
       ) : null}
-      <p className="ps-nota" style={{ margin: '6px 4px 0' }}>{t('moonstrip_aproximadas')}</p>
+      <p className="ps-atribucion" style={{ margin: '6px 4px 0' }}>{t('moonstrip_aproximadas')}</p>
     </section>
   )
 }

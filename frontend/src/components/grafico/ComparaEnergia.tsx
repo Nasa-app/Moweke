@@ -14,12 +14,12 @@ export function ComparaEnergia({ pctDeMas, clave }: { pctDeMas: number; clave: '
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
           <EtiquetaCifra cifra="100" unidad={t('ganado_energia_unidad')} />
           <PilaGrafica base={10} colorBase="var(--oliva)" />
-          <figcaption style={{ fontWeight: 800, fontSize: 15 }}>{t('ganado_energia_normal')}</figcaption>
+          <figcaption style={{ fontWeight: 700, fontSize: 'var(--fs-md)' }}>{t('ganado_energia_normal')}</figcaption>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
           <EtiquetaCifra cifra={numero(con)} unidad={t('ganado_energia_unidad')} tono="alerta" />
           <PilaGrafica base={10} extra={pctDeMas / 10} colorBase="var(--oliva)" colorExtra="var(--semaforo-rojo)" />
-          <figcaption style={{ fontWeight: 800, fontSize: 15 }}>{t(clave)}</figcaption>
+          <figcaption style={{ fontWeight: 700, fontSize: 'var(--fs-md)' }}>{t(clave)}</figcaption>
         </div>
       </div>
       <p className="ps-nota" style={{ margin: '6px 0 0 0', textAlign: 'center' }}>{t('ganado_energia_escala')}</p>

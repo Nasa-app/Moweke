@@ -28,14 +28,14 @@ export function SenalesLocales({ idParcela }: { idParcela: number }) {
   return (
     <section className="ps-card" aria-labelledby="senales-zona" style={{ margin: '14px 16px 0 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
       <span className="ps-contexto">{t('senales_zona_origen')}</span>
-      <h2 id="senales-zona" style={{ margin: 0, fontSize: 19, fontWeight: 800, lineHeight: 1.15 }}>
+      <h2 id="senales-zona" style={{ margin: 0, fontSize: 'var(--fs-lg)', fontWeight: 700, lineHeight: 1.15 }}>
         {t('senales_zona_titulo')}
       </h2>
       {confirmadas.length ? (
         <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 10 }}>
           {confirmadas.map((i) => (
             <li key={i.id} style={{ display: 'flex', flexDirection: 'column' }}>
-              <span style={{ fontSize: 18, fontWeight: 800, lineHeight: 1.15 }}>{nombreSignificado(i.significado)}</span>
+              <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 700, lineHeight: 1.15 }}>{nombreSignificado(i.significado)}</span>
               <span className="ps-detalle">
                 {nombreCategoria(i.categoria)}: {i.nombre} · {i.evento}
               </span>
@@ -48,11 +48,11 @@ export function SenalesLocales({ idParcela }: { idParcela: number }) {
           ))}
         </ul>
       ) : (
-        <p className="ps-nota" style={{ margin: 0 }}>
+        <p className="ps-lectura" style={{ margin: 0 }}>
           {enObservacion ? t('senales_zona_en_observacion') : t('senales_zona_sin_reportes')}
         </p>
       )}
-      <Link to="/reportar/observacion" style={{ fontSize: 16, fontWeight: 800 }}>
+      <Link to="/reportar/observacion" style={{ fontSize: 'var(--fs-md)', fontWeight: 700 }}>
         {t('senales_zona_reportar')}
       </Link>
     </section>
