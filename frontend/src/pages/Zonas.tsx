@@ -282,7 +282,7 @@ export default function Zonas() {
               )
               : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, auto)', justifyContent: 'start', gap: 'var(--space-2) var(--space-5)', fontSize: 15, fontWeight: 800 }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, auto)', justifyContent: 'start', gap: 'var(--space-2) var(--space-5)', fontSize: 'var(--fs-md)', fontWeight: 800 }}>
                     <span style={LEYENDA}><span aria-hidden="true" style={{ width: 22, height: 5, borderRadius: 3, background: '#1f6fd1' }} />{t('hidrico_ley_desague')}</span>
                     <span style={LEYENDA}><span aria-hidden="true" style={{ ...PUNTO, background: '#c0392b' }} />{t('hidrico_alto_corto')}</span>
                     <span style={LEYENDA}><span aria-hidden="true" style={{ ...PUNTO, background: '#1f6fd1' }} />{t('hidrico_bajo_corto')}</span>

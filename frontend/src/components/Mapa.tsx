@@ -396,21 +396,24 @@ export function MapaCanal({ perimetro, trazado, salida, puntoBajo, bajada, onMar
 }) {
   const { t } = useI18n()
   const div = useRef<HTMLDivElement>(null)
+  const envoltura = useRef<HTMLDivElement>(null)
   const mapa = useRef<L.Map | null>(null)
   const capas = useRef<L.LayerGroup | null>(null)
   const marcar = useRef(onMarcar)
   useEffect(() => { marcar.current = onMarcar }, [onMarcar])
   const [base, setBase] = useBase()
+  const [tactil] = useState(esTactil)
+  const gesto = useGestosCooperativos(mapa, envoltura, tactil)
 
   useEffect(() => {
     if (!div.current) return
-    const m = crearMapa(div.current)
+    const m = crearMapa(div.current, { dragging: !tactil })
     m.on('click', (e: L.LeafletMouseEvent) => marcar.current?.(e.latlng.lng, e.latlng.lat))
     mapa.current = m
     capas.current = L.layerGroup().addTo(m)
     m.fitBounds(L.geoJSON(perimetro).getBounds(), { paddingTopLeft: [24, 56], paddingBottomRight: [24, 64] })
     return () => { m.remove(); mapa.current = null }
-  }, [perimetro])
+  }, [perimetro, tactil])
   useCapaBase(mapa, base)
 
   useEffect(() => {
@@ -425,9 +428,10 @@ export function MapaCanal({ perimetro, trazado, salida, puntoBajo, bajada, onMar
   }, [perimetro, trazado, salida, puntoBajo, bajada, base, t])
 
   return (
-    <div style={{ position: 'relative' }}>
-      <div ref={div} style={{ height: 240, borderRadius: 14, overflow: 'hidden', cursor: onMarcar ? 'crosshair' : undefined }} aria-label={t('desague_mapa')} role="img" />
+    <div ref={envoltura} style={{ position: 'relative' }}>
+      <div ref={div} className="ps-mapa" style={{ height: 240, borderRadius: 14, cursor: onMarcar ? 'crosshair' : undefined }} aria-label={t('desague_mapa')} role="application" />
       <SelectorBase base={base} onCambio={setBase} />
+      <AvisoGesto gesto={gesto} />
     </div>
   )
 }

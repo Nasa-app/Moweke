@@ -8,10 +8,10 @@ import { Aviso } from './Aviso'
 import { MapaCanal } from './Mapa'
 import { Desplegable, TablaColumnas, TablaDatos } from './TablaDatos'
 
-const CAMPO = { minHeight: 44, padding: '0 10px', borderRadius: 12, border: '2px solid var(--borde-control)', background: '#fff', color: 'var(--carbon)', font: "800 16px 'Alegreya Sans', sans-serif", width: '100%' } as const
-const ETIQUETA = { display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', fontSize: 15, fontWeight: 800 } as const
-const RESUMEN = { cursor: 'pointer', fontWeight: 800, fontSize: 16, padding: 'var(--space-3) 0' } as const
-const AZUL = 'linear-gradient(180deg, #5aaedb 0%, #3a8fc4 100%)'
+const CAMPO = { minHeight: 44, padding: '0 10px', borderRadius: 12, border: '2px solid var(--borde-control)', background: 'var(--blanco)', color: 'var(--carbon)', font: "700 var(--fs-md) 'Alegreya Sans', sans-serif", width: '100%' } as const
+const ETIQUETA = { display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', fontSize: 'var(--fs-md)', fontWeight: 700 } as const
+const RESUMEN = { cursor: 'pointer', fontWeight: 700, fontSize: 'var(--fs-md)', padding: 'var(--space-3) 0' } as const
+const AZUL = 'var(--agua)'
 
 // Corte del canal: trapecio a escala con la lámina de agua de diseño.
 function Corte({ s }: { s: NonNullable<CanalDesague['seccion']> }) {
@@ -22,7 +22,7 @@ function Corte({ s }: { s: NonNullable<CanalDesague['seccion']> }) {
   return (
     <svg viewBox={`${-pad} ${-pad} ${w + 2 * pad} ${h + 2 * pad}`} width={w + 2 * pad} height={h + 2 * pad} aria-hidden="true" style={{ flexShrink: 0 }}>
       <polygon points={`0,0 ${w},0 ${x0 + b},${h} ${x0},${h}`} fill="#d9c7a7" stroke="#8a6d45" strokeWidth={2} />
-      <polygon points={`${(w - anchoAgua) / 2},${h - ya} ${(w + anchoAgua) / 2},${h - ya} ${x0 + b},${h} ${x0},${h}`} fill="#4a90d9" opacity={0.85} />
+      <polygon points={`${(w - anchoAgua) / 2},${h - ya} ${(w + anchoAgua) / 2},${h - ya} ${x0 + b},${h} ${x0},${h}`} fill="var(--agua)" opacity={0.85} />
     </svg>
   )
 }
@@ -33,7 +33,7 @@ function AvisoPerimetroAproximado() {
   return (
     <Aviso tono="advertencia" rol="ninguno" style={{ margin: 0 }}>
       {t('desague_motivo_perimetro_aproximado')}{' '}
-      <Link to="/terreno/perimetro" style={{ color: 'var(--verde)', fontWeight: 800 }}>{t('desague_dibujar')}</Link>
+      <Link to="/terreno/perimetro" style={{ color: 'var(--verde)', fontWeight: 700 }}>{t('desague_dibujar')}</Link>
     </Aviso>
   )
 }
@@ -99,22 +99,22 @@ export function TarjetaDesague({ idParcela, resumen = false, incrustada = false 
   const proximo = datos?.proximos_excesos[0]
   const largo = datos?.largo_m ?? r?.trazado?.largo_m
   const banda = s ? (
-        <div style={{ background: AZUL, color: '#fff', borderRadius: 22, padding: 'var(--space-5)', display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
+        <div style={{ background: AZUL, color: 'var(--blanco)', borderRadius: 22, padding: 'var(--space-5)', display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
           {proximo ? (
             <>
               <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
-                <span style={{ fontSize: 15, fontWeight: 700, opacity: 0.9 }}>{t('desague_proxima', { dia: diaSemana(proximo.fecha), fecha: fechaCorta(proximo.fecha) })}</span>
+                <span style={{ fontSize: 'var(--fs-md)', fontWeight: 700, opacity: 0.9 }}>{t('desague_proxima', { dia: diaSemana(proximo.fecha), fecha: fechaCorta(proximo.fecha) })}</span>
                 <span style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
-                  <span style={{ fontSize: 56, fontWeight: 300, lineHeight: 1 }}>{numero(proximo.exceso_mm)}</span>
-                  <span style={{ fontSize: 22, fontWeight: 700 }}>mm</span>
+                  <span style={{ fontSize: 'var(--fs-3xl)', fontWeight: 300, lineHeight: 1 }}>{numero(proximo.exceso_mm)}</span>
+                  <span style={{ fontSize: 'var(--fs-xl)', fontWeight: 700 }}>mm</span>
                 </span>
-                <span style={{ fontSize: 14, fontWeight: 700, opacity: 0.9 }}>
+                <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, opacity: 0.9 }}>
                   {t('desague_proxima_horas', { h: numero(proximo.horas, 1) })}
                   {datos!.proximos_excesos.length > 1 ? ` · ${t('desague_mas_dias', { n: datos!.proximos_excesos.length - 1 })}` : ''}
                 </span>
               </div>
             </>
-          ) : <span style={{ fontSize: 20, fontWeight: 800 }}>{t('desague_sin_exceso')}</span>}
+          ) : <span style={{ fontSize: 'var(--fs-xl)', fontWeight: 800 }}>{t('desague_sin_exceso')}</span>}
         </div>
   ) : null
   const bloqueMapa = datos && r ? (
@@ -124,11 +124,11 @@ export function TarjetaDesague({ idParcela, resumen = false, incrustada = false 
             <MapaCanal perimetro={datos.perimetro} trazado={pide ? undefined : r.trazado?.trazado} salida={pide ? undefined : r.trazado?.salida}
               puntoBajo={r.punto_bajo ?? null} bajada={pide ? undefined : r.bajada} onMarcar={pide ? marcar : undefined} />
             {aproximado ? <AvisoPerimetroAproximado /> : !pide ? (
-              <p style={{ margin: 0, fontSize: 15, lineHeight: 1.4 }}>
+              <p style={{ margin: 0, fontSize: 'var(--fs-md)', lineHeight: 1.4 }}>
                 {r.fuente === 'dem'
                   ? t('desague_cae_dem', { rumbo: r.rumbo ?? '', p: numero(r.pendiente_pct, 1), d: numero(r.desnivel_m, 1) })
                   : t('desague_cae_productor', { rumbo: r.rumbo ?? '' })}
-                {' '}{t('desague_flechas')}{' '}<button type="button" onClick={() => setMarcando(true)} style={{ background: 'none', border: 0, padding: 0, color: 'var(--verde)', fontWeight: 800, textDecoration: 'underline', cursor: 'pointer', font: 'inherit' }}>{t('desague_cambiar_marca')}</button>
+                {' '}{t('desague_flechas')}{' '}<button type="button" onClick={() => setMarcando(true)} style={{ background: 'none', border: 0, padding: 0, color: 'var(--verde)', fontWeight: 700, textDecoration: 'underline', cursor: 'pointer', font: 'inherit' }}>{t('desague_cambiar_marca')}</button>
               </p>
             ) : null}
           </div>
@@ -156,9 +156,9 @@ export function TarjetaDesague({ idParcela, resumen = false, incrustada = false 
             {aproximado ? <AvisoPerimetroAproximado /> : pide ? (
               <Aviso tono="advertencia" rol="ninguno" style={{ margin: 0 }}>{r.motivo && !marcando ? `${t(`desague_motivo_${r.motivo}`)} ` : ''}{t('desague_marca')}</Aviso>
             ) : (
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 'var(--space-3)', fontSize: 15 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 'var(--space-3)', fontSize: 'var(--fs-md)' }}>
                 <span>{t('desague_cae_corto', { rumbo: r.rumbo ?? '', p: r.pendiente_pct != null ? `${numero(r.pendiente_pct, 1)} %` : '' })}</span>
-                <button type="button" onClick={() => setMarcando(true)} style={{ background: 'none', border: 0, padding: 0, color: 'var(--verde)', fontWeight: 800, textDecoration: 'underline', cursor: 'pointer', font: 'inherit', whiteSpace: 'nowrap' }}>{t('desague_cambiar_marca_corto')}</button>
+                <button type="button" onClick={() => setMarcando(true)} style={{ background: 'none', border: 0, padding: 0, color: 'var(--verde)', fontWeight: 700, textDecoration: 'underline', cursor: 'pointer', font: 'inherit', whiteSpace: 'nowrap' }}>{t('desague_cambiar_marca_corto')}</button>
               </div>
             )}
           </>
@@ -211,7 +211,7 @@ export function TarjetaDesague({ idParcela, resumen = false, incrustada = false 
 
   return (
     <section className={incrustada ? undefined : 'ps-card'} aria-labelledby={incrustada ? undefined : 'desague-titulo'} style={{ margin: incrustada ? 0 : 'var(--space-4) var(--space-4) 0', padding: incrustada ? 0 : 'var(--space-5)', display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-      {incrustada ? null : <h2 id="desague-titulo" style={{ margin: 0, fontSize: 22, fontWeight: 800 }}>{t('desague_titulo')}</h2>}
+      {incrustada ? null : <h2 id="desague-titulo" style={{ margin: 0, fontSize: 'var(--fs-xl)', fontWeight: 700 }}>{t('desague_titulo')}</h2>}
       {error ? <Aviso tono="error" style={{ margin: 0 }}>{error}</Aviso> : null}
       {ll && !ll.disponible ? <Aviso tono="advertencia" style={{ margin: 0 }}>{t('desague_pocos_anios', { n: ll.anios, min: ll.minimo ?? 10 })}</Aviso> : null}
 
@@ -226,7 +226,7 @@ export function TarjetaDesague({ idParcela, resumen = false, incrustada = false 
             { cifra: `${numero(s.ancho_superior_m * 100)} cm`, nota: t('desague_boca') },
           ].map((x) => (
             <div key={x.nota} className="ps-card" style={{ textAlign: 'center', padding: 'var(--space-4) var(--space-2)' }}>
-              <span style={{ display: 'block', fontSize: 22, fontWeight: 800 }}>{x.cifra}</span>
+              <span style={{ display: 'block', fontSize: 'var(--fs-xl)', fontWeight: 800 }}>{x.cifra}</span>
               <span className="ps-nota">{x.nota}</span>
             </div>
           ))}
@@ -247,18 +247,18 @@ export function TarjetaDesague({ idParcela, resumen = false, incrustada = false 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', paddingBottom: 'var(--space-2)' }}>
             <div style={{ display: 'flex', gap: 'var(--space-4)', alignItems: 'center' }}>
               <Corte s={s} />
-              <dl style={{ margin: 0, display: 'grid', gridTemplateColumns: 'auto auto', gap: '2px 10px', fontSize: 15 }}>
-                <dt style={{ color: 'var(--texto-tenue)', fontWeight: 700 }}>{t('desague_fondo')}</dt><dd style={{ margin: 0, fontWeight: 800 }}>{numero(s.fondo_m * 100)} cm</dd>
-                <dt style={{ color: 'var(--texto-tenue)', fontWeight: 700 }}>{t('desague_profundidad')}</dt><dd style={{ margin: 0, fontWeight: 800 }}>{numero(s.profundidad_m * 100)} cm</dd>
+              <dl style={{ margin: 0, display: 'grid', gridTemplateColumns: 'auto auto', gap: '2px 10px', fontSize: 'var(--fs-md)' }}>
+                <dt style={{ color: 'var(--texto-tenue)', fontWeight: 700 }}>{t('desague_fondo')}</dt><dd style={{ margin: 0, fontWeight: 700 }}>{numero(s.fondo_m * 100)} cm</dd>
+                <dt style={{ color: 'var(--texto-tenue)', fontWeight: 700 }}>{t('desague_profundidad')}</dt><dd style={{ margin: 0, fontWeight: 700 }}>{numero(s.profundidad_m * 100)} cm</dd>
               </dl>
             </div>
-            <p style={{ margin: 0, fontSize: 15 }}>{t('desague_caudal', { q: numero(datos!.caudal_l_s), v: numero(datos!.volumen_m3), p: numero(s.pendiente_pct, 1) })}</p>
+            <p style={{ margin: 0, fontSize: 'var(--fs-md)' }}>{t('desague_caudal', { q: numero(datos!.caudal_l_s), v: numero(datos!.volumen_m3), p: numero(s.pendiente_pct, 1) })}</p>
             <p className="ps-nota" style={{ margin: 0 }}>{t('desague_lluvia', { mm: numero(ll.mm), max: numero(ll.maximo_registrado_mm), ano: ll.ano_maximo ?? '' })}</p>
-            {datos!.excavacion_m3 ? <p style={{ margin: 0, fontSize: 15, fontWeight: 800 }}>{t('desague_excavar', { m3: numero(datos!.excavacion_m3), largo: numero(datos!.largo_m) })}</p> : null}
+            {datos!.excavacion_m3 ? <p style={{ margin: 0, fontSize: 'var(--fs-md)', fontWeight: 700 }}>{t('desague_excavar', { m3: numero(datos!.excavacion_m3), largo: numero(datos!.largo_m) })}</p> : null}
             {datos!.proximos_excesos.length > 1 ? (
               <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
                 {datos!.proximos_excesos.map((e) => (
-                  <li key={e.fecha} style={{ display: 'flex', gap: 8, fontSize: 15 }}>
+                  <li key={e.fecha} style={{ display: 'flex', gap: 8, fontSize: 'var(--fs-md)' }}>
                     <strong style={{ minWidth: 92 }}>{diaSemana(e.fecha)} {fechaCorta(e.fecha)}</strong>
                     <span>{t('desague_dia', { mm: numero(e.exceso_mm, 1), m3: numero(e.m3), h: numero(e.horas, 1) })}</span>
                   </li>

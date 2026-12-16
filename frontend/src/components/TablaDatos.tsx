@@ -3,11 +3,11 @@ import { useState, type ReactNode } from 'react'
 // Tabla de dos columnas (dato | valor) y desplegable con resumen a la derecha: la lectura base del módulo de agua.
 export function TablaDatos({ filas }: { filas: [ReactNode, ReactNode][] }) {
   return (
-    <dl style={{ margin: 0, display: 'grid', gridTemplateColumns: '1fr auto', fontSize: 16 }}>
+    <dl style={{ margin: 0, display: 'grid', gridTemplateColumns: '1fr auto', fontSize: 'var(--fs-md)' }}>
       {filas.map(([dato, valor], i) => (
         <div key={i} style={{ display: 'contents' }}>
           <dt style={{ padding: 'var(--space-2) 0', borderTop: i ? '1px solid var(--linea)' : undefined, color: 'var(--texto-tenue)', fontWeight: 700 }}>{dato}</dt>
-          <dd style={{ margin: 0, padding: 'var(--space-2) 0 var(--space-2) var(--space-4)', borderTop: i ? '1px solid var(--linea)' : undefined, fontWeight: 800, textAlign: 'right' }}>{valor}</dd>
+          <dd style={{ margin: 0, padding: 'var(--space-2) 0 var(--space-2) var(--space-4)', borderTop: i ? '1px solid var(--linea)' : undefined, fontWeight: 700, textAlign: 'right' }}>{valor}</dd>
         </div>
       ))}
     </dl>
@@ -16,7 +16,7 @@ export function TablaDatos({ filas }: { filas: [ReactNode, ReactNode][] }) {
 
 export function TablaColumnas({ columnas, filas }: { columnas: string[]; filas: ReactNode[][] }) {
   return (
-    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 15 }}>
+    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'var(--fs-md)' }}>
       <thead>
         <tr>{columnas.map((c, i) => <th key={c} style={{ textAlign: i ? 'right' : 'left', padding: 'var(--space-2) 0', color: 'var(--texto-tenue)', fontWeight: 700, borderBottom: '1px solid var(--linea)' }}>{c}</th>)}</tr>
       </thead>
@@ -33,10 +33,10 @@ export function Desplegable({ titulo, resumen, abierto, nivel = 3, children }: {
   const [abiertoAhora, setAbierto] = useState(!!abierto)
   return (
     <details open={abierto || undefined} onToggle={(e) => setAbierto((e.currentTarget as HTMLDetailsElement).open)} style={{ borderTop: '1px solid var(--linea)' }}>
-      <summary style={{ cursor: 'pointer', display: 'flex', alignItems: 'baseline', gap: 'var(--space-3)', padding: 'var(--space-3) 0', fontWeight: 800, fontSize: nivel === 2 ? 19 : 17, listStyle: 'none' }}>
+      <summary style={{ cursor: 'pointer', display: 'flex', alignItems: 'baseline', gap: 'var(--space-3)', padding: 'var(--space-3) 0', fontWeight: 700, fontSize: nivel === 2 ? 19 : 17, listStyle: 'none' }}>
         <span aria-hidden="true" style={{ display: 'inline-block', width: 12, transform: abiertoAhora ? 'rotate(90deg)' : undefined, transition: 'transform .15s', color: 'var(--verde)' }}>▸</span>
         <span style={{ flex: 1 }}>{titulo}</span>
-        {resumen ? <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--texto-tenue)' }}>{resumen}</span> : null}
+        {resumen ? <span style={{ fontSize: 'var(--fs-md)', fontWeight: 700, color: 'var(--texto-tenue)' }}>{resumen}</span> : null}
       </summary>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', paddingBottom: 'var(--space-4)' }}>{children}</div>
     </details>
