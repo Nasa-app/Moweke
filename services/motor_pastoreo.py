@@ -138,8 +138,14 @@ def tasa_crecimiento(serie: list[dict], hoy, tmedia_c: float | None, ks_pasado: 
 
 
 def agua_bebida(ua: float, reglas: dict) -> dict:
-    l = _r(reglas, "agua_bebida_ua")["l_ua_dia"]
-    return {"min_l_dia": round(ua * l[0]), "max_l_dia": round(ua * l[1])}
+    """Agua de bebida del rebano en un dia de calor: los litros por 100 kg de agua_bovino_l_100kg (los mismos que usa
+    ganado) sobre el peso de una UA. Va de la vaca seca o el toro a la lactante o el animal en crecimiento. Esa regla solo
+    cubre maximas desde `con_tmax_c`; bajo ella el valor es una demanda maxima, no la del dia."""
+    por_100kg = _r(reglas, "agua_bovino_l_100kg")
+    kg = ua * _r(reglas, "pastoreo_ua")["peso_kg"] / 100.0
+    return {"min_l_dia": round(kg * por_100kg["seca_o_toro"]),
+            "max_l_dia": round(kg * max(por_100kg["crecimiento"], por_100kg["lactante"])),
+            "con_tmax_c": por_100kg["tmax_umbral_c"]}
 
 
 def plan_pastoreo(cabezas: dict, superficie_ha: float, pasto_kg_ms_ha: float | None, tasa: float | None,

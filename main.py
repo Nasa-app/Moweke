@@ -1799,6 +1799,7 @@ async def agua_temporada(id_cultivo: int, eficiencia: float = Query(0.75, gt=0, 
     if superficie <= 0:
         raise HTTPException(status.HTTP_409_CONFLICT, "Falta la superficie regada")
     reglas = await _reglas_ganado(session)
+    # Se dimensiona con la demanda de un dia de calor (la unica que verifica la regla de ganado) todos los dias: sobra agua los dias frescos.
     bebida = ua * motor_pastoreo.agua_bebida(1.0, reglas)["max_l_dia"] / 1000.0 if ua else 0.0
     pozo_m3_dia = pozo_l_s * 3.6 * pozo_horas_dia               # l/s durante las horas de bomba -> m3/dia
     aporte = aporte_l_s * 86.4 + (pozo_m3_dia if acumula else 0.0)   # l/s continuo -> m3/dia

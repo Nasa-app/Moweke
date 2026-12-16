@@ -33,6 +33,8 @@ const BASES: Record<Base, { url: string; opciones: () => L.TileLayerOptions }> =
 }
 
 // Sobre el satélite las líneas van blancas; sobre el mapa claro, oscuras.
+// Los colores del trazado de agua viven en tokens.css; Leaflet los pide como texto, asi que se leen de ahi.
+const color = (token: string) => getComputedStyle(document.documentElement).getPropertyValue(token).trim()
 const colorLinea = (base: Base) => (base === 'mapa' ? '#2b2823' : '#ffffff')
 
 // La rueda pide el doble de recorrido por nivel de zoom que lo normal (60): con un trackpad, un solo gesto saltaba varios niveles.
@@ -334,10 +336,10 @@ export function MapaCeldas({
     if (hidrico?.disponible) {
       const tope = Math.max(1, ...(hidrico.lineas ?? []).map((l) => l.celdas))
       for (const l of hidrico.lineas ?? []) {
-        L.polyline([[l.desde[1], l.desde[0]], [l.hasta[1], l.hasta[0]]], { color: '#1f6fd1', weight: 3 + 6 * Math.sqrt(l.celdas / tope), opacity: 0.95, lineCap: 'round', interactive: false }).addTo(grupo)
+        L.polyline([[l.desde[1], l.desde[0]], [l.hasta[1], l.hasta[0]]], { color: color('--mapa-canal'), weight: 3 + 6 * Math.sqrt(l.celdas / tope), opacity: 0.95, lineCap: 'round', interactive: false }).addTo(grupo)
       }
-      if (hidrico.alto) L.circleMarker([hidrico.alto.punto[1], hidrico.alto.punto[0]], { radius: 9, color: '#fff', weight: 3, fillColor: '#c0392b', fillOpacity: 1 }).bindTooltip(t('hidrico_alto_corto'), { permanent: true, direction: 'top' }).addTo(grupo)
-      if (hidrico.bajo) L.circleMarker([hidrico.bajo.punto[1], hidrico.bajo.punto[0]], { radius: 9, color: '#fff', weight: 3, fillColor: '#1f6fd1', fillOpacity: 1 }).bindTooltip(t('hidrico_bajo_corto'), { permanent: true, direction: 'top' }).addTo(grupo)
+      if (hidrico.alto) L.circleMarker([hidrico.alto.punto[1], hidrico.alto.punto[0]], { radius: 9, color: color('--blanco'), weight: 3, fillColor: color('--mapa-punto-bajo'), fillOpacity: 1 }).bindTooltip(t('hidrico_alto_corto'), { permanent: true, direction: 'top' }).addTo(grupo)
+      if (hidrico.bajo) L.circleMarker([hidrico.bajo.punto[1], hidrico.bajo.punto[0]], { radius: 9, color: color('--blanco'), weight: 3, fillColor: color('--mapa-canal'), fillOpacity: 1 }).bindTooltip(t('hidrico_bajo_corto'), { permanent: true, direction: 'top' }).addTo(grupo)
     }
   }, [celdas, colorDe, elegida, perimetro, base, hidrico, t])
 
@@ -415,23 +417,32 @@ export function MapaCanal({ perimetro, trazado, salida, puntoBajo, bajada, onMar
     return () => { m.remove(); mapa.current = null }
   }, [perimetro, tactil])
   useCapaBase(mapa, base)
+  // Para quien no puede tocar el mapa: lo mueve con las flechas hasta la cruz y marca su centro con el boton.
+  const marcarCentro = () => {
+    const centro = mapa.current?.getCenter()
+    if (centro) marcar.current?.(centro.lng, centro.lat)
+  }
 
   useEffect(() => {
     const g = capas.current
     if (!g) return
     g.clearLayers()
     L.geoJSON(perimetro, { style: { color: colorLinea(base), weight: 2, fillOpacity: 0.08 } }).addTo(g)
-    if (bajada && (bajada[0] || bajada[1])) for (const f of flechas(perimetro, bajada)) L.polyline(f, { color: '#7fd0ff', weight: 3, opacity: 0.95, interactive: false }).addTo(g)
-    if (trazado?.length) L.polyline(trazado.map(([lon, lat]) => [lat, lon] as L.LatLngTuple), { color: '#1f6fd1', weight: 7, opacity: 0.95 }).addTo(g)
-    if (salida) L.circleMarker([salida[1], salida[0]], { radius: 9, color: '#fff', weight: 3, fillColor: '#1f6fd1', fillOpacity: 1 }).bindTooltip(t('desague_salida'), { permanent: true, direction: 'top' }).addTo(g)
-    if (puntoBajo) L.circleMarker([puntoBajo[1], puntoBajo[0]], { radius: 7, color: '#fff', weight: 2, fillColor: '#c0392b', fillOpacity: 1 }).addTo(g)
+    if (bajada && (bajada[0] || bajada[1])) for (const f of flechas(perimetro, bajada)) L.polyline(f, { color: color('--mapa-flecha'), weight: 3, opacity: 0.95, interactive: false }).addTo(g)
+    if (trazado?.length) L.polyline(trazado.map(([lon, lat]) => [lat, lon] as L.LatLngTuple), { color: color('--mapa-canal'), weight: 7, opacity: 0.95 }).addTo(g)
+    if (salida) L.circleMarker([salida[1], salida[0]], { radius: 9, color: color('--blanco'), weight: 3, fillColor: color('--mapa-canal'), fillOpacity: 1 }).bindTooltip(t('desague_salida'), { permanent: true, direction: 'top' }).addTo(g)
+    if (puntoBajo) L.circleMarker([puntoBajo[1], puntoBajo[0]], { radius: 7, color: color('--blanco'), weight: 2, fillColor: color('--mapa-punto-bajo'), fillOpacity: 1 }).addTo(g)
   }, [perimetro, trazado, salida, puntoBajo, bajada, base, t])
 
   return (
-    <div ref={envoltura} style={{ position: 'relative' }}>
-      <div ref={div} className="ps-mapa" style={{ height: 240, borderRadius: 14, cursor: onMarcar ? 'crosshair' : undefined }} aria-label={t('desague_mapa')} role="application" />
-      <SelectorBase base={base} onCambio={setBase} />
-      <AvisoGesto gesto={gesto} />
-    </div>
+    <>
+      <div ref={envoltura} style={{ position: 'relative' }}>
+        <div ref={div} className="ps-mapa" style={{ height: 240, borderRadius: 14, cursor: onMarcar ? 'crosshair' : undefined }} aria-label={t('desague_mapa')} role="application" />
+        {onMarcar ? <div className="ps-mira" aria-hidden="true" /> : null}
+        <SelectorBase base={base} onCambio={setBase} />
+        <AvisoGesto gesto={gesto} />
+      </div>
+      {onMarcar ? <button type="button" className="ps-btn-secundario" onClick={marcarCentro} style={{ width: '100%' }}>{t('desague_marcar_centro')}</button> : null}
+    </>
   )
 }

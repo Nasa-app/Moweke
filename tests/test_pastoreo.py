@@ -61,7 +61,7 @@ def test_plan_autoconsumo():
     assert p["area_potrero_ha"] == {"min": 0.5, "max": 0.5}
     assert p["ocupacion_elegida_dias"] == 9 and p["n_potreros"] == 6
     assert [a["tipo"] for a in p["avisos"]] == ["potrero_bajo_minimo"]
-    assert p["agua_bebida"] == {"min_l_dia": 152, "max_l_dia": 228}
+    assert p["agua_bebida"] == {"min_l_dia": 137, "max_l_dia": 291, "con_tmax_c": 32}   # 3,8 UA x 450 kg: 8 y 17 L por 100 kg
 
 
 def test_plan_superficie_insuficiente_y_techo():
@@ -74,3 +74,13 @@ def test_plan_superficie_insuficiente_y_techo():
 def test_plan_sin_pasto_utilizable():
     p = mp.plan_pastoreo({"vaca": 2}, 2.0, 1200, None, REGLAS)
     assert p["area_potrero_ha"] is None and p["avisos"][0]["tipo"] == "sin_pasto_utilizable"
+
+
+def test_agua_de_bebida_sale_de_la_misma_regla_que_ganado():
+    assert "agua_bebida_ua" not in REGLAS
+    una = mp.agua_bebida(1.0, REGLAS)
+    assert una == {"min_l_dia": 36, "max_l_dia": 76, "con_tmax_c": 32}    # 450 kg: 8 y 17 L por 100 kg, de agua_bovino_l_100kg
+    assert mp.agua_bebida(0, REGLAS)["max_l_dia"] == 0
+    cambiada = {**REGLAS, "agua_bovino_l_100kg": {**REGLAS["agua_bovino_l_100kg"],
+                                                   "valor": {"tmax_umbral_c": 30, "crecimiento": 20, "lactante": 18, "seca_o_toro": 10}}}
+    assert mp.agua_bebida(2.0, cambiada) == {"min_l_dia": 90, "max_l_dia": 180, "con_tmax_c": 30}

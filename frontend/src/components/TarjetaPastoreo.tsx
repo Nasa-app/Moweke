@@ -78,7 +78,7 @@ export function TarjetaPastoreo({ idParcela }: { idParcela: number }) {
           </span>
           <span className="ps-detalle">{t(`pastoreo_crecimiento_${plan.crecimiento.metodo}`, { tasa: numero(plan.crecimiento.tasa, 1) })}</span>
           <span className="ps-detalle">
-            {t('pastoreo_consumo', { min: numero(plan.demanda_ms_kg_dia.min), max: numero(plan.demanda_ms_kg_dia.max), amin: numero(plan.agua_bebida.min_l_dia), amax: numero(plan.agua_bebida.max_l_dia) })}
+            {t('pastoreo_consumo', { min: numero(plan.demanda_ms_kg_dia.min), max: numero(plan.demanda_ms_kg_dia.max), amin: numero(plan.agua_bebida.min_l_dia), amax: numero(plan.agua_bebida.max_l_dia), tmax: numero(plan.agua_bebida.con_tmax_c) })}
           </span>
           {plan.avisos.map((a) => (
             <Aviso key={a.tipo} tono="advertencia" rol="ninguno" style={{ margin: 0 }}>{textoAviso(a, t)}</Aviso>

@@ -116,7 +116,7 @@ def disenar(historia: dict[int, pd.DataFrame], superficie_m2: float, pendiente_p
         return {"lluvia_diseno": lluvia, "avisos": avisos}
     q = caudal_l_s(lluvia["mm"], superficie_m2)
     sec = seccion(q, pendiente_pct or PENDIENTE_DEFECTO_PCT)
-    return {"lluvia_diseno": lluvia, "coef_escorrentia": COEF_ESCORRENTIA, "caudal_l_s": round(q, 1),
+    return {"lluvia_diseno": lluvia, "coef_escorrentia": COEF_ESCORRENTIA, "manning_n": MANNING_N_TIERRA, "caudal_l_s": round(q, 1),
             "volumen_m3": round(COEF_ESCORRENTIA * lluvia["mm"] * superficie_m2 / 1000.0), "seccion": sec,
             "largo_m": largo_m, "excavacion_m3": excavacion_m3(sec, largo_m) if largo_m else None,
             "avisos": avisos + sec["avisos"]}

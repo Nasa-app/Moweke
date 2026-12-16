@@ -21,7 +21,7 @@ function Corte({ s }: { s: NonNullable<CanalDesague['seccion']> }) {
   const pad = 8
   return (
     <svg viewBox={`${-pad} ${-pad} ${w + 2 * pad} ${h + 2 * pad}`} width={w + 2 * pad} height={h + 2 * pad} aria-hidden="true" style={{ flexShrink: 0 }}>
-      <polygon points={`0,0 ${w},0 ${x0 + b},${h} ${x0},${h}`} fill="#d9c7a7" stroke="#8a6d45" strokeWidth={2} />
+      <polygon points={`0,0 ${w},0 ${x0 + b},${h} ${x0},${h}`} fill="var(--ilus-tierra)" stroke="var(--ilus-tierra-borde)" strokeWidth={2} />
       <polygon points={`${(w - anchoAgua) / 2},${h - ya} ${(w + anchoAgua) / 2},${h - ya} ${x0 + b},${h} ${x0},${h}`} fill="var(--agua)" opacity={0.85} />
     </svg>
   )
@@ -200,7 +200,10 @@ export function TarjetaDesague({ idParcela, resumen = false, incrustada = false 
                 [t('desague_fila_record'), `${numero(ll.maximo_registrado_mm)} mm (${ll.ano_maximo ?? ''})`],
                 [t('desague_fila_volumen'), `${numero(datos!.volumen_m3)} m³`],
                 [t('desague_fila_talud'), '1:1'],
+                [t('desague_fila_escorrentia'), t('desague_supuesto', { v: `${numero((datos!.coef_escorrentia ?? 0) * 100)} %` })],
+                [t('desague_fila_manning'), t('desague_supuesto', { v: numero(datos!.manning_n, 2) })],
               ]} />
+              <span className="ps-nota">{t('desague_supuestos_nota')}</span>
             </Desplegable>
           ) : null}
           <Desplegable titulo={t('desague_medidas')} resumen={op.pendiente_pct || op.largo_m ? t('desague_a_mano') : t('desague_del_trazado')}>{formulario}</Desplegable>
@@ -259,6 +262,7 @@ export function TarjetaDesague({ idParcela, resumen = false, incrustada = false 
             </div>
             <p style={{ margin: 0, fontSize: 'var(--fs-md)' }}>{t('desague_caudal', { q: numero(datos!.caudal_l_s), v: numero(datos!.volumen_m3), p: numero(s.pendiente_pct, 1) })}</p>
             <p className="ps-nota" style={{ margin: 0 }}>{t('desague_lluvia', { mm: numero(ll.mm), max: numero(ll.maximo_registrado_mm), ano: ll.ano_maximo ?? '' })}</p>
+            <p className="ps-nota" style={{ margin: 0 }}>{t('desague_supuesto', { v: `${numero((datos!.coef_escorrentia ?? 0) * 100)} % ${t('desague_fila_escorrentia').toLowerCase()} · Manning ${numero(datos!.manning_n, 2)}` })} {t('desague_supuestos_nota')}</p>
             {datos!.excavacion_m3 ? <p style={{ margin: 0, fontSize: 'var(--fs-md)', fontWeight: 700 }}>{t('desague_excavar', { m3: numero(datos!.excavacion_m3), largo: numero(datos!.largo_m) })}</p> : null}
             {datos!.proximos_excesos.length > 1 ? (
               <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>

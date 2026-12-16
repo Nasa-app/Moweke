@@ -994,7 +994,7 @@ export interface PlanPastoreo {
   n_potreros: number
   area_potrero_ha: { min: number; max: number } | null
   superficie_ha: number
-  agua_bebida: { min_l_dia: number; max_l_dia: number }
+  agua_bebida: { min_l_dia: number; max_l_dia: number; con_tmax_c: number }
   crecimiento: { tasa: number | null; metodo: 'satelite' | 'modelo_clima' | 'sin_dato'; ks_proximo: number }
   avisos: AvisoPastoreo[]
 }
@@ -1105,6 +1105,7 @@ export interface CanalDesague {
   superficie_ha: number
   lluvia_diseno: { disponible: boolean; periodo_anos?: number; mm?: number; anios: number; minimo?: number; confianza?: 'normal' | 'baja'; anios_recomendados?: number; maximo_registrado_mm?: number; ano_maximo?: number }
   coef_escorrentia?: number
+  manning_n?: number
   caudal_l_s?: number
   volumen_m3?: number
   seccion?: { fondo_m: number; altura_agua_m: number; profundidad_m: number; ancho_superior_m: number; talud: number; pendiente_pct: number; velocidad_m_s: number }

@@ -39,6 +39,7 @@ def test_sin_dos_anios_no_se_puede_calcular():
 def test_el_canal_se_disena_con_pocos_anios():
     r = de.disenar(historia([40, 55, 70, 85, 100]), 50_000)
     assert r["lluvia_diseno"]["confianza"] == "baja" and r["caudal_l_s"] > 0 and r["seccion"]["fondo_m"] > 0
+    assert r["coef_escorrentia"] == de.COEF_ESCORRENTIA and r["manning_n"] == de.MANNING_N_TIERRA   # los supuestos viajan con el calculo
 
 
 def test_caudal_y_seccion_cumplen_manning():

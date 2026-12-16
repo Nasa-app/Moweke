@@ -14,8 +14,8 @@ INSERT INTO regla_ganado (clave, valor, unidad, confianza, fuente, nota) VALUES
  'Los valores de oveja son para 70 kg; se aplican a otros pesos sin ajuste.'),
 ('agua_bovino_l_100kg', '{"tmax_umbral_c": 32, "crecimiento": 17, "lactante": 17, "seca_o_toro": 8}',
  'litros por 100 kg de peso vivo por dia, con maxima igual o mayor al umbral', 'C',
- 'Paquete Modo Granja, seccion 5 (NDSU, Oklahoma State, UGA)',
- 'Solo cubre dias de 32 C o mas: bajo esa maxima el paquete no da un valor base, y la app responde "consultar".'),
+ 'Paquete Modo Granja, seccion 5 (NDSU, Oklahoma State, UGA); contrastado con UGA SB 56 (2,0 y 1,0 gal por 100 lb a 90 F, o 16,7 y 8,3 L por 100 kg) y NDSU (tabla del NRC 2016)',
+ 'Solo cubre dias de 32 C o mas: bajo esa maxima el paquete no da un valor base, y la app responde "consultar". El pastoreo lo usa como la demanda del dia de calor.'),
 ('agua_ovino_l_dia', '{"gestacion_tardia": [3.8, 7.6], "lactancia": [7.6, 11.4], "cordero_engorde": [3.8, 5.7]}',
  'litros por animal por dia', 'U',
  'Paquete Modo Granja, seccion 5 (fuente unica, sin identificar en el paquete)',
@@ -57,9 +57,11 @@ INSERT INTO regla_ganado (clave, valor, unidad, confianza, fuente, nota) VALUES
  'UA y dias de ocupacion por potrero segun segmento Prodesal', 'I', 'Criterio de diseño, sin fuente', NULL),
 ('pastoreo_limites', '{"ua_max": 60, "ha_max": 50, "potrero_min_ha": 0.5}', 'techo de la v1 (un solo rebaño) y potrero minimo', 'I',
  'Criterio de diseño, sin fuente', 'Sobre el techo se calcula igual y se avisa que conviene dividir el rebaño.'),
-('agua_bebida_ua', '{"l_ua_dia": [40, 60]}', 'litros por UA por dia', 'I', 'Criterio de diseño, sin fuente',
- 'Suma a la demanda de agua del predio.'),
 ('frescura_datos', '{"vencido_horas": 24, "sin_evaluar_horas": 48, "espera_max_s": 10}', 'horas de antiguedad del clima / segundos de espera', 'I',
  'Criterio de diseño, sin fuente', 'Pasadas vencido_horas se avisa que el clima esta vencido y se espera su refresco hasta espera_max_s; pasadas sin_evaluar_horas no se emiten alertas.')
 ON CONFLICT (clave) DO UPDATE SET valor = EXCLUDED.valor, unidad = EXCLUDED.unidad,
   confianza = EXCLUDED.confianza, fuente = EXCLUDED.fuente, nota = EXCLUDED.nota;
+
+-- El agua de bebida del pastoreo sale ahora de agua_bovino_l_100kg y del peso de una UA: la regla suelta de 40 a 60 L
+-- por UA no tenia fuente y contradecia a la de ganado.
+DELETE FROM regla_ganado WHERE clave = 'agua_bebida_ua';
