@@ -1,16 +1,42 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ALIMENTACIONES_GANADO, CATEGORIAS_GANADO, crearLote, mensajeDeError, type AlimentacionGanado, type CategoriaGanado, type EspecieGanado } from '../lib/api'
 import { aIso } from '../lib/formato'
 import { useI18n } from '../i18n'
 import { Aviso } from './Aviso'
 
-const CAMPO = { minHeight: 52, padding: '0 14px', borderRadius: 16, border: '2px solid var(--borde-control)', background: 'var(--blanco)', color: 'var(--carbon)', font: "700 var(--fs-lg) 'Alegreya Sans', sans-serif" } as const
-const ETIQUETA = { display: 'flex', flexDirection: 'column', gap: 6, fontSize: 'var(--fs-lg)', fontWeight: 700 } as const
+const CAMPO = { minHeight: 48, padding: '0 12px', width: '100%', boxSizing: 'border-box', borderRadius: 14, border: '2px solid var(--borde-control)', background: 'var(--blanco)', color: 'var(--carbon)', font: "700 var(--fs-lg) 'Alegreya Sans', sans-serif" } as const
+const ETIQUETA = { display: 'flex', flexDirection: 'column', gap: 4, fontSize: 'var(--fs-md)', fontWeight: 700, minWidth: 0 } as const
+const LEYENDA = { fontSize: 'var(--fs-md)', fontWeight: 700, padding: 0, marginBottom: 4 } as const
 
-// Alta de un lote: lo mínimo para estimar consumo, agua y alertas del clima.
-export function FormularioLote({ idParcela, onGuardado, onCancelar }: {
+// Un grupo de opciones en una fila que se pliega: un toque elige, sin abrir una lista. Son radios de verdad
+// (con flechas y lector de pantalla), dibujados como las pastillas del resto de la app.
+function Opciones<T extends string>({ nombre, leyenda, valor, opciones, onCambio }: {
+  nombre: string
+  leyenda: string
+  valor: T
+  opciones: readonly { valor: T; etiqueta: string }[]
+  onCambio: (v: T) => void
+}) {
+  return (
+    <fieldset style={{ border: 'none', padding: 0, margin: 0, minWidth: 0 }}>
+      <legend style={LEYENDA}>{leyenda}</legend>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+        {opciones.map((o) => (
+          <label key={o.valor} className={`ps-pill ${valor === o.valor ? 'activo' : ''}`} style={{ flex: '1 1 auto', padding: '4px 14px', textAlign: 'center', minHeight: 44 }}>
+            <input type="radio" name={nombre} checked={valor === o.valor} onChange={() => onCambio(o.valor)} className="visually-hidden" />
+            {o.etiqueta}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  )
+}
+
+// Alta de un lote: lo mínimo para estimar consumo, agua y alertas del clima. Con "Guardar y agregar otro" el formulario
+// sigue abierto con la especie, la categoría y la alimentación puestas, para cargar varios lotes seguidos.
+export function FormularioLote({ idParcela, onAgregado, onCancelar }: {
   idParcela: number
-  onGuardado: () => void
+  onAgregado: (seguir: boolean) => void
   onCancelar: () => void
 }) {
   const { t } = useI18n()
@@ -24,6 +50,15 @@ export function FormularioLote({ idParcela, onGuardado, onCancelar }: {
   const [alimentacion, setAlimentacion] = useState<AlimentacionGanado>('pradera')
   const [error, setError] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
+  const raiz = useRef<HTMLFormElement>(null)
+  const campoN = useRef<HTMLInputElement>(null)
+  const seguir = useRef(false)
+
+  // Al abrirlo, el formulario queda a la vista y listo para escribir, aunque lo abra un botón de más abajo.
+  useEffect(() => {
+    raiz.current?.scrollIntoView({ block: 'nearest' })
+    campoN.current?.focus({ preventScroll: true })
+  }, [])
 
   function elegirEspecie(e: EspecieGanado) {
     setEspecie(e)
@@ -33,6 +68,7 @@ export function FormularioLote({ idParcela, onGuardado, onCancelar }: {
 
   async function enviar(ev: FormEvent) {
     ev.preventDefault()
+    const otro = seguir.current
     setEnviando(true)
     setError(null)
     try {
@@ -40,7 +76,15 @@ export function FormularioLote({ idParcela, onGuardado, onCancelar }: {
         nombre: nombre.trim() || null, especie, categoria, n_animales: Number(n), peso_prom_kg: Number(peso),
         fecha_esquila: especie === 'ovino' && esquila ? esquila : null, alimentacion,
       })
-      onGuardado()
+      onAgregado(otro)
+      if (otro) {
+        setN('')
+        setPeso('')
+        setNombre('')
+        setEsquila('')
+        setEnviando(false)
+        campoN.current?.focus()
+      }
     } catch (err) {
       setError(mensajeDeError(err, t('ganado_error_guardar')))
       setEnviando(false)
@@ -48,50 +92,31 @@ export function FormularioLote({ idParcela, onGuardado, onCancelar }: {
   }
 
   return (
-    <form onSubmit={enviar} className="ps-card" style={{ margin: '14px 16px 0 16px', display: 'flex', flexDirection: 'column', gap: 14 }}>
-      <h2 style={{ margin: 0, fontSize: 'var(--fs-xl)' }}>{t('ganado_form_titulo')}</h2>
+    <form ref={raiz} onSubmit={enviar} className="ps-card" style={{ margin: '14px 16px 0 16px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+        <h2 style={{ margin: 0, fontSize: 'var(--fs-xl)' }}>{t('ganado_form_titulo')}</h2>
+        <button type="button" className="ps-btn-texto" onClick={onCancelar}>{t('ganado_cancelar')}</button>
+      </div>
 
-      <fieldset style={{ border: 'none', padding: 0, margin: 0, display: 'flex', gap: 8 }}>
-        <legend style={{ fontSize: 'var(--fs-lg)', fontWeight: 700, marginBottom: 6 }}>{t('ganado_especie')}</legend>
-        {(['bovino', 'ovino'] as const).map((e) => (
-          <label key={e} style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 8, minHeight: 52, padding: '0 14px', borderRadius: 16, background: 'var(--blanco)', boxShadow: especie === e ? '0 0 0 3px var(--verde)' : 'var(--sombra-1)', cursor: 'pointer', fontWeight: 700, fontSize: 'var(--fs-lg)' }}>
-            <input type="radio" name="especie" checked={especie === e} onChange={() => elegirEspecie(e)} className="visually-hidden" />
-            {t(`ganado_especie_${e}`)}
-          </label>
-        ))}
-      </fieldset>
+      <Opciones nombre="especie" leyenda={t('ganado_especie')} valor={especie} onCambio={elegirEspecie}
+        opciones={(['bovino', 'ovino'] as const).map((e) => ({ valor: e, etiqueta: t(`ganado_especie_${e}`) }))} />
 
-      <label style={ETIQUETA}>
-        {t('ganado_categoria')}
-        <select value={categoria} onChange={(ev) => setCategoria(ev.target.value as CategoriaGanado)} style={CAMPO}>
-          {CATEGORIAS_GANADO[especie].map((c) => <option key={c} value={c}>{t(`ganado_cat_${c}`)}</option>)}
-        </select>
-      </label>
+      <Opciones nombre="categoria" leyenda={t('ganado_categoria')} valor={categoria} onCambio={setCategoria}
+        opciones={CATEGORIAS_GANADO[especie].map((c) => ({ valor: c, etiqueta: t(`ganado_cat_${c}`) }))} />
 
-      <fieldset style={{ border: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <legend style={{ fontSize: 'var(--fs-lg)', fontWeight: 700, marginBottom: 6 }}>{t('ganado_alim')}</legend>
-        {ALIMENTACIONES_GANADO.map((a) => (
-          <label key={a} style={{ display: 'flex', alignItems: 'center', gap: 8, minHeight: 52, padding: '0 14px', borderRadius: 16, background: 'var(--blanco)', boxShadow: alimentacion === a ? '0 0 0 3px var(--verde)' : '0 0 0 2px var(--borde-control)', fontWeight: 700, fontSize: 'var(--fs-lg)', cursor: 'pointer' }}>
-            <input type="radio" name="alimentacion" checked={alimentacion === a} onChange={() => setAlimentacion(a)} className="visually-hidden" />
-            {t(`ganado_alim_${a}`)}
-          </label>
-        ))}
-      </fieldset>
+      <Opciones nombre="alimentacion" leyenda={t('ganado_alim')} valor={alimentacion} onCambio={setAlimentacion}
+        opciones={ALIMENTACIONES_GANADO.map((a) => ({ valor: a, etiqueta: t(`ganado_alim_${a}`) }))} />
 
-      <label style={ETIQUETA}>
-        {t('ganado_n')}
-        <input type="number" inputMode="numeric" min={1} max={5000} step={1} required value={n} onChange={(ev) => setN(ev.target.value)} style={CAMPO} />
-      </label>
-
-      <label style={ETIQUETA}>
-        {t('ganado_peso')}
-        <input type="number" inputMode="decimal" min={5} max={1200} step="any" required value={peso} onChange={(ev) => setPeso(ev.target.value)} style={CAMPO} />
-      </label>
-
-      <label style={ETIQUETA}>
-        {t('ganado_nombre')}
-        <input type="text" maxLength={60} value={nombre} onChange={(ev) => setNombre(ev.target.value)} style={CAMPO} />
-      </label>
+      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 10 }}>
+        <label style={ETIQUETA}>
+          {t('ganado_n')}
+          <input ref={campoN} type="number" inputMode="numeric" min={1} max={5000} step={1} required value={n} onChange={(ev) => setN(ev.target.value)} style={CAMPO} />
+        </label>
+        <label style={ETIQUETA}>
+          {t('ganado_peso')}
+          <input type="number" inputMode="decimal" min={5} max={1200} step="any" required value={peso} onChange={(ev) => setPeso(ev.target.value)} style={CAMPO} />
+        </label>
+      </div>
 
       {especie === 'ovino' ? (
         <label style={ETIQUETA}>
@@ -100,9 +125,19 @@ export function FormularioLote({ idParcela, onGuardado, onCancelar }: {
         </label>
       ) : null}
 
+      <details open={nombre !== ''}>
+        <summary style={{ minHeight: 44, display: 'flex', alignItems: 'center', fontWeight: 700, fontSize: 'var(--fs-md)', cursor: 'pointer' }}>{t('ganado_poner_nombre')}</summary>
+        <label style={ETIQUETA}>
+          <span className="visually-hidden">{t('ganado_nombre')}</span>
+          <input type="text" maxLength={60} value={nombre} onChange={(ev) => setNombre(ev.target.value)} style={CAMPO} />
+        </label>
+      </details>
+
       {error ? <Aviso tono="error" style={{ margin: 0 }}>{error}</Aviso> : null}
-      <button type="submit" className="ps-btn" disabled={enviando}>{t('ganado_guardar')}</button>
-      <button type="button" className="ps-btn ps-btn-secundario" onClick={onCancelar}>{t('ganado_cancelar')}</button>
+      <div style={{ display: 'flex', gap: 8 }}>
+        <button type="submit" className="ps-btn ps-btn-secundario" disabled={enviando} onClick={() => { seguir.current = true }} style={{ flex: 1, minHeight: 52, fontSize: 'var(--fs-md)' }}>{t('ganado_guardar_otro')}</button>
+        <button type="submit" className="ps-btn" disabled={enviando} onClick={() => { seguir.current = false }} style={{ flex: 1, minHeight: 52 }}>{t('ganado_guardar')}</button>
+      </div>
     </form>
   )
 }

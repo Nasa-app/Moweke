@@ -103,6 +103,8 @@ export const textos: Record<string, { es: string; en: string }> = {
   },
   ganado_esquila: { es: 'Fecha de la última esquila (opcional)', en: 'Date of the last shearing (optional)' },
   ganado_guardar: { es: 'Guardar lote', en: 'Save group' },
+  ganado_guardar_otro: { es: 'Guardar y agregar otro', en: 'Save and add another' },
+  ganado_poner_nombre: { es: 'Ponerle un nombre (opcional)', en: 'Give it a name (optional)' },
   ganado_cancelar: { es: 'Cancelar', en: 'Cancel' },
   ganado_quitar: { es: 'Quitar lote', en: 'Remove group' },
   ganado_avisos_uno: { es: '1 aviso', en: '1 alert' },

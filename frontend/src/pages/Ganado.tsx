@@ -186,15 +186,20 @@ export default function Ganado() {
           {datos.hay_lotes && datos.hay_datos ? <DatosLeidosGanado datos={datos} nombrePredio={datos.predio.nombre ?? t('ganado_predio_sin_nombre')} /> : null}
           {datos.lotes.map((l) => <TarjetaLote key={l.id} lote={l} onQuitado={recargar} abiertoInicial={datos.lotes.length <= LOTES_ABIERTOS_DE_ENTRADA} />)}
 
-          <TarjetaPastoreo idParcela={idParcela} />
-
           {formAbierto ? (
-            <FormularioLote idParcela={idParcela} onCancelar={() => setFormAbierto(false)} onGuardado={() => { setFormAbierto(false); avisar(t('ganado_lote_agregado')); recargar() }} />
+            <FormularioLote
+              idParcela={idParcela}
+              onCancelar={() => setFormAbierto(false)}
+              onAgregado={(seguir) => { if (!seguir) setFormAbierto(false); avisar(t('ganado_lote_agregado')); recargar() }}
+            />
           ) : (
-            <div style={{ padding: '16px 16px 32px 16px' }}>
-              <button type="button" className="ps-btn" onClick={() => setFormAbierto(true)}>{t('ganado_agregar')}</button>
+            <div style={{ padding: '14px 16px 0 16px' }}>
+              <button type="button" className={datos.hay_lotes ? 'ps-btn ps-btn-secundario' : 'ps-btn'} onClick={() => setFormAbierto(true)}>{t('ganado_agregar')}</button>
             </div>
           )}
+
+          <TarjetaPastoreo idParcela={idParcela} />
+          <div style={{ height: 32 }} />
         </>
       )}
     </Screen>
