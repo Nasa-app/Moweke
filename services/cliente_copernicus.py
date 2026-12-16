@@ -31,6 +31,7 @@ caso de uso real (NDVI/backscatter agregado por predio) sin necesitar el archivo
 """
 from __future__ import annotations
 
+import io
 import json
 import threading
 import time
@@ -40,6 +41,7 @@ import requests
 URL_CATALOGO = "https://catalogue.dataspace.copernicus.eu/odata/v1/Products"
 URL_AUTH = "https://identity.dataspace.copernicus.eu/auth/realms/CDSE/protocol/openid-connect/token"
 URL_STATISTICS = "https://sh.dataspace.copernicus.eu/api/v1/statistics"
+URL_PROCESS = "https://sh.dataspace.copernicus.eu/api/v1/process"
 REINTENTOS_429 = 2
 ESPERA_429_MAX_S = 20.0
 # Las cuentas gratuitas tienen un tope de 300 consultas por minuto y otro mensual. Una consulta de celda tarda ~1 s, asi que
@@ -183,6 +185,93 @@ def backscatter_estadistico(token: str, bbox: list[float], fecha_inicio: str, fe
                                    {"acquisitionMode": "IW"}, timeout)
     return [{"desde": d["interval"]["from"], "hasta": d["interval"]["to"],
               **d["outputs"][polarizacion.lower()]["bands"]["B0"]["stats"]} for d in datos]
+
+
+# ---------------------------------------------------------------- rasters por pixel (Process API)
+# VERIFICADO EN VIVO (16-dic-2026, Chiloe): una ventana de ~1,4 x 1,4 km a 10 m (150 x 150 px) y 77 KB tardo 5 s; el
+# NDVI mediano de 9 pasadas dio 0,78 con 22.480 de 22.500 pixeles validos. A diferencia de la Statistical API, que
+# promedia todo el poligono, esto devuelve la imagen: sirve para ubicar donde cambio algo, no solo si cambio.
+PIXELES_MAX_LADO = 1000
+
+
+def _evalscript_ndvi_mediano() -> str:
+    # Mediana de las pasadas de la ventana, solo con pixeles que Sen2Cor clasifica como superficie visible (SCL 4-7).
+    # Banda 1: NDVI mediano (NaN si ninguna pasada vio el suelo). Banda 2: cuantas pasadas lo vieron.
+    return (
+        '//VERSION=3\n'
+        'function setup() { return { input: [{bands: ["B04","B08","SCL","dataMask"]}], '
+        'output: {bands: 2, sampleType: "FLOAT32"}, mosaicking: "ORBIT" }; }\n'
+        'function evaluatePixel(samples) {\n'
+        '  let v = [];\n'
+        '  for (let s of samples) { if (s.dataMask == 1 && (s.SCL == 4 || s.SCL == 5 || s.SCL == 6 || s.SCL == 7)) '
+        'v.push((s.B08 - s.B04) / (s.B08 + s.B04)); }\n'
+        '  if (v.length == 0) return [NaN, 0];\n'
+        '  v.sort((a, b) => a - b);\n'
+        '  return [v[Math.floor(v.length / 2)], v.length];\n'
+        '}'
+    )
+
+
+def _evalscript_radar_mediano() -> str:
+    # Mediana en dB de VV y VH de las pasadas de la ventana. Banda 3: cuantas pasadas hubo.
+    return (
+        '//VERSION=3\n'
+        'function setup() { return { input: [{bands: ["VV","VH","dataMask"]}], '
+        'output: {bands: 3, sampleType: "FLOAT32"}, mosaicking: "ORBIT" }; }\n'
+        'function med(a) { a.sort((x, y) => x - y); return a[Math.floor(a.length / 2)]; }\n'
+        'function evaluatePixel(samples) {\n'
+        '  let vv = [], vh = [];\n'
+        '  for (let s of samples) { if (s.dataMask == 1 && s.VV > 0 && s.VH > 0) '
+        '{ vv.push(10 * Math.log10(s.VV)); vh.push(10 * Math.log10(s.VH)); } }\n'
+        '  if (vv.length == 0) return [NaN, NaN, 0];\n'
+        '  return [med(vv), med(vh), vv.length];\n'
+        '}'
+    )
+
+
+def _raster(token: str, coleccion: str, evalscript: str, bbox: list[float], fecha_inicio: str, fecha_fin: str,
+            ancho: int, alto: int, filtro: dict | None, timeout: int = 180) -> dict:
+    """GeoTIFF de la ventana [fecha_inicio, fecha_fin] sobre `bbox` (lon_min, lat_min, lon_max, lat_max, WGS84):
+    {'bandas': array (n, alto, ancho) float32, 'transform', 'crs'}. Respeta el ritmo y el bloqueo por 429 de este modulo."""
+    import rasterio
+    if not (1 <= ancho <= PIXELES_MAX_LADO and 1 <= alto <= PIXELES_MAX_LADO):
+        raise ValueError("tamano de imagen fuera de rango")
+    cuerpo = {
+        "input": {"bounds": {"bbox": bbox, "properties": {"crs": "http://www.opengis.net/def/crs/EPSG/0/4326"}},
+                  "data": [{"type": coleccion, "dataFilter": {
+                      "timeRange": {"from": f"{fecha_inicio}T00:00:00Z", "to": f"{fecha_fin}T23:59:59Z"}, **(filtro or {})}}]},
+        "output": {"width": ancho, "height": alto, "responses": [{"identifier": "default", "format": {"type": "image/tiff"}}]},
+        "evalscript": evalscript,
+    }
+    restante = segundos_de_bloqueo()
+    if restante > 0:
+        raise LimiteCopernicus(f"Copernicus sigue limitando: sin consultas en este proceso por {restante:.0f} s mas")
+    _esperar_turno()
+    r = requests.post(URL_PROCESS, json=cuerpo, headers={"Authorization": f"Bearer {token}", "Accept": "image/tiff"},
+                      timeout=timeout)
+    if r.status_code == 429:
+        _bloqueo["hasta"] = time.monotonic() + BLOQUEO_429_S
+        raise LimiteCopernicus(f"Copernicus limito las consultas (429; Retry-After: {r.headers.get('Retry-After') or 'sin dato'})")
+    r.raise_for_status()
+    with rasterio.MemoryFile(r.content) as memoria:
+        with memoria.open() as ds:
+            return {"bandas": ds.read().astype("float32"), "transform": ds.transform, "crs": ds.crs}
+
+
+def raster_ndvi_mediano(token: str, bbox: list[float], fecha_inicio: str, fecha_fin: str, ancho: int, alto: int,
+                        nubosidad_max_pct: int = 70) -> dict:
+    """Sentinel-2 L2A: bandas [NDVI mediano, pasadas validas]. Las escenas con mas de `nubosidad_max_pct` % de nubes
+    de escena ni se miran; el resto se enmascara por pixel con SCL."""
+    return _raster(token, "sentinel-2-l2a", _evalscript_ndvi_mediano(), bbox, fecha_inicio, fecha_fin, ancho, alto,
+                   {"maxCloudCoverage": nubosidad_max_pct})
+
+
+def raster_radar_mediano(token: str, bbox: list[float], fecha_inicio: str, fecha_fin: str, ancho: int, alto: int) -> dict:
+    """Sentinel-1 GRD IW: bandas [VV dB, VH dB, pasadas]. Ortorrectificado con el DEM Copernicus y retrodispersion
+    gamma0 de terreno, que es lo que hace comparables pasadas de distinta orbita sobre ladera."""
+    return _raster(token, "sentinel-1-grd", _evalscript_radar_mediano(), bbox, fecha_inicio, fecha_fin, ancho, alto,
+                   {"acquisitionMode": "IW", "resolution": "HIGH",
+                    "processing": {"orthorectify": True, "backCoeff": "GAMMA0_TERRAIN", "demInstance": "COPERNICUS_30"}})
 
 
 # ---------------------------------------------------------------- catalogo crudo (sin auth)

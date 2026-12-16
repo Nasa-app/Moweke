@@ -7,6 +7,7 @@ bloque de auth.
 from __future__ import annotations
 
 import asyncio
+import hmac
 import json
 import logging
 import math
@@ -66,6 +67,8 @@ import services.infra_hidrica as infra_hidrica
 import services.infra_energia as infra_energia
 import services.infra_materiales as infra_materiales
 import services.infra_caminos as infra_caminos
+import services.repositorio_vigilancia as repositorio_vigilancia
+import services.revision_entorno as revision_entorno
 import services.cliente_worldcover as cliente_worldcover
 import services.ingesta_predio as ingesta_predio
 import services.multianual as multianual
@@ -2311,6 +2314,63 @@ async def leer_infra_caminos(id_parcela: int, session: AsyncSession = Depends(ob
     if guardado is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Todavía no hay un plan de caminos")
     return guardado
+
+
+LOTE_VIGILANCIA_SEMANAL = 3
+
+
+@app.post("/api/parcelas/{id_parcela}/infraestructura/vigilancia/revisar", status_code=status.HTTP_202_ACCEPTED)
+async def revisar_entorno(id_parcela: int, tareas: BackgroundTasks, session: AsyncSession = Depends(obtener_sesion),
+                          usuario: dict = Depends(usuario_actual)):
+    """Pide una revision del entorno del predio (cuenca aguas arriba, anillo de 500 m, franja hacia el viento dominante y
+    fuego a 2 km) con Sentinel-1 y Sentinel-2. Tarda uno o dos minutos: responde 202 y el resultado se lee con GET. Haberla
+    pedido una vez deja el predio en la revision semanal automatica. Una por predio cada 6 horas."""
+    parcela = await _parcela_autorizada(id_parcela, usuario, session)
+    if not _perimetro_dibujado(parcela):
+        raise HTTPException(status.HTTP_409_CONFLICT, "Dibuja el perímetro del predio antes de vigilar su entorno")
+    if not (os.environ.get("COPERNICUS_CLIENT_ID") and os.environ.get("COPERNICUS_CLIENT_SECRET")):
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "La vigilancia del entorno no está disponible por ahora")
+    id_revision, motivo = await repositorio_vigilancia.iniciar(session, id_parcela, "usuario")
+    if id_revision is None:
+        raise HTTPException(status.HTTP_409_CONFLICT if motivo == "en_curso" else status.HTTP_429_TOO_MANY_REQUESTS,
+                            "Ya hay una revisión en curso" if motivo == "en_curso"
+                            else "Este predio se revisó hace menos de 6 horas")
+    tareas.add_task(revision_entorno.revisar_predio, id_parcela, id_revision)
+    return {"estado": "en_curso", "id_revision": id_revision}
+
+
+@app.get("/api/parcelas/{id_parcela}/infraestructura/vigilancia")
+async def leer_vigilancia(id_parcela: int, session: AsyncSession = Depends(obtener_sesion),
+                          usuario: dict = Depends(usuario_actual)):
+    """El estado de la ultima revision, el resultado de la ultima completa (zonas, cobertura, fuentes y limites) y los avisos."""
+    await _parcela_autorizada(id_parcela, usuario, session)
+    return await repositorio_vigilancia.leer(session, id_parcela)
+
+
+@app.post("/api/parcelas/{id_parcela}/infraestructura/vigilancia/avisos/{id_aviso}/visto")
+async def marcar_aviso_visto(id_parcela: int, id_aviso: int, session: AsyncSession = Depends(obtener_sesion),
+                             usuario: dict = Depends(usuario_actual)):
+    await _parcela_autorizada(id_parcela, usuario, session)
+    if not await repositorio_vigilancia.marcar_visto(session, id_parcela, id_aviso):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Aviso no encontrado")
+    return {"visto": True}
+
+
+@app.post("/api/interno/vigilancia/semanal", status_code=status.HTTP_202_ACCEPTED)
+async def vigilancia_semanal(request: Request, tareas: BackgroundTasks, session: AsyncSession = Depends(obtener_sesion)):
+    """Para el cron de Railway (una vez por hora basta): revisa hasta 3 predios que llevan mas de 7 dias sin revision. Se
+    autentica con el encabezado X-Cron-Token contra VIGILANCIA_CRON_TOKEN; sin esa variable queda cerrado."""
+    esperado = os.environ.get("VIGILANCIA_CRON_TOKEN", "")
+    recibido = request.headers.get("x-cron-token", "")
+    if not esperado or not hmac.compare_digest(esperado.encode(), recibido.encode()):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "No encontrado")
+    iniciadas = []
+    for id_parcela in await repositorio_vigilancia.pendientes_semanales(session, LOTE_VIGILANCIA_SEMANAL):
+        id_revision, _ = await repositorio_vigilancia.iniciar(session, id_parcela, "semanal")
+        if id_revision is not None:
+            tareas.add_task(revision_entorno.revisar_predio, id_parcela, id_revision)
+            iniciadas.append(id_parcela)
+    return {"iniciadas": iniciadas}
 
 
 @app.post("/api/parcelas/{id_parcela}/pastoreo")

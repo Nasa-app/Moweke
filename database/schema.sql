@@ -570,3 +570,33 @@ CREATE TABLE IF NOT EXISTS plan_infraestructura (
   actualizado TIMESTAMP NOT NULL DEFAULT now(),
   PRIMARY KEY (id_parcela, submodulo)
 );
+
+-- Planificar infraestructura, vigilancia del entorno (ver database/migracion_vigilancia.sql).
+CREATE TABLE vigilancia_revision (
+  id SERIAL PRIMARY KEY,
+  id_parcela INT NOT NULL REFERENCES parcela(id) ON DELETE CASCADE,
+  origen VARCHAR(10) NOT NULL CHECK (origen IN ('usuario', 'semanal')),
+  estado VARCHAR(10) NOT NULL CHECK (estado IN ('en_curso', 'completa', 'error')),
+  iniciada TIMESTAMP NOT NULL DEFAULT now(),
+  terminada TIMESTAMP,
+  resultado JSONB,
+  error VARCHAR(300)
+);
+CREATE INDEX vigilancia_revision_predio ON vigilancia_revision (id_parcela, iniciada DESC);
+
+-- Un aviso es "el mismo" si coincide el predio, el tipo y la huella (tipo + celda de ~100 m): una tala que sigue visible
+-- una semana despues actualiza ultima_vez en vez de crear otro aviso.
+CREATE TABLE vigilancia_aviso (
+  id SERIAL PRIMARY KEY,
+  id_parcela INT NOT NULL REFERENCES parcela(id) ON DELETE CASCADE,
+  tipo VARCHAR(20) NOT NULL CHECK (tipo IN ('tala', 'tranque', 'movimiento_tierra', 'anegamiento', 'fuego')),
+  zona VARCHAR(25) NOT NULL CHECK (zona IN ('cuenca_aguas_arriba', 'anillo_500m', 'franja_viento', 'fuego_2km')),
+  huella VARCHAR(60) NOT NULL,
+  confianza VARCHAR(5) NOT NULL CHECK (confianza IN ('baja', 'media', 'alta')),
+  texto TEXT NOT NULL,
+  detalle JSONB NOT NULL,
+  primera_vez TIMESTAMP NOT NULL DEFAULT now(),
+  ultima_vez TIMESTAMP NOT NULL DEFAULT now(),
+  visto BOOLEAN NOT NULL DEFAULT false,
+  UNIQUE (id_parcela, tipo, huella)
+);

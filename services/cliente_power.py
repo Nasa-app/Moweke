@@ -90,6 +90,19 @@ MAPEO_CLIMATOLOGIA = {"T2M_MIN_AVG": "tmin", "T2M_MAX_AVG": "tmax", "PRECTOTCORR
 MESES = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
 
 
+def consultar_viento(lat: float, lon: float, inicio: str, fin: str, timeout: int = 30) -> pd.DataFrame:
+    """Direccion (grados desde donde SOPLA, 0 = norte) y velocidad (m/s) del viento a 10 m, por dia. La grilla de
+    POWER (MERRA-2) mide 0,5 x 0,625 grados: es el viento regional, no el del predio. Dias sin dato como NaN."""
+    r = requests.get(URL_BASE, params={"parameters": "WD10M,WS10M", "community": "ag", "longitude": lon, "latitude": lat,
+                                       "start": inicio.replace("-", ""), "end": fin.replace("-", ""), "format": "JSON"},
+                     timeout=timeout)
+    r.raise_for_status()
+    datos = r.json()["properties"]["parameter"]
+    df = pd.DataFrame({"dir": pd.Series(datos["WD10M"], dtype=float), "vel": pd.Series(datos["WS10M"], dtype=float)})
+    df.index = pd.to_datetime(df.index, format="%Y%m%d")
+    return df.replace(VALOR_SIN_DATO, float("nan")).astype(float)
+
+
 def consultar_climatologia(lat: float, lon: float, timeout: int = 20) -> pd.DataFrame:
     """Promedio historico mensual para el mismo punto (serie larga de POWER, no un
     numero inventado) -- la base contra la que se mide si un dia/mes esta siendo
