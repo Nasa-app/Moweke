@@ -97,6 +97,21 @@ class EntradaCaminos(BaseModel):
         return v
 
 
+class PuntoLonLat(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid")
+    lon: float = Field(ge=-180, le=180)
+    lat: float = Field(ge=-90, le=90)
+
+
+class EntradaArboles(BaseModel):
+    """Cuerpo de POST infraestructura/arboles: la altura que se espera de las hileras nuevas, las vacas a dar sombra y, si se
+    sabe, el punto donde se juntan los animales (corrales, bebedero, potrero)."""
+    model_config = ConfigDict(strict=True, extra="forbid")
+    altura_objetivo_m: float = Field(10.0, ge=3, le=30)
+    vacas: int | None = Field(None, ge=1, le=5000)
+    punto_animales: PuntoLonLat | None = None
+
+
 def kwp_de_plan_hidrico(plan: dict | None) -> float:
     """kWp de bombeo de la combinacion principal de un plan hidrico guardado; 0 si no bombea o no hay plan."""
     try:

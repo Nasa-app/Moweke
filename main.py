@@ -46,6 +46,7 @@ import services.cliente_clsoilmaps as cliente_clsoilmaps
 import services.cliente_copernicus as cliente_copernicus
 import services.cliente_cr2met as cliente_cr2met
 import services.cliente_dem as cliente_dem
+import services.cliente_power as cliente_power
 import services.cliente_hand as cliente_hand
 import services.cliente_firms as cliente_firms
 import services.cliente_geocodificacion as cliente_geocodificacion
@@ -67,6 +68,9 @@ import services.infra_hidrica as infra_hidrica
 import services.infra_energia as infra_energia
 import services.infra_materiales as infra_materiales
 import services.infra_caminos as infra_caminos
+import services.infra_arboles as infra_arboles
+import services.cliente_canopy as cliente_canopy
+import services.infra_vigilancia as infra_vigilancia
 import services.repositorio_vigilancia as repositorio_vigilancia
 import services.revision_entorno as revision_entorno
 import services.cliente_worldcover as cliente_worldcover
@@ -2371,6 +2375,81 @@ async def vigilancia_semanal(request: Request, tareas: BackgroundTasks, session:
             tareas.add_task(revision_entorno.revisar_predio, id_parcela, id_revision)
             iniciadas.append(id_parcela)
     return {"iniciadas": iniciadas}
+
+
+SUBMODULO_ARBOLES = "arboles"
+MARGEN_DOSEL_M = 500.0
+
+
+def _leer_dosel_y_viento(perimetro: dict, lat: float, lon: float, hoy: date) -> dict:
+    """Alturas del dosel de la caja del predio (con 500 m de margen: los arboles de afuera tambien abrigan) y el viento dominante.
+    Bloqueante: va en un hilo. El viento es opcional; sin el no hay cortinas nuevas ni proteccion."""
+    anillo = perimetro["coordinates"][0]
+    lons, lats = [c[0] for c in anillo], [c[1] for c in anillo]
+    dlat = MARGEN_DOSEL_M / 110_540
+    dlon = MARGEN_DOSEL_M / (111_320 * math.cos(math.radians(lat)))
+    dosel = cliente_canopy.leer_alturas(min(lons) - dlon, min(lats) - dlat, max(lons) + dlon, max(lats) + dlat)
+    if dosel is None:
+        return {"dosel": None}
+    poligono = {"type": "Polygon", "coordinates": [[list(cliente_canopy.a_mercator(c[0], c[1])) for c in anillo]]}
+    predio = ~rasterio_features.geometry_mask([poligono], out_shape=dosel["altura"].shape, transform=dosel["transform"], all_touched=True)
+    viento = None
+    try:
+        v = cliente_power.consultar_viento(round(lat, 2), round(lon, 2), (hoy - timedelta(days=365)).isoformat(),
+                                           (hoy - timedelta(days=2)).isoformat())
+        viento = infra_vigilancia.viento_dominante(v["dir"].to_numpy(), v["vel"].to_numpy())
+    except Exception:   # servidor de POWER
+        pass
+    return {"dosel": dosel, "predio": predio, "viento": viento}
+
+
+@app.post("/api/parcelas/{id_parcela}/infraestructura/arboles")
+async def calcular_infra_arboles(id_parcela: int, datos: repositorio_infra.EntradaArboles,
+                                 session: AsyncSession = Depends(obtener_sesion), usuario: dict = Depends(usuario_actual)):
+    """Arboles del predio con el dosel de Meta/WRI (1 m): cortinas existentes y sus huecos, zona protegida de 10 a 15 alturas a
+    sotavento, cortinas nuevas perpendiculares al viento dominante, sombra para el ganado a las 14:00 del 15 de enero (3,5 a 5 m2
+    por vaca) y donde forestar. Las especies quedan pendientes de la tabla de INFOR. Guarda el resultado."""
+    parcela = await _parcela_autorizada(id_parcela, usuario, session)
+    if not _perimetro_dibujado(parcela):
+        raise HTTPException(status.HTTP_409_CONFLICT, "Dibuja el perímetro del predio antes de planificar los árboles")
+    perimetro = parcela["perimetro"]
+    if perimetro["type"] != "Polygon":
+        raise HTTPException(status.HTTP_409_CONFLICT, "El predio debe ser un solo polígono")
+    try:
+        leido = await asyncio.to_thread(_leer_dosel_y_viento, perimetro, parcela["lat"], parcela["lon"], hoy_local())
+    except Exception:   # servidor de las alturas
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Las alturas del dosel no responden, intenta de nuevo en un rato")
+    if leido["dosel"] is None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "No hay alturas del dosel para este predio")
+    dosel, predio = leido["dosel"], leido["predio"]
+    punto = None
+    if datos.punto_animales is not None:
+        x, y = cliente_canopy.a_mercator(datos.punto_animales.lon, datos.punto_animales.lat)
+        t = dosel["transform"]
+        fila, col = int((y - t.f) / t.e), int((x - t.c) / t.a)
+        if not (0 <= fila < predio.shape[0] and 0 <= col < predio.shape[1] and predio[fila, col]):
+            raise HTTPException(422, "El punto de los animales debe estar dentro del predio")
+        punto = (fila, col)
+    plan = await asyncio.to_thread(
+        infra_arboles.planificar, h=dosel["altura"], celda_m=dosel["celda_m"], predio=predio, transform=dosel["transform"],
+        lat=parcela["lat"], lon=parcela["lon"], viento=leido["viento"], altura_objetivo_m=datos.altura_objetivo_m,
+        vacas=datos.vacas, punto_animales=punto)
+    if plan.get("disponible"):
+        plan["fuentes"] = {"dosel": "Meta / WRI Canopy Height (1 m, Tolan et al. 2023)",
+                           "viento": "NASA POWER (MERRA-2)" if leido["viento"] else None, "sol": "NOAA, fórmulas de Spencer"}
+        await repositorio_infra.guardar_plan(session, id_parcela, SUBMODULO_ARBOLES, datos.model_dump(), plan)
+    return plan
+
+
+@app.get("/api/parcelas/{id_parcela}/infraestructura/arboles")
+async def leer_infra_arboles(id_parcela: int, session: AsyncSession = Depends(obtener_sesion),
+                             usuario: dict = Depends(usuario_actual)):
+    """El ultimo plan de arboles del predio, o 404 si todavia no hay."""
+    await _parcela_autorizada(id_parcela, usuario, session)
+    guardado = await repositorio_infra.leer_plan(session, id_parcela, SUBMODULO_ARBOLES)
+    if guardado is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Todavía no hay un plan de árboles")
+    return guardado
 
 
 @app.post("/api/parcelas/{id_parcela}/pastoreo")
