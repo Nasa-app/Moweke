@@ -14,7 +14,7 @@ INSERT INTO regla_ganado (clave, valor, unidad, confianza, fuente, nota) VALUES
  'Los valores de oveja son para 70 kg; se aplican a otros pesos sin ajuste.'),
 ('agua_bovino_l_100kg', '{"tmax_umbral_c": 32, "crecimiento": 17, "lactante": 17, "seca_o_toro": 8}',
  'litros por 100 kg de peso vivo por dia, con maxima igual o mayor al umbral', 'C',
- 'Paquete Modo Granja, seccion 5 (NDSU, Oklahoma State, UGA); contrastado con UGA SB 56 (2,0 y 1,0 gal por 100 lb a 90 F, o 16,7 y 8,3 L por 100 kg) y NDSU (tabla del NRC 2016)',
+ 'NDSU, Oklahoma State y UGA; contrastado con UGA SB 56 (2,0 y 1,0 gal por 100 lb a 90 F, o 16,7 y 8,3 L por 100 kg) y NDSU (tabla del NRC 2016)',
  'Solo cubre dias de 32 C o mas: bajo esa maxima el paquete no da un valor base, y la app responde "consultar". El pastoreo lo usa como la demanda del dia de calor.'),
 ('agua_ovino_l_dia', '{"gestacion_tardia": [3.8, 7.6], "lactancia": [7.6, 11.4], "cordero_engorde": [3.8, 5.7]}',
  'litros por animal por dia', 'U',
