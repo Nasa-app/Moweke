@@ -130,8 +130,9 @@ def metodos_posibles(pendiente_pct: float | None, arcilla_pct: float | None, are
 
 
 def _nivel_confianza(puntos: list[bool]) -> str:
+    """Mide cuantos datos hay, no si el diseno es solido: la carga de gravedad y el estanque lleno son supuestos, asi que el techo es 'media'."""
     falta = sum(1 for p in puntos if not p)
-    return "alta" if falta == 0 else "media" if falta <= 2 else "baja"
+    return "media" if falta <= 2 else "baja"
 
 
 def planificar(*, demanda: dict, hectareas: float, superficie_m2: float, relieve: dict | None, pendiente_pct: float | None,
@@ -180,6 +181,7 @@ def planificar(*, demanda: dict, hectareas: float, superficie_m2: float, relieve
                 combo["cota_estanque_m"] = round(alto_m - ESTANQUE_MARGEN_CRESTA_M, 1)
                 combo["carga_disponible_m"] = round(carga_gravedad, 1)
             combo["verificar_en_terreno"] = _verificar(metodo, fuente, con_relieve, est, aporte_temp)
+            combo["confianza_limitada_por"] = _limites_confianza(fuente, aporte_temp)
             combo["confianza"] = _nivel_confianza([con_relieve, pendiente_pct is not None,
                                                    arcilla_pct is not None and arena_pct is not None,
                                                    fuente == "gravedad" or bool(ghi_kwh_m2_dia), est["cabe"]])
@@ -191,6 +193,16 @@ def planificar(*, demanda: dict, hectareas: float, superficie_m2: float, relieve
                                            "ano_parecido_al_seco": demanda["ano_parecido_al_seco"]},
             "metodos_descartados": descartados, "combinaciones": combinaciones[:MAX_COMBINACIONES],
             "supuestos": ["estanque_parte_lleno", "carga_gravedad_mitad_del_desnivel", "cobertura_con_fuente_declarada"]}
+
+
+def _limites_confianza(fuente: str, aporte_temp: float) -> list[str]:
+    """Supuestos de los que depende la cobertura del ano seco: por eso la confianza no sube de 'media'."""
+    lista = ["estanque_lleno_al_inicio_del_estiaje"]
+    if fuente == "gravedad":
+        lista.append("carga_de_gravedad_supuesta_la_mitad_del_desnivel")
+    if aporte_temp <= 0:
+        lista.append("fuente_que_llena_el_estanque_sin_declarar")
+    return lista
 
 
 def _verificar(metodo: str, fuente: str, con_relieve: bool, est: dict, aporte_temp: float) -> list[str]:
@@ -241,6 +253,7 @@ def planificar_ganado(*, ua: float, litros_ua_dia: float, hectareas: float, reli
                                          + ([] if con_relieve else ["desnivel_del_predio_el_dem_de_30_m_no_alcanza"])
                                          + ([] if aporte_m3_dia > 0 else ["fuente_que_llena_el_estanque_caudal_medido"]))
         combo["confianza"] = _nivel_confianza([con_relieve, fuente == "gravedad" or bool(ghi_kwh_m2_dia), est["cabe"]])
+        combo["confianza_limitada_por"] = _limites_confianza(fuente, aporte_m3_dia * ESTIAJE_DIAS)
         combinaciones.append(combo)
     if not combinaciones:
         return {"disponible": False, "motivo": "sin_combinacion"}

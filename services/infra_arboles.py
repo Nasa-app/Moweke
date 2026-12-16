@@ -33,11 +33,13 @@ BANDA_PROTEGIDA_MIN = 0.7
 SEPARACION_NUEVAS = PROTECCION_FUERTE
 ALTURA_OBJETIVO_M = 10.0
 ALTURA_MAX_M = 30.0
+ALTURA_REALISTA_M = 15.0              # techo de lo que se recomienda sin saber las especies: mas alto que esto es incierto de lograr
 HILERAS_MAX_RECOMENDADA = 3           # mas hileras que esto ocupa demasiado predio: se prefiere subir la altura
 ALTURAS_FIJAS_M = (6.0, 10.0, 15.0)    # alturas que se prueban siempre, ademas de las que salen del largo del predio
 LARGO_MIN_NUEVA_M = 30.0
 M2_VACA_MIN, M2_VACA_MAX = 3.5, 5.0
 SOMBRA_FECHA = (1, 15)                # 15 de enero
+SOMBRA_RADIO_M = 250.0                # el ganado usa la sombra que tiene cerca: la de un potrero lejano o la del bosque no cuenta
 SOMBRA_HORA = 14.0                    # hora civil local
 UTC_OFFSET_VERANO = -3.0              # Chile continental y Chiloe en verano
 ELEVACION_MIN_GRADOS = 5.0
@@ -240,9 +242,16 @@ def sombra_ganado(h: np.ndarray, celda_m: float, predio: np.ndarray, transform, 
     if sol["elevacion"] < ELEVACION_MIN_GRADOS:
         return {"disponible": False, "motivo": "sol_muy_bajo", "sol": sol}
     en_sombra = sombra(h, celda_m, sol["azimut"], sol["elevacion"]) & predio
-    area = float(en_sombra.sum() * celda_m ** 2)
+    f0, c0 = np.argwhere(predio).mean(axis=0) if punto_animales is None else punto_animales
+    ff, cc = np.indices(h.shape)
+    cerca = np.hypot(ff - f0, cc - c0) * celda_m <= SOMBRA_RADIO_M
+    util = en_sombra & (h < ALTURA_ARBOL_MIN_M) & cerca          # sombra sobre suelo abierto y cerca de los animales
+    area = float(util.sum() * celda_m ** 2)
     r = {"disponible": True, "sol": {**sol, "fecha": "15 de enero", "hora_local": "14:00", "utc": UTC_OFFSET_VERANO},
-         "area_sombra_m2": round(area), "vacas_cubiertas": {"min": int(area // M2_VACA_MAX), "max": int(area // M2_VACA_MIN)},
+         "area_sombra_m2": round(area), "area_sombra_predio_m2": round(float(en_sombra.sum() * celda_m ** 2)),
+         "criterio": {"radio_m": SOMBRA_RADIO_M, "suelo": "abierto, sin contar la sombra dentro del bosque",
+                      "referencia": "el punto de los animales" if punto_animales is not None else "el centro del predio"},
+         "vacas_cubiertas": {"min": int(area // M2_VACA_MAX), "max": int(area // M2_VACA_MIN)},
          "m2_por_vaca": [M2_VACA_MIN, M2_VACA_MAX]}
     if vacas:
         falta_max, falta_min = max(0.0, vacas * M2_VACA_MAX - area), max(0.0, vacas * M2_VACA_MIN - area)
@@ -251,10 +260,7 @@ def sombra_ganado(h: np.ndarray, celda_m: float, predio: np.ndarray, transform, 
         if falta_max > 0:
             ancho = altura_m / math.tan(math.radians(sol["elevacion"]))                # sombra de una hilera perpendicular al sol
             largo = falta_max / ancho
-            if punto_animales is None:
-                f, c = np.argwhere(predio).mean(axis=0)
-            else:
-                f, c = punto_animales
+            f, c = f0, c0
             dfila, dcol = _dir(sol["azimut"])
             fc, cc_ = f + dfila * (ancho / 2 + 3) / celda_m, c + dcol * (ancho / 2 + 3) / celda_m     # hacia el sol: su sombra cae sobre el animal
             pf, pc = _dir((sol["azimut"] + 90) % 360)
@@ -300,15 +306,22 @@ def alturas_sugeridas(h, celda_m, predio, transform, desde, lat, lon, protegido_
         opciones.append({"altura_m": altura, "hileras": len(nuevas["hileras"]), "metros_totales": sum(x["largo_m"] for x in nuevas["hileras"]),
                          "separacion_m": round(SEPARACION_NUEVAS * altura), "abrigo_fuerte_pct": a2["fuerte_pct"], "abrigo_maximo_pct": a2["maxima_pct"],
                          "sombra_largo_m": None if tan_sol is None else round(altura / tan_sol, 1)})
-    suficientes = [o for o in opciones if o["abrigo_maximo_pct"] >= 100 * BANDA_PROTEGIDA_MIN]
+    for o in opciones:
+        o["realista"] = o["altura_m"] <= ALTURA_REALISTA_M
+    posibles = [o for o in opciones if o["realista"]] or opciones[:1]
+    suficientes = [o for o in posibles if o["abrigo_maximo_pct"] >= 100 * BANDA_PROTEGIDA_MIN]
     pocas = [o for o in suficientes if o["hileras"] <= HILERAS_MAX_RECOMENDADA]
     recomendada = (min(pocas, key=lambda o: o["altura_m"]) if pocas
-                   else min(suficientes, key=lambda o: (o["hileras"], o["altura_m"])) if suficientes
-                   else max(opciones, key=lambda o: o["abrigo_maximo_pct"]))
+               else min(suficientes, key=lambda o: (o["hileras"], o["altura_m"])) if suficientes
+               else max(posibles, key=lambda o: o["abrigo_maximo_pct"]))
+    una_hilera = minimas["para_abrigo_maximo_m"] <= ALTURA_REALISTA_M
     return {"profundidad_al_viento_m": round(fondo), "minimas": minimas, "opciones": opciones,
-            "recomendada_m": recomendada["altura_m"], "alcanza": bool(suficientes),
-            "nota": "Es la altura que haría falta, no la que se logra: cuánto crece cada especie en la zona se confirma con las especies.",
-            "tope_m": ALTURA_MAX_M}
+            "recomendada_m": recomendada["altura_m"], "alcanza": bool(suficientes), "una_hilera_alcanza": una_hilera,
+            "nota": ("Es la altura que haría falta, no la que se logra: cuánto crece cada especie en la zona se confirma con las especies. "
+                     + ("" if una_hilera else f"El predio es muy profundo al viento: una sola hilera pediría {minimas['para_abrigo_maximo_m']} a "
+                        f"{minimas['para_abrigo_fuerte_m']} m, más de lo que se recomienda ({ALTURA_REALISTA_M:.0f} m); se proponen {recomendada['hileras']} "
+                        f"hileras de {recomendada['altura_m']:.0f} m.")),
+            "tope_m": ALTURA_MAX_M, "altura_realista_m": ALTURA_REALISTA_M}
 
 
 def planificar(*, h: np.ndarray, celda_m: float, predio: np.ndarray, transform, lat: float, lon: float, viento: dict | None,

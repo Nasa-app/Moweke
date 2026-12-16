@@ -122,8 +122,35 @@ def test_si_falta_sombra_sugiere_una_hilera():
     sg = r["sombra_ganado"]
     assert sg["cubre"] is False and sg["deficit_m2"]["max"] == 500 and sg["hilera_sugerida"]["largo_m"] > 0
     assert sg["hilera_sugerida"]["largo_m"] * sg["hilera_sugerida"]["ancho_sombra_m"] == pytest.approx(500, rel=0.05)
-    suficiente = correr(np.full((N, N), 15.0), vacas=5)["sombra_ganado"]
+    h = np.zeros((N, N))
+    h[90:92, 60:140] = 15.0
+    suficiente = correr(h, vacas=5)["sombra_ganado"]
     assert suficiente["cubre"] is True and "hilera_sugerida" not in suficiente
+
+
+def test_la_sombra_dentro_del_bosque_no_cuenta_para_el_ganado():
+    bosque = correr(np.full((N, N), 15.0), vacas=5)["sombra_ganado"]
+    assert bosque["area_sombra_m2"] == 0 and bosque["area_sombra_predio_m2"] > 0
+    assert bosque["cubre"] is False and bosque["vacas_cubiertas"] == {"min": 0, "max": 0}
+
+
+def test_la_sombra_lejos_de_los_animales_no_cuenta():
+    h = np.zeros((N, N))
+    h[90:92, 60:140] = 15.0                                         # sombra al sur de la hilera, hacia la fila 92
+    cerca = correr(h, vacas=5, punto_animales=(94, 100))["sombra_ganado"]
+    muy_lejos = correr(h, vacas=5, punto_animales=(0, 100))["sombra_ganado"]          # 280 m de la hilera: fuera del radio de 250 m
+    assert cerca["area_sombra_m2"] > 0 and muy_lejos["area_sombra_m2"] == 0
+    assert muy_lejos["cubre"] is False and muy_lejos["criterio"]["radio_m"] == ia.SOMBRA_RADIO_M
+    assert muy_lejos["area_sombra_predio_m2"] == cerca["area_sombra_predio_m2"]
+
+
+def test_predio_muy_profundo_no_recomienda_alturas_irreales():
+    profundo = np.zeros((N, N), bool)
+    profundo[0:200, 60:140] = True                         # 600 m al norte
+    a = correr(np.zeros((N, N)), desde=0.0, predio=profundo)["alturas_sugeridas"]
+    assert a["minimas"]["para_abrigo_maximo_m"] > ia.ALTURA_REALISTA_M and a["una_hilera_alcanza"] is False
+    assert a["recomendada_m"] <= ia.ALTURA_REALISTA_M and "muy profundo al viento" in a["nota"]
+    assert any(not o["realista"] for o in a["opciones"]) and all(o["realista"] for o in a["opciones"] if o["altura_m"] <= ia.ALTURA_REALISTA_M)
 
 
 def test_las_especies_quedan_pendientes_de_la_tabla_de_infor():
@@ -157,7 +184,7 @@ def test_sugiere_la_altura_si_no_se_indica_ninguna():
     a = r["alturas_sugeridas"]
     assert a["profundidad_al_viento_m"] == pytest.approx(300, abs=6)
     assert a["minimas"]["para_abrigo_maximo_m"] == pytest.approx(20, abs=0.5) and a["minimas"]["para_abrigo_fuerte_m"] == pytest.approx(30, abs=0.8)
-    assert a["recomendada_m"] == 10.0 and a["alcanza"] and "no la que se logra" in a["nota"]
+    assert a["recomendada_m"] == 10.0 and a["alcanza"] and "no la que se logra" in a["nota"] and a["una_hilera_alcanza"] is False
     assert r["altura_objetivo"] == {"metros": 10.0, "origen": "sugerida"} and r["cortinas_nuevas"]["altura_objetivo_m"] == 10.0
     alturas = [o["altura_m"] for o in a["opciones"]]
     assert alturas == sorted(alturas) and min(alturas) >= ia.ALTURA_ARBOL_MIN_M and max(alturas) <= ia.ALTURA_MAX_M

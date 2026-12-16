@@ -144,3 +144,17 @@ def test_horas_sol_pico_por_hemisferio():
     assert ih.horas_sol_pico(ghi, -42.5) == pytest.approx(6.67, abs=0.01)
     assert ih.horas_sol_pico(ghi, 40.0) == pytest.approx(1.83, abs=0.01)
     assert ih.horas_sol_pico(None, -42.5) is None
+
+
+def test_la_confianza_nunca_es_alta_y_dice_de_que_supuestos_depende():
+    r = plan()
+    for c in r["combinaciones"]:
+        assert c["confianza"] in ("media", "baja")
+        assert "estanque_lleno_al_inicio_del_estiaje" in c["confianza_limitada_por"]
+        assert "fuente_que_llena_el_estanque_sin_declarar" in c["confianza_limitada_por"]
+    con_fuente = plan(aporte_m3_dia=5.0)
+    assert all("fuente_que_llena_el_estanque_sin_declarar" not in c["confianza_limitada_por"] for c in con_fuente["combinaciones"])
+    gravedad = [c for c in r["combinaciones"] if c["fuente_presion"] == "gravedad"]
+    assert gravedad and all("carga_de_gravedad_supuesta_la_mitad_del_desnivel" in c["confianza_limitada_por"] for c in gravedad)
+    g = ih.planificar_ganado(ua=20, litros_ua_dia=76, hectareas=20, relieve=RELIEVE, ghi_kwh_m2_dia=5.0)
+    assert all(c["confianza"] != "alta" and c["confianza_limitada_por"] for c in g["combinaciones"])
