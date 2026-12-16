@@ -1,0 +1,54 @@
+"""Ultimo plan de infraestructura por predio y submodulo (tabla plan_infraestructura)."""
+from __future__ import annotations
+
+import json
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncSession
+
+SUPERFICIE_MAX_M2 = 10_000_000.0   # main.HECTAREAS_MAX (1.000 ha) en m2
+TOPE_CABEZAS = 5000
+TIPOS_ANIMAL = ("vaca", "vaquilla_novillo", "ternero", "oveja")   # services/motor_pastoreo.TIPOS_ANIMAL
+
+
+class EntradaHidrica(BaseModel):
+    """Cuerpo de POST infraestructura/hidrica: un cultivo del predio o un ganado, mas la superficie y las fuentes que
+    el productor ya tiene. Un campo fuera de rango o de otro tipo rechaza todo el cuerpo."""
+    model_config = ConfigDict(strict=True, extra="forbid")
+    id_cultivo: int | None = Field(None, gt=0, le=2_147_483_647)
+    cabezas: dict[Literal["vaca", "vaquilla_novillo", "ternero", "oveja"], int] | None = None
+    superficie_m2: float | None = Field(None, gt=0, le=SUPERFICIE_MAX_M2)
+    aporte_l_s: float = Field(0, ge=0, le=1000)          # vertiente o pozo que llena el estanque, continuo
+    canal_l_s: float | None = Field(None, gt=0, le=2000)  # canal de riego que ya llega al predio
+
+    @field_validator("cabezas")
+    @classmethod
+    def _cabezas(cls, v):
+        if v is not None and (not v or any(n < 0 or n > TOPE_CABEZAS for n in v.values()) or not any(v.values())):
+            raise ValueError("cabezas fuera de rango")
+        return v
+
+    def model_post_init(self, _ctx) -> None:
+        if (self.id_cultivo is None) == (self.cabezas is None):
+            raise ValueError("indica un cultivo o un ganado, no ambos")
+
+
+async def guardar_plan(session: AsyncSession, id_parcela: int, submodulo: str, entrada: dict, resultado: dict) -> None:
+    await session.execute(text("""
+        INSERT INTO plan_infraestructura (id_parcela, submodulo, entrada, resultado)
+        VALUES (:id, :s, CAST(:e AS jsonb), CAST(:r AS jsonb))
+        ON CONFLICT (id_parcela, submodulo)
+        DO UPDATE SET entrada = EXCLUDED.entrada, resultado = EXCLUDED.resultado, actualizado = now()
+    """), {"id": id_parcela, "s": submodulo, "e": json.dumps(entrada), "r": json.dumps(resultado)})
+    await session.commit()
+
+
+async def leer_plan(session: AsyncSession, id_parcela: int, submodulo: str) -> dict | None:
+    fila = (await session.execute(text(
+        "SELECT entrada, resultado, actualizado FROM plan_infraestructura WHERE id_parcela = :id AND submodulo = :s"
+    ), {"id": id_parcela, "s": submodulo})).mappings().first()
+    if fila is None:
+        return None
+    return {"entrada": fila["entrada"], "resultado": fila["resultado"], "actualizado": fila["actualizado"].isoformat()}

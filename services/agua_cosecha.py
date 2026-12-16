@@ -111,7 +111,7 @@ def resumen_anios(temporadas: dict[int, dict]) -> dict:
     if len(temporadas) < MIN_ANIOS:
         return {"disponible": False, "motivo": "pocos_anios", "anios": len(temporadas), "minimo": MIN_ANIOS}
     claves = ("etc_mm", "lluvia_efectiva_mm", "neta_mm", "bruta_mm", "bruta_m3", "volumen_acumular_m3", "acumular_l_m2",
-              "n_riegos", "falta_m3", "dias_con_falta", "aporte_necesario_m3_dia")
+              "n_riegos", "dias", "falta_m3", "dias_con_falta", "aporte_necesario_m3_dia")
     datos = {k: np.array([t[k] for t in temporadas.values()], float) for k in claves
              if all(k in t for t in temporadas.values())}
     normal = {k: round(float(np.median(v)), 1) for k, v in datos.items()}

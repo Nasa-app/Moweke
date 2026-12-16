@@ -58,6 +58,8 @@ import services.desague as desague
 import services.trazado_canal as trazado_canal
 import services.sistema_hidrico as sistema_hidrico
 import services.repositorio_agua as repositorio_agua
+import services.repositorio_infra as repositorio_infra
+import services.infra_hidrica as infra_hidrica
 import services.ingesta_predio as ingesta_predio
 import services.multianual as multianual
 import services.plan_rotacion as plan_rotacion
@@ -2064,6 +2066,91 @@ class RebanoPastoreo(BaseModel):
         if not (self.vaca or self.vaquilla_novillo or self.ternero or self.oveja):
             raise ValueError("Indica al menos un animal")
         return self
+
+
+# ---------------------------------------------------------------- planificar infraestructura: sistema hidrico
+
+SUBMODULO_HIDRICO = "hidrico"
+
+
+async def _plan_hidrico(session: AsyncSession, usuario: dict, parcela: dict, datos: repositorio_infra.EntradaHidrica) -> dict:
+    """Demanda de agua, combinaciones que el terreno permite y lo que se verifica en terreno. No guarda."""
+    id_parcela = parcela["id"]
+    relieve = None
+    pendiente = None
+    if _perimetro_dibujado(parcela):
+        calculado = await _relieve_predio(session, parcela)
+        if calculado:
+            relieve = calculado["sistema_hidrico"]
+            if calculado["plano"].get("confiable"):
+                pendiente = calculado["plano"]["pendiente_pct"]
+    sitio = await leer_sitio(session, id_parcela)
+    hectareas = float(parcela["hectareas"])
+    ghi = infra_hidrica.horas_sol_pico(sitio["ghi_mensual"], parcela["lat"])
+    aporte = datos.aporte_l_s * 86.4                                  # l/s continuo -> m3/dia
+    fuentes = {"relieve": "Copernicus GLO-30 (DEM 30 m)", "suelo": "SoilGrids", "radiacion": sitio["fuente_radiacion"]}
+
+    if datos.cabezas is not None:
+        reglas = await _reglas_ganado(session)
+        ua = motor_pastoreo.unidades_animal({t: datos.cabezas.get(t, 0) for t in motor_pastoreo.TIPOS_ANIMAL}, reglas)["ua"]
+        litros = motor_pastoreo.agua_bebida(1.0, reglas)["max_l_dia"]
+        plan = infra_hidrica.planificar_ganado(ua=ua, litros_ua_dia=litros, hectareas=datos.superficie_m2 / 10000 if datos.superficie_m2 else hectareas,
+                                               relieve=relieve, ghi_kwh_m2_dia=ghi, aporte_m3_dia=aporte)
+        plan["tipo"] = "ganado"
+        plan["ua"] = ua
+    else:
+        superficie = datos.superficie_m2 or hectareas * 10000
+        temporada = await agua_temporada(
+            datos.id_cultivo, eficiencia=1.0, superficie_m2=superficie, ua=0, aporte_l_s=0, acumula=True,
+            caudal_canal_l_s=None, largo_surco_m=None, distancia_surcos_m=None, caudal_surco_l_s=None,
+            pendiente_pct=None, horas_dia=8, dias_semana=6, estanque_largo_m=None, estanque_ancho_m=None,
+            estanque_diametro_m=None, estanque_profundidad_m=None, pozo_l_s=0, pozo_horas_dia=8,
+            session=session, usuario=usuario)
+        plan = infra_hidrica.planificar(
+            demanda=temporada["historico"], hectareas=superficie / 10000, superficie_m2=superficie, relieve=relieve,
+            pendiente_pct=pendiente, arcilla_pct=sitio["arcilla_pct"], arena_pct=sitio["arena_pct"],
+            ghi_kwh_m2_dia=ghi, aporte_m3_dia=aporte, canal_l_s=datos.canal_l_s)
+        plan["tipo"] = "cultivo"
+        plan["id_cultivo"] = datos.id_cultivo
+    plan["terreno"] = {
+        "relieve": None if relieve is None else {k: relieve.get(k) for k in ("disponible", "confiable", "motivo", "desnivel_m")},
+        "pendiente_pct": pendiente, "arcilla_pct": sitio["arcilla_pct"], "arena_pct": sitio["arena_pct"],
+        "anegable": infra_hidrica.zonas_anegables(await leer_cercania_cauce(session, id_parcela)),
+        "clima_extremo": infra_hidrica.clima_extremo(await leer_historia(session, id_parcela)),
+        "pastoreo": "Los potreros y su pasto por NDVI salen de POST /api/parcelas/{id}/pastoreo",
+    }
+    plan["fuentes"] = fuentes
+    return plan
+
+
+@app.post("/api/parcelas/{id_parcela}/infraestructura/hidrica")
+async def calcular_infra_hidrica(id_parcela: int, datos: repositorio_infra.EntradaHidrica,
+                                 session: AsyncSession = Depends(obtener_sesion), usuario: dict = Depends(usuario_actual)):
+    """Planifica el sistema hidrico de un cultivo del predio o de un ganado: demanda de agua en ano normal y seco,
+    estanque (volumen y cota), metodo de riego segun pendiente y suelo, bombeo solar en kWp, bebederos, zonas
+    anegables y heladas o calor. Propone hasta 3 combinaciones ordenadas por % del ano seco cubierto y por trabajo, cada
+    una con su confianza y lo que se verifica en terreno. Guarda el resultado como el plan vigente del predio."""
+    parcela = await _parcela_autorizada(id_parcela, usuario, session)
+    if datos.id_cultivo is not None:
+        existe = (await session.execute(text("SELECT 1 FROM predio_cultivos WHERE id = :c AND id_parcela = :p"),
+                                        {"c": datos.id_cultivo, "p": id_parcela})).first()
+        if existe is None:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "Cultivo no existe")
+    plan = await _plan_hidrico(session, usuario, parcela, datos)
+    if plan.get("disponible"):
+        await repositorio_infra.guardar_plan(session, id_parcela, SUBMODULO_HIDRICO, datos.model_dump(), plan)
+    return plan
+
+
+@app.get("/api/parcelas/{id_parcela}/infraestructura/hidrica")
+async def leer_infra_hidrica(id_parcela: int, session: AsyncSession = Depends(obtener_sesion),
+                             usuario: dict = Depends(usuario_actual)):
+    """El ultimo plan hidrico calculado del predio, o 404 si todavia no hay."""
+    await _parcela_autorizada(id_parcela, usuario, session)
+    guardado = await repositorio_infra.leer_plan(session, id_parcela, SUBMODULO_HIDRICO)
+    if guardado is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Todavía no hay un plan hídrico")
+    return guardado
 
 
 @app.post("/api/parcelas/{id_parcela}/pastoreo")

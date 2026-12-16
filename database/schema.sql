@@ -560,3 +560,13 @@ CREATE TABLE IF NOT EXISTS parcela_agua (
   riego JSONB NOT NULL DEFAULT '{}'::jsonb,     -- {"<id_cultivo>": {...opciones}}
   actualizado TIMESTAMP NOT NULL DEFAULT now()
 );
+
+-- Planificar infraestructura: el ultimo plan calculado por submodulo y predio (ver database/migracion_plan_infraestructura.sql).
+CREATE TABLE IF NOT EXISTS plan_infraestructura (
+  id_parcela INT NOT NULL REFERENCES parcela(id) ON DELETE CASCADE,
+  submodulo VARCHAR(30) NOT NULL,
+  entrada JSONB NOT NULL,
+  resultado JSONB NOT NULL,
+  actualizado TIMESTAMP NOT NULL DEFAULT now(),
+  PRIMARY KEY (id_parcela, submodulo)
+);
