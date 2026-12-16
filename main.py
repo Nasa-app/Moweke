@@ -36,6 +36,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "services"))
 
 import services.catalogo_especies as catalogo_especies
 import services.alertas_clima as alertas_clima
+import services.ventana_siembra as ventana_siembra
 import services.cliente_appeears as cliente_appeears
 from services.zona_horaria import hoy_local
 import services.cliente_clsoilmaps as cliente_clsoilmaps
@@ -959,6 +960,50 @@ async def candidatas_siembra(id_parcela: int, tareas: BackgroundTasks,
         "suelo_sin_declarar": catalogo_especies.suelo_sin_declarar(datos_sitio),
         "candidatas": lista,
     }
+
+
+@app.get("/api/parcelas/{id_parcela}/ventana_siembra")
+async def ventana_siembra_predio(id_parcela: int,
+                                 especie: str | None = Query(None, max_length=300),
+                                 limite: int = Query(30, ge=1, le=200),
+                                 session: AsyncSession = Depends(obtener_sesion),
+                                 usuario: dict = Depends(usuario_actual)):
+    """Cuando sembrar cada especie anual en este predio, segun su propio clima historico (ver services/ventana_siembra.py):
+    la ventana de fechas en que el ciclo se cumple en al menos el 80 % de los anos, la mejor fecha y si la fecha fija de
+    la especie cae dentro. `especie`: lista separada por coma de claves; sin ella salen las anuales del catalogo con
+    ventana, las que tienen seguimiento primero. Informativo: no cambia el ranking ni la rotacion. Responde 409 si el
+    predio todavia no tiene historia de clima."""
+    await _parcela_autorizada(id_parcela, usuario, session)
+    historia = await leer_historia(session, id_parcela)
+    if not historia:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Todavía no hay historia de clima para este predio")
+    repo = RepositorioPostgres(session)
+    pedidas = [e.strip() for e in especie.split(",") if e.strip()] if especie else None
+    requisitos = {r["especie"]: r for r in await repo.requisitos_genericos()}
+    identidades = await repo.identidades()
+    con_fenologia = await repo.especies_con_fenologia()
+    con_rasgos = set(await repo.especies_con_rasgos_rotacion())
+    claves = pedidas or [
+        c for c in requisitos
+        if not ((cats := set((identidades.get(c) or {}).get("categorias") or []))
+                and (cats <= catalogo_especies.CATEGORIAS_NO_CULTIVO or "weed" in cats))]
+    resultados = []
+    for clave in claves:
+        req = requisitos.get(clave)
+        if req is None:
+            continue
+        rasgos = await repo.rasgos_rotacion(clave) if clave in con_rasgos else None
+        fija = (rasgos["siembra_mes"], rasgos.get("siembra_dia") or 1) if rasgos and not rasgos.get("perenne") \
+            and rasgos.get("siembra_mes") else None
+        r = ventana_siembra.ventana_siembra(req, historia, fija)
+        if pedidas is None and r["estado"] == "no_modelado":
+            continue
+        ident = identidades.get(clave) or {}
+        resultados.append({"especie": clave, "nombre": ident.get("nombre_es") or ident.get("nombre_cientifico") or clave,
+                           "con_seguimiento": clave in con_fenologia, **r})
+    resultados.sort(key=lambda x: (not x["con_seguimiento"], x["estado"] != "ok", x["nombre"]))
+    return {"parcela": id_parcela, "evaluadas": len(resultados), "especies": resultados[:limite],
+            "fuente": catalogo_especies.FUENTE_ECOCROP}
 
 
 _ROTACION_POR_USUARIO = LimiteIntentos(20, 60 * 60)   # cada consulta son unos segundos de calculo
