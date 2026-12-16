@@ -15,7 +15,7 @@ import os
 import sys
 import time
 from contextlib import asynccontextmanager
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from typing import Literal
 
 import numpy as np
@@ -69,8 +69,11 @@ import services.infra_hidrica as infra_hidrica
 import services.infra_energia as infra_energia
 import services.infra_materiales as infra_materiales
 import services.infra_caminos as infra_caminos
+import services.infra_agua_subterranea as infra_agua_subterranea
 import services.infra_arboles as infra_arboles
 import services.cliente_canopy as cliente_canopy
+import services.cliente_dga as cliente_dga
+import services.cliente_landsat as cliente_landsat
 import services.infra_vigilancia as infra_vigilancia
 import services.repositorio_vigilancia as repositorio_vigilancia
 import services.revision_entorno as revision_entorno
@@ -2004,20 +2007,8 @@ async def sistema_hidrico_predio(id_parcela: int, session: AsyncSession = Depend
 _FUENTES_AGUA_SOMERA = ("relieve", "inundacion", "verdor_verano")
 
 
-@app.get("/api/parcelas/{id_parcela}/agua-somera")
-async def agua_somera_predio(id_parcela: int, tareas: BackgroundTasks, session: AsyncSession = Depends(obtener_sesion),
-                             usuario: dict = Depends(usuario_actual)):
-    """Donde conviene buscar agua somera primero (services/agua_somera.py): 3 niveles por celda de la grilla, con HAND,
-    posicion en el relieve y verdor de fin de verano. Si falta alguna capa la deja cargandose y responde con lo que hay;
-    `cargando` dice cuales siguen en camino."""
-    parcela = await _parcela_autorizada(id_parcela, usuario, session)
-    if not _perimetro_dibujado(parcela):
-        return {"disponible": False, "motivo": "perimetro_aproximado"}
-    jobs = await ingesta_predio.encolar(session, id_parcela, _FUENTES_AGUA_SOMERA)
-    if jobs:
-        tareas.add_task(ingesta_predio.ingerir_predio, id_parcela, jobs)
-    estado = await ingesta_predio.estado_ingesta(session, id_parcela)
-    grilla = [c for c in await leer_grilla(session, id_parcela) if c["fraccion"] >= FRACCION_MIN_CELDA]
+async def _celdas_agua_somera(session: AsyncSession, id_parcela: int, grilla: list[dict]) -> tuple[list[dict], tuple | None]:
+    """Las capas guardadas (altitud, HAND, verdor de verano) puestas por celda de la grilla, y la ventana del verano leido."""
     filas = (await session.execute(text("""
         SELECT DISTINCT ON (celda_i, celda_j, capa) celda_i AS i, celda_j AS j, capa, valor, periodo_inicio, periodo_fin
         FROM cache_celda WHERE id_parcela = :id AND capa IN ('altitud_m', 'hand_m', 'ndvi_verano') AND valor IS NOT NULL
@@ -2032,6 +2023,24 @@ async def agua_somera_predio(id_parcela: int, tareas: BackgroundTasks, session: 
     celdas = [{"i": c["i"], "j": c["j"], "altitud_m": valores.get((c["i"], c["j"]), {}).get("altitud_m"),
                "hand_m": valores.get((c["i"], c["j"]), {}).get("hand_m"),
                "ndvi_verano": valores.get((c["i"], c["j"]), {}).get("ndvi_verano")} for c in grilla]
+    return celdas, verano
+
+
+@app.get("/api/parcelas/{id_parcela}/agua-somera")
+async def agua_somera_predio(id_parcela: int, tareas: BackgroundTasks, session: AsyncSession = Depends(obtener_sesion),
+                             usuario: dict = Depends(usuario_actual)):
+    """Donde conviene buscar agua somera primero (services/agua_somera.py): 3 niveles por celda de la grilla, con HAND,
+    posicion en el relieve y verdor de fin de verano. Si falta alguna capa la deja cargandose y responde con lo que hay;
+    `cargando` dice cuales siguen en camino."""
+    parcela = await _parcela_autorizada(id_parcela, usuario, session)
+    if not _perimetro_dibujado(parcela):
+        return {"disponible": False, "motivo": "perimetro_aproximado"}
+    jobs = await ingesta_predio.encolar(session, id_parcela, _FUENTES_AGUA_SOMERA)
+    if jobs:
+        tareas.add_task(ingesta_predio.ingerir_predio, id_parcela, jobs)
+    estado = await ingesta_predio.estado_ingesta(session, id_parcela)
+    grilla = [c for c in await leer_grilla(session, id_parcela) if c["fraccion"] >= FRACCION_MIN_CELDA]
+    celdas, verano = await _celdas_agua_somera(session, id_parcela, grilla)
     resultado = agua_somera.evaluar(celdas, float(parcela["hectareas"] or 0))
     cargando = [f for f in _FUENTES_AGUA_SOMERA if estado[f]["estado"] in ("pendiente", "en_proceso", "sin_iniciar")]
     if resultado.get("disponible") and resultado["por_celda"]:
@@ -2045,6 +2054,103 @@ async def agua_somera_predio(id_parcela: int, tareas: BackgroundTasks, session: 
     return {**resultado, "cargando": cargando, "ventana_verano": verano,
             "fuentes": {f: estado[f]["estado"] for f in _FUENTES_AGUA_SOMERA},
             "chequeo_agua": (await repositorio_agua.leer_config(session, id_parcela))["chequeo_agua"]}
+
+
+SUBMODULO_AGUA_SUBTERRANEA = "agua_subterranea"
+MARGEN_TERMICO_M = 150.0
+ENFRIAMIENTO_AGUA_SUBTERRANEA_MIN = 15   # cada calculo lee Landsat y la DGA (unos 30 s): se reusa el ultimo plan reciente
+
+
+def _leer_termico_y_dga(perimetro: dict, lat: float, lon: float, centros: dict, hoy: date) -> dict:
+    """Landsat termico del ultimo verano y lo que la DGA publica cerca. Bloqueante: va en un hilo. Cada fuente falla por separado:
+    la que no responde queda en None y el plan sigue con las otras."""
+    anillo = perimetro["coordinates"][0]
+    lons, lats = [c[0] for c in anillo], [c[1] for c in anillo]
+    dlat = MARGEN_TERMICO_M / 110_540
+    dlon = MARGEN_TERMICO_M / (111_320 * math.cos(math.radians(lat)))
+    caja = [min(lons) - dlon, min(lats) - dlat, max(lons) + dlon, max(lats) + dlat]
+    desde, hasta = infra_agua_subterranea.ventana_verano(hoy)
+    por_escena, usadas, termico_error = [], [], False
+    try:
+        sas = cliente_landsat.token()
+        for escena in cliente_landsat.buscar_escenas(caja, desde, hasta, nubes_max=30, n=8):
+            if len(usadas) >= infra_agua_subterranea.ESCENAS_MAX:
+                break
+            lectura = cliente_landsat.leer_lst(escena, sas, caja)
+            if lectura is None or lectura["validos_pct"] < infra_agua_subterranea.VALIDOS_MIN_PCT:
+                continue
+            por_celda = infra_agua_subterranea.temperatura_por_celda(lectura, centros)
+            if por_celda:
+                por_escena.append(por_celda)
+                usadas.append({"fecha": escena["fecha"], "plataforma": escena["plataforma"], "validos_pct": lectura["validos_pct"]})
+    except Exception:   # Planetary Computer
+        termico_error = True
+    try:
+        pozos = cliente_dga.pozos_de_control(lon, lat, infra_agua_subterranea.POZOS_RADIO_KM)
+    except Exception:   # servidor de la DGA
+        pozos = None
+    try:
+        sectores = cliente_dga.sectores_hidrogeologicos(anillo)
+    except Exception:
+        sectores = None
+    return {"por_escena": por_escena, "escenas": usadas, "termico_error": termico_error, "pozos": pozos, "sectores": sectores}
+
+
+@app.post("/api/parcelas/{id_parcela}/infraestructura/agua-subterranea")
+async def calcular_infra_agua_subterranea(id_parcela: int, session: AsyncSession = Depends(obtener_sesion),
+                                          usuario: dict = Depends(usuario_actual)):
+    """Agua subterranea: el mapa de agua somera (relieve, HAND y verdor de verano) cruzado con la temperatura de la superficie de
+    Landsat, los pozos de control y el sector hidrogeologico de la DGA. Necesita que el relieve ya este cargado (abre antes
+    GET agua-somera). La geologia de SERNAGEOMIN queda pendiente. Guarda el resultado."""
+    parcela = await _parcela_autorizada(id_parcela, usuario, session)
+    if not _perimetro_dibujado(parcela):
+        raise HTTPException(status.HTTP_409_CONFLICT, "Dibuja el perímetro del predio antes de buscar agua subterránea")
+    perimetro = parcela["perimetro"]
+    if perimetro["type"] != "Polygon":
+        raise HTTPException(status.HTTP_409_CONFLICT, "El predio debe ser un solo polígono")
+    previo = await repositorio_infra.leer_plan(session, id_parcela, SUBMODULO_AGUA_SUBTERRANEA)
+    if previo and datetime.now(timezone.utc) - datetime.fromisoformat(previo["actualizado"]) < timedelta(minutes=ENFRIAMIENTO_AGUA_SUBTERRANEA_MIN):
+        return {**previo["resultado"], "reutilizado": True}
+    grilla = [c for c in await leer_grilla(session, id_parcela) if c["fraccion"] >= FRACCION_MIN_CELDA]
+    celdas, verano = await _celdas_agua_somera(session, id_parcela, grilla)
+    somera = agua_somera.evaluar(celdas, float(parcela["hectareas"] or 0))
+    if not somera.get("disponible"):
+        raise HTTPException(status.HTTP_409_CONFLICT, "Falta el relieve del predio: abre primero «Dónde buscar agua primero» y vuelve en unos minutos")
+    centros = {(c["i"], c["j"]): infra_agua_subterranea.centro(c["geometria"]) for c in grilla}
+    leido = await asyncio.to_thread(_leer_termico_y_dga, perimetro, parcela["lat"], parcela["lon"], centros, hoy_local())
+    termico = infra_agua_subterranea.anomalia_termica(leido["por_escena"]) if leido["por_escena"] else None
+    plan = infra_agua_subterranea.evaluar(somera, termico, leido["escenas"], leido["pozos"], leido["sectores"], float(parcela["hectareas"] or 0))
+    if plan.get("disponible"):
+        if leido["termico_error"]:
+            plan["avisos"].append("termico_no_responde")
+        if leido["pozos"] is None or leido["sectores"] is None:
+            plan["avisos"].append("dga_no_responde")
+        geometria = {(c["i"], c["j"]): c["geometria"] for c in grilla}
+        if plan["celdas"]:
+            plan["mapa"] = {"type": "FeatureCollection", "features": [
+                {"type": "Feature", "geometry": geometria[(c["i"], c["j"])],
+                 "properties": {"nivel": c["nivel"], "nadi": c["nadi"], "puntaje": c["puntaje"],
+                                "dif_termica_c": c["termico"]["dif_c"] if c["termico"] else None,
+                                "fria": c["termico"]["fria"] if c["termico"] else None}} for c in plan.pop("celdas")]}
+        else:
+            plan.pop("celdas", None)
+        plan["ventana_verano"] = verano
+        plan["fuentes"] = {"relieve_hand_verdor": "Copernicus GLO-30, ASF/NASA HAND, Sentinel-2 (PR agua somera)",
+                           "termico": "Landsat 8/9 Collection 2 Level-2 (USGS), vía Planetary Computer",
+                           "pozos_y_sectores": "DGA (MOP), servicios ArcGIS REST públicos", "geologia": None}
+        await repositorio_infra.guardar_plan(session, id_parcela, SUBMODULO_AGUA_SUBTERRANEA, {}, plan)
+    return plan
+
+
+@app.get("/api/parcelas/{id_parcela}/infraestructura/agua-subterranea")
+async def leer_infra_agua_subterranea(id_parcela: int, session: AsyncSession = Depends(obtener_sesion),
+                                      usuario: dict = Depends(usuario_actual)):
+    """El ultimo plan de agua subterranea del predio, o 404 si todavia no hay."""
+    await _parcela_autorizada(id_parcela, usuario, session)
+    guardado = await repositorio_infra.leer_plan(session, id_parcela, SUBMODULO_AGUA_SUBTERRANEA)
+    if guardado is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Todavía no hay un plan de agua subterránea")
+    return guardado
 
 
 @app.get("/api/parcelas/{id_parcela}/agua-config")
