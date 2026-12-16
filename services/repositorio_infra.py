@@ -35,6 +35,24 @@ class EntradaHidrica(BaseModel):
             raise ValueError("indica un cultivo o un ganado, no ambos")
 
 
+class EntradaEnergia(BaseModel):
+    """Cuerpo de POST infraestructura/energia. `kwp_bombeo` omitido: se toma el del plan hidrico vigente (primera
+    combinacion), o 0 si ese plan no bombea o no existe."""
+    model_config = ConfigDict(strict=True, extra="forbid")
+    personas: int = Field(gt=0, le=50)
+    consumo_casa_kwh_mes: float | None = Field(None, gt=0, le=20_000)
+    kwp_bombeo: float | None = Field(None, ge=0, le=500)
+    conectada: bool = False
+
+
+def kwp_de_plan_hidrico(plan: dict | None) -> float:
+    """kWp de bombeo de la combinacion principal de un plan hidrico guardado; 0 si no bombea o no hay plan."""
+    try:
+        return float(plan["resultado"]["combinaciones"][0]["bombeo"]["kwp"])
+    except (TypeError, KeyError, IndexError, ValueError):
+        return 0.0
+
+
 async def guardar_plan(session: AsyncSession, id_parcela: int, submodulo: str, entrada: dict, resultado: dict) -> None:
     await session.execute(text("""
         INSERT INTO plan_infraestructura (id_parcela, submodulo, entrada, resultado)

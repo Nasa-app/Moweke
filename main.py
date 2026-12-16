@@ -60,6 +60,7 @@ import services.sistema_hidrico as sistema_hidrico
 import services.repositorio_agua as repositorio_agua
 import services.repositorio_infra as repositorio_infra
 import services.infra_hidrica as infra_hidrica
+import services.infra_energia as infra_energia
 import services.ingesta_predio as ingesta_predio
 import services.multianual as multianual
 import services.plan_rotacion as plan_rotacion
@@ -2150,6 +2151,38 @@ async def leer_infra_hidrica(id_parcela: int, session: AsyncSession = Depends(ob
     guardado = await repositorio_infra.leer_plan(session, id_parcela, SUBMODULO_HIDRICO)
     if guardado is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Todavía no hay un plan hídrico")
+    return guardado
+
+
+SUBMODULO_ENERGIA = "energia"
+
+
+@app.post("/api/parcelas/{id_parcela}/infraestructura/energia")
+async def calcular_infra_energia(id_parcela: int, datos: repositorio_infra.EntradaEnergia,
+                                 session: AsyncSession = Depends(obtener_sesion), usuario: dict = Depends(usuario_actual)):
+    """Energia del predio: kWp fotovoltaico de la casa y del bombeo (el del plan hidrico vigente, salvo que se indique),
+    kWh al mes por kWp, bateria si no hay red y area de colector solar para agua caliente. Guarda el resultado."""
+    parcela = await _parcela_autorizada(id_parcela, usuario, session)
+    sitio = await leer_sitio(session, id_parcela)
+    kwp = datos.kwp_bombeo
+    if kwp is None:
+        kwp = repositorio_infra.kwp_de_plan_hidrico(await repositorio_infra.leer_plan(session, id_parcela, SUBMODULO_HIDRICO))
+    plan = infra_energia.planificar(ghi_mensual=sitio["ghi_mensual"], lat=parcela["lat"], personas=datos.personas,
+                                    consumo_casa_kwh_mes=datos.consumo_casa_kwh_mes, kwp_bombeo=kwp,
+                                    conectada=datos.conectada, fuente_radiacion=sitio["fuente_radiacion"])
+    if plan.get("disponible"):
+        await repositorio_infra.guardar_plan(session, id_parcela, SUBMODULO_ENERGIA, datos.model_dump(), plan)
+    return plan
+
+
+@app.get("/api/parcelas/{id_parcela}/infraestructura/energia")
+async def leer_infra_energia(id_parcela: int, session: AsyncSession = Depends(obtener_sesion),
+                             usuario: dict = Depends(usuario_actual)):
+    """El ultimo plan de energia calculado del predio, o 404 si todavia no hay."""
+    await _parcela_autorizada(id_parcela, usuario, session)
+    guardado = await repositorio_infra.leer_plan(session, id_parcela, SUBMODULO_ENERGIA)
+    if guardado is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Todavía no hay un plan de energía")
     return guardado
 
 
