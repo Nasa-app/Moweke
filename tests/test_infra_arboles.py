@@ -150,3 +150,37 @@ def test_cliente_sin_cuadro_devuelve_none(monkeypatch):
 
     monkeypatch.setattr(cc.rasterio, "open", abre)
     assert cc.leer_alturas(-73.8, -42.5, -73.79, -42.49) is None
+
+
+def test_sugiere_la_altura_si_no_se_indica_ninguna():
+    r = correr(np.zeros((N, N)), desde=0.0)
+    a = r["alturas_sugeridas"]
+    assert a["profundidad_al_viento_m"] == pytest.approx(300, abs=6)
+    assert a["minimas"]["para_abrigo_maximo_m"] == pytest.approx(20, abs=0.5) and a["minimas"]["para_abrigo_fuerte_m"] == pytest.approx(30, abs=0.8)
+    assert a["recomendada_m"] == 10.0 and a["alcanza"] and "no la que se logra" in a["nota"]
+    assert r["altura_objetivo"] == {"metros": 10.0, "origen": "sugerida"} and r["cortinas_nuevas"]["altura_objetivo_m"] == 10.0
+    alturas = [o["altura_m"] for o in a["opciones"]]
+    assert alturas == sorted(alturas) and min(alturas) >= ia.ALTURA_ARBOL_MIN_M and max(alturas) <= ia.ALTURA_MAX_M
+    por = {o["altura_m"]: o for o in a["opciones"]}
+    assert por[6.0]["hileras"] > por[10.0]["hileras"] > por[15.0]["hileras"] >= por[30.0]["hileras"] == 1
+    assert por[10.0]["sombra_largo_m"] > por[6.0]["sombra_largo_m"] > 0
+
+
+def test_la_altura_indicada_manda_y_se_sigue_mostrando_la_sugerida():
+    r = correr(np.zeros((N, N)), desde=0.0, altura_objetivo_m=6.0)
+    assert r["altura_objetivo"] == {"metros": 6.0, "origen": "indicada"} and r["cortinas_nuevas"]["altura_objetivo_m"] == 6.0
+    assert r["alturas_sugeridas"]["recomendada_m"] == 10.0
+
+
+def test_sin_viento_no_hay_altura_sugerida_y_se_usa_la_de_siempre():
+    r = correr(np.zeros((N, N)), desde=None)
+    assert "alturas_sugeridas" not in r and r["altura_objetivo"] == {"metros": ia.ALTURA_OBJETIVO_M, "origen": "por_defecto"}
+
+
+def test_predio_angosto_en_la_direccion_del_viento_pide_hileras_bajas_y_una_sola():
+    angosto = np.zeros((N, N), bool)
+    angosto[90:100, 20:180] = True                          # 30 m de fondo hacia el norte, 480 m de ancho
+    a = correr(np.zeros((N, N)), desde=0.0, predio=angosto)["alturas_sugeridas"]
+    assert a["profundidad_al_viento_m"] == pytest.approx(30, abs=4) and a["minimas"]["para_abrigo_maximo_m"] == pytest.approx(2, abs=0.5)
+    assert a["recomendada_m"] == ia.ALTURA_ARBOL_MIN_M and a["opciones"][0]["altura_m"] == ia.ALTURA_ARBOL_MIN_M
+    assert a["opciones"][0]["hileras"] == 1 and a["opciones"][0]["abrigo_maximo_pct"] >= 70

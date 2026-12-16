@@ -32,6 +32,9 @@ TRANSVERSAL_MIN_GRADOS = 45.0         # entre el eje de la cortina y el viento
 BANDA_PROTEGIDA_MIN = 0.7
 SEPARACION_NUEVAS = PROTECCION_FUERTE
 ALTURA_OBJETIVO_M = 10.0
+ALTURA_MAX_M = 30.0
+HILERAS_MAX_RECOMENDADA = 3           # mas hileras que esto ocupa demasiado predio: se prefiere subir la altura
+ALTURAS_FIJAS_M = (6.0, 10.0, 15.0)    # alturas que se prueban siempre, ademas de las que salen del largo del predio
 LARGO_MIN_NUEVA_M = 30.0
 M2_VACA_MIN, M2_VACA_MAX = 3.5, 5.0
 SOMBRA_FECHA = (1, 15)                # 15 de enero
@@ -263,8 +266,53 @@ def sombra_ganado(h: np.ndarray, celda_m: float, predio: np.ndarray, transform, 
     return r
 
 
+def _con_cortinas(h, celda_m, predio, transform, desde, altura, protegido_actual, base):
+    """Las hileras nuevas de `altura` m y el abrigo que darian, en % de la parte del predio sin arbolado."""
+    nuevas = cortinas_nuevas(h, celda_m, predio, transform, desde, altura, protegido_actual)
+    a2 = abrigo(np.where(nuevas["celdas"], np.maximum(h, altura), h), celda_m, desde)
+    pct = lambda m: round(100 * float((m & base).sum() / max(base.sum(), 1)), 1)
+    return nuevas, {"fuerte_pct": pct(a2["fuerte"]), "maxima_pct": pct(a2["maxima"])}
+
+
+def profundidad_al_viento(celda_m: float, predio: np.ndarray, viento_desde: float) -> float:
+    """Cuantos metros mide el predio en la direccion del viento dominante."""
+    filas, cols = np.indices(predio.shape)
+    a = math.radians(viento_desde)
+    w = -(cols * celda_m * math.sin(a) + (-filas * celda_m) * math.cos(a))
+    return float(w[predio].max() - w[predio].min()) + celda_m if predio.any() else 0.0
+
+
+def alturas_sugeridas(h, celda_m, predio, transform, desde, lat, lon, protegido_actual, base) -> dict:
+    """Que altura de hilera haria falta. Para que una hilera en el borde de donde viene el viento abrigue todo el predio, el predio no
+    puede medir mas de 10 a 15 alturas en esa direccion: la altura minima es profundidad / 15 (abrigo maximo) o / 10 (abrigo fuerte).
+    Se prueban esas dos y unas fijas con la simulacion completa (hileras cada 10 alturas, descontando lo que ya esta abrigado) y se
+    recomienda la menor que deja abrigado al menos el 70 % del predio sin arbolado. Es la altura que HACE FALTA, no la que se logra:
+    cuanto crece cada especie en la zona queda para la tabla de INFOR."""
+    fondo = profundidad_al_viento(celda_m, predio, desde)
+    sol = posicion_solar(lat, lon, SOMBRA_FECHA[0], SOMBRA_FECHA[1], SOMBRA_HORA, UTC_OFFSET_VERANO)
+    tan_sol = math.tan(math.radians(sol["elevacion"])) if sol["elevacion"] >= ELEVACION_MIN_GRADOS else None
+    minimas = {"para_abrigo_fuerte_m": round(fondo / PROTECCION_FUERTE, 1), "para_abrigo_maximo_m": round(fondo / PROTECCION_MAXIMA, 1)}
+    candidatas = sorted({float(min(ALTURA_MAX_M, max(ALTURA_ARBOL_MIN_M, round(v)))) for v in
+                         (fondo / PROTECCION_MAXIMA, fondo / PROTECCION_FUERTE, *ALTURAS_FIJAS_M)})
+    opciones = []
+    for altura in candidatas:
+        nuevas, a2 = _con_cortinas(h, celda_m, predio, transform, desde, altura, protegido_actual, base)
+        opciones.append({"altura_m": altura, "hileras": len(nuevas["hileras"]), "metros_totales": sum(x["largo_m"] for x in nuevas["hileras"]),
+                         "separacion_m": round(SEPARACION_NUEVAS * altura), "abrigo_fuerte_pct": a2["fuerte_pct"], "abrigo_maximo_pct": a2["maxima_pct"],
+                         "sombra_largo_m": None if tan_sol is None else round(altura / tan_sol, 1)})
+    suficientes = [o for o in opciones if o["abrigo_maximo_pct"] >= 100 * BANDA_PROTEGIDA_MIN]
+    pocas = [o for o in suficientes if o["hileras"] <= HILERAS_MAX_RECOMENDADA]
+    recomendada = (min(pocas, key=lambda o: o["altura_m"]) if pocas
+                   else min(suficientes, key=lambda o: (o["hileras"], o["altura_m"])) if suficientes
+                   else max(opciones, key=lambda o: o["abrigo_maximo_pct"]))
+    return {"profundidad_al_viento_m": round(fondo), "minimas": minimas, "opciones": opciones,
+            "recomendada_m": recomendada["altura_m"], "alcanza": bool(suficientes),
+            "nota": "Es la altura que haría falta, no la que se logra: cuánto crece cada especie en la zona se confirma con las especies.",
+            "tope_m": ALTURA_MAX_M}
+
+
 def planificar(*, h: np.ndarray, celda_m: float, predio: np.ndarray, transform, lat: float, lon: float, viento: dict | None,
-               altura_objetivo_m: float = ALTURA_OBJETIVO_M, vacas: int | None = None,
+               altura_objetivo_m: float | None = None, vacas: int | None = None,
                punto_animales: tuple[int, int] | None = None) -> dict:
     if predio.sum() < 20:
         return {"disponible": False, "motivo": "predio_muy_chico"}
@@ -275,21 +323,26 @@ def planificar(*, h: np.ndarray, celda_m: float, predio: np.ndarray, transform, 
     desde = None if viento is None else float(viento["desde_grados"])
     r["viento"] = viento
     r.update(cortinas_existentes(h, celda_m, predio, transform, desde))
+    origen = "indicada" if altura_objetivo_m is not None else "por_defecto"
     if desde is not None:
         a = abrigo(h, celda_m, desde)
         base = predio & ~arbol_en
         pct = lambda m: round(100 * float((m & base).sum() / max(base.sum(), 1)), 1)
-        nuevas = cortinas_nuevas(h, celda_m, predio, transform, desde, altura_objetivo_m, a["maxima"])
-        h2 = np.where(nuevas["celdas"], np.maximum(h, altura_objetivo_m), h)
-        a2 = abrigo(h2, celda_m, desde)
+        r["alturas_sugeridas"] = alturas_sugeridas(h, celda_m, predio, transform, desde, lat, lon, a["maxima"], base)
+        if altura_objetivo_m is None:
+            altura_objetivo_m, origen = r["alturas_sugeridas"]["recomendada_m"], "sugerida"
+        nuevas, con_nuevas = _con_cortinas(h, celda_m, predio, transform, desde, altura_objetivo_m, a["maxima"], base)
         r["proteccion"] = {"fuerte_pct": pct(a["fuerte"]), "maxima_pct": pct(a["maxima"]), "regla": "10 a 15 veces la altura a sotavento",
-                           "con_cortinas_nuevas": {"fuerte_pct": pct(a2["fuerte"]), "maxima_pct": pct(a2["maxima"])}}
+                           "con_cortinas_nuevas": con_nuevas}
         r["cortinas_nuevas"] = {"hileras": nuevas["hileras"], "metros_totales": sum(x["largo_m"] for x in nuevas["hileras"]),
                                 "separacion_m": round(SEPARACION_NUEVAS * altura_objetivo_m), "altura_objetivo_m": altura_objetivo_m,
                                 "orientacion": "perpendicular al viento dominante"}
     else:
         r["proteccion"] = {"disponible": False, "motivo": "sin_viento"}
         r["cortinas_nuevas"] = {"hileras": [], "motivo": "sin_viento"}
+    if altura_objetivo_m is None:
+        altura_objetivo_m = ALTURA_OBJETIVO_M
+    r["altura_objetivo"] = {"metros": altura_objetivo_m, "origen": origen}
     r["sombra_ganado"] = sombra_ganado(h, celda_m, predio, transform, lat, lon, vacas, altura_objetivo_m, punto_animales)
     r["especies"] = {"disponible": False, "motivo": "falta_tabla_infor",
                      "detalle": "No encontré agroforesteria/tablas-arboles-del-predio.xlsx; sin esa tabla no recomiendo especies."}

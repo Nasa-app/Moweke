@@ -25,7 +25,7 @@ def test_entrada_invalida(cuerpo):
 
 def test_entrada_por_defecto():
     e = E()
-    assert e.altura_objetivo_m == 10.0 and e.vacas is None and e.punto_animales is None
+    assert e.altura_objetivo_m is None and e.vacas is None and e.punto_animales is None
 
 
 N, C = 120, 3.0
