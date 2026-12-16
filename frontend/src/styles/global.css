@@ -383,9 +383,9 @@ label:has(> input.visually-hidden:focus-visible) {
   font-weight: var(--fw-fuerte);
 }
 
-/* selector de idioma fijo arriba a la derecha: en todas las pantallas, sobre la franja libre de la barra superior */
+/* selector de idioma arriba a la derecha, sobre la franja libre de la barra superior; se va con el scroll para no tapar lo que pasa por debajo */
 .ps-chrome-top {
-  position: fixed;
+  position: absolute;
   top: calc(8px + env(safe-area-inset-top, 0px));
   left: 0;
   right: 0;

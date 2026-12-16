@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { listarParcelas, mapaParcela, type CeldaMapa, type MapaPredio, type ParcelaResumen } from '../lib/api'
 import { COLORES_NDVI, DOMINIO_NDVI, colorEnEscala } from '../lib/escalas'
 import { fechaCorta, numero } from '../lib/formato'
@@ -7,6 +7,9 @@ import { Chip } from './Chip'
 import { useI18n } from '../i18n'
 
 const SEGUNDOS_ENTRE_CONSULTAS = 5
+
+// Por qué un predio no tiene imagen. Los predios sin imagen no llevan tarjeta propia: se avisa una sola vez abajo.
+type Motivo = 'sin_token' | 'sin_imagen' | 'error'
 
 type Anillo = [number, number][]
 
@@ -46,7 +49,7 @@ function Imagen({ mapa }: { mapa: MapaPredio }) {
   )
 }
 
-function TarjetaVerdor({ parcela, numeroDeParcela }: { parcela: ParcelaResumen; numeroDeParcela: number }) {
+function TarjetaVerdor({ parcela, numeroDeParcela, alResolver }: { parcela: ParcelaResumen; numeroDeParcela: number; alResolver: (id: number, motivo: Motivo | null) => void }) {
   const { t } = useI18n()
   const [mapa, setMapa] = useState<MapaPredio | null>(null)
   const [falla, setFalla] = useState(false)
@@ -76,7 +79,12 @@ function TarjetaVerdor({ parcela, numeroDeParcela }: { parcela: ParcelaResumen; 
   const fechaImagen = conImagen ? fechaDelMapa(mapa) : null
   const diasImagen = fechaImagen ? diasDesdeFecha(fechaImagen) : null
   const estadoImagen = diasImagen === null ? null : estadoDeImagen(diasImagen)
-  const sinImagen = mapa === null ? null : estado === 'sin_configurar' ? t('hoy_verdor_sin_token') : enCurso ? t('hoy_verdor_cargando') : t('hoy_verdor_sin_imagen')
+  // undefined: todavía no se sabe. null: tiene imagen o se está buscando. Un motivo: no hay imagen y no hay nada más que esperar.
+  const motivo: Motivo | null | undefined = conImagen ? null : falla ? 'error' : mapa === null ? undefined : estado === 'sin_configurar' ? 'sin_token' : enCurso ? null : 'sin_imagen'
+  useEffect(() => {
+    if (motivo !== undefined) alResolver(parcela.id, motivo)
+  }, [motivo, parcela.id, alResolver])
+  if (motivo) return null
 
   return (
     <article className="ps-card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -104,7 +112,7 @@ function TarjetaVerdor({ parcela, numeroDeParcela }: { parcela: ParcelaResumen; 
           <span className="ps-atribucion">{t('hoy_verdor_fuente')}</span>
         </>
       ) : (
-        <p className="ps-atribucion" style={{ margin: 0 }}>{falla ? t('hoy_verdor_error') : (sinImagen ?? t('cargando'))}</p>
+        <p className="ps-atribucion" style={{ margin: 0 }}>{mapa === null ? t('cargando') : t('hoy_verdor_cargando')}</p>
       )}
     </article>
   )
@@ -114,6 +122,17 @@ function TarjetaVerdor({ parcela, numeroDeParcela }: { parcela: ParcelaResumen; 
 export function VerdorParcelas() {
   const { t } = useI18n()
   const [parcelas, setParcelas] = useState<ParcelaResumen[]>([])
+  const [sinImagen, setSinImagen] = useState<Record<number, Motivo>>({})
+  const alResolver = useCallback((id: number, motivo: Motivo | null) => {
+    setSinImagen((previo) => {
+      if (motivo === null) {
+        if (!(id in previo)) return previo
+        const { [id]: _quitado, ...resto } = previo
+        return resto
+      }
+      return previo[id] === motivo ? previo : { ...previo, [id]: motivo }
+    })
+  }, [])
 
   useEffect(() => {
     let vigente = true
@@ -126,13 +145,23 @@ export function VerdorParcelas() {
   }, [])
 
   if (!parcelas.length) return null
+  const vacios = parcelas.map((p, i) => ({ n: i + 1, motivo: sinImagen[p.id] })).filter((v) => v.motivo)
+  const motivos = new Set(vacios.map((v) => v.motivo))
+  const todosIguales = vacios.length === parcelas.length && motivos.size === 1
+  const un = parcelas.length === 1
+  const avisoVacios = !vacios.length
+    ? null
+    : todosIguales
+      ? t(vacios[0].motivo === 'sin_token' ? 'hoy_verdor_sin_token' : vacios[0].motivo === 'error' ? (un ? 'hoy_verdor_error' : 'hoy_verdor_error_todos') : (un ? 'hoy_verdor_sin_imagen' : 'hoy_verdor_sin_imagen_todos'))
+      : t('hoy_verdor_sin_imagen_lista', { lista: vacios.map((v) => t('hoy_verdor_predio_n', { n: v.n })).join(', ') })
   return (
     <section aria-labelledby="verdor-parcelas" style={{ marginTop: 18 }}>
       <h2 id="verdor-parcelas" className="ps-h2" style={{ margin: '0 20px' }}>{t('hoy_verdor_titulo')}</h2>
       <div className="ps-pad-16" style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 10 }}>
         {parcelas.map((p, i) => (
-          <TarjetaVerdor key={p.id} parcela={p} numeroDeParcela={i + 1} />
+          <TarjetaVerdor key={p.id} parcela={p} numeroDeParcela={i + 1} alResolver={alResolver} />
         ))}
+        {avisoVacios ? <p role="status" className="ps-atribucion" style={{ margin: 0 }}>{avisoVacios}</p> : null}
       </div>
     </section>
   )

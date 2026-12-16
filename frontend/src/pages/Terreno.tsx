@@ -260,6 +260,12 @@ export default function Terreno() {
         </p>
       </section>
 
+      <div style={{ padding: '16px 16px 0 16px' }}>
+        <Link to="/especies" className="ps-btn">
+          {t('onb_ver_que_sembrar')}
+        </Link>
+      </div>
+
       <section aria-labelledby="medido" className="ps-pad-16" style={{ marginTop: 16 }}>
         <h2 id="medido" style={{ padding: '0 4px 8px 4px', margin: 0, fontSize: 'var(--fs-sm)', fontWeight: 700, letterSpacing: '.04em', textTransform: 'uppercase', color: 'var(--texto-tenue)' }}>
           {t('terreno_medido')}
@@ -358,11 +364,6 @@ export default function Terreno() {
         </section>
       ) : null}
 
-      <div style={{ marginTop: 'auto', padding: '16px 16px 32px 16px' }}>
-        <Link to="/especies" className="ps-btn">
-          {t('onb_ver_que_sembrar')}
-        </Link>
-      </div>
     </Screen>
   )
 }
