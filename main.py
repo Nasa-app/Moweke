@@ -56,6 +56,7 @@ import services.surcos as surcos
 import services.desague as desague
 import services.trazado_canal as trazado_canal
 import services.sistema_hidrico as sistema_hidrico
+import services.agua_somera as agua_somera
 import services.repositorio_agua as repositorio_agua
 import services.ingesta_predio as ingesta_predio
 import services.multianual as multianual
@@ -66,7 +67,7 @@ from services import db as base_de_datos
 from services.calculos_compartidos import CalculosCompartidos
 from services.db import obtener_sesion
 from services.limite_intentos import LimiteIntentos
-from services.repositorio_clima import (CAPAS_MAPA, estimar_agua_disponible_mm, guardar_consulta_grilla, lado_celda_para, leer_clima_diario,
+from services.repositorio_clima import (CAPAS_MAPA, FRACCION_MIN_CELDA, leer_grilla, estimar_agua_disponible_mm, guardar_consulta_grilla, lado_celda_para, leer_clima_diario,
                                         leer_cercania_cauce, leer_disponibilidad_optica, leer_factores_et0,
                                         leer_historia, leer_humedad_suelo_nasa, leer_incendios, leer_mapa, leer_ndvi, leer_sitio)
 from services.repositorio_postgres import RepositorioPostgres
@@ -1935,6 +1936,52 @@ async def sistema_hidrico_predio(id_parcela: int, session: AsyncSession = Depend
         return {"disponible": False, "motivo": "perimetro_aproximado"}
     relieve = await _relieve_predio(session, parcela)
     return relieve["sistema_hidrico"] if relieve else {"disponible": False, "motivo": "sin_dem"}
+
+
+_FUENTES_AGUA_SOMERA = ("relieve", "inundacion", "verdor_verano")
+
+
+@app.get("/api/parcelas/{id_parcela}/agua-somera")
+async def agua_somera_predio(id_parcela: int, tareas: BackgroundTasks, session: AsyncSession = Depends(obtener_sesion),
+                             usuario: dict = Depends(usuario_actual)):
+    """Donde conviene buscar agua somera primero (services/agua_somera.py): 3 niveles por celda de la grilla, con HAND,
+    posicion en el relieve y verdor de fin de verano. Si falta alguna capa la deja cargandose y responde con lo que hay;
+    `cargando` dice cuales siguen en camino."""
+    parcela = await _parcela_autorizada(id_parcela, usuario, session)
+    if not _perimetro_dibujado(parcela):
+        return {"disponible": False, "motivo": "perimetro_aproximado"}
+    jobs = await ingesta_predio.encolar(session, id_parcela, _FUENTES_AGUA_SOMERA)
+    if jobs:
+        tareas.add_task(ingesta_predio.ingerir_predio, id_parcela, jobs)
+    estado = await ingesta_predio.estado_ingesta(session, id_parcela)
+    grilla = [c for c in await leer_grilla(session, id_parcela) if c["fraccion"] >= FRACCION_MIN_CELDA]
+    filas = (await session.execute(text("""
+        SELECT DISTINCT ON (celda_i, celda_j, capa) celda_i AS i, celda_j AS j, capa, valor, periodo_inicio, periodo_fin
+        FROM cache_celda WHERE id_parcela = :id AND capa IN ('altitud_m', 'hand_m', 'ndvi_verano') AND valor IS NOT NULL
+        ORDER BY celda_i, celda_j, capa, periodo_inicio DESC
+    """), {"id": id_parcela})).mappings().all()
+    valores: dict[tuple, dict] = {}
+    verano = None
+    for f in filas:
+        valores.setdefault((f["i"], f["j"]), {})[f["capa"]] = float(f["valor"])
+        if f["capa"] == "ndvi_verano":
+            verano = (f["periodo_inicio"].isoformat(), f["periodo_fin"].isoformat())
+    celdas = [{"i": c["i"], "j": c["j"], "altitud_m": valores.get((c["i"], c["j"]), {}).get("altitud_m"),
+               "hand_m": valores.get((c["i"], c["j"]), {}).get("hand_m"),
+               "ndvi_verano": valores.get((c["i"], c["j"]), {}).get("ndvi_verano")} for c in grilla]
+    resultado = agua_somera.evaluar(celdas, float(parcela["hectareas"] or 0))
+    cargando = [f for f in _FUENTES_AGUA_SOMERA if estado[f]["estado"] in ("pendiente", "en_proceso", "sin_iniciar")]
+    if resultado.get("disponible") and resultado["por_celda"]:
+        geometria = {(c["i"], c["j"]): c["geometria"] for c in grilla}
+        resultado["mapa"] = {"type": "FeatureCollection", "features": [
+            {"type": "Feature", "geometry": geometria[(c["i"], c["j"])],
+             "properties": {"nivel": c["nivel"], "nadi": c["nadi"], "puntaje": c["puntaje"]}}
+            for c in resultado.pop("celdas")]}
+    else:
+        resultado.pop("celdas", None)
+    return {**resultado, "cargando": cargando, "ventana_verano": verano,
+            "fuentes": {f: estado[f]["estado"] for f in _FUENTES_AGUA_SOMERA},
+            "chequeo_agua": (await repositorio_agua.leer_config(session, id_parcela))["chequeo_agua"]}
 
 
 @app.get("/api/parcelas/{id_parcela}/agua-config")

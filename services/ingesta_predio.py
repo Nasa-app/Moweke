@@ -106,15 +106,20 @@ PRODUCTOS = {
     "sentinel2_celdas": "L2A_ndvi_5d_por_celda",
     "hls_ndvi": "nasa_hls_v2.0_ndvi_5d",
     "hls_celdas": "nasa_hls_v2.0_ndvi_ultima_escena_por_celda",
+    "verdor_verano": "L2A_ndvi_fin_de_verano_por_celda",
     "clsoilmaps": "awc_total_0_200cm",
 }
 FUENTES = tuple(PRODUCTOS)
+# Fuentes que solo se piden cuando el productor abre la vista que las usa: gastan una consulta de Copernicus por celda y
+# no hacen falta en cada predio. No entran en la carga inicial ni en el refresco programado.
+FUENTES_A_PEDIDO = frozenset({"verdor_verano"})
+FUENTES_AUTOMATICAS = tuple(f for f in FUENTES if f not in FUENTES_A_PEDIDO)
 FUENTES_DIARIAS = frozenset({"power", "open_meteo", "firms", "sentinel2_ndvi", "sentinel2_celdas", "hls_ndvi", "hls_celdas"})
 DIAS_FIRMS = 5  # tope real de la API para productos _NRT
 # Un sensor cuyo ultimo dato es mas viejo que esto se da por caido: su "cero focos" no
 # vale como "sin incendios" (asi fallo en silencio VIIRS_SNPP_NRT desde el 2-nov-2026).
 DIAS_SENSOR_VIGENTE = 3
-FUENTES_DE_SITIO = tuple(f for f in FUENTES if f not in FUENTES_DIARIAS)
+FUENTES_DE_SITIO = tuple(f for f in FUENTES if f not in FUENTES_DIARIAS and f not in FUENTES_A_PEDIDO)
 HORAS_VIGENCIA_DIARIA = 12
 # Sentinel-2 pasa cada ~5 dias: refrescar su NDVI dos veces al dia solo gastaria cuota.
 # sentinel2_celdas gasta una consulta de Copernicus por celda (~1.000 celdas en total contra 10.000 consultas al mes de la cuenta
@@ -129,6 +134,7 @@ DIAS_CELDAS_INICIAL = 120
 DIAS_NDVI_INICIAL = 400      # primera carga: una temporada completa mas su linea de base
 DIAS_NDVI_REVISION = 15      # refrescos: el tramo que todavia puede recibir pasadas nuevas
 INTERVALO_NDVI_DIAS = 5
+PASADAS_MIN_VERANO = 2       # pasadas despejadas de una celda a fin de verano para darle un valor
 # POWER corrige sus ultimos dias: cada refresco vuelve a pedir este tramo ya guardado.
 DIAS_REVISION_POWER = 10
 
@@ -749,6 +755,60 @@ async def _relieve(session: AsyncSession, id_parcela: int, lat: float, lon: floa
     return None if filas else "sin_cobertura"
 
 
+def ventana_fin_de_verano(hoy: date, lat: float) -> tuple[date, date]:
+    """Los dos meses mas secos del verano ya terminado: febrero y marzo en el hemisferio sur, agosto y septiembre en
+    el norte. Hasta que terminan, se usa el del ano anterior."""
+    mes_ini, mes_fin, dia_fin = (2, 3, 31) if lat < 0 else (8, 9, 30)
+    anio = hoy.year if hoy > date(hoy.year, mes_fin, dia_fin) else hoy.year - 1
+    return date(anio, mes_ini, 1), date(anio, mes_fin, dia_fin)
+
+
+async def _verdor_verano(session: AsyncSession, id_parcela: int, lat: float, lon: float) -> str | None:
+    """NDVI de Sentinel-2 de cada celda a fin de verano (la mediana de sus pasadas despejadas), en la capa
+    'ndvi_verano'. Es el indicio de agua somera de services/agua_somera.py: lo que sigue verde cuando no llueve.
+    Una consulta de Copernicus por celda, como sentinel2_celdas, pero una sola vez por ano."""
+    grilla = [c for c in await leer_grilla(session, id_parcela) if c["fraccion"] >= FRACCION_MIN_CELDA]
+    lado = (await session.execute(text("SELECT lado_celda_m FROM parcela WHERE id = :id"),
+                                  {"id": id_parcela})).scalar_one()
+    desde, hasta = ventana_fin_de_verano(hoy_local(), lat)
+    lado_px = max(4, min(64, round(lado / 10)))
+    token = await asyncio.to_thread(cliente_copernicus.obtener_token_oauth,
+                                    os.environ["COPERNICUS_CLIENT_ID"], os.environ["COPERNICUS_CLIENT_SECRET"])
+    turno = asyncio.Semaphore(CONSULTAS_SIMULTANEAS_CELDAS)
+
+    async def consultar(celda: dict) -> dict:
+        async with turno:
+            datos = await asyncio.to_thread(cliente_copernicus.ndvi_estadistico, token, None, desde.isoformat(),
+                                            hasta.isoformat(), INTERVALO_NDVI_DIAS, 60, celda["geometria"], lado_px)
+        claros = []
+        for d in datos:
+            dentro = d["sampleCount"] * celda["relleno"] if d.get("sampleCount") else 0
+            visible = min(1.0, (d["sampleCount"] - d["noDataCount"]) / dentro) if dentro else 0.0
+            ndvi = d.get("mean")
+            if visible >= VISIBLE_MIN and ndvi is not None and ndvi == ndvi:
+                claros.append(float(ndvi))
+        claros.sort()
+        valor = claros[len(claros) // 2] if len(claros) >= PASADAS_MIN_VERANO else None
+        return dict(id_parcela=id_parcela, celda_i=celda["i"], celda_j=celda["j"], capa="ndvi_verano",
+                    periodo_inicio=desde, periodo_fin=hasta, valor=None if valor is None else round(valor, 4),
+                    visible=round(len(claros) / max(1, len(datos)), 3))
+
+    filas, primer_error = [], None
+    for tarea in asyncio.as_completed([consultar(c) for c in grilla]):
+        try:
+            filas.append(await tarea)
+        except cliente_copernicus.LimiteCopernicus as error:
+            primer_error = error
+            break
+        except Exception as error:
+            primer_error = primer_error or error
+    await guardar_celdas(session, filas)
+    if len(filas) < len(grilla):
+        raise RuntimeError(f"quedaron {len(grilla) - len(filas)} de {len(grilla)} celdas sin consultar "
+                           f"({type(primer_error).__name__})")
+    return None if any(f["valor"] is not None for f in filas) else "sin_cobertura"
+
+
 # El HAND de ASF se calculo sobre el mismo DEM: el periodo es el de ese insumo.
 async def _inundacion(session: AsyncSession, id_parcela: int, lat: float, lon: float) -> str | None:
     """Altura media sobre el cauce (HAND) de cada celda de la grilla, en la capa 'hand_m'."""
@@ -772,7 +832,7 @@ _INGESTAS = {"explorador_solar": _solar, "soilgrids": _soilgrids, "cr2met": _cr2
              "sentinel2_nubes": _sentinel2_nubes, "relieve": _relieve, "inundacion": _inundacion,
              "sentinel2_ndvi": _sentinel2_ndvi,
              "sentinel2_celdas": _sentinel2_celdas, "hls_ndvi": _hls_ndvi,
-             "hls_celdas": _hls_celdas,
+             "hls_celdas": _hls_celdas, "verdor_verano": _verdor_verano,
              "clsoilmaps": _clsoilmaps}
 
 
@@ -781,7 +841,7 @@ def _sin_configurar(fuente: str) -> bool:
     reintentar cada dia): la fuente se informa como 'sin_configurar'."""
     if fuente == "firms":
         return not os.environ.get("FIRMS_MAP_KEY")
-    if fuente in ("sentinel2_ndvi", "sentinel2_celdas"):
+    if fuente in ("sentinel2_ndvi", "sentinel2_celdas", "verdor_verano"):
         return not (os.environ.get("COPERNICUS_CLIENT_ID") and os.environ.get("COPERNICUS_CLIENT_SECRET"))
     if fuente in ("hls_ndvi", "hls_celdas"):
         return not os.environ.get("EARTHDATA_TOKEN")
@@ -806,7 +866,10 @@ async def estado_ingesta(session: AsyncSession, id_parcela: int) -> dict:
                  OR (extract(day FROM now()) >= 10
                      AND fecha_completado < date_trunc('month', now()) + interval '9 days') AS mes_vencido,
                -- Clima historico: vence al empezar un ano (el ano que termino pasa a ser un ano completo).
-               fecha_completado < date_trunc('year', now()) AS anio_vencido
+               fecha_completado < date_trunc('year', now()) AS anio_vencido,
+               -- Verdor de fin de verano: en abril ya termino el verano del sur y hay uno nuevo que leer.
+               now() >= date_trunc('year', now()) + interval '3 months'
+                 AND fecha_completado < date_trunc('year', now()) + interval '3 months' AS verano_vencido
         FROM job_extraccion WHERE id_parcela = :id ORDER BY proveedor, id DESC
     """), {"id": id_parcela, "vigente": MINUTOS_JOB_VIGENTE, "espera": MINUTOS_ENTRE_REINTENTOS})).mappings().all()
     ultimo = {f["proveedor"]: f for f in filas}
@@ -831,7 +894,8 @@ async def estado_ingesta(session: AsyncSession, id_parcela: int) -> dict:
                 (fuente in FUENTES_DIARIAS and f["horas_desde"] is not None
                  and f["horas_desde"] > HORAS_VIGENCIA.get(fuente, HORAS_VIGENCIA_DIARIA))
                 or (fuente in ("cr2met", "daymet") and f["mes_vencido"])
-                or (fuente == "clima_historico" and f["anio_vencido"])):
+                or (fuente == "clima_historico" and f["anio_vencido"])
+                or (fuente == "verdor_verano" and f["verano_vencido"])):
             estado = "vencida"
         out[fuente] = {"estado": estado,
                        "detalle": "sin_cobertura" if f["detalle"] == "sin_cobertura" else None,
@@ -841,7 +905,7 @@ async def estado_ingesta(session: AsyncSession, id_parcela: int) -> dict:
     return out
 
 
-async def encolar(session: AsyncSession, id_parcela: int, fuentes: tuple[str, ...] = FUENTES,
+async def encolar(session: AsyncSession, id_parcela: int, fuentes: tuple[str, ...] = FUENTES_AUTOMATICAS,
                   reintentar_errores_ya: bool = False) -> dict[str, int]:
     """Deja en 'pendiente' cada fuente reintentable (nunca corrida, interrumpida, vencida,
     o con un error de hace mas de MINUTOS_ENTRE_REINTENTOS) y devuelve {fuente: id_job}. Las

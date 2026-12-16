@@ -1146,9 +1146,34 @@ export function sistemaHidrico(idParcela: number) {
 }
 
 // Lo que el productor ingresó para el agua, guardado en el servidor (antes solo en el teléfono).
+export type PuntoChequeoAgua = 'plantas' | 'vertiente' | 'norias' | 'barreno' | 'sev'
+export type ChequeoAgua = Partial<Record<PuntoChequeoAgua, boolean>>
+
 export interface ConfigAgua {
   desague: OpcionesDesague
   riego: Record<string, Record<string, number | boolean | string>>
+  chequeo_agua: ChequeoAgua
+}
+
+// Donde conviene buscar agua somera primero: 3 niveles por celda (HAND, relieve y verdor de fin de verano).
+export type NivelAguaSomera = 'primero' | 'segundo' | 'poco'
+export interface AguaSomera {
+  disponible: boolean
+  motivo?: 'perimetro_aproximado' | 'sin_relieve' | 'predio_chico' | null
+  por_celda?: boolean
+  nivel_predio?: NivelAguaSomera
+  conteo?: Record<NivelAguaSomera, number>
+  con_verdor_verano?: boolean
+  con_hand?: boolean
+  celdas_nadi?: number
+  mapa?: { type: 'FeatureCollection'; features: { type: 'Feature'; geometry: { type: string; coordinates: unknown }; properties: { nivel: NivelAguaSomera; nadi: boolean; puntaje: number } }[] }
+  cargando?: string[]
+  ventana_verano?: [string, string] | null
+  chequeo_agua?: ChequeoAgua
+}
+
+export function aguaSomera(idParcela: number) {
+  return peticion<AguaSomera>(`/api/parcelas/${idParcela}/agua-somera`)
 }
 
 export function leerConfigAgua(idParcela: number) {

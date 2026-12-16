@@ -558,5 +558,6 @@ CREATE TABLE IF NOT EXISTS parcela_agua (
   id_parcela INT PRIMARY KEY REFERENCES parcela(id) ON DELETE CASCADE,
   desague JSONB NOT NULL DEFAULT '{}'::jsonb,
   riego JSONB NOT NULL DEFAULT '{}'::jsonb,     -- {"<id_cultivo>": {...opciones}}
+  chequeo_agua JSONB NOT NULL DEFAULT '{}'::jsonb,  -- lista de chequeo en terreno del mapa de agua somera
   actualizado TIMESTAMP NOT NULL DEFAULT now()
 );
