@@ -169,14 +169,14 @@ export default function Zonas() {
                   {t(`zonas_imagen_${estadoImagen}`)} · {t('zonas_imagen_fecha_edad', { fecha: fechaCorta(fechaImagen), edad: haceDias(diasImagen) })}
                 </Chip>
               </span>
-              {estadoImagen === 'vieja' ? <span className="ps-nota">{t('zonas_imagen_vieja_aviso')}</span> : null}
+              {estadoImagen === 'vieja' ? <span className="ps-atribucion">{t('zonas_imagen_vieja_aviso')}</span> : null}
             </>
           ) : CAPAS_FIJAS.has(capa) ? (
             <>
               <span>
                 <Chip tono="neutro">{t('zonas_dato_fijo')}</Chip>
               </span>
-              <span className="ps-nota">{t('zonas_dato_fijo_detalle')}</span>
+              <span className="ps-atribucion">{t('zonas_dato_fijo_detalle')}</span>
             </>
           ) : null}
         </div>
@@ -197,7 +197,7 @@ export default function Zonas() {
         <section aria-label={t('zonas_leyenda_aria')} className="ps-pad-16" style={{ marginTop: 12 }}>
           <div className="ps-card-plana" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <div aria-hidden="true" style={{ height: 14, borderRadius: 7, background: `linear-gradient(to right, ${config.colores.join(', ')})` }} />
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, fontWeight: 700 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--fs-sm)', fontWeight: 700 }}>
               <span>
                 {t(`zonas_bajo_${capa}`)} · {config.formato(dominio[0])}
               </span>
@@ -208,12 +208,12 @@ export default function Zonas() {
             <dl style={{ margin: 0, display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8, textAlign: 'center' }}>
               {([['zonas_minimo', actual.resumen.minimo], ['zonas_mitad', actual.resumen.mediana], ['zonas_maximo', actual.resumen.maximo]] as const).map(([etiqueta, valor]) => (
                 <div key={etiqueta} style={{ display: 'flex', flexDirection: 'column-reverse' }}>
-                  <dt className="ps-nota">{t(etiqueta)}</dt>
-                  <dd style={{ margin: 0, fontSize: 20, fontWeight: 800 }}>{config.formato(valor)}</dd>
+                  <dt className="ps-atribucion">{t(etiqueta)}</dt>
+                  <dd style={{ margin: 0, fontSize: 'var(--fs-xl)', fontWeight: 800 }}>{config.formato(valor)}</dd>
                 </div>
               ))}
             </dl>
-            <Link to="/fuentes" className="ps-nota" style={{ textDecoration: 'none' }}>
+            <Link to="/fuentes" className="ps-atribucion" style={{ textDecoration: 'none' }}>
               {t('zonas_fuente_detalle', { fuente: actual.fuente, m: actual.resolucion_de_la_fuente_m })}
               {capa === 'ndvi'
                 ? actual.fecha_comun
@@ -234,7 +234,7 @@ export default function Zonas() {
             <>
               <span aria-hidden="true" style={{ width: 36, height: 36, borderRadius: 10, flexShrink: 0, border: '2px solid var(--linea)', background: elegida.properties.valor === null ? 'var(--hundido)' : colorDe(elegida.properties.valor) }} />
               <span style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-                <span style={{ fontSize: 20, fontWeight: 800, lineHeight: 1.1 }}>
+                <span style={{ fontSize: 'var(--fs-xl)', fontWeight: 800, lineHeight: 1.1 }}>
                   {elegida.properties.valor === null ? t('zonas_sin_dato') : `${t(`zonas_capa_${capa}`)}: ${config.formato(elegida.properties.valor)}`}
                 </span>
                 <span className="ps-detalle">

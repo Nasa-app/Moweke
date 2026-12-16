@@ -19,8 +19,8 @@ export function EtiquetaCifra({ cifra, unidad, tono = 'neutro' }: { cifra: strin
         boxSizing: 'border-box',
       }}
     >
-      <span style={{ fontSize: 34, fontWeight: 800, fontVariantNumeric: 'tabular-nums' }}>{cifra}</span>
-      <span style={{ fontSize: 14, fontWeight: 700 }}>{unidad}</span>
+      <span style={{ fontSize: 'var(--fs-2xl)', fontWeight: 800, fontVariantNumeric: 'tabular-nums' }}>{cifra}</span>
+      <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 700 }}>{unidad}</span>
     </div>
   )
 }

@@ -40,6 +40,22 @@
   --font-texto: 'Alegreya Sans', system-ui, sans-serif;
   --font-marca: 'Google Sans Flex', 'Alegreya Sans', system-ui, sans-serif;
 
+  /* Escala de texto: seis tamaños y uno solo para atribuciones. Nada de tamaños sueltos en los componentes. */
+  --fs-xs: 13px;   /* solo atribuciones y fuentes */
+  --fs-sm: 14px;   /* apoyo: etiquetas, notas, datos secundarios */
+  --fs-md: 16px;   /* lectura */
+  --fs-lg: 18px;   /* nombres de elementos, botones */
+  --fs-xl: 22px;   /* títulos de sección y cifras medianas */
+  --fs-2xl: 30px;  /* título de pantalla */
+  --fs-3xl: 48px;  /* cifra principal */
+
+  /* Pesos: 800 solo para el título de pantalla y las cifras; 700 para títulos de sección, botones y etiquetas; 500 para
+     lo secundario. */
+  --fw-normal: 400;
+  --fw-medio: 500;
+  --fw-fuerte: 700;
+  --fw-titulo: 800;
+
   /* Espaciado */
   --space-1: 4px;
   --space-2: 8px;

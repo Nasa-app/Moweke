@@ -12,7 +12,7 @@ function Dato({ titulo, rango, unidad, escalaUnidad, color }: { titulo: string; 
   const cifra = numero(rango.min) === numero(rango.max) ? numero(rango.min) : `${numero(rango.min)}–${numero(rango.max)}`
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, flex: '1 1 130px', minWidth: 0 }}>
-      <strong style={{ fontSize: 18 }}>{titulo}</strong>
+      <strong style={{ fontSize: 'var(--fs-lg)' }}>{titulo}</strong>
       <EtiquetaCifra cifra={cifra} unidad={unidad} />
       <PilaGrafica base={medio / paso} colorBase={color} />
       <span className="ps-nota" style={{ textAlign: 'center' }}>{t('ganado_escala', { n: numero(paso, paso < 1 ? 1 : 0), unidad: escalaUnidad })}</span>

@@ -40,6 +40,9 @@ export function mensajeDeError(error: unknown, porDefecto: string): string {
   if (detalle && typeof detalle === 'object' && 'mensaje' in detalle) {
     return delServidor(String((detalle as { mensaje: unknown }).mensaje))
   }
+  // Un 5xx sin mensaje propio (la puerta de entrada responde 502 cuando la API está reiniciando o caída): el problema
+  // es del servicio y no de lo que hizo la persona, así que se dice y se invita a reintentar.
+  if (error.status >= 500) return tr('api_servicio_caido')
   return porDefecto
 }
 
@@ -921,9 +924,34 @@ export interface GanadoHoy {
   lotes: LoteEvaluado[]
 }
 
+// Edad del clima (horas) desde la que el teléfono tampoco muestra lo guardado, y desde la que lo marca como vencido. Son
+// los mismos cortes que el servidor lee de `regla_ganado` ("frescura_datos", criterio propio, confianza I): si cambian
+// allí, cambian aquí.
+const GANADO_VENCIDO_H = 24
+const GANADO_SIN_EVALUAR_H = 48
+const HORA_MS = 3_600_000
+
 // Lo que el clima de hoy y de los próximos días le pide a cada lote. No usa la memoria de lecturas: se pide al abrir.
-export function ganadoHoy(idParcela: number) {
-  return peticion<GanadoHoy>(`/api/parcelas/${idParcela}/ganado/hoy`)
+// Si no hay conexión (o el servicio está caído), se muestra la última respuesta guardada con su edad corrida hasta
+// ahora, para que el sello "actualizado hace X" no mienta; pasadas 48 h de clima no se muestra nada, porque una alerta
+// calculada con un clima de hace dos días no sirve para decidir el manejo de hoy.
+export async function ganadoHoy(idParcela: number): Promise<GanadoHoy> {
+  const clave = `ganado/${idParcela}`
+  try {
+    const valor = await peticion<GanadoHoy>(`/api/parcelas/${idParcela}/ganado/hoy`)
+    registrarFresco(clave)
+    void guardarLocal(clave, valor)
+    return valor
+  } catch (err) {
+    if (err instanceof ApiError && err.status < 500) throw err
+    const guardado = await leerLocal<GanadoHoy>(clave)
+    const edadClima = guardado?.valor.datos_antiguedad_h
+    if (!guardado || edadClima === null || edadClima === undefined) throw err
+    const horas = edadClima + (Date.now() - guardado.momento) / HORA_MS
+    if (horas >= GANADO_SIN_EVALUAR_H) throw err
+    registrarViejo(clave, guardado.momento)
+    return { ...guardado.valor, datos_antiguedad_h: horas, datos_vencidos: horas >= GANADO_VENCIDO_H }
+  }
 }
 
 export function crearLote(idParcela: number, lote: LoteNuevo) {

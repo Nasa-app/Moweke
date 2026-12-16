@@ -208,3 +208,12 @@ export function edadDelDato(momento: number, ahora = Date.now()): string {
   if (horas < 48) return tr('edad_horas', { n: horas })
   return tr('edad_dias', { n: Math.floor(horas / 24) })
 }
+
+// Una lista de `cuantos` fechas ISO seguidas a partir de `hoy`.
+export function diasDesde(hoy: string, cuantos: number): string[] {
+  const [a, m, d] = hoy.split('-').map(Number)
+  return Array.from({ length: cuantos }, (_, i) => {
+    const f = new Date(a, m - 1, d + i)
+    return `${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, '0')}-${String(f.getDate()).padStart(2, '0')}`
+  })
+}

@@ -145,9 +145,9 @@ export default function Preparando() {
           return (
             <li key={grupo.clave} className="ps-card" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px' }}>
               <span style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-                <span style={{ fontSize: 18, fontWeight: 800, lineHeight: 1.15 }}>{t(`preparando_${grupo.clave}_titulo`)}</span>
+                <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 700, lineHeight: 1.15 }}>{t(`preparando_${grupo.clave}_titulo`)}</span>
                 <span className="ps-detalle">{t(`preparando_${grupo.clave}_detalle`)}</span>
-                <span className="ps-nota" style={{ marginTop: 4 }}>{t('preparando_fuente', { fuente: t(`preparando_${grupo.clave}_fuente`) })}</span>
+                <span className="ps-atribucion" style={{ marginTop: 4 }}>{t('preparando_fuente', { fuente: t(`preparando_${grupo.clave}_fuente`) })}</span>
                 <span style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 4 }}>
                   {grupo.origenes.map((o) => (
                     <span key={o} className={`ps-chip ${CLASE_ORIGEN[o]}`}>{t(CLAVE_ORIGEN[o as Origen])}</span>
@@ -161,13 +161,13 @@ export default function Preparando() {
       </ul>
 
       {climaSinCobertura ? (
-        <p className="ps-pad ps-nota" role={climaConDaymet ? undefined : 'alert'} style={{ margin: '12px 0 0 0', color: climaConDaymet ? undefined : 'var(--riesgo-texto)' }}>
+        <p className="ps-pad ps-lectura" role={climaConDaymet ? undefined : 'alert'} style={{ margin: '12px 0 0 0', color: climaConDaymet ? undefined : 'var(--riesgo-texto)' }}>
           {t(climaConDaymet ? 'preparando_clima_daymet' : 'preparando_clima_global')}
         </p>
       ) : null}
       {hayFallos ? (
         <div className="ps-pad-16" style={{ marginTop: 12, display: 'flex', alignItems: 'center', gap: 12 }}>
-          <span className="ps-nota" style={{ flex: 1 }}>
+          <span className="ps-atribucion" style={{ flex: 1 }}>
             {puedeReintentar ? t('preparando_fallos_reintentar') : t('preparando_fallos_espera')}
           </span>
           <button type="button" onClick={reintentar} disabled={!puedeReintentar || reintentando} className="ps-btn-secundario" style={{ padding: '0 16px', minHeight: 48 }}>
@@ -191,13 +191,13 @@ export default function Preparando() {
             {climaLlegando ? t('preparando_reuniendo_clima') : t('preparando_sin_datos_lugar')}
           </button>
         )}
-        <p className="ps-nota" style={{ margin: '0 0 8px 0', textAlign: 'center' }}>
+        <p className="ps-atribucion" style={{ margin: '0 0 8px 0', textAlign: 'center' }}>
           {climaListo ? (enOnboarding ? t('preparando_nota_onboarding') : t('preparando_nota_terreno')) : sinClima ? t('preparando_nota_espera') : t('preparando_nota_mientras')}
         </p>
         <Link to="/terreno/zonas" className="ps-btn-secundario" style={{ minHeight: 52, display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}>
           {t('preparando_ver_mapa')}
         </Link>
-        <p className="ps-nota" style={{ margin: 0, textAlign: 'center' }}>{t('preparando_mapa_nota')}</p>
+        <p className="ps-atribucion" style={{ margin: 0, textAlign: 'center' }}>{t('preparando_mapa_nota')}</p>
         {sinClima && !climaLlegando ? (
           <Link to="/terreno/perimetro" className="ps-btn-texto">
             {t('preparando_marcar_de_nuevo')}

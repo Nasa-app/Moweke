@@ -35,10 +35,68 @@ const BASES: Record<Base, { url: string; opciones: () => L.TileLayerOptions }> =
 // Sobre el satélite las líneas van blancas; sobre el mapa claro, oscuras.
 const colorLinea = (base: Base) => (base === 'mapa' ? '#2b2823' : '#ffffff')
 
+// La rueda pide el doble de recorrido por nivel de zoom que lo normal (60): con un trackpad, un solo gesto saltaba varios niveles.
 function crearMapa(contenedor: HTMLElement, opciones: L.MapOptions = {}): L.Map {
-  const mapa = L.map(contenedor, { zoomControl: true, ...opciones })
+  const mapa = L.map(contenedor, { zoomControl: true, wheelPxPerZoomLevel: 120, ...opciones })
   mapa.attributionControl.setPrefix(false)
   return mapa
+}
+
+type Gesto = 'rueda' | 'dedos'
+
+const DURACION_AVISO_GESTO_MS = 1600
+const esTactil = () => typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches
+const esMac = () => /Mac|iPhone|iPad/.test(navigator.userAgent)
+
+// Un mapa dentro de una página que se desplaza no debe quedarse con el gesto: con la rueda o el trackpad encima, la
+// página se quedaba quieta y el mapa cambiaba de zoom a cada movimiento; con el dedo, no había cómo pasar de largo. Se
+// acerca con Ctrl o ⌘ + rueda (o pellizcando en el trackpad) y, en pantallas táctiles, el mapa se mueve con dos dedos
+// (`conDedos`: el mapa se crea sin arrastre de un dedo y el pellizco de Leaflet también lo desplaza). Cuando el gesto se
+// descarta, avisa cuál es el correcto.
+function useGestosCooperativos(mapa: RefObject<L.Map | null>, envoltura: RefObject<HTMLDivElement | null>, conDedos: boolean): Gesto | null {
+  const [aviso, setAviso] = useState<Gesto | null>(null)
+  useEffect(() => {
+    const sobre = envoltura.current
+    if (!sobre) return
+    let temporizador: number | undefined
+    const mostrar = (gesto: Gesto) => {
+      setAviso(gesto)
+      window.clearTimeout(temporizador)
+      temporizador = window.setTimeout(() => setAviso(null), DURACION_AVISO_GESTO_MS)
+    }
+    const dentro = (evento: Event) => mapa.current?.getContainer().contains(evento.target as Node) ?? false
+    // Captura en el contenedor de fuera: así corre antes que el manejador de Leaflet y, sin Ctrl/⌘, no lo deja ver la rueda.
+    const alRueda = (evento: WheelEvent) => {
+      if (evento.ctrlKey || evento.metaKey || !dentro(evento)) return
+      evento.stopPropagation()
+      mostrar('rueda')
+    }
+    const alMover = (evento: TouchEvent) => {
+      if (evento.touches.length === 1 && dentro(evento)) mostrar('dedos')
+    }
+    sobre.addEventListener('wheel', alRueda, { capture: true, passive: true })
+    if (conDedos) sobre.addEventListener('touchmove', alMover, { passive: true })
+    return () => {
+      sobre.removeEventListener('wheel', alRueda, { capture: true })
+      sobre.removeEventListener('touchmove', alMover)
+      window.clearTimeout(temporizador)
+    }
+  }, [mapa, envoltura, conDedos])
+  return aviso
+}
+
+function AvisoGesto({ gesto }: { gesto: Gesto | null }) {
+  const { t } = useI18n()
+  if (!gesto) return null
+  const texto = gesto === 'dedos' ? t('mapa_gesto_dedos') : t(esMac() ? 'mapa_gesto_rueda_cmd' : 'mapa_gesto_rueda_ctrl')
+  return (
+    <div
+      aria-hidden="true"
+      style={{ position: 'absolute', inset: 0, zIndex: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24, textAlign: 'center', pointerEvents: 'none', background: 'rgba(30, 28, 24, 0.55)', color: 'var(--blanco)', fontSize: 'var(--fs-lg)', fontWeight: 700, lineHeight: 1.25 }}
+    >
+      {texto}
+    </div>
+  )
 }
 
 function useBase(): [Base, (nueva: Base) => void] {
@@ -79,7 +137,7 @@ function SelectorBase({ base, onCambio }: { base: Base; onCambio: (nueva: Base) 
           type="button"
           aria-pressed={base === opcion}
           onClick={() => onCambio(opcion)}
-          style={{ minHeight: 44, padding: '0 14px', borderRadius: 12, border: 'none', cursor: 'pointer', fontFamily: 'inherit', fontSize: 15, fontWeight: 800, background: base === opcion ? 'var(--verde)' : 'transparent', color: base === opcion ? 'var(--sobre-verde)' : 'var(--carbon)' }}
+          style={{ minHeight: 44, padding: '0 14px', borderRadius: 12, border: 'none', cursor: 'pointer', fontFamily: 'inherit', fontSize: 'var(--fs-md)', fontWeight: 700, background: base === opcion ? 'var(--verde)' : 'transparent', color: base === opcion ? 'var(--sobre-verde)' : 'var(--carbon)' }}
         >
           {opcion === 'mapa' ? t('mapa_opcion_mapa') : t('mapa_opcion_satelite')}
         </button>
@@ -106,6 +164,7 @@ export function MapaDibujo({
   onCambio: (esquinas: Punto[]) => void
 }) {
   const contenedor = useRef<HTMLDivElement>(null)
+  const envoltura = useRef<HTMLDivElement>(null)
   const mapa = useRef<L.Map | null>(null)
   const capa = useRef<L.LayerGroup | null>(null)
   const actuales = useRef(esquinas)
@@ -113,6 +172,8 @@ export function MapaDibujo({
   const { t } = useI18n()
   const [base, cambiarBase] = useBase()
   const [cerca, setCerca] = useState(zoom >= ZOOM_MINIMO_PARA_MARCAR)
+  // Aquí el mapa es la tarea: se mueve con un dedo para llegar al predio; solo la rueda necesita Ctrl o ⌘.
+  const gesto = useGestosCooperativos(mapa, envoltura, false)
 
   useEffect(() => {
     alCambiar.current = onCambio
@@ -179,20 +240,21 @@ export function MapaDibujo({
   }, [esquinas, base])
 
   return (
-    <div style={{ position: 'relative' }}>
+    <div ref={envoltura} style={{ position: 'relative' }}>
       <div ref={contenedor} className={`ps-mapa ${cerca ? 'ps-mapa-marcando' : ''}`} role="application" aria-label={t('mapa_aria_dibujo')} />
       <SelectorBase base={base} onCambio={cambiarBase} />
+      <AvisoGesto gesto={gesto} />
       {cerca ? (
         <p
           role="status"
-          style={{ position: 'absolute', left: 12, right: 12, bottom: 34, zIndex: 500, margin: '0 auto', width: 'fit-content', maxWidth: 'calc(100% - 24px)', padding: '8px 14px', borderRadius: 14, background: 'var(--verde)', color: 'var(--sobre-verde)', fontSize: 15, fontWeight: 800, textAlign: 'center', pointerEvents: 'none', boxShadow: 'var(--sombra-1)' }}
+          style={{ position: 'absolute', left: 12, right: 12, bottom: 34, zIndex: 500, margin: '0 auto', width: 'fit-content', maxWidth: 'calc(100% - 24px)', padding: '8px 14px', borderRadius: 14, background: 'var(--verde)', color: 'var(--sobre-verde)', fontSize: 'var(--fs-md)', fontWeight: 700, textAlign: 'center', pointerEvents: 'none', boxShadow: 'var(--sombra-1)' }}
         >
           {t('mapa_listo_marcar')}
         </p>
       ) : (
         <p
           role="status"
-          style={{ position: 'absolute', left: 12, right: 12, bottom: 34, zIndex: 500, margin: 0, padding: '10px 14px', borderRadius: 14, background: 'rgba(255,255,255,0.94)', color: 'var(--carbon)', fontSize: 16, fontWeight: 800, textAlign: 'center', pointerEvents: 'none', boxShadow: 'var(--sombra-1)' }}
+          style={{ position: 'absolute', left: 12, right: 12, bottom: 34, zIndex: 500, margin: 0, padding: '10px 14px', borderRadius: 14, background: 'rgba(255,255,255,0.94)', color: 'var(--carbon)', fontSize: 'var(--fs-md)', fontWeight: 700, textAlign: 'center', pointerEvents: 'none', boxShadow: 'var(--sombra-1)' }}
         >
           {t('mapa_acerca')}
         </p>
@@ -218,11 +280,14 @@ export function MapaCeldas({
   onElegir: (celda: CeldaMapa) => void
 }) {
   const contenedor = useRef<HTMLDivElement>(null)
+  const envoltura = useRef<HTMLDivElement>(null)
   const mapa = useRef<L.Map | null>(null)
   const capa = useRef<L.LayerGroup | null>(null)
   const alElegir = useRef(onElegir)
   const { t } = useI18n()
   const [base, cambiarBase] = useBase()
+  const [tactil] = useState(esTactil)
+  const gesto = useGestosCooperativos(mapa, envoltura, tactil)
 
   useEffect(() => {
     alElegir.current = onElegir
@@ -230,7 +295,7 @@ export function MapaCeldas({
 
   useEffect(() => {
     if (!contenedor.current) return
-    const nuevo = crearMapa(contenedor.current)
+    const nuevo = crearMapa(contenedor.current, { dragging: !tactil })
     capa.current = L.layerGroup().addTo(nuevo)
     mapa.current = nuevo
     return () => {
@@ -238,7 +303,7 @@ export function MapaCeldas({
       mapa.current = null
       capa.current = null
     }
-  }, [])
+  }, [tactil])
 
   useCapaBase(mapa, base)
 
@@ -267,9 +332,10 @@ export function MapaCeldas({
   }, [celdas, colorDe, elegida, perimetro, base])
 
   return (
-    <div style={{ position: 'relative' }}>
+    <div ref={envoltura} style={{ position: 'relative' }}>
       <div ref={contenedor} className="ps-mapa" role="application" aria-label={etiqueta ?? t('mapa_aria_celdas')} />
       <SelectorBase base={base} onCambio={cambiarBase} />
+      <AvisoGesto gesto={gesto} />
     </div>
   )
 }

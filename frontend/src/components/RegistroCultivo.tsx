@@ -57,7 +57,7 @@ export function RegistroCultivo({ idCultivo, onCambio }: { idCultivo: number; on
       <div className="ps-card" style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 12 }}>
         {cultivo ? (
           <div style={{ display: 'flex', flexDirection: 'column' }}>
-            <b style={{ fontSize: 19, fontWeight: 800 }}>
+            <b style={{ fontSize: 'var(--fs-lg)', fontWeight: 700 }}>
               {nombreEspecie(cultivo.especie)}
               {cultivo.variedad_local ? ` · ${nombreVariedad(cultivo.especie, cultivo.variedad_local)}` : ''}
             </b>
@@ -81,7 +81,7 @@ export function RegistroCultivo({ idCultivo, onCambio }: { idCultivo: number; on
             min={desde}
             max={hoy}
             onChange={(e) => setFecha(e.target.value)}
-            style={{ flex: '1 1 150px', minWidth: 0, boxSizing: 'border-box', minHeight: 48, padding: '0 12px', borderRadius: 14, border: '2px solid var(--borde-control)', background: 'var(--blanco)', color: 'var(--carbon)', font: "700 16px 'Alegreya Sans', sans-serif" }}
+            style={{ flex: '1 1 150px', minWidth: 0, boxSizing: 'border-box', minHeight: 48, padding: '0 12px', borderRadius: 14, border: '2px solid var(--borde-control)', background: 'var(--blanco)', color: 'var(--carbon)', font: "700 var(--fs-md) 'Alegreya Sans', sans-serif" }}
           />
           <button type="button" className="ps-btn" onClick={anotar} disabled={enviando || !fecha} style={{ flex: '1 1 110px', width: 'auto', minWidth: 0, boxSizing: 'border-box', padding: '0 16px' }}>
             {t('registro_guardar')}
@@ -96,7 +96,7 @@ export function RegistroCultivo({ idCultivo, onCambio }: { idCultivo: number; on
           <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 6 }}>
             {registro.labores.map((l) => (
               <li key={`${l.tipo}-${l.fecha}`} style={{ display: 'flex', alignItems: 'center', gap: 8, minHeight: 44 }}>
-                <span style={{ flex: 1, fontSize: 16, fontWeight: 800 }}>{t(`labor_${l.tipo}`)}</span>
+                <span style={{ flex: 1, fontSize: 'var(--fs-md)', fontWeight: 700 }}>{t(`labor_${l.tipo}`)}</span>
                 <span className="ps-detalle">{fechaCorta(l.fecha)}</span>
                 <button type="button" className="ps-btn-texto" onClick={() => quitar(l)} disabled={enviando} aria-label={t('registro_quitar_aria', { labor: t(`labor_${l.tipo}`), fecha: fechaCorta(l.fecha) })}>
                   {t('registro_quitar')}

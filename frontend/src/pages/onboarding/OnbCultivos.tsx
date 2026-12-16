@@ -65,8 +65,8 @@ export default function OnbCultivos() {
 
       {!idParcela ? (
         <Link to="/terreno/perimetro?desde=onboarding" className="ps-card-plana" style={{ margin: '12px 16px 0 16px', textDecoration: 'none', color: 'var(--carbon)', display: 'flex', alignItems: 'center', gap: 12 }}>
-          <span style={{ flex: 1, fontSize: 16, fontWeight: 700 }}>{t('onb_cultivos_primero_parcela')}</span>
-          <span style={{ fontSize: 16, fontWeight: 800, color: 'var(--verde)' }}>{t('onb_marcar_parcela')}</span>
+          <span style={{ flex: 1, fontSize: 'var(--fs-md)', fontWeight: 700 }}>{t('onb_cultivos_primero_parcela')}</span>
+          <span style={{ fontSize: 'var(--fs-md)', fontWeight: 700, color: 'var(--verde)' }}>{t('onb_marcar_parcela')}</span>
         </Link>
       ) : null}
 
@@ -94,7 +94,7 @@ export default function OnbCultivos() {
                 }}
               >
                 <input type="checkbox" checked={activo} onChange={() => alternar(especie)} className="visually-hidden" />
-                <span style={{ fontSize: 18, fontWeight: 800, color: activo ? 'var(--verde)' : undefined }}>{nombreEspecie(especie)}</span>
+                <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 700, color: activo ? 'var(--verde)' : undefined }}>{nombreEspecie(especie)}</span>
                 <span className="ps-nota">{etapas.map((e) => nombreClave(e).toLowerCase()).join(' · ')}</span>
               </label>
             )
@@ -108,7 +108,7 @@ export default function OnbCultivos() {
               alignItems: 'center',
               justifyContent: 'center',
               minHeight: 100,
-              font: "800 18px 'Alegreya Sans', sans-serif",
+              font: "700 var(--fs-lg) 'Alegreya Sans', sans-serif",
               color: 'var(--carbon)',
               textDecoration: 'none',
             }}
@@ -127,13 +127,13 @@ export default function OnbCultivos() {
           <div className="ps-pad-16" style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 10 }}>
             {Array.from(seleccion).map((especie) => (
               <label key={especie} className="ps-card-plana" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <span style={{ flex: 1, fontSize: 16, fontWeight: 800 }}>{nombreEspecie(especie)}</span>
+                <span style={{ flex: 1, fontSize: 'var(--fs-md)', fontWeight: 700 }}>{nombreEspecie(especie)}</span>
                 <input
                   type="date"
                   aria-label={t('onb_cultivos_fecha_siembra', { especie: nombreEspecie(especie) })}
                   value={fechas[especie] ?? hoy}
                   onChange={(e) => setFechas((previas) => ({ ...previas, [especie]: e.target.value }))}
-                  style={{ minHeight: 48, padding: '0 12px', borderRadius: 14, border: '2px solid var(--borde-control)', background: 'var(--blanco)', color: 'var(--carbon)', font: "700 16px 'Alegreya Sans', sans-serif" }}
+                  style={{ minHeight: 48, padding: '0 12px', borderRadius: 14, border: '2px solid var(--borde-control)', background: 'var(--blanco)', color: 'var(--carbon)', font: "700 var(--fs-md) 'Alegreya Sans', sans-serif" }}
                 />
               </label>
             ))}

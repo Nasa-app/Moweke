@@ -13,8 +13,8 @@ export default function Portada() {
         <img src="/logo.webp" width={104} height={104} alt={t('portada_logo_alt')} />
       </div>
       <div style={{ margin: '14px 32px 0 32px', display: 'flex', flexDirection: 'column', gap: 10, alignItems: 'center', textAlign: 'center' }}>
-        <h1 style={{ margin: 0, fontFamily: 'var(--font-marca)', fontWeight: 800, fontSize: 48, lineHeight: 1 }}>mogen</h1>
-        <p style={{ margin: 0, fontSize: 20, fontWeight: 700, lineHeight: 1.3 }}>{t('mowege_slogan')}</p>
+        <h1 style={{ margin: 0, fontFamily: 'var(--font-marca)', fontWeight: 800, fontSize: 'var(--fs-3xl)', lineHeight: 1 }}>mogen</h1>
+        <p style={{ margin: 0, fontSize: 'var(--fs-xl)', fontWeight: 700, lineHeight: 1.3 }}>{t('mowege_slogan')}</p>
       </div>
       <div className="ps-pad-16">
         <GaleriaTutorial />

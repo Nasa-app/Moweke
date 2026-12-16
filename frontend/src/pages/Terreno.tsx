@@ -7,6 +7,10 @@ import { SelectorParcelas } from '../components/SelectorParcelas'
 import { Chip } from '../components/Chip'
 import { SourceLink } from '../components/SourceLink'
 import { PreguntaSuelo } from '../components/PreguntaSuelo'
+import { SerieMensual } from '../components/grafico/SerieMensual'
+import { ReglaPH } from '../components/grafico/ReglaPH'
+import { VasoAgua } from '../components/grafico/VasoAgua'
+import { ArcoSol } from '../components/grafico/ArcoSol'
 import { IconoIncendio, IconoSiguiente, IconoUbicacion } from '../components/icons'
 import { usePredio } from '../state/PredioContext'
 import {
@@ -124,6 +128,9 @@ export default function Terreno() {
   const masFrio = extremo(sitio?.temperatura_media_mensual ?? null, Math.min)
   const masCalido = extremo(sitio?.temperatura_media_mensual ?? null, Math.max)
   const helada = extremo(sitio?.temperatura_minima_mas_baja_mensual ?? null, Math.min)
+  const lluviaMeses = sitio?.lluvia_mensual_mm ?? null
+  const mesHumedo = extremo(lluviaMeses, Math.max)
+  const mesSeco = extremo(lluviaMeses, Math.min)
   const sol = sitio?.ghi_mensual_kwh_m2_dia
   const solMedio = sol && sol.length ? sol.reduce((a, b) => a + b, 0) / sol.length : null
   const periodo = sitio ? t('terreno_periodo', { desde: fechaCorta(sitio.periodo_clima[0]), hasta: fechaCorta(sitio.periodo_clima[1]) }) : null
@@ -144,7 +151,7 @@ export default function Terreno() {
 
       {parcela ? (
         <form onSubmit={enviarNombre} className="ps-pad-16" style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <label htmlFor="nombre-predio" style={{ fontSize: 16, fontWeight: 700, padding: '0 4px' }}>{t('terreno_nombre')}</label>
+          <label htmlFor="nombre-predio" style={{ fontSize: 'var(--fs-md)', fontWeight: 700, padding: '0 4px' }}>{t('terreno_nombre')}</label>
           <div style={{ display: 'flex', gap: 8 }}>
             <input
               id="nombre-predio"
@@ -156,7 +163,7 @@ export default function Terreno() {
                 setNombre(e.target.value)
                 setNombreGuardado(false)
               }}
-              style={{ flex: 1, minWidth: 0, minHeight: 52, padding: '0 14px', borderRadius: 16, border: '2px solid var(--borde-control)', background: '#fff', color: 'var(--carbon)', font: "700 17px 'Alegreya Sans', sans-serif" }}
+              style={{ flex: 1, minWidth: 0, minHeight: 52, padding: '0 14px', borderRadius: 16, border: '2px solid var(--borde-control)', background: 'var(--blanco)', color: 'var(--carbon)', font: "700 var(--fs-lg) 'Alegreya Sans', sans-serif" }}
             />
             <button type="submit" className="ps-btn-secundario" style={{ padding: '0 14px', minHeight: 52 }} disabled={nombre.trim() === (parcela.nombre ?? '')}>
               {t('terreno_nombre_guardar')}
@@ -173,12 +180,12 @@ export default function Terreno() {
           {parcela ? <MiniPerimetro perimetro={parcela.perimetro} /> : <IconoUbicacion stroke="var(--verde)" />}
         </span>
         <span style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-          <span style={{ fontSize: 18, fontWeight: 800, lineHeight: 1.1 }}>{t('terreno_zonas_sembrar')}</span>
+          <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 700, lineHeight: 1.1 }}>{t('terreno_zonas_sembrar')}</span>
           <span className="ps-detalle">{parcela ? t('terreno_ha_marcadas', { n: numero(parcela.hectareas, 2) }) : ''}{t('terreno_zonas_detalle')}</span>
         </span>
         <IconoSiguiente stroke="var(--verde)" />
       </Link>
-      <Link to="/terreno/parcelas" className="ps-btn-texto" style={{ margin: '4px 20px 0 20px', justifyContent: 'flex-start', fontSize: 15 }}>
+      <Link to="/terreno/parcelas" className="ps-btn-texto" style={{ margin: '4px 20px 0 20px', justifyContent: 'flex-start', fontSize: 'var(--fs-md)' }}>
         {t('terreno_mis_parcelas')}
       </Link>
 
@@ -192,8 +199,8 @@ export default function Terreno() {
 
       {sinClima ? (
         <Link to="/terreno/preparando" className="ps-card-plana" style={{ margin: '8px 16px 0 16px', textDecoration: 'none', color: 'var(--carbon)', display: 'flex', alignItems: 'center', gap: 12 }}>
-          <span style={{ flex: 1, fontSize: 16, fontWeight: 700 }}>{t('inicio_reuniendo_clima')}</span>
-          <span style={{ fontSize: 16, fontWeight: 800, color: 'var(--verde)' }}>{t('inicio_ver_avance')}</span>
+          <span style={{ flex: 1, fontSize: 'var(--fs-md)', fontWeight: 700 }}>{t('inicio_reuniendo_clima')}</span>
+          <span style={{ fontSize: 'var(--fs-md)', fontWeight: 700, color: 'var(--verde)' }}>{t('inicio_ver_avance')}</span>
         </Link>
       ) : null}
       {error ? (
@@ -212,7 +219,7 @@ export default function Terreno() {
         <div style={{ marginTop: 8, padding: '12px 14px', borderRadius: 16, background: 'var(--blanco)', display: 'flex', alignItems: 'center', gap: 12 }}>
           <IconoIncendio stroke={diasConFocos.length ? 'var(--riesgo-texto)' : 'var(--favorable-texto)'} />
           <span style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-            <span style={{ fontSize: 17, fontWeight: 800, lineHeight: 1.15 }}>{t('terreno_focos_radio', { km: numero(incendios?.radio_km ?? 10) })}</span>
+            <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 700, lineHeight: 1.15 }}>{t('terreno_focos_radio', { km: numero(incendios?.radio_km ?? 10) })}</span>
             <span className="ps-detalle">
               {!incendios
                 ? t('cargando')
@@ -231,7 +238,7 @@ export default function Terreno() {
         </div>
         <div style={{ marginTop: 8, padding: '12px 14px', borderRadius: 16, background: 'var(--blanco)', display: 'flex', alignItems: 'center', gap: 12 }}>
           <span style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-            <span style={{ fontSize: 17, fontWeight: 800, lineHeight: 1.15 }}>{t('terreno_cauce_titulo')}</span>
+            <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 700, lineHeight: 1.15 }}>{t('terreno_cauce_titulo')}</span>
             <span className="ps-detalle">
               {!cauce
                 ? t('cargando')
@@ -248,55 +255,78 @@ export default function Terreno() {
             </Chip>
           ) : null}
         </div>
-        <p className="ps-nota" style={{ margin: '8px 4px 0 4px' }}>
+        <p className="ps-lectura" style={{ margin: '8px 4px 0 4px' }}>
           {t('terreno_cauce_nota')}
         </p>
       </section>
 
       <section aria-labelledby="medido" className="ps-pad-16" style={{ marginTop: 16 }}>
-        <h2 id="medido" style={{ padding: '0 4px 8px 4px', margin: 0, fontSize: 14, fontWeight: 800, letterSpacing: '.04em', textTransform: 'uppercase', color: 'var(--texto-tenue)' }}>
+        <h2 id="medido" style={{ padding: '0 4px 8px 4px', margin: 0, fontSize: 'var(--fs-sm)', fontWeight: 700, letterSpacing: '.04em', textTransform: 'uppercase', color: 'var(--texto-tenue)' }}>
           {t('terreno_medido')}
         </h2>
-        <div className="ps-grid-2">
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <div className="ps-card" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             <span className="ps-contexto">{t('terreno_temperatura')}</span>
-            <span style={{ fontSize: 22, fontWeight: 800, lineHeight: 1.05 }}>
+            <span style={{ fontSize: 'var(--fs-xl)', fontWeight: 800, lineHeight: 1.05 }}>
               {masFrio && masCalido ? t('terreno_periodo', { desde: `${numero(masFrio.valor, 1)}°`, hasta: `${numero(masCalido.valor, 1)}°` }) : '—'}
             </span>
-            <span style={{ fontSize: 15, fontWeight: 700 }}>
+            <span style={{ fontSize: 'var(--fs-md)', fontWeight: 700 }}>
               {masFrio && masCalido ? t('terreno_temp_rango', { frio: nombreMes(masFrio.mes), calido: nombreMes(masCalido.mes) }) : t('terreno_sin_dato')}
             </span>
+            {masFrio && masCalido && sitio?.temperatura_media_mensual ? (
+              <SerieMensual
+                valores={sitio.temperatura_media_mensual}
+                tipo="curva"
+                color="var(--semaforo-amarillo)"
+                marcas={[{ mes: masFrio.mes, color: 'var(--agua)' }, { mes: masCalido.mes, color: 'var(--semaforo-rojo)' }]}
+                ariaLabel={t('terreno_temp_aria', { frio: nombreMes(masFrio.mes), calido: nombreMes(masCalido.mes) })}
+              />
+            ) : null}
             <SourceLink>{FUENTE_CLIMA[sitio?.fuente_clima ?? 'cr2met']}{periodo ? ` · ${periodo}` : ''}</SourceLink>
           </div>
           <div className="ps-card" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             <span className="ps-contexto">{t('terreno_lluvia_anio')}</span>
-            <span style={{ fontSize: 22, fontWeight: 800, lineHeight: 1.05 }}>{sitio?.lluvia_anual_mm != null ? `${numero(sitio.lluvia_anual_mm)} mm` : '—'}</span>
-            <span style={{ fontSize: 15, fontWeight: 700 }}>
+            <span style={{ fontSize: 'var(--fs-xl)', fontWeight: 800, lineHeight: 1.05 }}>{sitio?.lluvia_anual_mm != null ? `${numero(sitio.lluvia_anual_mm)} mm` : '—'}</span>
+            <span style={{ fontSize: 'var(--fs-md)', fontWeight: 700 }}>
               {helada ? t('terreno_noche_fria', { t: numero(helada.valor, 1), mes: nombreMes(helada.mes) }) : t('terreno_sin_dato')}
             </span>
+            {lluviaMeses && mesHumedo && mesSeco ? (
+              <SerieMensual
+                valores={lluviaMeses}
+                tipo="barras"
+                color="var(--agua)"
+                marcas={[{ mes: mesHumedo.mes, color: 'var(--agua)' }, { mes: mesSeco.mes, color: 'var(--semaforo-amarillo)' }]}
+                ariaLabel={t('terreno_lluvia_aria', { humedo: nombreMes(mesHumedo.mes), seco: nombreMes(mesSeco.mes) })}
+              />
+            ) : null}
             <SourceLink>{FUENTE_CLIMA[sitio?.fuente_clima ?? 'cr2met']}{periodo ? ` · ${periodo}` : ''}</SourceLink>
           </div>
           <div className="ps-card" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             <span className="ps-contexto">{t('terreno_suelo')}</span>
-            <span style={{ fontSize: 22, fontWeight: 800 }}>{sitio?.ph != null ? t('terreno_ph', { n: numero(sitio.ph, 1), tipo: t(sitio.ph < 6.5 ? 'terreno_ph_acido' : sitio.ph <= 7.5 ? 'terreno_ph_neutro' : 'terreno_ph_alcalino') }) : '—'}</span>
-            <span style={{ fontSize: 15, fontWeight: 700 }}>
-              {sitio?.agua_disponible_suelo_mm != null
-                ? t(sitio.fuente_agua_suelo === 'estimado_textura' ? 'terreno_agua_suelo_estimada' : 'terreno_agua_suelo', { n: numero(sitio.agua_disponible_suelo_mm) })
-                : t('terreno_agua_suelo_sin')}
-            </span>
+            <span style={{ fontSize: 'var(--fs-xl)', fontWeight: 800 }}>{sitio?.ph != null ? t('terreno_ph', { n: numero(sitio.ph, 1), tipo: t(sitio.ph < 6.5 ? 'terreno_ph_acido' : sitio.ph <= 7.5 ? 'terreno_ph_neutro' : 'terreno_ph_alcalino') }) : '—'}</span>
+            {sitio?.ph != null ? <ReglaPH ph={sitio.ph} /> : null}
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 6 }}>
+              {sitio?.agua_disponible_suelo_mm != null ? <VasoAgua mm={sitio.agua_disponible_suelo_mm} /> : null}
+              <span style={{ fontSize: 'var(--fs-md)', fontWeight: 700 }}>
+                {sitio?.agua_disponible_suelo_mm != null
+                  ? t(sitio.fuente_agua_suelo === 'estimado_textura' ? 'terreno_agua_suelo_estimada' : 'terreno_agua_suelo', { n: numero(sitio.agua_disponible_suelo_mm) })
+                  : t('terreno_agua_suelo_sin')}
+              </span>
+            </div>
             <SourceLink>SoilGrids · CLSoilMaps</SourceLink>
           </div>
           <div className="ps-card" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             <span className="ps-contexto">{t('terreno_sol_dia')}</span>
-            <span style={{ fontSize: 22, fontWeight: 800 }}>{solMedio !== null ? t('terreno_sol_horas', { n: numero(solMedio, 1) }) : '—'}</span>
-            <span style={{ fontSize: 15, fontWeight: 700 }}>
+            <span style={{ fontSize: 'var(--fs-xl)', fontWeight: 800 }}>{solMedio !== null ? t('terreno_sol_horas', { n: numero(solMedio, 1) }) : '—'}</span>
+            <span style={{ fontSize: 'var(--fs-md)', fontWeight: 700 }}>
               {pasadas != null ? t('terreno_sol_nubes', { n: numero(pasadas) }) : t('terreno_promedio_anio')}
             </span>
+            {solMedio !== null ? <ArcoSol horas={solMedio} /> : null}
             <SourceLink>{sitio?.fuente_radiacion ?? t('terreno_radiacion')} · Sentinel-2 (Copernicus)</SourceLink>
           </div>
         </div>
         {sitio && sitio.altitud_m != null && Math.abs(sitio.correccion_temperatura_c) >= 0.3 ? (
-          <p className="ps-nota" style={{ margin: '8px 4px 0 4px' }}>
+          <p className="ps-lectura" style={{ margin: '8px 4px 0 4px' }}>
             {t(sitio.correccion_temperatura_c > 0 ? 'terreno_ajuste_calida' : 'terreno_ajuste_fria', { alt: numero(sitio.altitud_m), dif: numero(Math.abs(sitio.correccion_temperatura_c), 1) })}
           </p>
         ) : null}
@@ -311,7 +341,7 @@ export default function Terreno() {
 
       {suelo ? (
         <section aria-labelledby="suelo" className="ps-pad-16" style={{ marginTop: 16 }}>
-          <h2 id="suelo" style={{ padding: '0 4px 8px 4px', margin: 0, fontSize: 14, fontWeight: 800, letterSpacing: '.04em', textTransform: 'uppercase', color: 'var(--texto-tenue)' }}>
+          <h2 id="suelo" style={{ padding: '0 4px 8px 4px', margin: 0, fontSize: 'var(--fs-sm)', fontWeight: 700, letterSpacing: '.04em', textTransform: 'uppercase', color: 'var(--texto-tenue)' }}>
             {t('terreno_suelo_titulo')}
           </h2>
           <div className="ps-card" style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>

@@ -121,7 +121,7 @@ label:has(> input.visually-hidden:focus-visible) {
   gap: 6px;
   font-family: var(--font-marca);
   font-weight: 800;
-  font-size: 19px;
+  font-size: var(--fs-lg);
   letter-spacing: -0.01em;
   color: var(--verde-oscuro);
   line-height: 1;
@@ -141,7 +141,7 @@ label:has(> input.visually-hidden:focus-visible) {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  font-size: 16px;
+  font-size: var(--fs-md);
   font-weight: 700;
   cursor: pointer;
 }
@@ -155,38 +155,49 @@ label:has(> input.visually-hidden:focus-visible) {
   margin: var(--space-4) var(--space-5) 0 var(--space-5);
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: 30px;
+  font-size: var(--fs-2xl);
   line-height: 1.1;
 }
 .ps-h2 {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 19px;
+  font-weight: var(--fw-fuerte);
+  font-size: var(--fs-xl);
   line-height: 1.3;
 }
 .ps-cifra {
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: 48px;
+  font-size: var(--fs-3xl);
   line-height: 1;
 }
 .ps-cuerpo {
-  font-size: 15px;
+  font-size: var(--fs-md);
   line-height: 1.45;
 }
 .ps-detalle {
-  font-size: 14px;
+  font-size: var(--fs-sm);
   line-height: 1.4;
   color: var(--texto-tenue);
 }
 .ps-nota {
-  font-size: 13px;
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+  color: var(--texto-tenue);
+}
+/* Frases que explican algo: lectura a 16 px, con el tono tenue de las notas. */
+.ps-lectura {
+  font-size: var(--fs-md);
+  line-height: 1.45;
+  color: var(--texto-tenue);
+}
+.ps-atribucion {
+  font-size: var(--fs-xs);
   line-height: 1.4;
   color: var(--texto-tenue);
 }
 .ps-contexto {
-  font-size: 16px;
+  font-size: var(--fs-md);
   font-weight: 700;
   color: var(--texto-tenue);
 }
@@ -205,8 +216,8 @@ label:has(> input.visually-hidden:focus-visible) {
   justify-content: center;
   gap: var(--space-2);
   font-family: var(--font-texto);
-  font-size: 19px;
-  font-weight: 800;
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-fuerte);
   cursor: pointer;
   width: 100%;
 }
@@ -221,8 +232,8 @@ label:has(> input.visually-hidden:focus-visible) {
   background: var(--blanco);
   color: var(--carbon);
   box-shadow: none;
-  font-size: 17px;
-  font-weight: 800;
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-fuerte);
 }
 .ps-btn-texto {
   min-height: var(--toque-min);
@@ -232,7 +243,7 @@ label:has(> input.visually-hidden:focus-visible) {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 17px;
+  font-size: var(--fs-lg);
   font-weight: 700;
   cursor: pointer;
   text-decoration: none;
@@ -258,8 +269,8 @@ label:has(> input.visually-hidden:focus-visible) {
   gap: 6px;
   padding: 3px 10px 3px 8px;
   border-radius: 999px;
-  font-size: 14px;
-  font-weight: 800;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-fuerte);
 }
 .ps-chip-dot {
   width: 8px;
@@ -322,13 +333,13 @@ label:has(> input.visually-hidden:focus-visible) {
   align-items: center;
   justify-content: center;
   gap: 2px;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   font-weight: 700;
 }
 .ps-nav-item.activo {
   background: var(--menta);
   color: var(--verde);
-  font-weight: 800;
+  font-weight: var(--fw-fuerte);
 }
 
 /* ---- paso a paso / progreso ---- */
@@ -362,14 +373,14 @@ label:has(> input.visually-hidden:focus-visible) {
   background: transparent;
   color: var(--carbon);
   font-family: var(--font-texto);
-  font-size: 15px;
+  font-size: var(--fs-md);
   font-weight: 700;
   cursor: pointer;
 }
 .ps-lang button.activo {
   background: var(--verde);
   color: var(--sobre-verde);
-  font-weight: 800;
+  font-weight: var(--fw-fuerte);
 }
 
 /* selector de idioma fijo arriba a la derecha: en todas las pantallas, sobre la franja libre de la barra superior */
@@ -394,7 +405,7 @@ label:has(> input.visually-hidden:focus-visible) {
 .ps-chrome-top .ps-lang button {
   min-width: 44px;
   min-height: 44px;
-  font-size: 14px;
+  font-size: var(--fs-sm);
 }
 
 /* ---- rejillas comunes ---- */
@@ -416,17 +427,19 @@ label:has(> input.visually-hidden:focus-visible) {
   background: var(--hundido);
   color: var(--carbon);
   font-weight: 700;
-  font-size: 15px;
+  font-size: var(--fs-md);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   border: none;
 }
+/* Lo elegido se marca con tinte y borde, no con relleno oscuro: el relleno lleno es para la acción principal. */
 .ps-pill.activo {
-  background: var(--verde);
-  color: var(--sobre-verde);
-  font-weight: 800;
+  background: var(--menta);
+  color: var(--verde-oscuro);
+  box-shadow: inset 0 0 0 2px var(--verde);
+  font-weight: var(--fw-fuerte);
 }
 
 .ps-banner-emergencia {
@@ -467,16 +480,32 @@ label:has(> input.visually-hidden:focus-visible) {
   text-align: center;
   line-height: 26px;
   font-family: var(--font-texto);
-  font-size: 14px;
-  font-weight: 800;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-fuerte);
   box-shadow: var(--sombra-1);
 }
 
-/* Botones de acercar y alejar del mapa, de tamano tactil. */
-.leaflet-bar a {
-  width: 44px;
-  height: 44px;
-  line-height: 44px;
+/* Botones de acercar y alejar del mapa, de tamano tactil. La regla de Leaflet para pantallas tactiles
+   (.leaflet-touch .leaflet-bar a, 30 px) pesa mas que .leaflet-bar a, por eso el selector lleva el contenedor. */
+.ps-mapa.leaflet-container .leaflet-bar a {
+  width: var(--toque-min);
+  height: var(--toque-min);
+  line-height: var(--toque-min);
+}
+
+/* Enlaces de una sola linea (fuentes, "Ver todas"): el area de toque llega a 44 px sin cambiar el texto. */
+a.ps-atribucion,
+.ps-enlace {
+  display: inline-flex;
+  align-items: center;
+  min-width: var(--toque-min);
+  min-height: var(--toque-min);
+}
+.ps-enlace {
+  justify-content: center;
+}
+.ps-btn-texto {
+  min-width: var(--toque-min);
 }
 
 /* ---- barra de un factor (0 a 100) ---- */
@@ -538,7 +567,7 @@ a.ps-btn-secundario:hover { color: var(--carbon); }
 }
 .ps-galeria-puntos button {
   width: var(--toque-min);
-  height: 28px;
+  height: var(--toque-min);
   border: none;
   background: none;
   padding: 0;
@@ -639,7 +668,7 @@ a.ps-btn-secundario:hover { color: var(--carbon); }
   border-radius: 14px;
   background: var(--carbon);
   color: #fff;
-  font-size: 14px;
+  font-size: var(--fs-sm);
   font-weight: 700;
   line-height: 1.25;
   text-align: center;
@@ -659,7 +688,7 @@ a.ps-btn-secundario:hover { color: var(--carbon); }
   padding: 10px 12px;
   border-radius: var(--radius-control);
   border: 1px solid transparent;
-  font-size: 16px;
+  font-size: var(--fs-md);
   font-weight: 700;
   line-height: 1.3;
 }
@@ -758,7 +787,7 @@ a.ps-btn-secundario:hover { color: var(--carbon); }
   border-radius: var(--radius-control);
   background: var(--verde-oscuro);
   color: #fff;
-  font-weight: 800;
+  font-weight: var(--fw-fuerte);
   text-decoration: none;
   transform: translateY(-200%);
 }
@@ -775,4 +804,10 @@ a.ps-btn-secundario:hover { color: var(--carbon); }
 html,
 body {
   overscroll-behavior-y: none;
+}
+
+/* Atribucion y escala del mapa: el texto de las fuentes llega a 13 px, no a 12 ni a 11. */
+.ps-mapa .leaflet-control-attribution,
+.ps-mapa .leaflet-control-scale-line {
+  font-size: var(--fs-xs);
 }

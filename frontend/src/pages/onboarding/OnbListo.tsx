@@ -58,7 +58,7 @@ export default function OnbListo() {
         <span aria-hidden="true" style={{ width: 52, height: 52, borderRadius: 26, background: 'var(--verde)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
           <IconoCheck tamano={28} stroke="#fff" />
         </span>
-        <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: 30, lineHeight: 1.05 }}>{t('onb_listo_titulo')}</h1>
+        <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: 'var(--fs-2xl)', lineHeight: 1.05 }}>{t('onb_listo_titulo')}</h1>
       </div>
 
       <Link
@@ -68,8 +68,8 @@ export default function OnbListo() {
       >
         <span style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
           <span className="ps-contexto">{t('terreno_titulo')}</span>
-          <span style={{ fontSize: 21, fontWeight: 800, lineHeight: 1.1 }}>{resumen.titulo}</span>
-          <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--verde)' }}>{resumen.detalle}</span>
+          <span style={{ fontSize: 'var(--fs-xl)', fontWeight: 800, lineHeight: 1.1 }}>{resumen.titulo}</span>
+          <span style={{ fontSize: 'var(--fs-md)', fontWeight: 700, color: 'var(--verde)' }}>{resumen.detalle}</span>
         </span>
         <IconoSiguiente />
       </Link>
@@ -80,11 +80,11 @@ export default function OnbListo() {
           <Link to="/cultivo" className="ps-card" style={{ marginTop: 8, textDecoration: 'none', color: 'var(--carbon)', display: 'flex', alignItems: 'center', gap: 10 }}>
             <span style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
               {cultivos.map((c) => (
-                <span key={c.id} style={{ fontSize: 17, fontWeight: 800 }}>
+                <span key={c.id} style={{ fontSize: 'var(--fs-lg)', fontWeight: 700 }}>
                   {nombreEspecie(c.especie)} <span className="ps-detalle">· {t('registro_sembrado', { fecha: fechaCorta(c.fecha_siembra) })}</span>
                 </span>
               ))}
-              <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--verde)' }}>{t('onb_listo_ver_seguimiento')}</span>
+              <span style={{ fontSize: 'var(--fs-md)', fontWeight: 700, color: 'var(--verde)' }}>{t('onb_listo_ver_seguimiento')}</span>
             </span>
             <IconoSiguiente />
           </Link>

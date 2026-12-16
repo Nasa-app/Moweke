@@ -34,8 +34,8 @@ export function GaleriaTutorial() {
             <div className="ps-galeria-vista">
               <Dibujo />
             </div>
-            <h2 style={{ margin: '12px 0 0 0', fontSize: 20, fontWeight: 800, lineHeight: 1.15 }}>{t(`${clave}_titulo`)}</h2>
-            <p style={{ margin: '4px 0 0 0', fontSize: 17, lineHeight: 1.3, color: 'var(--texto-tenue)', fontWeight: 600 }}>{t(`${clave}_texto`)}</p>
+            <h2 style={{ margin: '12px 0 0 0', fontSize: 'var(--fs-xl)', fontWeight: 700, lineHeight: 1.15 }}>{t(`${clave}_titulo`)}</h2>
+            <p style={{ margin: '4px 0 0 0', fontSize: 'var(--fs-lg)', lineHeight: 1.3, color: 'var(--texto-tenue)', fontWeight: 500 }}>{t(`${clave}_texto`)}</p>
           </article>
         ))}
       </div>

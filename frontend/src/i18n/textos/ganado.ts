@@ -11,6 +11,16 @@ export const textos: Record<string, { es: string; en: string }> = {
   ganado_agregar: { es: 'Agregar un lote', en: 'Add a group' },
   ganado_predio_sin_nombre: { es: 'sin nombre', en: 'unnamed' },
   ganado_datos_titulo: { es: 'Datos que se están leyendo', en: 'Data being read' },
+  ganado_graf_titulo: { es: 'Clima de los próximos días', en: 'Weather for the coming days' },
+  ganado_graf_temp: { es: 'Temperatura', en: 'Temperature' },
+  ganado_graf_lluvia: { es: 'Lluvia', en: 'Rain' },
+  ganado_graf_thi: { es: 'THI (calor y humedad)', en: 'THI (heat and humidity)' },
+  ganado_graf_temp_aria: { es: 'Temperatura diaria del {desde} al {hasta}, de {min} a {max} °C', en: 'Daily temperature from {desde} to {hasta}, from {min} to {max} °C' },
+  ganado_graf_lluvia_aria: { es: 'Lluvia diaria del {desde} al {hasta}, hasta {max} mm', en: 'Daily rain from {desde} to {hasta}, up to {max} mm' },
+  ganado_graf_thi_aria: { es: 'THI diario del {desde} al {hasta}, de {min} a {max}', en: 'Daily THI from {desde} to {hasta}, from {min} to {max}' },
+  ganado_tarjeta_semana: { es: 'Próximos {n} días', en: 'Next {n} days' },
+  ganado_tira_sin_avisos: { es: 'sin avisos', en: 'no alerts' },
+  ganado_tira_con_avisos: { es: 'avisos el {dias}', en: 'alerts on {dias}' },
   ganado_datos_predio: { es: 'Predio: {nombre} · {ha} ha · punto {lat}, {lon}', en: 'Plot: {nombre} · {ha} ha · point {lat}, {lon}' },
   ganado_datos_fuente: {
     es: 'Pronóstico de Open-Meteo para ese punto, de {desde} a {hasta}. Es el mismo clima para todos los lotes del predio.',
@@ -95,6 +105,10 @@ export const textos: Record<string, { es: string; en: string }> = {
   ganado_guardar: { es: 'Guardar lote', en: 'Save group' },
   ganado_cancelar: { es: 'Cancelar', en: 'Cancel' },
   ganado_quitar: { es: 'Quitar lote', en: 'Remove group' },
+  ganado_avisos_uno: { es: '1 aviso', en: '1 alert' },
+  ganado_avisos_otros: { es: '{n} avisos', en: '{n} alerts' },
+  ganado_ver_mas_avisos: { es: 'Ver {n} más', en: 'Show {n} more' },
+  ganado_ver_menos_avisos: { es: 'Ver menos', en: 'Show fewer' },
   ganado_quitar_seguro: { es: '¿Seguro? Quitar', en: 'Sure? Remove' },
 
   // lote

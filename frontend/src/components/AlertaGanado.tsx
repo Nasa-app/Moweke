@@ -1,11 +1,10 @@
-import { Chip, type TonoChip } from './Chip'
+import { Chip } from './Chip'
 import { ComparaEnergia } from './grafico/ComparaEnergia'
 import { IlustracionAlerta } from './grafico/IlustracionAlerta'
-import type { AlertaGanado as Alerta, AlimentacionGanado, SeveridadGanado } from '../lib/api'
+import type { AlertaGanado as Alerta, AlimentacionGanado } from '../lib/api'
+import { TONO_SEVERIDAD } from '../lib/ganado'
 import { fechaCorta, numero } from '../lib/formato'
 import { useI18n } from '../i18n'
-
-const TONO: Record<SeveridadGanado, TonoChip> = { info: 'neutro', atencion: 'precaucion', alta: 'riesgo', critica: 'riesgo' }
 
 const texto = (v: unknown) => (typeof v === 'number' ? numero(v, Number.isInteger(v) ? 0 : 1) : String(v ?? '—'))
 
@@ -42,8 +41,8 @@ export function AlertaGanado({ alerta, comparar = false, alimentacion = null }: 
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
         <IlustracionAlerta tipo={alerta.tipo} severidad={alerta.severidad} />
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', minWidth: 0 }}>
-          <Chip tono={TONO[alerta.severidad]}>{t(`ganado_sev_${alerta.severidad}`)}</Chip>
-          <strong style={{ fontSize: 18 }}>{t(alerta.tipo === 'frio' && sufijoFrio ? `ganado_alerta_frio_${sufijoFrio}` : `ganado_alerta_${alerta.tipo}`)}</strong>
+          <Chip tono={TONO_SEVERIDAD[alerta.severidad]}>{t(`ganado_sev_${alerta.severidad}`)}</Chip>
+          <strong style={{ fontSize: 'var(--fs-lg)' }}>{t(alerta.tipo === 'frio' && sufijoFrio ? `ganado_alerta_frio_${sufijoFrio}` : `ganado_alerta_${alerta.tipo}`)}</strong>
           <span className="ps-detalle">{cuando}</span>
         </div>
       </div>

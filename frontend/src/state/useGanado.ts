@@ -26,6 +26,13 @@ export function useGanado(idParcela: number | null) {
     }
   }, [idParcela, version])
 
+  // Al volver la conexión se pide de nuevo: si se estaba mostrando lo guardado, se cambia por lo vigente sin que la persona
+  // tenga que tocar "Reintentar".
+  useEffect(() => {
+    window.addEventListener('online', recargar)
+    return () => window.removeEventListener('online', recargar)
+  }, [recargar])
+
   // Lo que llegó de otro predio no se muestra mientras llega el de este.
   return { datos: datos && datos.id_parcela === idParcela ? datos : null, error, recargar }
 }

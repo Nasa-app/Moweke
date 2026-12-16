@@ -10,10 +10,12 @@ import { FormularioLote } from '../components/FormularioLote'
 import { usePredio } from '../state/PredioContext'
 import { useGanado } from '../state/useGanado'
 import { mensajeDeError, quitarLote, type GanadoHoy, type LoteEvaluado } from '../lib/api'
-import { animoDelDia, diaDeHoy, edadDelClima } from '../lib/ganado'
+import { animoDelDia, diaDeHoy, edadDelClima, ORDEN_SEVERIDAD, TONO_SEVERIDAD } from '../lib/ganado'
 import { numero } from '../lib/formato'
 import { useI18n } from '../i18n'
 import { Aviso } from '../components/Aviso'
+import { Chip } from '../components/Chip'
+import { IconoSiguiente } from '../components/icons'
 import { useAvisos } from '../state/useAvisos'
 
 // De cuándo es el clima con el que se evaluó, y qué pasa si ya es viejo: avisa, o directamente no evalúa.
@@ -48,13 +50,27 @@ function EscenaDeHoy({ datos }: { datos: GanadoHoy }) {
   )
 }
 
-function TarjetaLote({ lote, onQuitado }: { lote: LoteEvaluado; onQuitado: () => void }) {
+// Con pocos lotes se ven abiertos; con muchos, plegados: la cabecera ya dice cuántos avisos tiene y de qué severidad.
+const LOTES_ABIERTOS_DE_ENTRADA = 3
+// Dentro de un lote se muestran los avisos más fuertes; el resto queda a un toque.
+const AVISOS_VISIBLES = 2
+
+function TarjetaLote({ lote, onQuitado, abiertoInicial }: { lote: LoteEvaluado; onQuitado: () => void; abiertoInicial: boolean }) {
   const { t } = useI18n()
   const avisar = useAvisos()
   const [seguro, setSeguro] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [abierto, setAbierto] = useState(abiertoInicial)
+  const [verTodas, setVerTodas] = useState(false)
   const alertas = lote.alertas ?? []
   const masFuerte = alertas.filter((a) => a.tipo !== 'calor' && (a.valor ?? 0) > 0).sort((a, b) => (b.valor ?? 0) - (a.valor ?? 0))[0]
+  const ordenadas = [...alertas].sort(
+    (a, b) => Number(b === masFuerte) - Number(a === masFuerte) || ORDEN_SEVERIDAD[b.severidad] - ORDEN_SEVERIDAD[a.severidad] || a.primer_dia.localeCompare(b.primer_dia),
+  )
+  const peor = alertas.reduce<(typeof alertas)[number] | null>((m, a) => (m === null || ORDEN_SEVERIDAD[a.severidad] > ORDEN_SEVERIDAD[m.severidad] ? a : m), null)
+  const visibles = verTodas ? ordenadas : ordenadas.slice(0, AVISOS_VISIBLES)
+  const nombre = lote.nombre ?? t('ganado_lote_sin_nombre', { especie: t(`ganado_especie_${lote.especie}`) })
+  const idCuerpo = `lote-${lote.id}`
 
   async function quitar() {
     if (!seguro) {
@@ -73,38 +89,66 @@ function TarjetaLote({ lote, onQuitado }: { lote: LoteEvaluado; onQuitado: () =>
   }
 
   return (
-    <section className="ps-card" aria-label={lote.nombre ?? t('ganado_lote_sin_nombre', { especie: t(`ganado_especie_${lote.especie}`) })} style={{ margin: '14px 16px 0 16px' }}>
-      <h2 style={{ margin: 0, fontSize: 22 }}>{lote.nombre ?? t('ganado_lote_sin_nombre', { especie: t(`ganado_especie_${lote.especie}`) })}</h2>
+    <section className="ps-card" aria-label={nombre} style={{ margin: '14px 16px 0 16px' }}>
+      <h2 style={{ margin: 0, fontSize: 'var(--fs-xl)' }}>
+        <button
+          type="button"
+          aria-expanded={abierto}
+          aria-controls={abierto ? idCuerpo : undefined}
+          onClick={() => setAbierto(!abierto)}
+          style={{ width: '100%', minHeight: 44, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, background: 'none', border: 'none', font: 'inherit', color: 'inherit', textAlign: 'left', cursor: 'pointer' }}
+        >
+          <span>{nombre}</span>
+          <span aria-hidden="true" style={{ display: 'flex', flex: 'none', transform: abierto ? 'rotate(90deg)' : undefined }}><IconoSiguiente tamano={22} /></span>
+        </button>
+      </h2>
       <p className="ps-detalle" style={{ margin: '4px 0 0 0' }}>
         {t(`ganado_cat_${lote.categoria}`)}{lote.alimentacion ? ` · ${t(`ganado_alim_${lote.alimentacion}`)}` : ''} · {lote.n_animales === 1 ? t('ganado_lote_resumen_uno', { peso: numero(lote.peso_prom_kg) }) : t('ganado_lote_resumen', { n: lote.n_animales, peso: numero(lote.peso_prom_kg) })}
       </p>
-
-      <ConsumoLote consumo={lote.consumo_ms_kg_dia} agua={lote.agua_l_dia} soloPradera={lote.alimentacion === 'pradera'} />
-
-      {lote.alertas ? (
-        alertas.length ? (
-          <ul style={{ margin: '10px 0 0 0', padding: 0 }}>
-            {alertas.map((a) => <AlertaGanado key={`${a.tipo}-${a.primer_dia}-${a.severidad}`} alerta={a} comparar={a === masFuerte} alimentacion={lote.alimentacion} />)}
-          </ul>
-        ) : (
-          <p className="ps-nota" style={{ margin: '10px 0 0 0' }}>{t('ganado_sin_alertas')}</p>
-        )
+      {!abierto && peor ? (
+        <p style={{ margin: '8px 0 0 0', display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <Chip tono={TONO_SEVERIDAD[peor.severidad]}>{t(`ganado_sev_${peor.severidad}`)}</Chip>
+          <span className="ps-detalle">{alertas.length === 1 ? t('ganado_avisos_uno') : t('ganado_avisos_otros', { n: alertas.length })}</span>
+        </p>
       ) : null}
 
-      {lote.sin_parametro?.length ? (
-        <div style={{ marginTop: 10, borderTop: '1px solid var(--linea)', paddingTop: 10 }}>
-          <p style={{ margin: 0, fontWeight: 800 }}>{t('ganado_sp_titulo')}</p>
-          <ul style={{ margin: '4px 0 0 0', paddingLeft: 20 }}>
-            {lote.sin_parametro.map((c) => <li key={c} className="ps-detalle">{t(`ganado_sp_${c}`)}</li>)}
-          </ul>
-          <p className="ps-nota" style={{ margin: '4px 0 0 0' }}>{t('ganado_sp_consulta')}</p>
+      {abierto ? (
+        <div id={idCuerpo}>
+          <ConsumoLote consumo={lote.consumo_ms_kg_dia} agua={lote.agua_l_dia} soloPradera={lote.alimentacion === 'pradera'} />
+
+          {lote.alertas ? (
+            ordenadas.length ? (
+              <>
+                <ul style={{ margin: '10px 0 0 0', padding: 0 }}>
+                  {visibles.map((a) => <AlertaGanado key={`${a.tipo}-${a.primer_dia}-${a.severidad}`} alerta={a} comparar={a === masFuerte} alimentacion={lote.alimentacion} />)}
+                </ul>
+                {ordenadas.length > AVISOS_VISIBLES ? (
+                  <button type="button" className="ps-btn-texto" aria-expanded={verTodas} onClick={() => setVerTodas(!verTodas)} style={{ marginTop: 4 }}>
+                    {verTodas ? t('ganado_ver_menos_avisos') : t('ganado_ver_mas_avisos', { n: ordenadas.length - AVISOS_VISIBLES })}
+                  </button>
+                ) : null}
+              </>
+            ) : (
+              <p className="ps-nota" style={{ margin: '10px 0 0 0' }}>{t('ganado_sin_alertas')}</p>
+            )
+          ) : null}
+
+          {lote.sin_parametro?.length ? (
+            <div style={{ marginTop: 10, borderTop: '1px solid var(--linea)', paddingTop: 10 }}>
+              <p style={{ margin: 0, fontWeight: 700 }}>{t('ganado_sp_titulo')}</p>
+              <ul style={{ margin: '4px 0 0 0', paddingLeft: 20 }}>
+                {lote.sin_parametro.map((c) => <li key={c} className="ps-detalle">{t(`ganado_sp_${c}`)}</li>)}
+              </ul>
+              <p className="ps-nota" style={{ margin: '4px 0 0 0' }}>{t('ganado_sp_consulta')}</p>
+            </div>
+          ) : null}
+
+          {error ? <Aviso tono="error" style={{ margin: '8px 0 0 0' }}>{error}</Aviso> : null}
+          <button type="button" className="ps-btn-texto" onClick={quitar} style={{ marginTop: 6 }}>
+            {seguro ? t('ganado_quitar_seguro') : t('ganado_quitar')}
+          </button>
         </div>
       ) : null}
-
-      {error ? <Aviso tono="error" style={{ margin: '8px 0 0 0' }}>{error}</Aviso> : null}
-      <button type="button" className="ps-btn-texto" onClick={quitar} style={{ marginTop: 6 }}>
-        {seguro ? t('ganado_quitar_seguro') : t('ganado_quitar')}
-      </button>
     </section>
   )
 }
@@ -120,7 +164,7 @@ export default function Ganado() {
     <Screen>
       <BarraSuperior volverA="/hoy" />
       <Titulo sub={t('ganado_sub')}>{t('ganado_titulo')}</Titulo>
-      <p className="ps-nota" style={{ margin: '10px 20px 0 20px' }}>{t('ganado_aviso')}</p>
+      <p className="ps-lectura" style={{ margin: '10px 20px 0 20px' }}>{t('ganado_aviso')}</p>
       <SelectorParcelas />
 
       {!idParcela ? (
@@ -139,7 +183,7 @@ export default function Ganado() {
           {datos.hay_lotes && datos.hay_datos ? <EscenaDeHoy datos={datos} /> : null}
           {datos.hay_lotes && datos.hay_datos ? <EstadoDelClima datos={datos} /> : null}
           {datos.hay_lotes && datos.hay_datos ? <DatosLeidosGanado datos={datos} nombrePredio={datos.predio.nombre ?? t('ganado_predio_sin_nombre')} /> : null}
-          {datos.lotes.map((l) => <TarjetaLote key={l.id} lote={l} onQuitado={recargar} />)}
+          {datos.lotes.map((l) => <TarjetaLote key={l.id} lote={l} onQuitado={recargar} abiertoInicial={datos.lotes.length <= LOTES_ABIERTOS_DE_ENTRADA} />)}
 
           {formAbierto ? (
             <FormularioLote idParcela={idParcela} onCancelar={() => setFormAbierto(false)} onGuardado={() => { setFormAbierto(false); avisar(t('ganado_lote_agregado')); recargar() }} />
