@@ -16,7 +16,7 @@ class SesionConfig:
 
     async def execute(self, sentencia, parametros=None):
         if "INSERT INTO parcela_agua" in str(sentencia):
-            self.fila = {"desague": parametros["d"], "riego": parametros["r"]}
+            self.fila = {"desague": parametros["d"], "riego": parametros["r"], "chequeo_agua": parametros["c"]}
             return _Fila()
         return _Fila(self.fila)
 
@@ -30,7 +30,7 @@ def cuerpo(**partes):
 
 def test_config_se_mezcla_sin_perder_lo_anterior():
     s = SesionConfig()
-    assert asyncio.run(ra.leer_config(s, 1)) == {"desague": {}, "riego": {}}
+    assert asyncio.run(ra.leer_config(s, 1)) == {"desague": {}, "riego": {}, "chequeo_agua": {}}
     asyncio.run(ra.guardar_config(s, 1, cuerpo(desague={"pendiente_pct": 0.4})))
     asyncio.run(ra.guardar_config(s, 1, cuerpo(riego={"7": {"acumula": False, "caudal_canal_l_s": 12, "dias_semana": 5}})))
     asyncio.run(ra.guardar_config(s, 1, cuerpo(riego={"9": {"acumula": True, "estanque_largo_m": None}})))
@@ -44,7 +44,8 @@ def test_los_campos_desconocidos_no_se_guardan():
     s = SesionConfig()
     asyncio.run(ra.guardar_config(s, 1, cuerpo(desague={"largo_m": 80, "malicioso": "x" * 5000},
                                                riego={"7": {"acumula": True, "otra": {"a": 1}}})))
-    assert asyncio.run(ra.leer_config(s, 1)) == {"desague": {"largo_m": 80.0}, "riego": {"7": {"acumula": True}}}
+    assert asyncio.run(ra.leer_config(s, 1)) == {"desague": {"largo_m": 80.0}, "riego": {"7": {"acumula": True}},
+                                                 "chequeo_agua": {}}
 
 
 @pytest.mark.parametrize("cuerpo_malo", [
@@ -89,7 +90,18 @@ def test_lo_ya_guardado_e_invalido_se_descarta_al_leer():
                       "riego": json.dumps({"7": {"eficiencia": 9, "acumula": False, "dias_semana": 3}, "x": {"acumula": True},
                                            "8": "no es un dict"})})
     assert asyncio.run(ra.leer_config(s, 1)) == {"desague": {"largo_m": 120.0},
-                                                 "riego": {"7": {"acumula": False, "dias_semana": 3}}}
+                                                 "riego": {"7": {"acumula": False, "dias_semana": 3}},
+                                                 "chequeo_agua": {}}
+
+
+def test_chequeo_agua_se_mezcla_y_rechaza_lo_desconocido():
+    s = SesionConfig()
+    asyncio.run(ra.guardar_config(s, 1, cuerpo(chequeo_agua={"plantas": True})))
+    asyncio.run(ra.guardar_config(s, 1, cuerpo(chequeo_agua={"barreno": False, "otro": True})))
+    asyncio.run(ra.guardar_config(s, 1, cuerpo(desague={"largo_m": 50})))
+    assert asyncio.run(ra.leer_config(s, 1))["chequeo_agua"] == {"plantas": True, "barreno": False}
+    with pytest.raises(ValidationError):
+        ra.ConfigAgua.model_validate({"chequeo_agua": {"plantas": "si"}})
 
 
 def test_la_superficie_maxima_es_la_del_endpoint():

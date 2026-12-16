@@ -48,7 +48,7 @@ sys.path.insert(0, _SERVICES)
 sys.path.insert(0, os.path.dirname(_SERVICES))
 
 from services import cliente_copernicus, db
-from services.ingesta_predio import FUENTES, FUENTES_DE_SITIO, encolar, estado_ingesta, ingerir_predio
+from services.ingesta_predio import FUENTES_AUTOMATICAS, FUENTES_DE_SITIO, encolar, estado_ingesta, ingerir_predio
 
 log = logging.getLogger("tarea_refresco_clima")
 
@@ -93,7 +93,7 @@ async def refrescar(intentos: int = 3, espera_s: float = 120, pausa_s: float = 1
     for intento in range(1, intentos + 1):
         fallidos = []
         for id_parcela, activo in pendientes:
-            fuentes = FUENTES if activo else FUENTES_DE_SITIO
+            fuentes = FUENTES_AUTOMATICAS if activo else FUENTES_DE_SITIO
             try:
                 corridas, con_error = await _refrescar_predio(id_parcela, fuentes, reintento=intento > 1)
             except Exception:

@@ -206,3 +206,47 @@ def test_el_relieve_guardado_no_pide_el_dem(monkeypatch, dem_prohibido):
     monkeypatch.setattr(ra, "leer_relieve", guardado)
     assert correr(main._relieve_predio(SesionFalsa([]), {**parcela("dibujado"), "id": 3}))["plano"]["confiable"]
     assert not dem_prohibido
+
+
+# ---------------------------------------------------------------- GET agua-somera
+@pytest.mark.parametrize("origen", ["aproximado", None])
+def test_agua_somera_no_se_calcula_sobre_un_perimetro_inventado(monkeypatch, origen):
+    usar_parcela(monkeypatch, origen)
+    r = correr(main.agua_somera_predio(3, main.BackgroundTasks(), SesionFalsa([]), USUARIO))
+    assert r == {"disponible": False, "motivo": "perimetro_aproximado"}
+
+
+def test_agua_somera_arma_el_mapa_y_pide_solo_lo_que_falta(monkeypatch):
+    from datetime import date
+    usar_parcela(monkeypatch, "dibujado")
+    monkeypatch.setitem(PARCELA, "hectareas", 10)
+    encoladas = []
+
+    async def encolar(session, id_parcela, fuentes):
+        encoladas.append(fuentes)
+        return {}
+
+    async def estado(session, id_parcela):
+        return {f: {"estado": "completo" if f != "verdor_verano" else "en_proceso"} for f in main._FUENTES_AGUA_SOMERA}
+
+    cuadro = {"type": "Polygon", "coordinates": [[[0, 0], [1, 0], [1, 1], [0, 0]]]}
+
+    async def grilla(session, id_parcela):
+        return [{"i": i, "j": j, "geometria": cuadro, "fraccion": 1.0, "relleno": 1.0} for i in range(3) for j in range(3)]
+
+    async def config(session, id_parcela):
+        return {"desague": {}, "riego": {}, "chequeo_agua": {"plantas": True}}
+
+    monkeypatch.setattr(main.ingesta_predio, "encolar", encolar)
+    monkeypatch.setattr(main.ingesta_predio, "estado_ingesta", estado)
+    monkeypatch.setattr(main, "leer_grilla", grilla)
+    monkeypatch.setattr(main.repositorio_agua, "leer_config", config)
+    filas = [{"i": i, "j": j, "capa": capa, "valor": valor, "periodo_inicio": date(2015, 1, 1), "periodo_fin": date(2015, 1, 1)}
+             for i in range(3) for j in range(3)
+             for capa, valor in (("altitud_m", 10 + 3 * j), ("hand_m", 1 + 3 * j))]
+    r = correr(main.agua_somera_predio(3, main.BackgroundTasks(), SesionFalsa([Resultado(filas)]), USUARIO))
+    assert encoladas == [main._FUENTES_AGUA_SOMERA]
+    assert r["disponible"] and r["por_celda"] and not r["con_verdor_verano"]
+    assert len(r["mapa"]["features"]) == 9 and "celdas" not in r
+    assert {f["properties"]["nivel"] for f in r["mapa"]["features"]} <= {"segundo", "poco"}
+    assert r["cargando"] == ["verdor_verano"] and r["chequeo_agua"] == {"plantas": True}

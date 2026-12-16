@@ -1,7 +1,7 @@
 """Agua y pastoreo del predio: un predio o un cultivo ajeno responde lo mismo que uno que no existe, y lo que no tiene
 sentido se rechaza antes de tocar la base."""
 import pytest
-from fastapi import HTTPException
+from fastapi import BackgroundTasks, HTTPException
 
 import main
 from test_ganado_api import PARCELA, USUARIO, Resultado, SesionFalsa, correr
@@ -12,6 +12,7 @@ CULTIVO = {"id": 7, "id_parcela": 3, "especie": "papa", "variedad_local": None, 
 ENDPOINTS = {
     "agua-config": lambda s: main.leer_config_agua(3, s, USUARIO),
     "sistema-hidrico": lambda s: main.sistema_hidrico_predio(3, s, USUARIO),
+    "agua-somera": lambda s: main.agua_somera_predio(3, BackgroundTasks(), s, USUARIO),
     "desague": lambda s: main.canal_desague(3, pendiente_pct=None, largo_m=None, superficie_ha=None, punto_bajo_lon=None,
                                             punto_bajo_lat=None, session=s, usuario=USUARIO),
     "pastoreo": lambda s: main.pastoreo(3, main.RebanoPastoreo(vaca=2), s, USUARIO),

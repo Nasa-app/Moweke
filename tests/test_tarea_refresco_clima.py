@@ -43,7 +43,7 @@ def test_los_activos_reciben_todas_las_fuentes_y_el_resto_solo_las_de_sitio(monk
     monkeypatch.setattr(tarea, "_refrescar_predio", refrescar_predio)
     asyncio.run(tarea.refrescar(intentos=1, espera_s=0, pausa_s=0))
 
-    assert recibidas[1] == ingesta_predio.FUENTES
+    assert recibidas[1] == ingesta_predio.FUENTES_AUTOMATICAS
     assert recibidas[2] == ingesta_predio.FUENTES_DE_SITIO
     assert "open_meteo" in recibidas[1] and "open_meteo" not in recibidas[2]
 

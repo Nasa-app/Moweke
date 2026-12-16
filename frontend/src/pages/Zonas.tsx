@@ -13,6 +13,7 @@ import { tr } from '../i18n/dictionary'
 import { Aviso } from '../components/Aviso'
 import { TarjetaAguaTemporada } from '../components/TarjetaAguaTemporada'
 import { TarjetaDesague } from '../components/TarjetaDesague'
+import { TarjetaAguaSomera } from '../components/TarjetaAguaSomera'
 import { Desplegable, TablaDatos } from '../components/TablaDatos'
 
 // Cada capa de GET /api/parcelas/{id}/mapa: cómo se nombra, con qué colores (los de
@@ -297,6 +298,9 @@ export default function Zonas() {
                   <div>
                     <Desplegable titulo={t('hidrico_desague')} nivel={2}>
                       {idParcela ? <TarjetaDesague idParcela={idParcela} incrustada /> : null}
+                    </Desplegable>
+                    <Desplegable titulo={t('somera_titulo')} nivel={2}>
+                      {idParcela ? <TarjetaAguaSomera idParcela={idParcela} perimetro={perimetro} /> : null}
                     </Desplegable>
                     <Desplegable titulo={t('hidrico_como_leer')}>
                       <span className="ps-nota">{t('hidrico_nota', { d: numero(hidrico.desnivel_m, 1) })}</span>

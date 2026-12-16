@@ -45,6 +45,16 @@ class ConfigRiego(BaseModel):
     pozo_horas_dia: float | None = Field(None, gt=0, le=24)
 
 
+class ChequeoAgua(BaseModel):
+    """Lista de chequeo en terreno del mapa de agua somera: lo que el productor ya reviso. Cada punto es si/no."""
+    model_config = ConfigDict(strict=True)
+    plantas: bool | None = None       # temu, pitra, junquillo, nalca, chilco o un hualve
+    vertiente: bool | None = None     # vertiente o afloramiento en verano al pie de una ladera
+    norias: bool | None = None        # pregunto a los vecinos a que profundidad tienen agua en marzo
+    barreno: bool | None = None       # barreno manual de 2-3 m a fin de verano
+    sev: bool | None = None           # sondeo electrico vertical con un geofisico
+
+
 def _id_cultivo_valido(clave: str) -> bool:
     return clave.isascii() and clave.isdigit() and len(clave) <= 9
 
@@ -53,6 +63,7 @@ class ConfigAgua(BaseModel):
     """Cuerpo de PUT agua-config. Un campo fuera de rango, de otro tipo o un id de cultivo raro rechaza todo el cuerpo."""
     desague: ConfigDesague | None = None
     riego: dict[str, ConfigRiego] | None = None
+    chequeo_agua: ChequeoAgua | None = None
 
     @field_validator("riego")
     @classmethod
@@ -108,14 +119,15 @@ def solo_validos(modelo: type[BaseModel], datos: dict | None) -> dict:
 
 
 async def leer_config(session: AsyncSession, id_parcela: int) -> dict:
-    fila = (await session.execute(text("SELECT desague, riego FROM parcela_agua WHERE id_parcela = :id"),
+    fila = (await session.execute(text("SELECT desague, riego, chequeo_agua FROM parcela_agua WHERE id_parcela = :id"),
                                   {"id": id_parcela})).mappings().first()
     if not fila:
-        return {"desague": {}, "riego": {}}
+        return {"desague": {}, "riego": {}, "chequeo_agua": {}}
     riego = _json(fila["riego"])
     return {"desague": solo_validos(ConfigDesague, _json(fila["desague"])),
             "riego": {k: solo_validos(ConfigRiego, v) for k, v in riego.items()
-                      if _id_cultivo_valido(str(k)) and isinstance(v, dict)}}
+                      if _id_cultivo_valido(str(k)) and isinstance(v, dict)},
+            "chequeo_agua": solo_validos(ChequeoAgua, _json(fila.get("chequeo_agua") or {}))}
 
 
 async def cultivos_del_predio(session: AsyncSession, id_parcela: int, ids: set[int]) -> set[int]:
@@ -135,11 +147,16 @@ async def guardar_config(session: AsyncSession, id_parcela: int, config: ConfigA
         actual["desague"] = config.desague.model_dump(exclude_none=True)
     for id_cultivo, opciones in (config.riego or {}).items():
         actual["riego"][str(int(id_cultivo))] = opciones.model_dump(exclude_none=True)
+    if config.chequeo_agua is not None:
+        actual["chequeo_agua"] = {**actual["chequeo_agua"], **config.chequeo_agua.model_dump(exclude_none=True)}
     if len(actual["riego"]) > TOPE_CULTIVOS_CONFIG:
         raise ValueError("demasiados cultivos")
     await session.execute(text("""
-        INSERT INTO parcela_agua (id_parcela, desague, riego) VALUES (:id, CAST(:d AS jsonb), CAST(:r AS jsonb))
-        ON CONFLICT (id_parcela) DO UPDATE SET desague = EXCLUDED.desague, riego = EXCLUDED.riego, actualizado = now()
-    """), {"id": id_parcela, "d": json.dumps(actual["desague"]), "r": json.dumps(actual["riego"])})
+        INSERT INTO parcela_agua (id_parcela, desague, riego, chequeo_agua)
+        VALUES (:id, CAST(:d AS jsonb), CAST(:r AS jsonb), CAST(:c AS jsonb))
+        ON CONFLICT (id_parcela) DO UPDATE SET desague = EXCLUDED.desague, riego = EXCLUDED.riego,
+            chequeo_agua = EXCLUDED.chequeo_agua, actualizado = now()
+    """), {"id": id_parcela, "d": json.dumps(actual["desague"]), "r": json.dumps(actual["riego"]),
+           "c": json.dumps(actual["chequeo_agua"])})
     await session.commit()
     return actual
