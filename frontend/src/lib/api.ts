@@ -1103,7 +1103,7 @@ export type AvisoDesague = { tipo: 'dividir_sectores' | 'erosiona' | 'se_embanca
 export interface CanalDesague {
   id_parcela: number
   superficie_ha: number
-  lluvia_diseno: { disponible: boolean; periodo_anos?: number; mm?: number; anios: number; minimo?: number; maximo_registrado_mm?: number; ano_maximo?: number }
+  lluvia_diseno: { disponible: boolean; periodo_anos?: number; mm?: number; anios: number; minimo?: number; confianza?: 'normal' | 'baja'; anios_recomendados?: number; maximo_registrado_mm?: number; ano_maximo?: number }
   coef_escorrentia?: number
   caudal_l_s?: number
   volumen_m3?: number

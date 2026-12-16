@@ -92,6 +92,11 @@ export function TarjetaDesague({ idParcela, resumen = false, incrustada = false 
   }
 
   const ll = datos?.lluvia_diseno
+  const avisoClima = !ll ? null : !ll.disponible
+    ? <Aviso tono="advertencia" style={{ margin: 0 }}>{t('desague_pocos_anios', { n: ll.anios, min: ll.minimo ?? 2 })}</Aviso>
+    : ll.confianza === 'baja'
+      ? <Aviso tono="advertencia" style={{ margin: 0 }}>{t('desague_pocos_anios_aprox', { n: ll.anios, rec: ll.anios_recomendados ?? 10 })}</Aviso>
+      : null
   const s = datos?.seccion
   const r = datos?.relieve
   const aproximado = r?.motivo === 'perimetro_aproximado'
@@ -148,7 +153,7 @@ export function TarjetaDesague({ idParcela, resumen = false, incrustada = false 
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
         {error ? <Aviso tono="error" style={{ margin: 0 }}>{error}</Aviso> : null}
-        {ll && !ll.disponible ? <Aviso tono="advertencia" style={{ margin: 0 }}>{t('desague_pocos_anios', { n: ll.anios, min: ll.minimo ?? 10 })}</Aviso> : null}
+        {avisoClima}
         {datos && r ? (
           <>
             <MapaCanal perimetro={datos.perimetro} trazado={pide ? undefined : r.trazado?.trazado} salida={pide ? undefined : r.trazado?.salida}
@@ -213,7 +218,7 @@ export function TarjetaDesague({ idParcela, resumen = false, incrustada = false 
     <section className={incrustada ? undefined : 'ps-card'} aria-labelledby={incrustada ? undefined : 'desague-titulo'} style={{ margin: incrustada ? 0 : 'var(--space-4) var(--space-4) 0', padding: incrustada ? 0 : 'var(--space-5)', display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
       {incrustada ? null : <h2 id="desague-titulo" style={{ margin: 0, fontSize: 'var(--fs-xl)', fontWeight: 700 }}>{t('desague_titulo')}</h2>}
       {error ? <Aviso tono="error" style={{ margin: 0 }}>{error}</Aviso> : null}
-      {ll && !ll.disponible ? <Aviso tono="advertencia" style={{ margin: 0 }}>{t('desague_pocos_anios', { n: ll.anios, min: ll.minimo ?? 10 })}</Aviso> : null}
+      {avisoClima}
 
       {incrustada ? bloqueMapa : null}
       {banda}

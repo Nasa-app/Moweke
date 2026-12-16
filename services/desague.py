@@ -20,7 +20,8 @@ import numpy as np
 import pandas as pd
 
 PERIODO_RETORNO_ANOS = 10
-MIN_ANOS = 10
+MIN_ANOS = 2                  # lo que pide la cuenta: la desviacion de los maximos anuales necesita al menos dos
+ANOS_RECOMENDADOS = 10        # bajo esto la lluvia de diseno es una estimacion gruesa y se avisa, pero se calcula
 COEF_ESCORRENTIA = 0.6        # suelo saturado de invierno: escurre la mayor parte
 MANNING_N_TIERRA = 0.03       # canal de tierra limpio
 TALUD = 1.0                   # horizontal : vertical
@@ -47,7 +48,8 @@ def lluvia_diseno(historia: dict[int, pd.DataFrame], periodo: int = PERIODO_RETO
     valores = np.array(list(maximos.values()))
     ano_max = max(maximos, key=maximos.get)
     return {"disponible": True, "periodo_anos": periodo, "mm": round(gumbel(valores, periodo), 1),
-            "anios": len(maximos), "maximo_registrado_mm": round(maximos[ano_max], 1), "ano_maximo": ano_max}
+            "anios": len(maximos), "maximo_registrado_mm": round(maximos[ano_max], 1), "ano_maximo": ano_max,
+            "confianza": "normal" if len(maximos) >= ANOS_RECOMENDADOS else "baja", "anios_recomendados": ANOS_RECOMENDADOS}
 
 
 def caudal_l_s(lluvia_mm: float, superficie_m2: float, coef: float = COEF_ESCORRENTIA, horas: float = 24.0) -> float:

@@ -21,10 +21,24 @@ def test_gumbel_t10():
     assert de.gumbel(x, 10) == pytest.approx(60 + 1.3046 * np.std(x, ddof=1), abs=0.05)
 
 
-def test_lluvia_diseno_pide_10_anios():
-    assert de.lluvia_diseno(historia([50] * 9))["disponible"] is False
+def test_lluvia_diseno_calcula_con_los_anios_que_haya_y_avisa_si_son_pocos():
     r = de.lluvia_diseno(historia([40, 45, 50, 55, 60, 65, 70, 75, 80, 85]))
     assert r["disponible"] and r["mm"] == pytest.approx(82.2, abs=0.2) and r["ano_maximo"] == 2009
+    assert r["confianza"] == "normal" and r["anios_recomendados"] == 10
+    pocos = de.lluvia_diseno(historia([40, 55, 70, 85, 100]))
+    assert pocos["disponible"] and pocos["anios"] == 5 and pocos["confianza"] == "baja" and pocos["mm"] > 0
+    assert de.lluvia_diseno(historia([50, 60]))["disponible"]
+
+
+def test_sin_dos_anios_no_se_puede_calcular():
+    for h in ({}, historia([50])):
+        r = de.lluvia_diseno(h)
+        assert r["disponible"] is False and r["minimo"] == 2 and r["anios"] == len(h)
+
+
+def test_el_canal_se_disena_con_pocos_anios():
+    r = de.disenar(historia([40, 55, 70, 85, 100]), 50_000)
+    assert r["lluvia_diseno"]["confianza"] == "baja" and r["caudal_l_s"] > 0 and r["seccion"]["fondo_m"] > 0
 
 
 def test_caudal_y_seccion_cumplen_manning():
