@@ -962,6 +962,203 @@ export function quitarLote(idLote: number) {
   return peticion<{ quitado: boolean }>(`/api/lotes/${idLote}/quitar`, { method: 'POST', body: {} })
 }
 
+// ---------------------------------------------------------------- pastoreo rotativo y agua por cosecha
+export type TipoAnimal = 'vaca' | 'vaquilla_novillo' | 'ternero' | 'oveja'
+export type Rebano = Record<TipoAnimal, number> & { superficie_ha?: number; ocupacion_dias?: number }
+
+export interface AvisoPastoreo {
+  tipo: 'ocupacion_fuera_de_rango' | 'sin_pasto_utilizable' | 'potrero_bajo_minimo' | 'superficie_insuficiente' | 'dividir_rebano'
+  rango?: [number, number]
+  pasto_kg_ms_ha?: number
+  residuo?: number
+  minimo_ha?: number
+  ocupacion_ajustada_dias?: number
+  necesaria_ha?: number
+  ua_sostenibles?: number
+  ua_max?: number
+  ha_max?: number
+}
+
+export interface PlanPastoreo {
+  hoy: string
+  ua: { ua: number; cabezas: number; por_tipo: Partial<Record<TipoAnimal, number>> }
+  segmento: 'autoconsumo' | 'comercial'
+  ocupacion_dias: [number, number]
+  ocupacion_elegida_dias: number
+  demanda_ms_kg_dia: { min: number; max: number }
+  pasto_kg_ms_ha: number
+  pasto_medido: boolean
+  residuo_kg_ms_ha: number
+  descanso_dias: number
+  descanso_metodo: 'tasa' | 'defecto'
+  n_potreros: number
+  area_potrero_ha: { min: number; max: number } | null
+  superficie_ha: number
+  agua_bebida: { min_l_dia: number; max_l_dia: number; con_tmax_c: number }
+  crecimiento: { tasa: number | null; metodo: 'satelite' | 'modelo_clima' | 'sin_dato'; ks_proximo: number }
+  avisos: AvisoPastoreo[]
+}
+
+// Un cálculo, no se guarda: el rebaño queda en el teléfono.
+export function planPastoreo(idParcela: number, rebano: Rebano) {
+  return peticion<PlanPastoreo>(`/api/parcelas/${idParcela}/pastoreo`, { method: 'POST', body: rebano })
+}
+
+export interface CifrasTemporada {
+  etc_mm: number
+  lluvia_efectiva_mm: number
+  neta_mm: number
+  bruta_mm: number
+  bruta_m3: number
+  volumen_acumular_m3: number
+  acumular_l_m2: number
+  n_riegos: number
+  falta_m3?: number
+  dias_con_falta?: number
+  aporte_necesario_m3_dia?: number
+}
+
+export interface SemanaRiego {
+  semana: string
+  riegos: { fecha: string; neta_mm: number; bruta_mm: number }[]
+  neta_mm: number
+  bruta_mm: number
+}
+
+export interface DiaSurcos {
+  fecha: string
+  habil: boolean
+  lluvia_mm: number
+  grupos: number[]
+  texto_grupos: string
+  regados: { grupo: number; mm: number; horas: number }[]
+  saltados: number[]
+  horas: number
+  exceso_mm: number
+  exceso_m3: number
+  horas_desague: number
+}
+export interface Surcos {
+  largo_m: number
+  distancia_m: number
+  caudal_surco_l_s: number
+  caudal_canal_l_s: number
+  n_surcos: number
+  surcos_a_la_vez: number
+  grupos: number
+  horas_dia: number
+  dias_semana: number
+  avisos: { tipo: 'canal_menor_que_un_surco' | 'caudal_limitado_por_pendiente'; caudal_surco_l_s: number }[]
+  semanas: { semana: string; horas: number; exceso_m3: number; dias: DiaSurcos[] }[]
+  area_grupo_m2: number
+  avisos_rotacion: { tipo: 'grupo_sufre'; grupo: number; fecha: string }[]
+}
+
+export type OpcionesAgua = {
+  eficiencia?: number
+  ua?: number
+  acumula?: boolean
+  caudal_canal_l_s?: number
+  largo_surco_m?: number
+  pendiente_pct?: number
+  horas_dia?: number
+  dias_semana?: number
+  estanque_largo_m?: number
+  estanque_ancho_m?: number
+  estanque_diametro_m?: number
+  estanque_profundidad_m?: number
+  pozo_l_s?: number
+  pozo_horas_dia?: number
+}
+
+export interface DiaAgua {
+  fecha: string
+  tmin: number | null
+  tmax: number | null
+  lluvia_mm: number | null
+  codigo_tiempo: number | null
+  horizonte: string
+}
+
+export interface AguaTemporada {
+  dias?: DiaAgua[]
+  estanque: { capacidad_m3: number } | null
+  pozo: { l_s: number; horas_dia: number; m3_dia: number } | null
+  eficiencia: number
+  superficie_m2: number
+  acumula: boolean
+  surcos?: Surcos
+  historico:
+    | { disponible: true; anios: number; normal: CifrasTemporada; seco: CifrasTemporada; ano_parecido_al_seco: number }
+    | { disponible: false; motivo: string; anios: number; minimo: number }
+  calendario: { disponible: true; fin: string; semanas: SemanaRiego[] } | { disponible: false; motivo: string }
+}
+
+export function aguaTemporada(idCultivo: number, opciones: OpcionesAgua = {}) {
+  return peticion<AguaTemporada>(`/api/cultivos/${idCultivo}/agua-temporada`, { query: opciones })
+}
+
+// ---------------------------------------------------------------- canal de desagüe (lluvia de 10 años)
+export type AvisoDesague = { tipo: 'dividir_sectores' | 'erosiona' | 'se_embanca'; velocidad_m_s?: number; ha_max?: number }
+export interface CanalDesague {
+  id_parcela: number
+  superficie_ha: number
+  lluvia_diseno: { disponible: boolean; periodo_anos?: number; mm?: number; anios: number; minimo?: number; confianza?: 'normal' | 'baja'; anios_recomendados?: number; maximo_registrado_mm?: number; ano_maximo?: number }
+  coef_escorrentia?: number
+  manning_n?: number
+  caudal_l_s?: number
+  volumen_m3?: number
+  seccion?: { fondo_m: number; altura_agua_m: number; profundidad_m: number; ancho_superior_m: number; talud: number; pendiente_pct: number; velocidad_m_s: number }
+  largo_m?: number | null
+  excavacion_m3?: number | null
+  avisos: AvisoDesague[]
+  proximos_excesos: { fecha: string; exceso_mm: number; m3: number; horas: number | null }[]
+  perimetro: Poligono
+  relieve: {
+    fuente: 'dem' | 'productor' | 'falta'
+    motivo?: 'predio_chico' | 'pocas_celdas' | 'muy_plano' | 'sin_dem' | 'perimetro_aproximado' | null
+    pendiente_pct?: number
+    rumbo?: string | null
+    bajada?: number[]
+    desnivel_m?: number
+    punto_bajo?: number[]
+    trazado?: { trazado: number[][]; salida: number[]; largo_m: number; pendiente_canal_pct: number }
+  }
+}
+export type OpcionesDesague = { pendiente_pct?: number; largo_m?: number; punto_bajo_lon?: number; punto_bajo_lat?: number }
+
+export function canalDesague(idParcela: number, opciones: OpcionesDesague = {}) {
+  return peticion<CanalDesague>(`/api/parcelas/${idParcela}/desague`, { query: opciones })
+}
+
+export interface SistemaHidrico {
+  disponible: boolean
+  confiable?: boolean
+  motivo?: 'predio_chico' | 'muy_plano' | 'sin_dem' | 'perimetro_aproximado' | null
+  alto?: { punto: number[]; altitud_m: number }
+  bajo?: { punto: number[]; altitud_m: number }
+  desnivel_m?: number
+  lineas?: { desde: number[]; hasta: number[]; celdas: number }[]
+}
+
+export function sistemaHidrico(idParcela: number) {
+  return peticion<SistemaHidrico>(`/api/parcelas/${idParcela}/sistema-hidrico`)
+}
+
+// Lo que el productor ingresó para el agua, guardado en el servidor (antes solo en el teléfono).
+export interface ConfigAgua {
+  desague: OpcionesDesague
+  riego: Record<string, Record<string, number | boolean | string>>
+}
+
+export function leerConfigAgua(idParcela: number) {
+  return peticion<ConfigAgua>(`/api/parcelas/${idParcela}/agua-config`)
+}
+
+export function guardarConfigAgua(idParcela: number, cambios: Partial<ConfigAgua>) {
+  return peticion<ConfigAgua>(`/api/parcelas/${idParcela}/agua-config`, { method: 'PUT', body: cambios })
+}
+
 // ---------------------------------------------------------------- indicadores locales
 // Conocimiento de la comunidad (aves, floración de especies) y lo que anuncia, por zona.
 // Informativo y sin validar: no cambia la proyección del cultivo.

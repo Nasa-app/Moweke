@@ -8,6 +8,8 @@ import { SelectorParcelas } from '../components/SelectorParcelas'
 import { SenalesLocales } from '../components/SenalesLocales'
 import { TarjetaGanado } from '../components/TarjetaGanado'
 import { TarjetaRiego } from '../components/TarjetaRiego'
+import { TarjetaAguaTemporada } from '../components/TarjetaAguaTemporada'
+import { TarjetaDesague } from '../components/TarjetaDesague'
 import { IconoCalor, IconoCampana, IconoHelada, IconoIncendio, IconoInundacion, IconoLluvia, IconoPerfil, IconoSequia, IconoSiguiente, IconoTelefono } from '../components/icons'
 import { useSeguimiento } from '../state/useSeguimiento'
 import { climaParcela, verParcela, type DiaClima, type DiaConFocos, type EventoDano } from '../lib/api'
@@ -245,6 +247,8 @@ export default function Inicio() {
       {activo && fenologia ? (
         <TarjetaRiego riego={fenologia.riego} idCultivo={activo.id} hoy={fenologia.hoy} onCambio={recargar} />
       ) : null}
+      {activo && fenologia ? <TarjetaAguaTemporada idCultivo={activo.id} resumen /> : null}
+      {idParcela ? <TarjetaDesague idParcela={idParcela} resumen /> : null}
 
       {idParcela ? <SenalesLocales idParcela={idParcela} /> : null}
 

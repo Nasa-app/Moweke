@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { RefObject } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
-import type { CeldaMapa, Poligono } from '../lib/api'
+import type { CeldaMapa, Poligono, SistemaHidrico } from '../lib/api'
 import type { Punto } from '../lib/geometria'
 import { guardar, leer } from '../state/storage'
 import { useI18n } from '../i18n'
@@ -33,6 +33,8 @@ const BASES: Record<Base, { url: string; opciones: () => L.TileLayerOptions }> =
 }
 
 // Sobre el satélite las líneas van blancas; sobre el mapa claro, oscuras.
+// Los colores del trazado de agua viven en tokens.css; Leaflet los pide como texto, asi que se leen de ahi.
+const color = (token: string) => getComputedStyle(document.documentElement).getPropertyValue(token).trim()
 const colorLinea = (base: Base) => (base === 'mapa' ? '#2b2823' : '#ffffff')
 
 // La rueda pide el doble de recorrido por nivel de zoom que lo normal (60): con un trackpad, un solo gesto saltaba varios niveles.
@@ -271,8 +273,10 @@ export function MapaCeldas({
   elegida,
   onElegir,
   etiqueta,
+  hidrico,
 }: {
   etiqueta?: string
+  hidrico?: SistemaHidrico | null
   perimetro: Poligono
   celdas: CeldaMapa[]
   colorDe: (valor: number) => string
@@ -329,7 +333,15 @@ export function MapaCeldas({
       },
     }).addTo(grupo)
     L.geoJSON(perimetro as GeoJSON.Polygon, { style: { color: colorLinea(base), weight: 3, fill: false }, interactive: false }).addTo(grupo)
-  }, [celdas, colorDe, elegida, perimetro, base])
+    if (hidrico?.disponible) {
+      const tope = Math.max(1, ...(hidrico.lineas ?? []).map((l) => l.celdas))
+      for (const l of hidrico.lineas ?? []) {
+        L.polyline([[l.desde[1], l.desde[0]], [l.hasta[1], l.hasta[0]]], { color: color('--mapa-canal'), weight: 3 + 6 * Math.sqrt(l.celdas / tope), opacity: 0.95, lineCap: 'round', interactive: false }).addTo(grupo)
+      }
+      if (hidrico.alto) L.circleMarker([hidrico.alto.punto[1], hidrico.alto.punto[0]], { radius: 9, color: color('--blanco'), weight: 3, fillColor: color('--mapa-punto-bajo'), fillOpacity: 1 }).bindTooltip(t('hidrico_alto_corto'), { permanent: true, direction: 'top' }).addTo(grupo)
+      if (hidrico.bajo) L.circleMarker([hidrico.bajo.punto[1], hidrico.bajo.punto[0]], { radius: 9, color: color('--blanco'), weight: 3, fillColor: color('--mapa-canal'), fillOpacity: 1 }).bindTooltip(t('hidrico_bajo_corto'), { permanent: true, direction: 'top' }).addTo(grupo)
+    }
+  }, [celdas, colorDe, elegida, perimetro, base, hidrico, t])
 
   return (
     <div ref={envoltura} style={{ position: 'relative' }}>
@@ -337,5 +349,100 @@ export function MapaCeldas({
       <SelectorBase base={base} onCambio={cambiarBase} />
       <AvisoGesto gesto={gesto} />
     </div>
+  )
+}
+
+// Canal de desagüe: el predio, el canal por el borde bajo y su salida. Con `onMarcar`, tocar el mapa marca el punto bajo.
+// Flechas de escurrimiento: una grilla de puntos dentro del predio, cada una apuntando hacia la bajada (este, norte).
+function dentroDe(lon: number, lat: number, anillo: number[][]): boolean {
+  let dentro = false
+  for (let i = 0, j = anillo.length - 1; i < anillo.length; j = i++) {
+    const [xi, yi] = anillo[i], [xj, yj] = anillo[j]
+    if ((yi > lat) !== (yj > lat) && lon < ((xj - xi) * (lat - yi)) / (yj - yi) + xi) dentro = !dentro
+  }
+  return dentro
+}
+
+function flechas(perimetro: Poligono, bajada: number[]): L.LatLngTuple[][] {
+  const anillo = perimetro.coordinates[0]
+  const lons = anillo.map((c) => c[0]), lats = anillo.map((c) => c[1])
+  const [x0, x1, y0, y1] = [Math.min(...lons), Math.max(...lons), Math.min(...lats), Math.max(...lats)]
+  const kx = Math.cos((((y0 + y1) / 2) * Math.PI) / 180)
+  const n = 5
+  const paso = Math.max((x1 - x0) * kx, y1 - y0) / n
+  const [bx, by] = bajada
+  const largo = paso * 0.42
+  const salida: L.LatLngTuple[][] = []
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+    const lon = x0 + ((i + 0.5) * (x1 - x0)) / n, lat = y0 + ((j + 0.5) * (y1 - y0)) / n
+    if (!dentroDe(lon, lat, anillo)) continue
+    const fin: L.LatLngTuple = [lat + by * largo / 2, lon + (bx * largo) / 2 / kx]
+    const ini: L.LatLngTuple = [lat - by * largo / 2, lon - (bx * largo) / 2 / kx]
+    const punta = (giro: number): L.LatLngTuple => {
+      const c = Math.cos(giro), s = Math.sin(giro)
+      const rx = -(bx * c - by * s), ry = -(bx * s + by * c)
+      return [fin[0] + ry * largo * 0.35, fin[1] + (rx * largo * 0.35) / kx]
+    }
+    salida.push([ini, fin], [punta(0.5), fin, punta(-0.5)])
+  }
+  return salida
+}
+
+export function MapaCanal({ perimetro, trazado, salida, puntoBajo, bajada, onMarcar }: {
+  perimetro: Poligono
+  bajada?: number[]
+  trazado?: number[][]
+  salida?: number[]
+  puntoBajo?: number[] | null
+  onMarcar?: (lon: number, lat: number) => void
+}) {
+  const { t } = useI18n()
+  const div = useRef<HTMLDivElement>(null)
+  const envoltura = useRef<HTMLDivElement>(null)
+  const mapa = useRef<L.Map | null>(null)
+  const capas = useRef<L.LayerGroup | null>(null)
+  const marcar = useRef(onMarcar)
+  useEffect(() => { marcar.current = onMarcar }, [onMarcar])
+  const [base, setBase] = useBase()
+  const [tactil] = useState(esTactil)
+  const gesto = useGestosCooperativos(mapa, envoltura, tactil)
+
+  useEffect(() => {
+    if (!div.current) return
+    const m = crearMapa(div.current, { dragging: !tactil })
+    m.on('click', (e: L.LeafletMouseEvent) => marcar.current?.(e.latlng.lng, e.latlng.lat))
+    mapa.current = m
+    capas.current = L.layerGroup().addTo(m)
+    m.fitBounds(L.geoJSON(perimetro).getBounds(), { paddingTopLeft: [24, 56], paddingBottomRight: [24, 64] })
+    return () => { m.remove(); mapa.current = null }
+  }, [perimetro, tactil])
+  useCapaBase(mapa, base)
+  // Para quien no puede tocar el mapa: lo mueve con las flechas hasta la cruz y marca su centro con el boton.
+  const marcarCentro = () => {
+    const centro = mapa.current?.getCenter()
+    if (centro) marcar.current?.(centro.lng, centro.lat)
+  }
+
+  useEffect(() => {
+    const g = capas.current
+    if (!g) return
+    g.clearLayers()
+    L.geoJSON(perimetro, { style: { color: colorLinea(base), weight: 2, fillOpacity: 0.08 } }).addTo(g)
+    if (bajada && (bajada[0] || bajada[1])) for (const f of flechas(perimetro, bajada)) L.polyline(f, { color: color('--mapa-flecha'), weight: 3, opacity: 0.95, interactive: false }).addTo(g)
+    if (trazado?.length) L.polyline(trazado.map(([lon, lat]) => [lat, lon] as L.LatLngTuple), { color: color('--mapa-canal'), weight: 7, opacity: 0.95 }).addTo(g)
+    if (salida) L.circleMarker([salida[1], salida[0]], { radius: 9, color: color('--blanco'), weight: 3, fillColor: color('--mapa-canal'), fillOpacity: 1 }).bindTooltip(t('desague_salida'), { permanent: true, direction: 'top' }).addTo(g)
+    if (puntoBajo) L.circleMarker([puntoBajo[1], puntoBajo[0]], { radius: 7, color: color('--blanco'), weight: 2, fillColor: color('--mapa-punto-bajo'), fillOpacity: 1 }).addTo(g)
+  }, [perimetro, trazado, salida, puntoBajo, bajada, base, t])
+
+  return (
+    <>
+      <div ref={envoltura} style={{ position: 'relative' }}>
+        <div ref={div} className="ps-mapa" style={{ height: 240, borderRadius: 14, cursor: onMarcar ? 'crosshair' : undefined }} aria-label={t('desague_mapa')} role="application" />
+        {onMarcar ? <div className="ps-mira" aria-hidden="true" /> : null}
+        <SelectorBase base={base} onCambio={setBase} />
+        <AvisoGesto gesto={gesto} />
+      </div>
+      {onMarcar ? <button type="button" className="ps-btn-secundario" onClick={marcarCentro} style={{ width: '100%' }}>{t('desague_marcar_centro')}</button> : null}
+    </>
   )
 }

@@ -27,6 +27,7 @@ const Perimetro = lazy(() => import('./pages/Perimetro'))
 const Parcelas = lazy(() => import('./pages/Parcelas'))
 const Preparando = lazy(() => import('./pages/Preparando'))
 const Zonas = lazy(() => import('./pages/Zonas'))
+const AguaPredio = lazy(() => import('./pages/AguaPredio'))
 const Especies = lazy(() => import('./pages/Especies'))
 const Analisis = lazy(() => import('./pages/Analisis'))
 const Historial = lazy(() => import('./pages/Historial'))
@@ -75,6 +76,7 @@ function App() {
               <Route path="/terreno/perimetro" element={<RutaPrivada><Perimetro /></RutaPrivada>} />
               <Route path="/terreno/preparando" element={<RutaPrivada><Preparando /></RutaPrivada>} />
               <Route path="/terreno/zonas" element={<RutaPrivada><Zonas /></RutaPrivada>} />
+              <Route path="/terreno/agua" element={<RutaPrivada><AguaPredio /></RutaPrivada>} />
               <Route path="/especies" element={<RutaPrivada><Especies /></RutaPrivada>} />
               <Route path="/especies/analisis" element={<RutaPrivada><Analisis /></RutaPrivada>} />
               <Route path="/historial" element={<RutaPrivada><Historial /></RutaPrivada>} />

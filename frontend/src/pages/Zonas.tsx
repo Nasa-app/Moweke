@@ -3,7 +3,7 @@ import { Link, Navigate } from 'react-router-dom'
 import { Chip } from '../components/Chip'
 import { Screen, BarraSuperior, Titulo } from '../components/Screen'
 import { MapaCeldas } from '../components/Mapa'
-import { mapaParcela, mensajeDeError, verParcela, type CapaMapa, type CeldaMapa, type MapaPredio, type Poligono } from '../lib/api'
+import { mapaParcela, mensajeDeError, sistemaHidrico, verParcela, type SistemaHidrico, type CapaMapa, type CeldaMapa, type MapaPredio, type Poligono } from '../lib/api'
 import { COLORES_NDVI, DOMINIO_NDVI, colorEnEscala } from '../lib/escalas'
 import { fechaCorta, numero } from '../lib/formato'
 import { CAPAS_FIJAS, TONO_IMAGEN, diasDesdeFecha, estadoDeImagen, fechaDelMapa, haceDias } from '../lib/temporalidad'
@@ -11,6 +11,9 @@ import { usePredio } from '../state/PredioContext'
 import { useI18n } from '../i18n'
 import { tr } from '../i18n/dictionary'
 import { Aviso } from '../components/Aviso'
+import { TarjetaAguaTemporada } from '../components/TarjetaAguaTemporada'
+import { TarjetaDesague } from '../components/TarjetaDesague'
+import { Desplegable, TablaDatos } from '../components/TablaDatos'
 
 // Cada capa de GET /api/parcelas/{id}/mapa: cómo se nombra, con qué colores (los de
 // tokens.css) y entre qué valores se reparte la escala. El verdor y la pendiente usan una
@@ -42,16 +45,24 @@ const CAPAS: Record<CapaMapa, {
     formato: (v) => `${numero(v, 1)} m`,
   },
 }
+// Sistema hídrico: leyenda en una fila.
+const LEYENDA = { display: 'inline-flex', alignItems: 'center', gap: 'var(--space-2)' } as const
+const PUNTO = { width: 14, height: 14, borderRadius: 7, border: '2px solid #fff', boxShadow: '0 0 0 1px rgba(0,0,0,.25)' } as const
+
 const ORDEN: CapaMapa[] = ['ndvi', 'altitud', 'pendiente', 'hand']
 const SEGUNDOS_ENTRE_CONSULTAS = 5
 
 export default function Zonas() {
   const { t } = useI18n()
-  const { idParcela } = usePredio()
+  const { idParcela, idCultivoActivo } = usePredio()
   const [capa, setCapa] = useState<CapaMapa>('ndvi')
   const [perimetro, setPerimetro] = useState<Poligono | null>(null)
   const [mapa, setMapa] = useState<MapaPredio | null>(null)
   const [elegida, setElegida] = useState<CeldaMapa | null>(null)
+  const [verHidrico, setVerHidrico] = useState(false)
+  const [verRiego, setVerRiego] = useState(false)
+  const [hidrico, setHidrico] = useState<SistemaHidrico | null>(null)
+  const [errorHidrico, setErrorHidrico] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -107,6 +118,15 @@ export default function Zonas() {
 
   if (!idParcela) return <Navigate to="/terreno/perimetro" replace />
 
+  function alternarHidrico() {
+    const nuevo = !verHidrico
+    setVerHidrico(nuevo)
+    if (nuevo && !hidrico && idParcela) {
+      setErrorHidrico(false)
+      sistemaHidrico(idParcela).then(setHidrico).catch(() => setErrorHidrico(true))
+    }
+  }
+
   function cambiarCapa(nueva: CapaMapa) {
     setCapa(nueva)
     setElegida(null)
@@ -154,6 +174,7 @@ export default function Zonas() {
             colorDe={colorDe}
             elegida={elegida ? `${elegida.properties.i},${elegida.properties.j}` : null}
             onElegir={setElegida}
+            hidrico={verHidrico ? hidrico : null}
           />
         ) : (
           <div className="ps-mapa" aria-hidden="true" />
@@ -246,6 +267,50 @@ export default function Zonas() {
           ) : (
             <span className="ps-cuerpo">{t('zonas_toca_cuadro')}</span>
           )}
+        </div>
+        <div className="ps-card" style={{ marginTop: 'var(--space-4)', padding: 'var(--space-5)', display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+          <button type="button" aria-pressed={verHidrico} className={verHidrico ? 'ps-btn' : 'ps-btn-secundario'} onClick={alternarHidrico} style={{ minHeight: 48 }}>
+            {t('hidrico_boton')}
+          </button>
+          {verHidrico ? (
+            errorHidrico ? <Aviso tono="error" style={{ margin: 0 }}>{t('hidrico_error')}</Aviso>
+              : !hidrico ? <span className="ps-nota">{t('cargando')}</span>
+              : !hidrico.disponible ? (
+                hidrico.motivo === 'perimetro_aproximado' ? (
+                  <Aviso tono="advertencia" rol="ninguno" style={{ margin: 0 }}>{t('hidrico_motivo_perimetro_aproximado')}{' '}<Link to="/terreno/perimetro" style={{ color: 'var(--verde)', fontWeight: 800 }}>{t('desague_dibujar')}</Link></Aviso>
+                ) : <span className="ps-nota">{t('desague_motivo_sin_dem')}</span>
+              )
+              : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, auto)', justifyContent: 'start', gap: 'var(--space-2) var(--space-5)', fontSize: 'var(--fs-md)', fontWeight: 800 }}>
+                    <span style={LEYENDA}><span aria-hidden="true" style={{ width: 22, height: 5, borderRadius: 3, background: '#1f6fd1' }} />{t('hidrico_ley_desague')}</span>
+                    <span style={LEYENDA}><span aria-hidden="true" style={{ ...PUNTO, background: '#c0392b' }} />{t('hidrico_alto_corto')}</span>
+                    <span style={LEYENDA}><span aria-hidden="true" style={{ ...PUNTO, background: '#1f6fd1' }} />{t('hidrico_bajo_corto')}</span>
+                  </div>
+                  <TablaDatos filas={[
+                    [t('hidrico_fila_alto'), `${numero(hidrico.alto?.altitud_m)} m`],
+                    [t('hidrico_fila_bajo'), `${numero(hidrico.bajo?.altitud_m)} m`],
+                    [t('hidrico_fila_desnivel'), `${numero(hidrico.desnivel_m, 1)} m`],
+                    [t('hidrico_fila_lineas'), `${hidrico.lineas?.length ?? 0}`],
+                  ]} />
+                  {!hidrico.confiable && hidrico.motivo ? <Aviso tono="advertencia" rol="ninguno" style={{ margin: 0 }}>{t(`hidrico_motivo_${hidrico.motivo}`)}</Aviso> : null}
+                  <div>
+                    <Desplegable titulo={t('hidrico_desague')} nivel={2}>
+                      {idParcela ? <TarjetaDesague idParcela={idParcela} incrustada /> : null}
+                    </Desplegable>
+                    <Desplegable titulo={t('hidrico_como_leer')}>
+                      <span className="ps-nota">{t('hidrico_nota', { d: numero(hidrico.desnivel_m, 1) })}</span>
+                    </Desplegable>
+                  </div>
+                </div>
+              )
+          ) : null}
+        </div>
+        <div className="ps-card" style={{ marginTop: 'var(--space-4)', padding: 'var(--space-5)', display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+          <button type="button" aria-pressed={verRiego} className={verRiego ? 'ps-btn' : 'ps-btn-secundario'} onClick={() => setVerRiego((v) => !v)} style={{ minHeight: 48 }}>
+            {t('hidrico_riego')}
+          </button>
+          {verRiego ? (idCultivoActivo ? <TarjetaAguaTemporada idCultivo={idCultivoActivo} incrustada /> : <span className="ps-nota">{t('agua_predio_sin_cultivo')}</span>) : null}
         </div>
       </section>
 

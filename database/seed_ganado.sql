@@ -14,8 +14,8 @@ INSERT INTO regla_ganado (clave, valor, unidad, confianza, fuente, nota) VALUES
  'Los valores de oveja son para 70 kg; se aplican a otros pesos sin ajuste.'),
 ('agua_bovino_l_100kg', '{"tmax_umbral_c": 32, "crecimiento": 17, "lactante": 17, "seca_o_toro": 8}',
  'litros por 100 kg de peso vivo por dia, con maxima igual o mayor al umbral', 'C',
- 'Paquete Modo Granja, seccion 5 (NDSU, Oklahoma State, UGA)',
- 'Solo cubre dias de 32 C o mas: bajo esa maxima el paquete no da un valor base, y la app responde "consultar".'),
+ 'Paquete Modo Granja, seccion 5 (NDSU, Oklahoma State, UGA); contrastado con UGA SB 56 (2,0 y 1,0 gal por 100 lb a 90 F, o 16,7 y 8,3 L por 100 kg) y NDSU (tabla del NRC 2016)',
+ 'Solo cubre dias de 32 C o mas: bajo esa maxima el paquete no da un valor base, y la app responde "consultar". El pastoreo lo usa como la demanda del dia de calor.'),
 ('agua_ovino_l_dia', '{"gestacion_tardia": [3.8, 7.6], "lactancia": [7.6, 11.4], "cordero_engorde": [3.8, 5.7]}',
  'litros por animal por dia', 'U',
  'Una sola fuente, sin identificar',
@@ -44,7 +44,24 @@ INSERT INTO regla_ganado (clave, valor, unidad, confianza, fuente, nota) VALUES
  'Criterio de diseño, sin fuente', 'El paquete dice "frio, humedo o con viento" sin cifras.'),
 ('plausibilidad_lote', '{"bovino": {"peso_kg": [30, 1200]}, "ovino": {"peso_kg": [5, 150]}}', 'rangos que acepta el registro de un lote', 'I',
  'Criterio de diseño, sin fuente', 'Solo evita errores de tipeo; no es un valor biologico de referencia.'),
+('pastoreo_ua', '{"equivalencia": {"vaca": 1.0, "vaquilla_novillo": 0.7, "ternero": 0.4, "oveja": 0.15}, "peso_kg": 450}',
+ 'unidades animal por cabeza y peso vivo de una UA', 'I',
+ 'Criterio de diseño (equivalencias de uso común en extensión, acordadas para la v1)', 'El consumo de una UA sale de consumo_ms_bovino sobre peso_kg.'),
+('pastoreo_pasto', '{"curva_ndvi_kg_ms_ha": [[0.3, 500], [0.8, 3000]], "entrada_kg_ms_ha": 2500, "residuo_kg_ms_ha": 1500, "descanso_defecto_dias": 30, "descanso_min_dias": 15, "descanso_max_dias": 90}',
+ 'kg de materia seca por ha segun NDVI; pasto de entrada y residuo; dias de descanso', 'I',
+ 'Criterio de diseño, sin fuente', 'Recta calibrable: ajustar con un corte de pasto en terreno. El NDVI se satura sobre ~0,8 y subestima praderas densas.'),
+('pastoreo_crecimiento', '{"tasa_max_kg_ms_ha_dia": 60, "t_base_c": 5, "t_optima_c": 15}',
+ 'tasa de crecimiento del modelo climatico (sin dos pasadas de satelite)', 'I',
+ 'Criterio de diseño, sin fuente', 'Se multiplica por el factor de temperatura y por Ks del balance de agua.'),
+('pastoreo_segmentos', '{"autoconsumo": {"ua_max": 5, "ocupacion_dias": [3, 7]}, "comercial": {"ocupacion_dias": [1, 3]}}',
+ 'UA y dias de ocupacion por potrero segun segmento Prodesal', 'I', 'Criterio de diseño, sin fuente', NULL),
+('pastoreo_limites', '{"ua_max": 60, "ha_max": 50, "potrero_min_ha": 0.5}', 'techo de la v1 (un solo rebaño) y potrero minimo', 'I',
+ 'Criterio de diseño, sin fuente', 'Sobre el techo se calcula igual y se avisa que conviene dividir el rebaño.'),
 ('frescura_datos', '{"vencido_horas": 24, "sin_evaluar_horas": 48, "espera_max_s": 10}', 'horas de antiguedad del clima / segundos de espera', 'I',
  'Criterio de diseño, sin fuente', 'Pasadas vencido_horas se avisa que el clima esta vencido y se espera su refresco hasta espera_max_s; pasadas sin_evaluar_horas no se emiten alertas.')
 ON CONFLICT (clave) DO UPDATE SET valor = EXCLUDED.valor, unidad = EXCLUDED.unidad,
   confianza = EXCLUDED.confianza, fuente = EXCLUDED.fuente, nota = EXCLUDED.nota;
+
+-- El agua de bebida del pastoreo sale ahora de agua_bovino_l_100kg y del peso de una UA: la regla suelta de 40 a 60 L
+-- por UA no tenia fuente y contradecia a la de ganado.
+DELETE FROM regla_ganado WHERE clave = 'agua_bebida_ua';

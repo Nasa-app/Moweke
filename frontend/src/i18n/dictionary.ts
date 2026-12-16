@@ -1,6 +1,7 @@
 import { textos as textosLib } from './textos/lib'
 import { textos as textosAnalisis } from './textos/analisis'
 import { textos as textosGanado } from './textos/ganado'
+import { textos as textosAgua } from './textos/agua'
 import { textos as textosInicio } from './textos/inicio'
 import { textos as textosOnboarding } from './textos/onboarding'
 
@@ -260,6 +261,7 @@ export const diccionario: Record<string, { es: string; en: string }> = {
   ...textosLib,
   ...textosAnalisis,
   ...textosGanado,
+  ...textosAgua,
   ...textosInicio,
   ...textosOnboarding,
 }

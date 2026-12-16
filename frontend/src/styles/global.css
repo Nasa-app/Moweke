@@ -811,3 +811,9 @@ body {
 .ps-mapa .leaflet-control-scale-line {
   font-size: var(--fs-xs);
 }
+
+/* Cruz en el centro del mapa del canal: es lo que marca el boton cuando el punto no se toca con el dedo. */
+.ps-mira { position: absolute; left: 50%; top: 50%; width: 28px; height: 28px; margin: -14px 0 0 -14px; pointer-events: none; z-index: 500; }
+.ps-mira::before, .ps-mira::after { content: ''; position: absolute; background: var(--mapa-punto-bajo); box-shadow: 0 0 0 1px var(--blanco); }
+.ps-mira::before { left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px; }
+.ps-mira::after { top: 50%; left: 0; right: 0; height: 2px; margin-top: -1px; }
