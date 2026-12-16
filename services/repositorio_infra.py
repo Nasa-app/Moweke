@@ -104,10 +104,10 @@ class PuntoLonLat(BaseModel):
 
 
 class EntradaArboles(BaseModel):
-    """Cuerpo de POST infraestructura/arboles: la altura que se espera de las hileras nuevas, las vacas a dar sombra y, si se
+    """Cuerpo de POST infraestructura/arboles: la altura que se espera de las hileras nuevas (si se omite, se usa la recomendada para este predio), las vacas a dar sombra y, si se
     sabe, el punto donde se juntan los animales (corrales, bebedero, potrero)."""
     model_config = ConfigDict(strict=True, extra="forbid")
-    altura_objetivo_m: float = Field(10.0, ge=3, le=30)
+    altura_objetivo_m: float | None = Field(None, ge=3, le=30)
     vacas: int | None = Field(None, ge=1, le=5000)
     punto_animales: PuntoLonLat | None = None
 
