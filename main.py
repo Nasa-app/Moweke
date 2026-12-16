@@ -61,6 +61,7 @@ import services.repositorio_agua as repositorio_agua
 import services.repositorio_infra as repositorio_infra
 import services.infra_hidrica as infra_hidrica
 import services.infra_energia as infra_energia
+import services.infra_materiales as infra_materiales
 import services.ingesta_predio as ingesta_predio
 import services.multianual as multianual
 import services.plan_rotacion as plan_rotacion
@@ -2183,6 +2184,38 @@ async def leer_infra_energia(id_parcela: int, session: AsyncSession = Depends(ob
     guardado = await repositorio_infra.leer_plan(session, id_parcela, SUBMODULO_ENERGIA)
     if guardado is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Todavía no hay un plan de energía")
+    return guardado
+
+
+SUBMODULO_MATERIALES = "materiales"
+
+
+@app.post("/api/parcelas/{id_parcela}/infraestructura/materiales")
+async def calcular_infra_materiales(id_parcela: int, datos: repositorio_infra.EntradaMateriales,
+                                    session: AsyncSession = Depends(obtener_sesion), usuario: dict = Depends(usuario_actual)):
+    """Materiales y normativa de una combinacion del plan hidrico vigente: tipo de obra y sello del estanque, clase de
+    presion de la tuberia, estructura de los paneles (si hay plan de energia) y el tramite ante la DGA segun la
+    Ley 21.759 / art. 294 del Codigo de Aguas. Exige el plan hidrico; guarda el resultado."""
+    parcela = await _parcela_autorizada(id_parcela, usuario, session)
+    hidrico = await repositorio_infra.leer_plan(session, id_parcela, SUBMODULO_HIDRICO)
+    if hidrico is None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Primero calcula el plan hídrico")
+    energia = await repositorio_infra.leer_plan(session, id_parcela, SUBMODULO_ENERGIA)
+    plan = infra_materiales.planificar(plan_hidrico=hidrico["resultado"], plan_energia=energia["resultado"] if energia else None,
+                                       lat=parcela["lat"], indice=datos.combinacion, en_cauce=datos.en_cauce)
+    if plan.get("disponible"):
+        await repositorio_infra.guardar_plan(session, id_parcela, SUBMODULO_MATERIALES, datos.model_dump(), plan)
+    return plan
+
+
+@app.get("/api/parcelas/{id_parcela}/infraestructura/materiales")
+async def leer_infra_materiales(id_parcela: int, session: AsyncSession = Depends(obtener_sesion),
+                                usuario: dict = Depends(usuario_actual)):
+    """El ultimo plan de materiales y normativa del predio, o 404 si todavia no hay."""
+    await _parcela_autorizada(id_parcela, usuario, session)
+    guardado = await repositorio_infra.leer_plan(session, id_parcela, SUBMODULO_MATERIALES)
+    if guardado is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Todavía no hay un plan de materiales")
     return guardado
 
 

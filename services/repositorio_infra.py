@@ -45,6 +45,14 @@ class EntradaEnergia(BaseModel):
     conectada: bool = False
 
 
+class EntradaMateriales(BaseModel):
+    """Cuerpo de POST infraestructura/materiales: que combinacion del plan hidrico vigente se materializa y, si se sabe,
+    si el estanque queda dentro de un cauce natural (cambia el umbral de la Ley 21.759)."""
+    model_config = ConfigDict(strict=True, extra="forbid")
+    combinacion: int = Field(0, ge=0, le=2)
+    en_cauce: bool | None = None
+
+
 def kwp_de_plan_hidrico(plan: dict | None) -> float:
     """kWp de bombeo de la combinacion principal de un plan hidrico guardado; 0 si no bombea o no hay plan."""
     try:
