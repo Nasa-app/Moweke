@@ -1,0 +1,153 @@
+# Guía visual de mogen
+
+Léela antes de crear o cambiar una pantalla. Describe cómo se ve la app hoy, según el código de `main` al 17-dic-2026.
+Si algo de aquí choca con el código, manda el código: corrige esta guía en el mismo PR.
+
+- Fuente de los valores: `frontend/src/styles/tokens.css` (variables) y `frontend/src/styles/global.css` (clases `ps-*`).
+  `tokens.json` de esta carpeta es un espejo para leer, no se importa en ningún lado.
+- Estilos de las capas del mapa: [`capas-mapa.md`](capas-mapa.md).
+- Capturas aprobadas: [`referencias/`](referencias/) (tabla al final).
+
+## 1. Principios
+
+1. **Celular primero, una columna.** La pantalla mide hasta 430 px de ancho (`.ps-screen`). No hay diseño de escritorio.
+2. **Se usa en terreno.** Letra grande, contraste alto y zonas de toque de 44 px o más (`--toque-min`). Botón principal de 60 px de alto.
+3. **Simple y sobre el terreno.** Hanna lo pidió así para Sol y viento: mapa satelital plano con capas, no 3D. El 3D queda como botón secundario "Ver en 3D".
+4. **Primero la cifra, después la explicación.** Cifra grande, una frase de lectura y el detalle dentro de un desplegable.
+5. **Honestidad del dato.** Cada cifra muestra su fuente (`.ps-atribucion`) y, si es estimación, lo dice con un `Aviso tono="advertencia"`. No se muestra confianza "alta" para datos satelitales de 30 m.
+6. **El color nunca va solo.** Todo estado lleva texto o ícono además del color (`Chip` con punto, `Aviso` con ícono, leyenda con rótulo).
+
+## 2. Color
+
+Usa siempre `var(--token)`. No escribas hex en un componente nuevo. Si falta un color, agrégalo a `tokens.css` con nombre y úsalo desde ahí.
+
+| Rol | Token | Valor | Uso |
+|---|---|---|---|
+| Fondo de pantalla | `--arena` | #ffffff | fondo de `.ps-screen` |
+| Fondo hundido | `--hundido` | #f2f5ea | `.ps-card-plana`, grupo de pestañas, pills sin elegir |
+| Línea | `--linea` | #e3e9d6 | separadores de tabla, bordes suaves |
+| Borde de control | `--borde-control` | #75806f | inputs y botón secundario (2 px) |
+| Texto | `--carbon` | #33302c | texto principal |
+| Texto tenue | `--texto-tenue` | #6a625a | notas, rótulos de tabla, atribuciones |
+| Verde de acción | `--verde` | #3f611c | botón principal, pill activa (borde), enlaces, foco |
+| Verde oscuro | `--verde-oscuro` | #1d4939 | marca, texto sobre menta |
+| Menta | `--menta` | #eef4d9 | fondo de lo elegido |
+| Agua | `--agua` | #2b6480 | tarjetas de agua (fondo azul con texto blanco) |
+| Cielo | `--cielo` | #dceef6 | fondo de chips y botones de clima |
+| Semáforo | `--semaforo-verde / -amarillo / -rojo` | #617f26 / #c99a4e / #a9542f | barras, puntos de chip, escalas de 3 niveles |
+| Estados (fondo/texto) | `--favorable-*`, `--precaucion-*`, `--riesgo-*` | ver tokens | `Chip`, `Aviso` |
+| Mapa | `--mapa-canal`, `--mapa-flecha`, `--mapa-punto-bajo` | #1f6fd1 / #7fd0ff / #c0392b | capas de agua |
+| Ilustración | `--ilus-*` | ver tokens | dibujos SVG (`DibujosTutorial`, `grafico/`) |
+
+Regla del relleno: **el verde lleno es solo para la acción principal** (`.ps-btn`). Lo elegido se marca con menta y borde verde (`.ps-pill.activo`).
+
+## 3. Tipografía
+
+Fuente única: Alegreya Sans (`--font-texto`). La marca "mogen" usa `--font-marca`.
+Siete tamaños, ninguno suelto:
+
+| Token | px | Peso | Uso | Clase |
+|---|---|---|---|---|
+| `--fs-3xl` | 48 | 800 | cifra principal de una tarjeta | `.ps-cifra` |
+| `--fs-2xl` | 30 | 800 | título de pantalla | `.ps-h1` |
+| `--fs-xl` | 22 | 700–800 | título de sección, cifras medianas | `.ps-h2` |
+| `--fs-lg` | 18 | 700 | botones, nombres de elementos | `.ps-btn` |
+| `--fs-md` | 16 | 400–700 | lectura | `.ps-cuerpo`, `.ps-lectura` |
+| `--fs-sm` | 14 | 500–700 | notas, rótulos, datos secundarios | `.ps-detalle`, `.ps-nota` |
+| `--fs-xs` | 13 | 400 | solo fuentes y atribuciones | `.ps-atribucion` |
+
+Pesos: 800 solo para título de pantalla y cifras; 700 para títulos de sección, botones, rótulos y leyendas; 500 para lo secundario.
+Cifras con unidad: `numero()` de `lib/formato.ts` (coma decimal, punto de miles) y la unidad más chica al lado (ver tarjeta "14 mm").
+
+## 4. Espaciado, radios y sombras
+
+- Espaciado: `--space-1..6` = 4, 8, 12, 16, 24, 32 px. Margen lateral de pantalla: `.ps-pad` (24) para texto, `.ps-pad-16` (16) para tarjetas y mapa.
+- Separación entre bloques de una pantalla: 12 px (`marginTop: 12`). Dentro de una tarjeta: `gap: var(--space-4)`.
+- Radios: chip 8 · control 14 · botón 16 · tarjeta 20 · píldora 22 · grupo de pestañas 30 (pill interior 26).
+- Sombras: `--sombra-1` para tarjetas y mapa; `--sombra-2` para el menú inferior; `--sombra-cta` solo en el botón principal.
+
+## 5. Componentes
+
+Reusa antes de crear. Todos están en `frontend/src/components/`.
+
+| Necesito | Uso | Notas |
+|---|---|---|
+| Pantalla | `Screen` + `BarraSuperior volverA="..."` | `derecha` para un dato de contexto (`.ps-contexto`, p. ej. "7,91 ha") |
+| Título de pantalla | `.ps-h1` | uno por pantalla |
+| Tarjeta | `.ps-card` (blanca con sombra) o `.ps-card-plana` (hundida, para leyendas) | padding 16; 24 si es la tarjeta principal |
+| Pestañas de capa | grupo `role="group"` con `.ps-pill` dentro, fondo `--hundido`, radio 30 | ver `Zonas.tsx` y `PanelSolViento.tsx`. Máximo 4 pestañas por fila |
+| Opción sí/no | dos `.ps-pill` o `.ps-btn` + `.ps-btn-secundario` | el elegido lleno solo si es la acción |
+| Botón principal | `.ps-btn` | uno por vista |
+| Botón que abre una sección | `.ps-btn` si está abierta, `.ps-btn-secundario` si no, `aria-pressed`, alto 48 | patrón "Sistema hídrico" / "Riego" |
+| Estado corto | `Chip tono=...` | favorable, precaucion, riesgo, acento, clima, neutro |
+| Aviso | `Aviso tono=...` | error, advertencia, exito, info. Siempre con texto de qué hacer |
+| Tabla de datos | `TablaDatos filas={[[rótulo, valor]]}` | rótulo tenue a la izquierda, valor a la derecha |
+| Tabla con columnas | `TablaColumnas` | primera columna a la izquierda, el resto a la derecha |
+| Detalle plegado | `Desplegable titulo resumen nivel` | "Cómo se calculó", "Cómo leer el mapa", "Lo que esta vista no muestra" |
+| Mapa | `MapaCeldas`, `MapaCanal`, `MapaSolViento` (`Mapa.tsx`) | `.ps-mapa`: 380 px de alto, radio 22. Ver `capas-mapa.md` |
+| Deslizador | `input type=range` con `accentColor: var(--verde)` y rótulo + valor arriba | ver `Deslizador` en `PanelSolViento.tsx` |
+| Campo de texto | input con borde 2 px `--borde-control`, radio 12–14, alto 44–48, letra 700 | hoy se repite como `const CAMPO` en varias tarjetas |
+| Barra 0–100 | `.ps-barra` | |
+| Gráficos | `components/grafico/` (`SerieMensual`, `TiraDias`, `VasoAgua`, `ArcoSol`...) | SVG propio, sin librerías de gráficos |
+| Íconos | `icons.tsx` (`IconoSol`, `IconoLluvia`, `IconoAlerta`...) | no agregues librerías de íconos |
+
+## 6. Patrón de pantalla "Planificar infraestructura"
+
+Todas las pantallas del módulo (sistema hídrico, energía, caminería, materiales, vigilancia del entorno, agua subterránea, árboles del predio, sol y viento) siguen el mismo orden. El modelo es `Zonas.tsx` (Sistema hídrico) y `PanelSolViento.tsx` (PR 11).
+
+1. `BarraSuperior` con volver y la superficie del predio a la derecha.
+2. `.ps-h1` con el nombre de la pantalla.
+3. Grupo de pestañas, si hay más de una capa.
+4. Mapa satelital plano del predio, con su selector Satélite/Mapa y el borde del predio.
+5. Controles de la capa (pills de mes o de estación, deslizadores), justo bajo el mapa.
+6. Tarjeta con la **leyenda en una fila** (texto 16, peso 800, muestra de color + rótulo) y la `TablaDatos` de cifras.
+7. Avisos de confianza (`Aviso tono="advertencia"`) si el resultado es estimación o falta un dato.
+8. Desplegables: "Cómo se calculó", "Cómo leer el mapa", "Lo que esta vista no muestra".
+9. Fuentes en `.ps-atribucion` al pie, con enlace a `/fuentes`.
+10. Botón secundario para la vista alternativa ("Ver en 3D") al final, nunca arriba.
+
+Si el predio es chico para el dato, se dice con un aviso amarillo y se dibuja menos, no se inventa detalle. Ejemplos: el canal de desagüe sin pendiente medible pide marcar el punto bajo a mano (`referencias/muestra-trazado-falta.png`), y el agua somera bajo 2 ha muestra un solo nivel para todo el predio.
+
+## 7. Textos
+
+- Todo texto visible pasa por `t('clave')`. Los textos van en `frontend/src/i18n/textos/<modulo>.ts` con `es` y `en`, y se registran en `dictionary.ts`.
+- Español de Chile llano, sin jerga: "Por dónde va el canal", no "Trazado hidráulico". Frases cortas en presente.
+- Números con `numero()`, fechas con `fechaCorta()` y `diaSemana()`.
+- No uses emojis en la interfaz, salvo los que ya existen en Sol y viento (☀, ▶, ⏸).
+
+## 8. No hacer
+
+- Hex, tamaños de letra o radios sueltos en componentes nuevos.
+- Librerías de UI, íconos, gráficos o mapas nuevas. El mapa es Leaflet; el 3D (PR 11) es la única excepción.
+- Más de un botón verde lleno por vista.
+- Pantallas en 3D o con mucho adorno cuando un mapa plano con leyenda alcanza.
+- Mostrar una cifra sin unidad ni fuente.
+- Toques menores a 44 px.
+
+## 9. Deuda conocida
+
+Arreglar al tocar estos archivos, no en un PR aparte:
+
+- `Zonas.tsx`, `TarjetaAguaSomera.tsx` y `PanelSolViento.tsx` (PR 11) tienen hex escritos a mano para el mapa (#1f6fd1, #c0392b, #603aa8...). Pásalos a los tokens `--mapa-*` que propone `capas-mapa.md`.
+- `const CAMPO` se repite en `TarjetaAguaTemporada`, `TarjetaDesague` y `FormularioLote` con alturas distintas (44 y 48). Conviene una clase `.ps-campo`.
+- `tokens.css` dice que su fuente es "design-system/tokens.json del handoff", que no está en el repo. La fuente real hoy es `tokens.css`.
+
+## 10. Referencias
+
+Capturas de pantallas aprobadas. Úsalas para copiar el ritmo y la jerarquía, no las cifras.
+
+| Archivo | Qué muestra |
+|---|---|
+| `mapa-capas-pestanas.png` | Mapa del predio: pestañas Verdor/Altura/Pendiente/Cauce, satélite con cuadros, escala con mínimo/mitad/máximo y botón "Sistema hídrico" |
+| `mapa-pendiente-leyenda.png` | Detalle de la escala de color con extremos rotulados, chip "Dato fijo del terreno" y fuente al pie |
+| `muestra-sistema-hidrico.png` | Sistema hídrico: líneas de desagüe, puntos alto y bajo y leyenda en lista |
+| `muestra-hidrico-tablas.png` | La forma vigente: leyenda en una fila y cifras en `TablaDatos` |
+| `muestra-hidrico-desplegables.png` | Desplegables encadenados dentro de la tarjeta |
+| `muestra-desague-simple.png` | Tarjeta azul de cifra principal (14 mm) con tres cifras debajo |
+| `muestra-flechas-terreno.png` | Flechas de bajada del agua, canal y punto de salida sobre el mapa |
+| `muestra-trazado-falta.png` | Aviso de predio chico en lugar del trazado |
+| `muestra-canal-rotacion.png` | Calendario semanal: tira de semanas, días con clima y barras de riego |
+| `preview-barra-mes.png` | Barras de semanas con la elegida marcada y la semana fuera de pronóstico rayada |
+| `preview-tarjetas.png` | Formularios en tarjeta: campos en dos columnas, botón principal, avisos amarillos |
+| `muestra-mapa-plano.png` | **Sol y viento vigente (PR 11)**: 4 pestañas, sombra morada, flechas de viento, abrigo, agua y energía en mapa plano |
+| `muestra-sombra-invierno.png` | Versión 3D anterior. Solo vale para el botón "Ver en 3D", no como forma principal |
