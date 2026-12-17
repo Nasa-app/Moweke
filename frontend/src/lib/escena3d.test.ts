@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  abrigo, aguaLocal, aLocal, alturaSuelo, colorSol, diaDelAnio, grosorAgua, solEn, fechaDelDia, haciaElSol, horaTexto, mascaraPredio, offsetUtc, porcentaje, posicionSolar,
+  abrigo, aguaLocal, aLatLon, aLocal, cajaGrilla, flechasViento, rayo, alturaSuelo, colorSol, diaDelAnio, grosorAgua, solEn, fechaDelDia, haciaElSol, horaTexto, mascaraPredio, offsetUtc, porcentaje, posicionSolar,
   rumboEnPalabras, salidaYPuesta, sector16, sombra, type Arboles, type Relieve,
 } from './escena3d'
 
@@ -174,5 +174,35 @@ describe('sistema hídrico', () => {
     expect(grosorAgua(3, 3)).toBeCloseTo(1.2)
     expect(grosorAgua(30, 3)).toBeGreaterThan(grosorAgua(6, 3))
     expect(grosorAgua(100000, 3)).toBe(6)
+  })
+})
+
+describe('mapa plano', () => {
+  const o = { lon: -73.72, lat: -42.44 }
+  it('aLatLon deshace aLocal', () => {
+    const [x, y] = aLocal(-73.71, -42.45, o)
+    const [la, lo] = aLatLon(x, y, o)
+    expect(la).toBeCloseTo(-42.45, 8)
+    expect(lo).toBeCloseTo(-73.71, 8)
+  })
+  it('cajaGrilla va de sur-oeste a nor-este', () => {
+    const c = cajaGrilla({ nx: 10, ny: 5, x0: -50, y0: -25, celda_m: 10 }, o)
+    expect(c.sur).toBeLessThan(o.lat)
+    expect(c.norte).toBeGreaterThan(o.lat)
+    expect(c.oeste).toBeLessThan(o.lon)
+    expect(c.este).toBeGreaterThan(o.lon)
+  })
+  it('las flechas apuntan hacia donde va el viento', () => {
+    const anillo: [number, number][] = [[-100, -100], [100, -100], [100, 100], [-100, 100], [-100, -100]]
+    const f = flechasViento(anillo, 0, 5)
+    expect(f.length).toBeGreaterThan(0)
+    const [a, b] = f[0]
+    expect(b[1]).toBeLessThan(a[1])
+    expect(Math.abs(b[0] - a[0])).toBeLessThan(1e-6)
+  })
+  it('rayo hacia el este', () => {
+    const [, p] = rayo([0, 0], 90, 10)
+    expect(p[0]).toBeCloseTo(10)
+    expect(p[1]).toBeCloseTo(0)
   })
 })

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Navigate } from 'react-router-dom'
 import { Screen, BarraSuperior, Titulo } from '../components/Screen'
 import { Cargando } from '../components/Cargando'
-import { VistaSolViento } from '../components/VistaSolViento'
+import { PanelSolViento } from '../components/PanelSolViento'
 import { escenaPredio, mensajeDeError, sistemaHidrico, type EscenaPredio, type SistemaHidrico } from '../lib/api'
 import { aguaLocal } from '../lib/escena3d'
 import { useSeguimiento } from '../state/useSeguimiento'
@@ -46,7 +46,7 @@ export default function SolViento() {
       <div style={{ margin: '12px 16px 0' }}>
         {error ? <p className="ps-nota">{error}</p>
           : !escena ? <Cargando texto={t('sol_cargando')} />
-          : escena.disponible ? <VistaSolViento escena={escena} agua={agua} />
+          : escena.disponible ? <PanelSolViento escena={escena} agua={agua} />
           : <p className="ps-nota">{t('sol_error')}</p>}
       </div>
     </Screen>

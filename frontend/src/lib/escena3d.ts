@@ -93,6 +93,68 @@ export function aLocal(lon: number, lat: number, origen: { lon: number; lat: num
   return [(lon - origen.lon) * 111_320 * Math.cos(origen.lat * RAD), (lat - origen.lat) * 110_540]
 }
 
+// Metros locales a [lat, lon] (el orden de Leaflet).
+export function aLatLon(x: number, y: number, origen: { lon: number; lat: number }): [number, number] {
+  return [origen.lat + y / 110_540, origen.lon + x / (111_320 * Math.cos(origen.lat * RAD))]
+}
+
+// Caja de una grilla en lon/lat, para ponerla como imagen sobre el mapa.
+export function cajaGrilla(g: Grilla & { celda_m: number }, origen: { lon: number; lat: number }) {
+  const [sur, oeste] = aLatLon(g.x0, g.y0, origen)
+  const [norte, este] = aLatLon(g.x0 + g.nx * g.celda_m, g.y0 + g.ny * g.celda_m, origen)
+  return { sur, oeste, norte, este }
+}
+
+// Imagen (data URL) de una grilla: un píxel por celda, con el color que dé `color` (null = transparente). Fila 0 es el sur.
+export function imagenGrilla(g: Grilla, color: (k: number) => [number, number, number, number] | null): string {
+  const c = document.createElement('canvas')
+  c.width = g.nx
+  c.height = g.ny
+  const ctx = c.getContext('2d')!
+  const img = ctx.createImageData(g.nx, g.ny)
+  for (let j = 0; j < g.ny; j++)
+    for (let i = 0; i < g.nx; i++) {
+      const v = color(j * g.nx + i)
+      if (!v) continue
+      img.data.set(v, ((g.ny - 1 - j) * g.nx + i) * 4)
+    }
+  ctx.putImageData(img, 0, 0)
+  return c.toDataURL('image/png')
+}
+
+// Flechas de viento sobre el predio: una grilla de n x n puntos dentro del perímetro, cada flecha hacia donde VA el viento
+// (desde + 180°), más larga cuanto más fuerte. Devuelve trazos en metros locales: [cuerpo, punta] por flecha.
+export function flechasViento(anillo: [number, number][], desdeGrados: number, velocidadMs: number, n = 6): [number, number][][] {
+  const xs = anillo.map((p) => p[0])
+  const ys = anillo.map((p) => p[1])
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
+  const paso = Math.max(x1 - x0, y1 - y0) / n
+  const largo = paso * Math.min(0.85, 0.35 + velocidadMs * 0.08)
+  const hacia = ((desdeGrados + 180) % 360) * RAD
+  const ux = Math.sin(hacia)
+  const uy = Math.cos(hacia)
+  const salida: [number, number][][] = []
+  for (let i = 0; i < n; i++)
+    for (let j = 0; j < n; j++) {
+      const cx = x0 + (i + 0.5) * ((x1 - x0) / n)
+      const cy = y0 + (j + 0.5) * ((y1 - y0) / n)
+      if (!dentroDelPoligono(cx, cy, anillo)) continue
+      const ini: [number, number] = [cx - (ux * largo) / 2, cy - (uy * largo) / 2]
+      const fin: [number, number] = [cx + (ux * largo) / 2, cy + (uy * largo) / 2]
+      const ala = (giro: number): [number, number] => {
+        const a = hacia + Math.PI + giro
+        return [fin[0] + Math.sin(a) * largo * 0.3, fin[1] + Math.cos(a) * largo * 0.3]
+      }
+      salida.push([ini, fin], [ala(0.45), fin, ala(-0.45)])
+    }
+  return salida
+}
+
+// Rumbo desde el centro del predio hasta el borde de la escena, en metros locales (para el sol y su salida y puesta).
+export function rayo(centro: [number, number], azimut: number, largo: number): [number, number][] {
+  return [centro, [centro[0] + Math.sin(azimut * RAD) * largo, centro[1] + Math.cos(azimut * RAD) * largo]]
+}
+
 export function aguaLocal(h: HidricoLonLat | null, origen: { lon: number; lat: number }): AguaLocal | null {
   if (!h?.disponible) return null
   const punto = (p?: { punto: number[]; altitud_m: number }) => {
