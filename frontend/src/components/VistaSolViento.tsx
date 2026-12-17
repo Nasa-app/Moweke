@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Escena3D, type Capa } from './Escena3D'
 import {
   abrigo, diaDelAnio, fechaDelDia, horaTexto, mascaraPredio, offsetUtc, porcentaje, posicionSolar, rumboEnPalabras,
-  salidaYPuesta, sombra, type Escena,
+  salidaYPuesta, sombra, type AguaLocal, type Escena,
 } from '../lib/escena3d'
 import { nombreMes, numero } from '../lib/formato'
 import { useI18n } from '../i18n'
@@ -20,7 +20,7 @@ function hoyEnChile(): { dia: number; hora: number; anio: number } {
   return { anio: v('year'), dia: diaDelAnio(v('month'), v('day')), hora: Math.min(18, Math.max(9, v('hour'))) }
 }
 
-export function VistaSolViento({ escena, inicial }: { escena: Escena; inicial?: { dia?: number; hora?: number; capa?: Capa } }) {
+export function VistaSolViento({ escena, inicial, agua }: { escena: Escena; inicial?: { dia?: number; hora?: number; capa?: Capa }; agua?: AguaLocal | null }) {
   const { t } = useI18n()
   const inicio = useMemo(hoyEnChile, [])
   const [dia, setDia] = useState(inicial?.dia ?? inicio.dia)
@@ -76,7 +76,7 @@ export function VistaSolViento({ escena, inicial }: { escena: Escena; inicial?: 
       <div style={{ position: 'relative', height: 'min(62vh, 560px)', minHeight: 340, borderRadius: 18, overflow: 'hidden', background: 'var(--cielo)' }}>
         <Escena3D
           escena={escena} azimut={sol.azimut} elevacion={sol.elevacion} arco={arco} viento={viento} abrigoViento={abrigoMes}
-          capa={capa} mascara={mascara} predio={predio}
+          capa={capa} mascara={mascara} predio={predio} agua={agua}
           onRumbo={(g) => rosa.current?.setAttribute('transform', `rotate(${-g} 48 48)`)}
         />
         <svg width="96" height="96" viewBox="0 0 96 96" role="img" aria-label={t('sol_rosa')}
@@ -108,6 +108,7 @@ export function VistaSolViento({ escena, inicial }: { escena: Escena; inicial?: 
         <button type="button" style={boton(dia === INVIERNO)} onClick={() => { setDia(INVIERNO); setHora(13) }}>❄️ {t('sol_invierno')}</button>
         <button type="button" style={boton(capa === 'sombra' && hora === 14)} onClick={() => { setAndando(false); setHora(14); setCapa('sombra') }}>🌳 {t('sol_sombra_14')}</button>
         <button type="button" style={boton(capa === 'abrigo')} onClick={() => setCapa('abrigo')}>🌬️ {t('sol_donde_abriga')}</button>
+        {agua ? <button type="button" style={boton(capa === 'agua')} onClick={() => setCapa('agua')}>💧 {t('sol_agua')}</button> : null}
         {escena.energia?.disponible ? <button type="button" style={boton(capa === 'energia')} onClick={() => setCapa('energia')}>⚡ {t('sol_energia')}</button> : null}
         <button type="button" style={boton(andando)} onClick={() => setAndando((x) => !x)}>{andando ? `⏸ ${t('sol_pausa')}` : `▶ ${t('sol_ver_dia')}`}</button>
         {capa !== 'ninguna' ? <button type="button" style={boton(false)} onClick={() => setCapa('ninguna')}>{t('sol_quitar_color')}</button> : null}
@@ -140,6 +141,12 @@ export function VistaSolViento({ escena, inicial }: { escena: Escena; inicial?: 
         {capa === 'sombra' && sombraAhora && predio ? <p style={{ margin: 0, fontWeight: 700 }}>{t('sol_pct_sombra', { hora: horaTexto(hora), pct: porcentaje(sombraAhora, predio) })}</p> : null}
         {capa === 'abrigo' && abrigoMes && predio ? <p style={{ margin: 0, fontWeight: 700 }}>{t('sol_pct_abrigo', { mes: nombreDelMes, pct: porcentaje(abrigoMes, predio) })}</p> : null}
         {capa === 'energia' && escena.energia?.disponible ? <TextoEnergia escena={escena} /> : null}
+        {capa === 'agua' && agua ? (
+          <>
+            <p style={{ margin: 0 }}>💧 {t('sol_agua_texto', { alto: numero(agua.alto?.altitud_m ?? 0), bajo: numero(agua.bajo?.altitud_m ?? 0), d: numero(agua.desnivel_m ?? 0) })}</p>
+            {!agua.confiable && agua.motivo ? <p className="ps-nota" style={{ margin: 0 }}>{t(`hidrico_motivo_${agua.motivo}`)}</p> : null}
+          </>
+        ) : null}
         {!escena.arboles || !escena.arboles.alturas.some((h) => h > 0) ? <p className="ps-nota" style={{ margin: 0 }}>{t('sol_sin_arboles')}</p> : null}
       </div>
 
@@ -157,6 +164,7 @@ export function VistaSolViento({ escena, inicial }: { escena: Escena; inicial?: 
           <li>{t('sol_limite_viento')}</li>
           <li>{t('sol_limite_nubes')}</li>
           {escena.energia ? <li>{t('sol_limite_energia')}</li> : null}
+          {agua ? <li>{t('sol_limite_agua')}</li> : null}
         </ul>
       </details>
       <p className="ps-nota" style={{ margin: 0, fontSize: 'var(--fs-xs)' }}>{t('sol_fuentes')}</p>

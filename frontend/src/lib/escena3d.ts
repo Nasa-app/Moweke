@@ -69,6 +69,52 @@ export interface Escena {
   energia?: Energia
 }
 
+// Sistema hídrico del predio (services/sistema_hidrico.py: D8 sobre GLO-30) en metros locales de la escena.
+export interface HidricoLonLat {
+  disponible: boolean
+  confiable?: boolean
+  motivo?: string | null
+  alto?: { punto: number[]; altitud_m: number }
+  bajo?: { punto: number[]; altitud_m: number }
+  desnivel_m?: number
+  lineas?: { desde: number[]; hasta: number[]; celdas: number }[]
+}
+export interface AguaLocal {
+  confiable: boolean
+  motivo: string | null
+  alto: { x: number; y: number; altitud_m: number } | null
+  bajo: { x: number; y: number; altitud_m: number } | null
+  desnivel_m: number | null
+  lineas: { desde: [number, number]; hasta: [number, number]; celdas: number }[]
+}
+
+// (lon, lat) a metros locales (este, norte) desde el origen de la escena: la misma cuenta de services/escena_3d.a_local.
+export function aLocal(lon: number, lat: number, origen: { lon: number; lat: number }): [number, number] {
+  return [(lon - origen.lon) * 111_320 * Math.cos(origen.lat * RAD), (lat - origen.lat) * 110_540]
+}
+
+export function aguaLocal(h: HidricoLonLat | null, origen: { lon: number; lat: number }): AguaLocal | null {
+  if (!h?.disponible) return null
+  const punto = (p?: { punto: number[]; altitud_m: number }) => {
+    if (!p) return null
+    const [x, y] = aLocal(p.punto[0], p.punto[1], origen)
+    return { x, y, altitud_m: p.altitud_m }
+  }
+  return {
+    confiable: h.confiable !== false,
+    motivo: h.motivo ?? null,
+    alto: punto(h.alto),
+    bajo: punto(h.bajo),
+    desnivel_m: h.desnivel_m ?? null,
+    lineas: (h.lineas ?? []).map((l) => ({ desde: aLocal(l.desde[0], l.desde[1], origen), hasta: aLocal(l.hasta[0], l.hasta[1], origen), celdas: l.celdas })),
+  }
+}
+
+// Grosor de una línea de agua (m): crece con la raíz de las celdas que drenan por ella, como un cauce.
+export function grosorAgua(celdas: number, umbral: number): number {
+  return Math.min(6, 1.2 + 1.1 * Math.sqrt(Math.max(0, celdas / Math.max(1, umbral) - 1)))
+}
+
 // % de sol del mapa de energía en (x, y), o null fuera del mapa.
 export function solEn(e: Energia, x: number, y: number): number | null {
   const s = e.sol

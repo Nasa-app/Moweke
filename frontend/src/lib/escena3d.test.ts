@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  abrigo, alturaSuelo, colorSol, diaDelAnio, solEn, fechaDelDia, haciaElSol, horaTexto, mascaraPredio, offsetUtc, porcentaje, posicionSolar,
+  abrigo, aguaLocal, aLocal, alturaSuelo, colorSol, diaDelAnio, grosorAgua, solEn, fechaDelDia, haciaElSol, horaTexto, mascaraPredio, offsetUtc, porcentaje, posicionSolar,
   rumboEnPalabras, salidaYPuesta, sector16, sombra, type Arboles, type Relieve,
 } from './escena3d'
 
@@ -147,5 +147,32 @@ describe('mapa de energía', () => {
     const medio = colorSol(92.5)
     expect(medio[0]).toBeGreaterThan(201)
     expect(medio[0]).toBeLessThan(247)
+  })
+})
+
+describe('sistema hídrico', () => {
+  const origen = { lon: -73.8, lat: -42.5 }
+  it('lon/lat a metros locales como services/escena_3d.a_local', () => {
+    const [x, y] = aLocal(-73.79, -42.49, origen)
+    expect(x).toBeCloseTo(0.01 * 111_320 * Math.cos((-42.5 * Math.PI) / 180), 3)
+    expect(y).toBeCloseTo(0.01 * 110_540, 3)
+  })
+  it('pasa líneas y puntos a la escena', () => {
+    const a = aguaLocal({
+      disponible: true, confiable: false, motivo: 'muy_plano', desnivel_m: 1.5,
+      alto: { punto: [-73.8, -42.5], altitud_m: 20 }, bajo: { punto: [-73.8, -42.501], altitud_m: 18.5 },
+      lineas: [{ desde: [-73.8, -42.5], hasta: [-73.8, -42.5003], celdas: 4 }],
+    }, origen)!
+    expect(a.confiable).toBe(false)
+    expect(a.alto).toEqual({ x: 0, y: 0, altitud_m: 20 })
+    expect(a.bajo!.y).toBeCloseTo(-110.54, 1)
+    expect(a.lineas[0].hasta[1]).toBeCloseTo(-33.16, 1)
+    expect(aguaLocal({ disponible: false }, origen)).toBeNull()
+    expect(aguaLocal(null, origen)).toBeNull()
+  })
+  it('las líneas que juntan más agua son más gruesas, con tope', () => {
+    expect(grosorAgua(3, 3)).toBeCloseTo(1.2)
+    expect(grosorAgua(30, 3)).toBeGreaterThan(grosorAgua(6, 3))
+    expect(grosorAgua(100000, 3)).toBe(6)
   })
 })

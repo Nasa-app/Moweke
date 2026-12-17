@@ -4,11 +4,11 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js'
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js'
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js'
-import { alturaSuelo, colorSol, haciaElSol, solEn, ALTURA_ARBOL_MIN_M, type Escena, type VientoMes } from '../lib/escena3d'
+import { alturaSuelo, colorSol, grosorAgua, haciaElSol, solEn, ALTURA_ARBOL_MIN_M, type AguaLocal, type Escena, type VientoMes } from '../lib/escena3d'
 
 // Terreno 3D del predio: relieve, árboles, sol con su arco, sombras, puntos cardinales y líneas de viento. Ejes de three:
 // x = este, y = arriba, z = sur (el norte queda hacia -z). Los colores salen de la ilustración (tokens: --ilus-*).
-export type Capa = 'ninguna' | 'sombra' | 'abrigo' | 'energia'
+export type Capa = 'ninguna' | 'sombra' | 'abrigo' | 'energia' | 'agua'
 
 interface Props {
   escena: Escena
@@ -21,6 +21,7 @@ interface Props {
   mascara: Uint8Array | null // lo que pinta la capa elegida sobre el suelo
   predio: Uint8Array | null
   onRumbo?: (grados: number) => void // hacia dónde mira la cámara (0 = norte), para la rosa de los vientos
+  agua?: AguaLocal | null // sistema hídrico: líneas de desagüe, punto alto y bajo (capa "agua")
 }
 
 const PARTICULAS = 320
@@ -101,9 +102,10 @@ function colorCielo(elev: number): THREE.Color {
   return dia
 }
 
-export function Escena3D({ escena, azimut, elevacion, arco, viento, abrigoViento, capa, mascara, predio, onRumbo }: Props) {
+export function Escena3D({ escena, azimut, elevacion, arco, viento, abrigoViento, capa, mascara, predio, onRumbo, agua }: Props) {
   const caja = useRef<HTMLDivElement>(null)
   const estado = useRef<Estado | null>(null)
+  const aguaGl = useRef<{ grupo: THREE.Group; flujo: THREE.CanvasTexture } | null>(null)
   const rumbo = useRef(onRumbo)
   useEffect(() => { rumbo.current = onRumbo }, [onRumbo])
 
@@ -388,7 +390,9 @@ export function Escena3D({ escena, azimut, elevacion, arco, viento, abrigoViento
       ultimo = ahora
       controles.update()
       const v = st.params.viento
-      lineasViento.visible = v !== null
+      lineasViento.visible = v !== null && !aguaGl.current?.grupo.visible
+      const ag = aguaGl.current
+      if (ag?.grupo.visible) ag.flujo.offset.x -= dt * 0.8
       if (grupoEnergia.visible)
         for (const rot of rotores) rot.rotation.z += dt * (v ? 0.6 + v.velocidad_media_ms * 0.5 : 0.6)
       if (v) {
@@ -525,6 +529,69 @@ export function Escena3D({ escena, azimut, elevacion, arco, viento, abrigoViento
     for (const c of st.yaws) c.rotation.set(0, yaw, 0)
   }, [escena, viento, abrigoViento])
 
+  // Sistema hídrico: tubos azules sobre el suelo con el agua que avanza hacia abajo, y los puntos alto y bajo.
+  useEffect(() => {
+    const st = estado.current
+    if (!st || !agua) return
+    const r = escena.relieve
+    const diag = Math.hypot((r.nx - 1) * r.paso_m, (r.ny - 1) * r.paso_m)
+    const grupo = new THREE.Group()
+    grupo.visible = capa === 'agua'
+    // Franjas claras sobre azul: al correr la textura se ve el agua bajar desde "desde" hacia "hasta".
+    const lienzo = document.createElement('canvas')
+    lienzo.width = 64
+    lienzo.height = 4
+    const g = lienzo.getContext('2d')!
+    g.fillStyle = '#1f6fd1'
+    g.fillRect(0, 0, 64, 4)
+    g.fillStyle = '#7fd0ff'
+    g.fillRect(40, 0, 14, 4)
+    const flujo = new THREE.CanvasTexture(lienzo)
+    flujo.colorSpace = THREE.SRGBColorSpace
+    flujo.wrapS = THREE.RepeatWrapping
+    flujo.repeat.set(3, 1)
+    const mat = new THREE.MeshBasicMaterial({ map: flujo })
+    const umbral = Math.min(...agua.lineas.map((l) => l.celdas), Infinity)
+    for (const l of agua.lineas) {
+      const puntos: THREE.Vector3[] = []
+      for (let k = 0; k <= 6; k++) {
+        const x = l.desde[0] + ((l.hasta[0] - l.desde[0]) * k) / 6
+        const y = l.desde[1] + ((l.hasta[1] - l.desde[1]) * k) / 6
+        puntos.push(new THREE.Vector3(x, alturaSuelo(r, x, y) + 2.5, -y))
+      }
+      const tubo = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(puntos), 12, grosorAgua(l.celdas, umbral) * Math.max(1, diag / 450), 6), mat)
+      grupo.add(tubo)
+    }
+    const pin = (p: { x: number; y: number; altitud_m: number }, color: string, texto: string) => {
+      const z = alturaSuelo(r, p.x, p.y)
+      const alto = diag * 0.035
+      const palo = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, alto, 8), new THREE.MeshBasicMaterial({ color: '#ffffff' }))
+      palo.position.set(p.x, z + alto / 2, -p.y)
+      const bola = new THREE.Mesh(new THREE.SphereGeometry(diag * 0.007, 16, 12), new THREE.MeshBasicMaterial({ color }))
+      bola.position.set(p.x, z + alto, -p.y)
+      const c = cartel(texto, diag * 0.024)
+      c.position.set(p.x, z + alto + diag * 0.025, -p.y)
+      grupo.add(palo, bola, c)
+    }
+    if (agua.alto) pin(agua.alto, '#c0392b', `Alto · ${Math.round(agua.alto.altitud_m)} m`)
+    if (agua.bajo) pin(agua.bajo, '#1f6fd1', `Bajo · ${Math.round(agua.bajo.altitud_m)} m`)
+    st.escenaGl.add(grupo)
+    aguaGl.current = { grupo, flujo }
+    return () => {
+      st.escenaGl.remove(grupo)
+      grupo.traverse((o) => {
+        const m = o as THREE.Mesh
+        m.geometry?.dispose()
+        const mt = m.material as THREE.MeshBasicMaterial | undefined
+        mt?.map?.dispose()
+        mt?.dispose()
+      })
+      aguaGl.current = null
+    }
+    // La visibilidad la pone el efecto de la capa: no se rearma el grupo al cambiar de capa.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [escena, agua])
+
   // Color del suelo: pasto, predio y la capa elegida.
   useEffect(() => {
     const st = estado.current
@@ -540,6 +607,7 @@ export function Escena3D({ escena, azimut, elevacion, arco, viento, abrigoViento
     const gc = a?.celda_m ?? ((rel.nx - 1) * rel.paso_m) / 63
     const gx0 = a?.x0 ?? rel.x0
     const gy0 = a?.y0 ?? rel.y0
+    const zmax = Math.max(...rel.alturas)
     const abrigoFuerte = [43, 100, 128]
     const abrigoLeve = [142, 195, 221]
     for (let j = 0; j < lienzo.height; j++)
@@ -550,6 +618,10 @@ export function Escena3D({ escena, azimut, elevacion, arco, viento, abrigoViento
         if (capa === 'sombra' && m) c = mezclar(c, tonoSombra, 0.8)
         if (capa === 'abrigo' && m === 2) c = mezclar(c, abrigoFuerte, 0.7)
         if (capa === 'abrigo' && m === 1) c = mezclar(c, abrigoLeve, 0.7)
+        if (capa === 'agua') {
+          const t = zmax > 0 ? alturaSuelo(rel, gx0 + (i + 0.5) * gc, gy0 + (j + 0.5) * gc) / zmax : 0
+          c = mezclar(c, mezclar([142, 195, 221], [176, 140, 96], t), 0.55)
+        }
         if (capa === 'energia' && escena.energia) {
           const pct = solEn(escena.energia, gx0 + (i + 0.5) * gc, gy0 + (j + 0.5) * gc)
           if (pct !== null) c = mezclar(c, colorSol(pct), 0.75)
@@ -563,6 +635,7 @@ export function Escena3D({ escena, azimut, elevacion, arco, viento, abrigoViento
     g.putImageData(img, 0, 0)
     textura.needsUpdate = true
     st.energia.visible = capa === 'energia'
+    if (aguaGl.current) aguaGl.current.grupo.visible = capa === 'agua'
   }, [escena, capa, mascara, predio])
 
   return <div ref={caja} style={{ position: 'absolute', inset: 0 }} />

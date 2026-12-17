@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Navigate } from 'react-router-dom'
 import { Screen, BarraSuperior, Titulo } from '../components/Screen'
 import { Cargando } from '../components/Cargando'
 import { VistaSolViento } from '../components/VistaSolViento'
-import { escenaPredio, mensajeDeError, type EscenaPredio } from '../lib/api'
+import { escenaPredio, mensajeDeError, sistemaHidrico, type EscenaPredio, type SistemaHidrico } from '../lib/api'
+import { aguaLocal } from '../lib/escena3d'
 import { useSeguimiento } from '../state/useSeguimiento'
 import { useI18n } from '../i18n'
 
@@ -22,9 +23,20 @@ export default function SolViento() {
       .catch((e: unknown) => { if (vigente) setLeido({ id: idParcela, error: mensajeDeError(e, t('sol_error')) }) })
     return () => { vigente = false }
   }, [idParcela, t])
+  // El sistema hídrico va aparte: si falla, la vista sale igual, sin el botón del agua.
+  const [hidrico, setHidrico] = useState<{ id: number; datos: SistemaHidrico } | null>(null)
+  useEffect(() => {
+    if (!idParcela) return
+    let vigente = true
+    sistemaHidrico(idParcela).then((datos) => { if (vigente) setHidrico({ id: idParcela, datos }) }).catch(() => undefined)
+    return () => { vigente = false }
+  }, [idParcela])
   const actual = leido?.id === idParcela ? leido : null
   const escena = actual?.escena ?? null
   const error = actual?.error ?? null
+  const agua = useMemo(
+    () => (escena?.disponible && hidrico?.id === idParcela ? aguaLocal(hidrico.datos, escena.origen) : null),
+    [escena, hidrico, idParcela])
 
   if (!idParcela) return <Navigate to="/terreno/perimetro" replace />
   return (
@@ -34,7 +46,7 @@ export default function SolViento() {
       <div style={{ margin: '12px 16px 0' }}>
         {error ? <p className="ps-nota">{error}</p>
           : !escena ? <Cargando texto={t('sol_cargando')} />
-          : escena.disponible ? <VistaSolViento escena={escena} />
+          : escena.disponible ? <VistaSolViento escena={escena} agua={agua} />
           : <p className="ps-nota">{t('sol_error')}</p>}
       </div>
     </Screen>
