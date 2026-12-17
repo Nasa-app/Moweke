@@ -47,6 +47,7 @@ import services.cliente_copernicus as cliente_copernicus
 import services.cliente_cr2met as cliente_cr2met
 import services.cliente_dem as cliente_dem
 import services.escena_3d as escena_3d
+import services.energia_predio as energia_predio
 import services.cliente_power as cliente_power
 import services.cliente_hand as cliente_hand
 import services.cliente_firms as cliente_firms
@@ -2647,16 +2648,35 @@ async def escena_predio(id_parcela: int, session: AsyncSession = Depends(obtener
     clave = (id_parcela, json.dumps(perimetro["coordinates"]))
     guardada = _escenas.get(clave)
     if guardada and time.time() - guardada[0] < VIGENCIA_ESCENA_S:
-        return guardada[1]
-    try:
-        escena = await asyncio.to_thread(_leer_escena, perimetro, parcela["lat"], parcela["lon"], hoy_local())
-    except Exception:   # servidor del relieve
-        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "El relieve no responde, intenta de nuevo en un rato")
-    if escena.get("disponible"):
+        escena = guardada[1]
+    else:
+        try:
+            escena = await asyncio.to_thread(_leer_escena, perimetro, parcela["lat"], parcela["lon"], hoy_local())
+        except Exception:   # servidor del relieve
+            raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "El relieve no responde, intenta de nuevo en un rato")
+        if not escena.get("disponible"):
+            return escena
         escena["fuentes"] = {"relieve": "Copernicus DEM GLO-30", "dosel": "Meta / WRI Canopy Height (1 m, Tolan et al. 2023)",
                              "viento": "NASA POWER (MERRA-2)" if escena["viento_mensual"] else None, "sol": "NOAA, fórmulas de Spencer"}
         _escenas[clave] = (time.time(), escena)
-    return escena
+    # La energia se recalcula en cada pedido: depende del plan de energia, que puede cambiar dentro del dia.
+    kwp, kwh_kwp = await _energia_del_predio(session, id_parcela)
+    energia = await asyncio.to_thread(energia_predio.planificar, escena=escena, lat=parcela["lat"], lon=parcela["lon"],
+                                      kwp=kwp, kwh_por_kwp_ano=kwh_kwp)
+    return {**escena, "energia": energia}
+
+
+async def _energia_del_predio(session: AsyncSession, id_parcela: int) -> tuple[float | None, float | None]:
+    """kWp y kWh por kWp al ano del plan de energia guardado; sin plan, solo los kWh por kWp desde el GHI del sitio."""
+    plan = await repositorio_infra.leer_plan(session, id_parcela, SUBMODULO_ENERGIA)
+    fv = ((plan or {}).get("resultado") or {}).get("fotovoltaica") or {}
+    if fv.get("kwp_total"):
+        return float(fv["kwp_total"]), fv.get("kwh_por_kwp_ano")
+    try:
+        sitio = await leer_sitio(session, id_parcela)
+    except Exception:   # sin datos del sitio todavia
+        return None, None
+    return None, energia_predio.kwh_por_kwp_ano(sitio.get("ghi_mensual"))
 
 
 @app.post("/api/parcelas/{id_parcela}/pastoreo")

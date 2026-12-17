@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  abrigo, alturaSuelo, diaDelAnio, fechaDelDia, haciaElSol, horaTexto, mascaraPredio, offsetUtc, porcentaje, posicionSolar,
+  abrigo, alturaSuelo, colorSol, diaDelAnio, solEn, fechaDelDia, haciaElSol, horaTexto, mascaraPredio, offsetUtc, porcentaje, posicionSolar,
   rumboEnPalabras, salidaYPuesta, sector16, sombra, type Arboles, type Relieve,
 } from './escena3d'
 
@@ -125,5 +125,27 @@ describe('sombra', () => {
 
   it('de noche todo es sombra', () => {
     expect(sombra(plano(), hilera(0), 0, -5).every((v) => v === 1)).toBe(true)
+  })
+})
+
+describe('mapa de energía', () => {
+  const energia = {
+    disponible: true,
+    sol: { nx: 2, ny: 2, x0: 0, y0: 0, celda_m: 10, pct: [50, 90, 100, 70], pct_medio_predio: 78 },
+    paneles: { disponible: false, kwp_origen: 'por_defecto' as const },
+    molinos: { disponible: false },
+  }
+  it('lee el % de sol por posición, filas desde el sur', () => {
+    expect(solEn(energia, 5, 5)).toBe(50)
+    expect(solEn(energia, 15, 5)).toBe(90)
+    expect(solEn(energia, 5, 15)).toBe(100)
+    expect(solEn(energia, 25, 5)).toBeNull()
+  })
+  it('colores de morado a amarillo', () => {
+    expect(colorSol(40)).toEqual([75, 63, 114])
+    expect(colorSol(100)).toEqual([247, 208, 70])
+    const medio = colorSol(92.5)
+    expect(medio[0]).toBeGreaterThan(201)
+    expect(medio[0]).toBeLessThan(247)
   })
 })

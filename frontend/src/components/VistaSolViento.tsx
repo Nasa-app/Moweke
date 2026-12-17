@@ -108,6 +108,7 @@ export function VistaSolViento({ escena, inicial }: { escena: Escena; inicial?: 
         <button type="button" style={boton(dia === INVIERNO)} onClick={() => { setDia(INVIERNO); setHora(13) }}>❄️ {t('sol_invierno')}</button>
         <button type="button" style={boton(capa === 'sombra' && hora === 14)} onClick={() => { setAndando(false); setHora(14); setCapa('sombra') }}>🌳 {t('sol_sombra_14')}</button>
         <button type="button" style={boton(capa === 'abrigo')} onClick={() => setCapa('abrigo')}>🌬️ {t('sol_donde_abriga')}</button>
+        {escena.energia?.disponible ? <button type="button" style={boton(capa === 'energia')} onClick={() => setCapa('energia')}>⚡ {t('sol_energia')}</button> : null}
         <button type="button" style={boton(andando)} onClick={() => setAndando((x) => !x)}>{andando ? `⏸ ${t('sol_pausa')}` : `▶ ${t('sol_ver_dia')}`}</button>
         {capa !== 'ninguna' ? <button type="button" style={boton(false)} onClick={() => setCapa('ninguna')}>{t('sol_quitar_color')}</button> : null}
       </div>
@@ -138,6 +139,7 @@ export function VistaSolViento({ escena, inicial }: { escena: Escena; inicial?: 
         </p>
         {capa === 'sombra' && sombraAhora && predio ? <p style={{ margin: 0, fontWeight: 700 }}>{t('sol_pct_sombra', { hora: horaTexto(hora), pct: porcentaje(sombraAhora, predio) })}</p> : null}
         {capa === 'abrigo' && abrigoMes && predio ? <p style={{ margin: 0, fontWeight: 700 }}>{t('sol_pct_abrigo', { mes: nombreDelMes, pct: porcentaje(abrigoMes, predio) })}</p> : null}
+        {capa === 'energia' && escena.energia?.disponible ? <TextoEnergia escena={escena} /> : null}
         {!escena.arboles || !escena.arboles.alturas.some((h) => h > 0) ? <p className="ps-nota" style={{ margin: 0 }}>{t('sol_sin_arboles')}</p> : null}
       </div>
 
@@ -154,9 +156,38 @@ export function VistaSolViento({ escena, inicial }: { escena: Escena; inicial?: 
           <li>{t('sol_limite_arboles')}</li>
           <li>{t('sol_limite_viento')}</li>
           <li>{t('sol_limite_nubes')}</li>
+          {escena.energia ? <li>{t('sol_limite_energia')}</li> : null}
         </ul>
       </details>
       <p className="ps-nota" style={{ margin: 0, fontSize: 'var(--fs-xs)' }}>{t('sol_fuentes')}</p>
     </div>
+  )
+}
+
+function TextoEnergia({ escena }: { escena: Escena }) {
+  const { t } = useI18n()
+  const e = escena.energia!
+  const p = e.paneles
+  const m = e.molinos
+  return (
+    <>
+      {e.sol.pct_medio_predio !== null ? <p style={{ margin: 0 }}>☀️ {t('sol_energia_mapa', { pct: e.sol.pct_medio_predio })}</p> : null}
+      {p.disponible ? (
+        <p style={{ margin: 0 }}>
+          🔆 {t('sol_paneles', { kwp: numero(p.kwp ?? 0, 1), m2: numero(p.area_paneles_m2 ?? 0), rumbo: t(`rumbo_${p.mirando_a ?? 'norte'}`), inc: p.inclinacion_grados ?? 0 })}
+          {p.kwh_ano ? ` ${t('sol_paneles_kwh', { kwh: numero(p.kwh_ano) })}` : ''}
+          {p.kwp_origen === 'por_defecto' ? ` ${t('sol_paneles_defecto')}` : ''}
+          {p.cabe_entero === false ? ` ${t('sol_paneles_no_cabe')}` : ''}
+        </p>
+      ) : <p style={{ margin: 0 }}>🔆 {t('sol_paneles_sin_lugar')}</p>}
+      {m.disponible && m.sitios ? (
+        <>
+          {m.sitios.map((s, n) => (
+            <p key={n} style={{ margin: 0 }}>🌀 {t('sol_molino', { n: n + 1, torre: s.torre_m, v: numero(s.viento_rotor_ms, 1), kmh: numero(s.viento_rotor_ms * 3.6) })}</p>
+          ))}
+          <p style={{ margin: 0, fontWeight: 700 }}>{t(`sol_molino_${m.veredicto}`)}</p>
+        </>
+      ) : <p style={{ margin: 0 }}>🌀 {t(m.motivo === 'sin_viento' ? 'sol_molino_sin_viento' : 'sol_molino_sin_sitio')}</p>}
+    </>
   )
 }

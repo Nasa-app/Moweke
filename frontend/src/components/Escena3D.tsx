@@ -4,11 +4,11 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js'
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js'
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js'
-import { alturaSuelo, haciaElSol, ALTURA_ARBOL_MIN_M, type Escena, type VientoMes } from '../lib/escena3d'
+import { alturaSuelo, colorSol, haciaElSol, solEn, ALTURA_ARBOL_MIN_M, type Escena, type VientoMes } from '../lib/escena3d'
 
 // Terreno 3D del predio: relieve, árboles, sol con su arco, sombras, puntos cardinales y líneas de viento. Ejes de three:
 // x = este, y = arriba, z = sur (el norte queda hacia -z). Los colores salen de la ilustración (tokens: --ilus-*).
-export type Capa = 'ninguna' | 'sombra' | 'abrigo'
+export type Capa = 'ninguna' | 'sombra' | 'abrigo' | 'energia'
 
 interface Props {
   escena: Escena
@@ -44,6 +44,33 @@ interface Estado {
   radio: number
   viento: { geom: LineSegmentsGeometry; mat: LineMaterial; lineas: LineSegments2; pos: Float32Array; edad: Float32Array; hist: Float32Array }
   params: { viento: VientoMes | null; abrigo: Uint8Array | null }
+  energia: THREE.Group
+  rotores: THREE.Object3D[]
+  yaws: THREE.Object3D[]
+}
+
+// Cartel de texto (rectángulo redondeado) que siempre mira a la cámara.
+function cartel(texto: string, escala: number): THREE.Sprite {
+  const c = document.createElement('canvas')
+  const g = c.getContext('2d')!
+  const fuente = "700 44px 'Alegreya Sans', system-ui, sans-serif"
+  g.font = fuente
+  c.width = Math.ceil(g.measureText(texto).width) + 40
+  c.height = 64
+  g.font = fuente
+  g.fillStyle = 'rgba(255,255,255,0.92)'
+  g.beginPath()
+  g.roundRect(0, 0, c.width, c.height, 18)
+  g.fill()
+  g.fillStyle = '#33302c'
+  g.textBaseline = 'middle'
+  g.fillText(texto, 20, 34)
+  const t = new THREE.CanvasTexture(c)
+  t.colorSpace = THREE.SRGBColorSpace
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true }))
+  sp.scale.set((escala * c.width) / c.height, escala, 1)
+  sp.renderOrder = 11
+  return sp
 }
 
 function letrero(texto: string, fondo: string, color: string, px = 128): THREE.Sprite {
@@ -267,10 +294,72 @@ export function Escena3D({ escena, azimut, elevacion, arco, viento, abrigoViento
     }
     for (let q = 0; q < PARTICULAS; q++) nueva(q, false, 0)
 
+    // Paneles y molinos del mapa de energía: se muestran con la capa "energía".
+    const grupoEnergia = new THREE.Group()
+    grupoEnergia.visible = false
+    escenaGl.add(grupoEnergia)
+    const rotores: THREE.Object3D[] = []
+    const yaws: THREE.Object3D[] = []
+    const en = escena.energia
+    const pv = en?.paneles
+    if (pv?.disponible && pv.centro && pv.lado_m) {
+      const [cx, cy] = pv.centro
+      const lado = pv.lado_m
+      const fondo = 2 // m de panel en pendiente por fila (dos módulos)
+      const filas = Math.max(1, Math.floor(lado / (fondo / 0.5)))
+      const incl = ((pv.inclinacion_grados ?? 30) * Math.PI) / 180
+      const signo = pv.mirando_a === 'sur' ? 1 : -1
+      const geo = new THREE.BoxGeometry(lado, 0.08, fondo)
+      const mat = new THREE.MeshLambertMaterial({ color: '#1f3a63' })
+      for (let f = 0; f < filas; f++) {
+        const y = cy - lado / 2 + (f + 0.5) * (lado / filas)
+        const fila = new THREE.Mesh(geo, mat)
+        fila.rotation.x = signo * incl
+        fila.position.set(cx, alturaSuelo(r, cx, y) + 0.6 + (fondo / 2) * Math.sin(incl), -y)
+        fila.castShadow = true
+        grupoEnergia.add(fila)
+      }
+      const c = cartel(`Paneles ${pv.kwp} kWp`, diag * 0.025)
+      c.position.set(cx, alturaSuelo(r, cx, cy) + diag * 0.04, -cy)
+      grupoEnergia.add(c)
+    }
+    if (en?.molinos.disponible && en.molinos.sitios) {
+      const matTorre = new THREE.MeshLambertMaterial({ color: '#f4f4f0' })
+      en.molinos.sitios.forEach((m, n) => {
+        const [x, y] = m.punto
+        const z0 = alturaSuelo(r, x, y)
+        const t = m.torre_m
+        const torre = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.45, t, 10), matTorre)
+        torre.position.set(x, z0 + t / 2, -y)
+        torre.castShadow = true
+        const cabeza = new THREE.Group()
+        cabeza.position.set(x, z0 + t, -y)
+        const gondola = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.7, 1.6), matTorre)
+        cabeza.add(gondola)
+        const rotor = new THREE.Group()
+        rotor.position.z = 0.9
+        for (let k = 0; k < 3; k++) {
+          const aspa = new THREE.Mesh(new THREE.BoxGeometry(0.35, t * 0.3, 0.08), matTorre)
+          aspa.geometry.translate(0, t * 0.15, 0)
+          aspa.rotation.z = (k * 2 * Math.PI) / 3
+          aspa.castShadow = true
+          rotor.add(aspa)
+        }
+        cabeza.add(rotor)
+        grupoEnergia.add(torre, cabeza)
+        rotores.push(rotor)
+        yaws.push(cabeza)
+        const c = cartel(`Molino ${n + 1} · torre ${t} m`, diag * 0.022)
+        c.position.set(x, z0 + t * 1.4 + diag * 0.03, -y)
+        grupoEnergia.add(c)
+      })
+    }
+
     const st: Estado = {
       renderer, escenaGl, camara, controles, sol, cielo, disco, arco: grupoArco, textura, lienzo, centro, radio,
       viento: { geom: geomViento, mat: matViento, lineas: lineasViento, pos: posV, edad, hist },
       params: { viento: null, abrigo: null },
+      energia: grupoEnergia, rotores, yaws,
     }
     estado.current = st
 
@@ -300,6 +389,8 @@ export function Escena3D({ escena, azimut, elevacion, arco, viento, abrigoViento
       controles.update()
       const v = st.params.viento
       lineasViento.visible = v !== null
+      if (grupoEnergia.visible)
+        for (const rot of rotores) rot.rotation.z += dt * (v ? 0.6 + v.velocidad_media_ms * 0.5 : 0.6)
       if (v) {
         const hacia = ((v.desde_grados + 180) * Math.PI) / 180
         const ux = Math.sin(hacia)
@@ -428,6 +519,10 @@ export function Escena3D({ escena, azimut, elevacion, arco, viento, abrigoViento
     st.params.viento = viento
     st.params.abrigo = abrigoViento
     st.viento.mat.linewidth = viento ? 1.5 + Math.min(4, viento.velocidad_media_ms * 0.7) : 2
+    // El rotor mira hacia donde viene el viento: su eje (+z local) apunta a ese rumbo.
+    const desde = ((viento?.desde_grados ?? 0) * Math.PI) / 180
+    const yaw = Math.atan2(Math.sin(desde), -Math.cos(desde))
+    for (const c of st.yaws) c.rotation.set(0, yaw, 0)
   }, [escena, viento, abrigoViento])
 
   // Color del suelo: pasto, predio y la capa elegida.
@@ -441,6 +536,10 @@ export function Escena3D({ escena, azimut, elevacion, arco, viento, abrigoViento
     const pastoDentro = [163, 180, 108]
     const pastoFuera = [196, 201, 170]
     const tonoSombra = [96, 58, 168]
+    const rel = escena.relieve
+    const gc = a?.celda_m ?? ((rel.nx - 1) * rel.paso_m) / 63
+    const gx0 = a?.x0 ?? rel.x0
+    const gy0 = a?.y0 ?? rel.y0
     const abrigoFuerte = [43, 100, 128]
     const abrigoLeve = [142, 195, 221]
     for (let j = 0; j < lienzo.height; j++)
@@ -451,6 +550,10 @@ export function Escena3D({ escena, azimut, elevacion, arco, viento, abrigoViento
         if (capa === 'sombra' && m) c = mezclar(c, tonoSombra, 0.8)
         if (capa === 'abrigo' && m === 2) c = mezclar(c, abrigoFuerte, 0.7)
         if (capa === 'abrigo' && m === 1) c = mezclar(c, abrigoLeve, 0.7)
+        if (capa === 'energia' && escena.energia) {
+          const pct = solEn(escena.energia, gx0 + (i + 0.5) * gc, gy0 + (j + 0.5) * gc)
+          if (pct !== null) c = mezclar(c, colorSol(pct), 0.75)
+        }
         const o = ((lienzo.height - 1 - j) * lienzo.width + i) * 4
         img.data[o] = c[0]
         img.data[o + 1] = c[1]
@@ -459,6 +562,7 @@ export function Escena3D({ escena, azimut, elevacion, arco, viento, abrigoViento
       }
     g.putImageData(img, 0, 0)
     textura.needsUpdate = true
+    st.energia.visible = capa === 'energia'
   }, [escena, capa, mascara, predio])
 
   return <div ref={caja} style={{ position: 'absolute', inset: 0 }} />

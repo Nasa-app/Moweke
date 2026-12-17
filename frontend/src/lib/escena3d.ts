@@ -24,6 +24,40 @@ export interface VientoMes {
   velocidad_media_ms: number
   dias: number
 }
+export interface Paneles {
+  disponible: boolean
+  motivo?: string
+  kwp?: number
+  area_paneles_m2?: number
+  centro?: [number, number]
+  lado_m?: number
+  mirando_a?: 'norte' | 'sur'
+  inclinacion_grados?: number
+  sol_pct?: number
+  cabe_entero?: boolean
+  kwh_ano?: number
+  kwp_origen: 'plan_de_energia' | 'por_defecto'
+}
+export interface SitioMolino {
+  punto: [number, number]
+  torre_m: number
+  sobre_el_entorno_m: number
+  viento_rotor_ms: number
+}
+export interface Molinos {
+  disponible: boolean
+  motivo?: 'sin_viento' | 'sin_sitio_despejado'
+  sitios?: SitioMolino[]
+  viento_10m_ms?: number
+  veredicto?: 'poco_viento' | 'justo' | 'bueno'
+}
+// Mapa de energía (services/energia_predio.py): % del sol directo del año que llega a cada celda, paneles y molinos.
+export interface Energia {
+  disponible: boolean
+  sol: Grilla & { celda_m: number; pct: number[]; pct_medio_predio: number | null }
+  paneles: Paneles
+  molinos: Molinos
+}
 export interface Escena {
   disponible: true
   origen: { lon: number; lat: number }
@@ -32,6 +66,31 @@ export interface Escena {
   perimetro: [number, number][]
   viento_mensual: (VientoMes | null)[] | null
   limites: string[]
+  energia?: Energia
+}
+
+// % de sol del mapa de energía en (x, y), o null fuera del mapa.
+export function solEn(e: Energia, x: number, y: number): number | null {
+  const s = e.sol
+  const i = Math.floor((x - s.x0) / s.celda_m)
+  const j = Math.floor((y - s.y0) / s.celda_m)
+  if (i < 0 || j < 0 || i >= s.nx || j >= s.ny) return null
+  return s.pct[j * s.nx + i]
+}
+
+// Color del mapa de energía: morado (sombra) a amarillo (pleno sol). 60 % o menos es el morado entero.
+export function colorSol(pct: number): [number, number, number] {
+  const paradas: [number, [number, number, number]][] = [[60, [75, 63, 114]], [85, [201, 154, 78]], [100, [247, 208, 70]]]
+  if (pct <= paradas[0][0]) return paradas[0][1]
+  for (let n = 1; n < paradas.length; n++) {
+    const [p1, c1] = paradas[n]
+    const [p0, c0] = paradas[n - 1]
+    if (pct <= p1) {
+      const t = (pct - p0) / (p1 - p0)
+      return [c0[0] + (c1[0] - c0[0]) * t, c0[1] + (c1[1] - c0[1]) * t, c0[2] + (c1[2] - c0[2]) * t]
+    }
+  }
+  return paradas[paradas.length - 1][1]
 }
 
 export const ALTURA_ARBOL_MIN_M = 3
