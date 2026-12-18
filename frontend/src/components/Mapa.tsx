@@ -454,19 +454,21 @@ export function MapaCanal({ perimetro, trazado, salida, puntoBajo, bajada, onMar
 export interface CapasMapaSol {
   imagen?: { url: string; sur: number; oeste: number; norte: number; este: number; opacidad?: number } | null
   lineas?: { puntos: [number, number][]; color: string; peso: number; punteada?: boolean; texto?: string }[]
-  poligonos?: { puntos: [number, number][]; color: string; relleno: string; texto?: string }[]
-  puntos?: { lat: number; lon: number; color: string; texto?: string; radio?: number }[]
+  poligonos?: { puntos: [number, number][]; color: string; relleno: string; texto?: string; peso?: number; opacidad?: number }[]
+  puntos?: { lat: number; lon: number; color: string; texto?: string; radio?: number; hueco?: boolean }[]
 }
 
 // También es el mapa de las demás pantallas de infraestructura (caminería, árboles): `onTocar` deja marcar puntos, con la
 // mira y un botón para quien no puede tocar el mapa; `brujula` muestra el norte.
-export function MapaSolViento({ perimetro, capas, etiqueta, fondo, onTocar, textoMarcar, brujula = true }: {
+export function MapaSolViento({ perimetro, capas, etiqueta, fondo, onTocar, textoMarcar, brujula = true, ajustarPuntos }: {
   perimetro: Poligono
   capas: CapasMapaSol
   etiqueta?: string
   onTocar?: (lon: number, lat: number) => void
   textoMarcar?: string
   brujula?: boolean
+  // El encuadre incluye los puntos además del predio (vigilancia: los avisos están afuera).
+  ajustarPuntos?: boolean
   // Imagen de fondo en lugar de las teselas (la vista previa fuera de la app no puede pedirlas).
   fondo?: { url: string; sur: number; oeste: number; norte: number; este: number; atribucion: string }
 }) {
@@ -507,10 +509,13 @@ export function MapaSolViento({ perimetro, capas, etiqueta, fondo, onTocar, text
     return () => { capa.remove() }
   }, [fondo])
 
+  const puntosEncuadre = ajustarPuntos ? capas.puntos : undefined
   useEffect(() => {
-    const contorno = L.geoJSON(perimetro as GeoJSON.Polygon)
-    mapa.current?.fitBounds(contorno.getBounds(), { padding: [24, 24] })
-  }, [perimetro])
+    const limites = L.geoJSON(perimetro as GeoJSON.Polygon).getBounds()
+    for (const p of puntosEncuadre ?? []) limites.extend([p.lat, p.lon])
+    // Con puntos en el borde del encuadre, más margen para que no queden bajo los botones del mapa.
+    mapa.current?.fitBounds(limites, { padding: puntosEncuadre?.length ? [56, 56] : [24, 24] })
+  }, [perimetro, puntosEncuadre])
 
   useEffect(() => {
     const g = grupo.current
@@ -520,7 +525,7 @@ export function MapaSolViento({ perimetro, capas, etiqueta, fondo, onTocar, text
     if (imagen) L.imageOverlay(imagen.url, [[imagen.sur, imagen.oeste], [imagen.norte, imagen.este]], { opacity: imagen.opacidad ?? 0.75, interactive: false }).addTo(g)
     L.geoJSON(perimetro as GeoJSON.Polygon, { style: { color: colorLinea(fondo ? 'satelite' : base), weight: 3, fill: false }, interactive: false }).addTo(g)
     for (const p of poligonos) {
-      const f = L.polygon(p.puntos, { color: p.color, weight: 3, fillColor: p.relleno, fillOpacity: 0.9, interactive: false }).addTo(g)
+      const f = L.polygon(p.puntos, { color: p.color, weight: p.peso ?? 3, fillColor: p.relleno, fillOpacity: p.opacidad ?? 0.9, interactive: false }).addTo(g)
       if (p.texto) f.bindTooltip(p.texto, { permanent: true, direction: 'top' })
     }
     for (const l of lineas) {
@@ -528,7 +533,9 @@ export function MapaSolViento({ perimetro, capas, etiqueta, fondo, onTocar, text
       if (l.texto) linea.bindTooltip(l.texto, { permanent: true, direction: 'center' })
     }
     for (const p of puntos) {
-      const m = L.circleMarker([p.lat, p.lon], { radius: p.radio ?? 9, color: color('--blanco'), weight: (p.radio ?? 9) >= 9 ? 3 : 2, fillColor: p.color, fillOpacity: 1, interactive: false }).addTo(g)
+      const m = p.hueco
+        ? L.circleMarker([p.lat, p.lon], { radius: p.radio ?? 9, color: p.color, weight: 3, fillOpacity: 0, interactive: false }).addTo(g)
+        : L.circleMarker([p.lat, p.lon], { radius: p.radio ?? 9, color: color('--blanco'), weight: (p.radio ?? 9) >= 9 ? 3 : 2, fillColor: p.color, fillOpacity: 1, interactive: false }).addTo(g)
       if (p.texto) m.bindTooltip(p.texto, { permanent: true, direction: 'top' })
     }
   }, [capas, perimetro, base, fondo])

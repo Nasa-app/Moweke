@@ -69,6 +69,12 @@ const MENSAJES_SERVIDOR: Record<string, string> = {
   'No hay alturas del dosel para este predio': 'servidor_sin_dosel',
   'No hay relieve para este predio': 'servidor_sin_relieve',
   'Primero calcula el plan hídrico': 'servidor_sin_plan_hidrico',
+  'Dibuja el perímetro del predio antes de buscar agua subterránea': 'servidor_perimetro_subterranea',
+  'Falta el relieve del predio: abre primero «Dónde buscar agua primero» y vuelve en unos minutos': 'servidor_falta_somera',
+  'Dibuja el perímetro del predio antes de vigilar su entorno': 'servidor_perimetro_vigilancia',
+  'La vigilancia del entorno no está disponible por ahora': 'servidor_vigilancia_no_disponible',
+  'Ya hay una revisión en curso': 'servidor_revision_en_curso',
+  'Este predio se revisó hace menos de 6 horas': 'servidor_revision_reciente',
 }
 
 function delServidor(texto: string): string {
@@ -1456,4 +1462,88 @@ export function leerPlanInfra<S extends SubmoduloInfra>(idParcela: number, submo
 
 export function calcularPlanInfra<S extends SubmoduloInfra>(idParcela: number, submodulo: S, entrada: EntradaDe[S]) {
   return peticion<PlanDe[S]>(`/api/parcelas/${idParcela}/infraestructura/${submodulo}`, { method: 'POST', body: entrada })
+}
+
+// Agua subterránea: GET/POST /api/parcelas/{id}/infraestructura/agua-subterranea. El POST no lleva cuerpo.
+export type NivelSomero = 'primero' | 'segundo' | 'poco'
+export interface PozoDga { nombre: string; tipo?: string | null; vigente: boolean; cuenca?: string | null; altitud_m?: number | null; distancia_km: number; punto: [number, number]; actualizada?: string | null }
+export interface SectorDga { acuifero?: string | null; sector?: string | null; estado?: string | null; restringido: boolean; resolucion?: string | null; fecha_resolucion?: string | null }
+export interface PlanAguaSubterranea {
+  disponible: boolean
+  motivo?: string | null
+  reutilizado?: boolean
+  nivel_predio?: NivelSomero
+  por_celda?: boolean
+  conteo?: Record<NivelSomero, number>
+  celdas_nadi?: number
+  avisos?: string[]
+  mapa?: { type: 'FeatureCollection'; features: { type: 'Feature'; geometry: Poligono; properties: { nivel: NivelSomero; nadi?: boolean; puntaje?: number; dif_termica_c: number | null; fria: boolean | null } }[] }
+  termico?: { disponible: boolean; motivo?: string | null; rango_c?: number | null; escenas: { fecha: string; plataforma: string; validos_pct: number }[]; celdas_frias: number; coinciden_con_primero: number; frias_en_poco_probable: number }
+  pozos_dga?: { disponible: boolean; radio_km: number; pozos: PozoDga[]; mas_cercano_km: number | null }
+  sector_hidrogeologico?: { disponible: boolean; sectores: SectorDga[]; restringido: boolean }
+  confianza?: Confianza
+  ventana_verano?: unknown
+  fuentes?: Record<string, string | null>
+}
+
+export function leerAguaSubterranea(idParcela: number): Promise<{ resultado: PlanAguaSubterranea; actualizado: string } | null> {
+  return peticion<{ resultado: PlanAguaSubterranea; actualizado: string }>(`/api/parcelas/${idParcela}/infraestructura/agua-subterranea`).catch((err) => {
+    if (err instanceof ApiError && err.status === 404) return null
+    throw err
+  })
+}
+
+export function calcularAguaSubterranea(idParcela: number) {
+  return peticion<PlanAguaSubterranea>(`/api/parcelas/${idParcela}/infraestructura/agua-subterranea`, { method: 'POST' })
+}
+
+// Vigilancia del entorno: la revisión corre en segundo plano (POST revisar responde 202) y se lee con GET.
+export type TipoCambio = 'tala' | 'tranque' | 'movimiento_tierra' | 'anegamiento' | 'fuego'
+export type ZonaVigilada = 'cuenca_aguas_arriba' | 'anillo_500m' | 'franja_viento' | 'fuego_2km'
+export interface AvisoEntorno {
+  id: number
+  tipo: TipoCambio
+  zona: ZonaVigilada
+  confianza: Confianza
+  texto: string
+  ha?: number | null
+  centro?: [number, number] | null
+  distancia_m?: number | null
+  indicadores?: { ndvi_antes?: number | null; ndvi_despues?: number | null; vv_antes_db?: number | null; vv_despues_db?: number | null; focos?: number; frp_max_mw?: number | null }
+  verificar_en_terreno?: string[]
+  primera_vez: string
+  ultima_vez: string
+  visto: boolean
+}
+export interface RevisionEntorno {
+  id: number
+  origen: string
+  terminada: string | null
+  fecha: string
+  n_avisos: number
+  zonas: { cuenca: { area_km2: number; truncada_por: 'distancia' | 'area' | null; tope_km: number; tope_km2: number } | null; anillo_m: number; franja_viento_m: number; viento: { desde_grados: number; sector: string; frecuencia_pct: number } | null; fuego_km: number; area_minima_ha: number; resolucion_m: number }
+  cobertura: { optico: number; radar: number }
+  ventanas: { antes: [string, string]; despues: [string, string] }
+  sensores_usados: string[]
+  sin_cobertura_suficiente: string[]
+  fuentes: Record<string, string | string[] | null>
+  confianza: Confianza
+  limites: string[]
+}
+export interface Vigilancia {
+  estado: { id: number; estado: 'en_curso' | 'completa' | 'error'; origen: string; iniciada: string; terminada: string | null; error: string | null } | null
+  ultima_completa: RevisionEntorno | null
+  avisos: AvisoEntorno[]
+}
+
+export function leerVigilancia(idParcela: number) {
+  return peticion<Vigilancia>(`/api/parcelas/${idParcela}/infraestructura/vigilancia`)
+}
+
+export function revisarEntorno(idParcela: number) {
+  return peticion<{ estado: string; id_revision: number }>(`/api/parcelas/${idParcela}/infraestructura/vigilancia/revisar`, { method: 'POST' })
+}
+
+export function marcarAvisoVisto(idParcela: number, idAviso: number) {
+  return peticion<{ visto: boolean }>(`/api/parcelas/${idParcela}/infraestructura/vigilancia/avisos/${idAviso}/visto`, { method: 'POST' })
 }

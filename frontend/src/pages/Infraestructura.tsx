@@ -4,7 +4,7 @@ import { Screen } from '../components/Screen'
 import { Chip, type TonoChip } from '../components/Chip'
 import { EncabezadoInfra } from '../components/Infra'
 import { IconoSiguiente } from '../components/icons'
-import { leerPlanInfra, type SubmoduloInfra } from '../lib/api'
+import { leerAguaSubterranea, leerPlanInfra, leerVigilancia, type SubmoduloInfra } from '../lib/api'
 import { usePredio } from '../state/PredioContext'
 import { useI18n } from '../i18n'
 
@@ -15,7 +15,7 @@ const TONO: Record<Estado, TonoChip> = { hecho: 'favorable', pendiente: 'neutro'
 export default function Infraestructura() {
   const { t } = useI18n()
   const { idParcela } = usePredio()
-  const [hechos, setHechos] = useState<Partial<Record<SubmoduloInfra, boolean>>>({})
+  const [hechos, setHechos] = useState<Partial<Record<SubmoduloInfra | 'subterranea' | 'vigilancia', boolean>>>({})
 
   useEffect(() => {
     if (!idParcela) return
@@ -25,6 +25,8 @@ export default function Infraestructura() {
         .then((p) => vigente && setHechos((h) => ({ ...h, [s]: p !== null })))
         .catch(() => {})
     }
+    leerAguaSubterranea(idParcela).then((p) => vigente && setHechos((h) => ({ ...h, subterranea: p !== null }))).catch(() => {})
+    leerVigilancia(idParcela).then((v) => vigente && setHechos((h) => ({ ...h, vigilancia: v.ultima_completa !== null }))).catch(() => {})
     return () => {
       vigente = false
     }
@@ -32,7 +34,7 @@ export default function Infraestructura() {
 
   if (!idParcela) return <Navigate to="/terreno/perimetro" replace />
 
-  const estado = (s: SubmoduloInfra): Estado | null => {
+  const estado = (s: keyof typeof hechos): Estado | null => {
     if (hechos[s] === undefined) return null
     if (hechos[s]) return 'hecho'
     return s === 'materiales' && hechos.hidrica === false ? 'requiere' : 'pendiente'
@@ -45,6 +47,8 @@ export default function Infraestructura() {
     { a: '/terreno/infra/materiales', titulo: t('infra_ir_materiales'), detalle: t('infra_ir_materiales_det'), estado: estado('materiales') },
     { a: '/terreno/infra/caminos', titulo: t('infra_ir_caminos'), detalle: t('infra_ir_caminos_det'), estado: estado('caminos') },
     { a: '/terreno/infra/arboles', titulo: t('infra_ir_arboles'), detalle: t('infra_ir_arboles_det'), estado: estado('arboles') },
+    { a: '/terreno/infra/subterranea', titulo: t('infra_ir_subterranea'), detalle: t('infra_ir_subterranea_det'), estado: estado('subterranea') },
+    { a: '/terreno/infra/vigilancia', titulo: t('infra_ir_vigilancia'), detalle: t('infra_ir_vigilancia_det'), estado: estado('vigilancia') },
   ]
 
   return (
