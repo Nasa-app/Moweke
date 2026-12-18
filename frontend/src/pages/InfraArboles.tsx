@@ -21,6 +21,7 @@ export default function InfraArboles() {
   const { t, idioma } = useI18n()
   const { idParcela } = usePredio()
   const [perimetro, setPerimetro] = useState<Poligono | null>(null)
+  const [aproximado, setAproximado] = useState(false)   // el servidor pide el borde dibujado
   const [altura, setAltura] = useState('')
   const [vacas, setVacas] = useState('')
   const [animales, setAnimales] = useState<{ lon: number; lat: number } | null>(null)
@@ -35,7 +36,11 @@ export default function InfraArboles() {
   useEffect(() => {
     if (!idParcela) return
     let vigente = true
-    verParcela(idParcela).then((p) => vigente && setPerimetro(p.perimetro)).catch((err) => vigente && setError(mensajeDeError(err, tr('infra_error_leer'))))
+    verParcela(idParcela).then((p) => {
+      if (!vigente) return
+      setPerimetro(p.perimetro)
+      setAproximado(p.origen_perimetro !== 'dibujado')
+    }).catch((err) => vigente && setError(mensajeDeError(err, tr('infra_error_leer'))))
     leerPlanInfra(idParcela, 'arboles')
       .then((g) => {
         if (!vigente || !g) return
@@ -130,7 +135,12 @@ export default function InfraArboles() {
 
       <div className="ps-pad-16" style={{ marginTop: 'var(--space-3)', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
         {error ? <Aviso tono="error" style={{ margin: 0 }}>{error}</Aviso> : null}
-        {perimetro ? (
+        {aproximado ? (
+          <Aviso tono="advertencia" rol="ninguno" style={{ margin: 0 }} accion={<Link to="/terreno/perimetro" style={{ color: 'var(--verde)', fontWeight: 800 }}>{t('infra_ir_perimetro')}</Link>}>
+            {t('infra_dibuja_perimetro')}
+          </Aviso>
+        ) : null}
+        {aproximado ? null : perimetro ? (
           <MapaSolViento
             perimetro={perimetro}
             capas={capas}
@@ -193,8 +203,8 @@ export default function InfraArboles() {
           </>
         ) : null}
 
-        {leido && !plan ? <p className="ps-cuerpo" style={{ margin: 0 }}>{t('infra_sin_plan')}</p> : null}
-        {leido && !plan ? <div className="ps-card">{formulario}</div> : null}
+        {leido && !plan && !aproximado ? <p className="ps-cuerpo" style={{ margin: 0 }}>{t('infra_sin_plan')}</p> : null}
+        {leido && !plan && !aproximado ? <div className="ps-card">{formulario}</div> : null}
 
         {plan ? (
           <div className="ps-card">
@@ -213,7 +223,7 @@ export default function InfraArboles() {
                 </Desplegable>
               </>
             ) : null}
-            <Desplegable titulo={t('infra_tus_datos')} resumen={actualizado ? fechaCorta(actualizado) : undefined} abierto={!listo || marcando}>
+            <Desplegable titulo={t('infra_tus_datos')} resumen={actualizado ? fechaCorta(actualizado) : undefined} abierto={!listo}>
               {formulario}
             </Desplegable>
           </div>

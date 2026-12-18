@@ -26,6 +26,7 @@ export default function InfraCaminos() {
   const { t } = useI18n()
   const { idParcela } = usePredio()
   const [perimetro, setPerimetro] = useState<Poligono | null>(null)
+  const [aproximado, setAproximado] = useState(false)   // el servidor pide el borde dibujado
   const [puntos, setPuntos] = useState<PuntoCamino[]>([])
   const [guardados, setGuardados] = useState<PuntoCamino[] | null>(null)
   const [tipo, setTipo] = useState<TipoPuntoCamino>('acceso')
@@ -40,7 +41,11 @@ export default function InfraCaminos() {
   useEffect(() => {
     if (!idParcela) return
     let vigente = true
-    verParcela(idParcela).then((p) => vigente && setPerimetro(p.perimetro)).catch((err) => vigente && setError(mensajeDeError(err, tr('infra_error_leer'))))
+    verParcela(idParcela).then((p) => {
+      if (!vigente) return
+      setPerimetro(p.perimetro)
+      setAproximado(p.origen_perimetro !== 'dibujado')
+    }).catch((err) => vigente && setError(mensajeDeError(err, tr('infra_error_leer'))))
     leerPlanInfra(idParcela, 'caminos')
       .then((g) => {
         if (!vigente || !g) return
@@ -89,8 +94,8 @@ export default function InfraCaminos() {
   if (!idParcela) return <Navigate to="/terreno/perimetro" replace />
 
   function poner(lon: number, lat: number) {
-    if (tipo !== 'acceso' && puntos.length >= TOPE_PUNTOS) return setNota(t('infra_cam_tope'))
     const reemplaza = tipo === 'acceso' && puntos.some((p) => p.tipo === 'acceso')
+    if (!reemplaza && puntos.length >= TOPE_PUNTOS) return setNota(t('infra_cam_tope'))
     const base = reemplaza ? puntos.filter((p) => p.tipo !== 'acceso') : puntos
     let n = 1
     while (base.some((p) => p.nombre === `${tipo}_${n}`)) n++
@@ -135,12 +140,18 @@ export default function InfraCaminos() {
 
       <div className="ps-pad-16" style={{ marginTop: 'var(--space-3)', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
         {error ? <Aviso tono="error" style={{ margin: 0 }}>{error}</Aviso> : null}
-        {perimetro ? (
+        {aproximado ? (
+          <Aviso tono="advertencia" rol="ninguno" style={{ margin: 0 }} accion={<Link to="/terreno/perimetro" style={{ color: 'var(--verde)', fontWeight: 800 }}>{t('infra_ir_perimetro')}</Link>}>
+            {t('infra_dibuja_perimetro')}
+          </Aviso>
+        ) : null}
+        {aproximado ? null : perimetro ? (
           <MapaSolViento perimetro={perimetro} capas={capas} etiqueta={t('infra_cam_mapa_aria')} onTocar={poner} textoMarcar={t('infra_cam_marcar_centro')} brujula={false} />
         ) : (
           <div className="ps-mapa" aria-hidden="true" />
         )}
 
+        {aproximado ? null : <>
         <Opciones etiqueta={t('infra_cam_que_pones')} valor={tipo} onCambio={setTipo} opciones={TIPOS.map((k) => ({ valor: k, texto: t(`infra_cam_tipo_${k}`) }))} />
         <span className="ps-nota" role="status">{nota ?? t('infra_cam_toca', { tipo: t(`infra_cam_tipo_${tipo}`) })}</span>
 
@@ -169,6 +180,7 @@ export default function InfraCaminos() {
         <button type="button" className="ps-btn" disabled={!listo || calculando} onClick={calcular}>
           {calculando ? t('infra_calculando') : plan ? t('infra_recalcular') : t('infra_calcular')}
         </button>
+        </>}
 
         {rutas.length && plan ? (
           <>

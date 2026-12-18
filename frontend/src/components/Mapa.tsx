@@ -534,14 +534,16 @@ export function MapaSolViento({ perimetro, capas, etiqueta, fondo, onTocar, text
   }, [capas, perimetro, base, fondo])
 
   return (
+    <>
     <div ref={envoltura} style={{ position: 'relative' }}>
       <div ref={contenedor} className="ps-mapa" role="application" aria-label={etiqueta ?? t('mapa_aria_celdas')} style={onTocar ? { cursor: 'crosshair' } : undefined} />
       {onTocar ? <div className="ps-mira" aria-hidden="true" /> : null}
       {fondo ? null : <SelectorBase base={base} onCambio={cambiarBase} />}
       {brujula ? <span aria-hidden="true" style={{ position: 'absolute', left: 12, bottom: 30, zIndex: 2, width: 34, height: 34, borderRadius: 17, background: 'var(--blanco)', opacity: 0.94, boxShadow: 'var(--sombra-1)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, color: 'var(--semaforo-rojo)', fontSize: 'var(--fs-md)' }}>N↑</span> : null}
       <AvisoGesto gesto={gesto} />
-      {onTocar && textoMarcar ? <button type="button" className="ps-btn-secundario" onClick={marcarCentro} style={{ width: '100%', marginTop: 'var(--space-2)' }}>{textoMarcar}</button> : null}
     </div>
+    {onTocar && textoMarcar ? <button type="button" className="ps-btn-secundario" onClick={marcarCentro} style={{ width: '100%', marginTop: 'var(--space-2)' }}>{textoMarcar}</button> : null}
+    </>
   )
 }
 

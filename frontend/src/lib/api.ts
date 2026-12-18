@@ -60,6 +60,15 @@ const MENSAJES_SERVIDOR: Record<string, string> = {
   'Todavía no hay clima diario del predio desde la fecha de siembra': 'servidor_sin_clima',
   'Esta especie todavía no tiene seguimiento por etapa: solo se evalúa si el sitio le sirve': 'servidor_sin_seguimiento',
   'Indicador no existe': 'servidor_indicador_no_existe',
+  'Dibuja el perímetro del predio antes de trazar caminos': 'servidor_perimetro_caminos',
+  'Dibuja el perímetro del predio antes de planificar los árboles': 'servidor_perimetro_arboles',
+  'El predio debe ser un solo polígono': 'servidor_un_poligono',
+  'El punto de los animales debe estar dentro del predio': 'servidor_punto_animales',
+  'El relieve no responde, intenta de nuevo en un rato': 'servidor_relieve_caido',
+  'Las alturas del dosel no responden, intenta de nuevo en un rato': 'servidor_dosel_caido',
+  'No hay alturas del dosel para este predio': 'servidor_sin_dosel',
+  'No hay relieve para este predio': 'servidor_sin_relieve',
+  'Primero calcula el plan hídrico': 'servidor_sin_plan_hidrico',
 }
 
 function delServidor(texto: string): string {
