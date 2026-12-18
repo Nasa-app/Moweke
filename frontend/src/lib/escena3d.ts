@@ -187,9 +187,12 @@ export function solEn(e: Energia, x: number, y: number): number | null {
 }
 
 // Color del mapa de energía: morado (sombra) a amarillo (pleno sol). 60 % o menos es el morado entero.
-export function colorSol(pct: number): [number, number, number] {
-  const paradas: [number, [number, number, number]][] = [[60, [75, 63, 114]], [85, [201, 154, 78]], [100, [247, 208, 70]]]
-  if (pct <= paradas[0][0]) return paradas[0][1]
+// Los colores salen de --mapa-sol-anio-1/2/3 (tokens.css); el valor por defecto es el mismo, para la vista 3D y las pruebas.
+type Rgb = readonly [number, number, number]
+const COLORES_SOL: readonly [Rgb, Rgb, Rgb] = [[75, 63, 114], [201, 154, 78], [247, 208, 70]]
+export function colorSol(pct: number, colores: readonly [Rgb, Rgb, Rgb] = COLORES_SOL): [number, number, number] {
+  const paradas: [number, Rgb][] = [[60, colores[0]], [85, colores[1]], [100, colores[2]]]
+  if (pct <= paradas[0][0]) return [...paradas[0][1]]
   for (let n = 1; n < paradas.length; n++) {
     const [p1, c1] = paradas[n]
     const [p0, c0] = paradas[n - 1]
@@ -198,7 +201,7 @@ export function colorSol(pct: number): [number, number, number] {
       return [c0[0] + (c1[0] - c0[0]) * t, c0[1] + (c1[1] - c0[1]) * t, c0[2] + (c1[2] - c0[2]) * t]
     }
   }
-  return paradas[paradas.length - 1][1]
+  return [...paradas[paradas.length - 1][1]]
 }
 
 export const ALTURA_ARBOL_MIN_M = 3

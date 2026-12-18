@@ -513,7 +513,7 @@ export function MapaSolViento({ perimetro, capas, etiqueta, fondo }: {
     }
     for (const l of lineas) L.polyline(l.puntos, { color: l.color, weight: l.peso, opacity: 0.95, lineCap: 'round', lineJoin: 'round', dashArray: l.punteada ? '6 8' : undefined, interactive: false }).addTo(g)
     for (const p of puntos) {
-      const m = L.circleMarker([p.lat, p.lon], { radius: p.radio ?? 9, color: '#ffffff', weight: 3, fillColor: p.color, fillOpacity: 1 }).addTo(g)
+      const m = L.circleMarker([p.lat, p.lon], { radius: p.radio ?? 9, color: color('--blanco'), weight: 3, fillColor: p.color, fillOpacity: 1 }).addTo(g)
       if (p.texto) m.bindTooltip(p.texto, { permanent: true, direction: 'top' })
     }
   }, [capas, perimetro, base, fondo])
@@ -522,7 +522,7 @@ export function MapaSolViento({ perimetro, capas, etiqueta, fondo }: {
     <div ref={envoltura} style={{ position: 'relative' }}>
       <div ref={contenedor} className="ps-mapa" role="application" aria-label={etiqueta ?? t('mapa_aria_celdas')} />
       {fondo ? null : <SelectorBase base={base} onCambio={cambiarBase} />}
-      <span aria-hidden="true" style={{ position: 'absolute', left: 12, bottom: 30, zIndex: 2, width: 34, height: 34, borderRadius: 17, background: 'rgba(255,255,255,.94)', boxShadow: 'var(--sombra-1)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, color: '#a9542f', fontSize: 'var(--fs-md)' }}>N↑</span>
+      <span aria-hidden="true" style={{ position: 'absolute', left: 12, bottom: 30, zIndex: 2, width: 34, height: 34, borderRadius: 17, background: 'rgba(255,255,255,.94)', boxShadow: 'var(--sombra-1)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, color: 'var(--semaforo-rojo)', fontSize: 'var(--fs-md)' }}>N↑</span>
       <AvisoGesto gesto={gesto} />
     </div>
   )
