@@ -1360,9 +1360,82 @@ export interface PlanMateriales {
   advertencias?: string[]
 }
 
-export type SubmoduloInfra = 'hidrica' | 'energia' | 'materiales'
-type EntradaDe = { hidrica: EntradaHidrica; energia: EntradaEnergia; materiales: EntradaMateriales }
-type PlanDe = { hidrica: PlanHidrico; energia: PlanEnergia; materiales: PlanMateriales }
+export type TipoPuntoCamino = 'acceso' | 'casa' | 'corrales' | 'estanque' | 'potrero'
+export interface PuntoCamino { nombre: string; tipo: TipoPuntoCamino; lon: number; lat: number }
+export interface EntradaCaminos { puntos: PuntoCamino[]; evitar?: { motivo: 'bosque' | 'cultivo' | 'otro'; anillo: number[][] }[] }
+export type TipoTramo = 'llana' | 'moderada' | 'zigzag'
+export interface RutaCamino {
+  desde: string
+  hasta: string
+  longitud_m: number
+  longitud_con_zigzag_m: number
+  desnivel_m: number
+  geometria: { type: 'LineString'; coordinates: [number, number][] }
+  tramos: { tipo: TipoTramo; largo_m: number; desde_m: number; pendiente_media_pct: number; marcas: string[] }[]
+  obras: { alcantarillas: { punto: [number, number]; celdas_aguas_arriba: number }[]; cuneta_m: number; ripio_m: number; ripio_m3: number; zigzag_m: number; ladera_sombra_m: number }
+  cruza: Partial<Record<'anegable' | 'arbolado' | 'cultivo' | 'agua' | 'evitar', number>>
+  confianza: Confianza
+  verificar_en_terreno: string[]
+}
+export interface PlanCaminos {
+  disponible: boolean
+  motivo?: 'predio_muy_chico' | 'punto_fuera_del_predio' | 'sin_ruta' | string
+  punto?: string
+  resolucion_m?: number
+  rutas?: RutaCamino[]
+  longitud_total_m?: number
+  ripio_m3?: number
+  alcantarillas?: number
+  meses?: { disponible: boolean; meses_lluviosos?: number[]; sin_paso_sin_ripio?: number[]; textura_conocida?: boolean }
+  bosque?: { cruza_arbolado_m: number; cobertura_leida: boolean; cita: { norma: string } }
+  fuentes?: Record<string, string | string[] | null>
+}
+
+export interface EntradaArboles { altura_objetivo_m?: number | null; vacas?: number | null; punto_animales?: { lon: number; lat: number } | null }
+export interface CortinaArboles {
+  centro: [number, number]
+  largo_m: number
+  ancho_m: number
+  altura_m: number
+  azimut_eje: number
+  continuidad_pct: number
+  huecos: { largo_m: number; punto: [number, number] }[]
+  transversal_al_viento: boolean | null
+  proteccion_m: { fuerte: number; maxima: number }
+}
+export interface HileraArboles { desde: [number, number]; hasta: [number, number]; largo_m: number; altura_objetivo_m: number; arboles_aprox?: number }
+export interface PlanArboles {
+  disponible: boolean
+  motivo?: string
+  predio_ha?: number
+  arbolado_en_predio_pct?: number
+  viento?: { desde_grados: number; sector: string; frecuencia_pct: number; velocidad_media_ms?: number } | null
+  cortinas?: CortinaArboles[]
+  bosquetes?: { centro: [number, number]; area_ha: number; altura_m: number }[]
+  proteccion?: { disponible?: boolean; fuerte_pct?: number; maxima_pct?: number; con_cortinas_nuevas?: { fuerte_pct: number; maxima_pct: number } }
+  cortinas_nuevas?: { hileras: HileraArboles[]; metros_totales?: number; separacion_m?: number; altura_objetivo_m?: number; motivo?: string }
+  alturas_sugeridas?: { opciones: { altura_m: number; hileras: number; metros_totales: number; abrigo_fuerte_pct: number; realista: boolean }[]; recomendada_m: number; una_hilera_alcanza: boolean }
+  altura_objetivo?: { metros: number; origen: 'indicada' | 'sugerida' | 'por_defecto' }
+  sombra_ganado?: {
+    disponible: boolean
+    motivo?: string
+    area_sombra_m2?: number
+    vacas_cubiertas?: { min: number; max: number }
+    vacas?: number
+    necesario_m2?: { min: number; max: number }
+    deficit_m2?: { min: number; max: number }
+    cubre?: boolean
+    hilera_sugerida?: HileraArboles
+  }
+  confianza?: Confianza
+  verificar_en_terreno?: string[]
+  limites?: string[]
+  fuentes?: Record<string, string | null>
+}
+
+export type SubmoduloInfra = 'hidrica' | 'energia' | 'materiales' | 'caminos' | 'arboles'
+type EntradaDe = { hidrica: EntradaHidrica; energia: EntradaEnergia; materiales: EntradaMateriales; caminos: EntradaCaminos; arboles: EntradaArboles }
+type PlanDe = { hidrica: PlanHidrico; energia: PlanEnergia; materiales: PlanMateriales; caminos: PlanCaminos; arboles: PlanArboles }
 
 // null si el predio todavía no tiene ese plan.
 export function leerPlanInfra<S extends SubmoduloInfra>(idParcela: number, submodulo: S): Promise<PlanGuardado<EntradaDe[S], PlanDe[S]> | null> {

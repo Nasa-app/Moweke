@@ -453,15 +453,20 @@ export function MapaCanal({ perimetro, trazado, salida, puntoBajo, bajada, onMar
 // con su rótulo (sol, molinos, alto y bajo).
 export interface CapasMapaSol {
   imagen?: { url: string; sur: number; oeste: number; norte: number; este: number; opacidad?: number } | null
-  lineas?: { puntos: [number, number][]; color: string; peso: number; punteada?: boolean }[]
+  lineas?: { puntos: [number, number][]; color: string; peso: number; punteada?: boolean; texto?: string }[]
   poligonos?: { puntos: [number, number][]; color: string; relleno: string; texto?: string }[]
   puntos?: { lat: number; lon: number; color: string; texto?: string; radio?: number }[]
 }
 
-export function MapaSolViento({ perimetro, capas, etiqueta, fondo }: {
+// También es el mapa de las demás pantallas de infraestructura (caminería, árboles): `onTocar` deja marcar puntos, con la
+// mira y un botón para quien no puede tocar el mapa; `brujula` muestra el norte.
+export function MapaSolViento({ perimetro, capas, etiqueta, fondo, onTocar, textoMarcar, brujula = true }: {
   perimetro: Poligono
   capas: CapasMapaSol
   etiqueta?: string
+  onTocar?: (lon: number, lat: number) => void
+  textoMarcar?: string
+  brujula?: boolean
   // Imagen de fondo en lugar de las teselas (la vista previa fuera de la app no puede pedirlas).
   fondo?: { url: string; sur: number; oeste: number; norte: number; este: number; atribucion: string }
 }) {
@@ -473,10 +478,17 @@ export function MapaSolViento({ perimetro, capas, etiqueta, fondo }: {
   const [base, cambiarBase] = useBase()
   const [tactil] = useState(esTactil)
   const gesto = useGestosCooperativos(mapa, envoltura, tactil)
+  const tocar = useRef(onTocar)
+  useEffect(() => { tocar.current = onTocar }, [onTocar])
+  const marcarCentro = () => {
+    const centro = mapa.current?.getCenter()
+    if (centro) tocar.current?.(centro.lng, centro.lat)
+  }
 
   useEffect(() => {
     if (!contenedor.current) return
     const nuevo = crearMapa(contenedor.current, { dragging: !tactil })
+    nuevo.on('click', (e: L.LeafletMouseEvent) => tocar.current?.(e.latlng.lng, e.latlng.lat))
     grupo.current = L.layerGroup().addTo(nuevo)
     mapa.current = nuevo
     return () => {
@@ -511,19 +523,24 @@ export function MapaSolViento({ perimetro, capas, etiqueta, fondo }: {
       const f = L.polygon(p.puntos, { color: p.color, weight: 3, fillColor: p.relleno, fillOpacity: 0.9, interactive: false }).addTo(g)
       if (p.texto) f.bindTooltip(p.texto, { permanent: true, direction: 'top' })
     }
-    for (const l of lineas) L.polyline(l.puntos, { color: l.color, weight: l.peso, opacity: 0.95, lineCap: 'round', lineJoin: 'round', dashArray: l.punteada ? '6 8' : undefined, interactive: false }).addTo(g)
+    for (const l of lineas) {
+      const linea = L.polyline(l.puntos, { color: l.color, weight: l.peso, opacity: 0.95, lineCap: 'round', lineJoin: 'round', dashArray: l.punteada ? '6 8' : undefined, interactive: false }).addTo(g)
+      if (l.texto) linea.bindTooltip(l.texto, { permanent: true, direction: 'center' })
+    }
     for (const p of puntos) {
-      const m = L.circleMarker([p.lat, p.lon], { radius: p.radio ?? 9, color: '#ffffff', weight: 3, fillColor: p.color, fillOpacity: 1 }).addTo(g)
+      const m = L.circleMarker([p.lat, p.lon], { radius: p.radio ?? 9, color: color('--blanco'), weight: (p.radio ?? 9) >= 9 ? 3 : 2, fillColor: p.color, fillOpacity: 1, interactive: false }).addTo(g)
       if (p.texto) m.bindTooltip(p.texto, { permanent: true, direction: 'top' })
     }
   }, [capas, perimetro, base, fondo])
 
   return (
     <div ref={envoltura} style={{ position: 'relative' }}>
-      <div ref={contenedor} className="ps-mapa" role="application" aria-label={etiqueta ?? t('mapa_aria_celdas')} />
+      <div ref={contenedor} className="ps-mapa" role="application" aria-label={etiqueta ?? t('mapa_aria_celdas')} style={onTocar ? { cursor: 'crosshair' } : undefined} />
+      {onTocar ? <div className="ps-mira" aria-hidden="true" /> : null}
       {fondo ? null : <SelectorBase base={base} onCambio={cambiarBase} />}
-      <span aria-hidden="true" style={{ position: 'absolute', left: 12, bottom: 30, zIndex: 2, width: 34, height: 34, borderRadius: 17, background: 'rgba(255,255,255,.94)', boxShadow: 'var(--sombra-1)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, color: '#a9542f', fontSize: 'var(--fs-md)' }}>N↑</span>
+      {brujula ? <span aria-hidden="true" style={{ position: 'absolute', left: 12, bottom: 30, zIndex: 2, width: 34, height: 34, borderRadius: 17, background: 'var(--blanco)', opacity: 0.94, boxShadow: 'var(--sombra-1)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, color: 'var(--semaforo-rojo)', fontSize: 'var(--fs-md)' }}>N↑</span> : null}
       <AvisoGesto gesto={gesto} />
+      {onTocar && textoMarcar ? <button type="button" className="ps-btn-secundario" onClick={marcarCentro} style={{ width: '100%', marginTop: 'var(--space-2)' }}>{textoMarcar}</button> : null}
     </div>
   )
 }

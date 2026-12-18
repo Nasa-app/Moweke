@@ -84,7 +84,8 @@ Reusa antes de crear. Todos están en `frontend/src/components/`.
 | Tabla de datos | `TablaDatos filas={[[rótulo, valor]]}` | rótulo tenue a la izquierda, valor a la derecha |
 | Tabla con columnas | `TablaColumnas` | primera columna a la izquierda, el resto a la derecha |
 | Detalle plegado | `Desplegable titulo resumen nivel` | "Cómo se calculó", "Cómo leer el mapa", "Lo que esta vista no muestra" |
-| Mapa | `MapaCeldas`, `MapaCanal`, `MapaSolViento` (`Mapa.tsx`) | `.ps-mapa`: 380 px de alto, radio 22. Ver `capas-mapa.md` |
+| Mapa | `MapaCeldas`, `MapaCanal`, `MapaSolViento` (`Mapa.tsx`) | `.ps-mapa`: 380 px de alto, radio 22. `MapaSolViento` sirve para cualquier capa de líneas, polígonos y puntos (`onTocar`, `brujula`). Ver `capas-mapa.md` |
+| Leyenda del mapa | `LeyendaMapa items={[{ forma, color, punteada, texto }]}` (`Infra.tsx`) | una fila, texto 16 / 800 |
 | Deslizador | `input type=range` con `accentColor: var(--verde)` y rótulo + valor arriba | ver `Deslizador` en `PanelSolViento.tsx` |
 | Campo de texto | `.ps-campo` dentro de `label.ps-etiqueta`; para números, `CampoNumero` de `Infra.tsx` (lee coma o punto con `leerNumero`) | alto 48, borde 2 px, radio 14, letra 18 / 700 |
 | Cifra principal | `CifraInfra` de `Infra.tsx`: rótulo, cifra 48 con unidad 22 y frase de lectura | `agua` la pinta azul (estanque, desagüe) |
@@ -98,7 +99,9 @@ Reusa antes de crear. Todos están en `frontend/src/components/`.
 
 Todas las pantallas del módulo (sistema hídrico, energía, caminería, materiales, vigilancia del entorno, agua subterránea, árboles del predio, sol y viento) siguen el mismo orden. El modelo es `Zonas.tsx` (Sistema hídrico) y `PanelSolViento.tsx` (PR 11).
 
-El índice del módulo es `/terreno/infra` (`Infraestructura.tsx`), enlazado desde Tu terreno: una tarjeta por pantalla con un `Chip` "Calculado" / "Por calcular". Vigentes: Sol, viento y sombras (`/terreno/sol-viento`), Estanque y riego (`InfraAgua.tsx`), Energía (`InfraEnergia.tsx`) y Materiales y permisos (`InfraMateriales.tsx`).
+El índice del módulo es `/terreno/infra` (`Infraestructura.tsx`), enlazado desde Tu terreno: una tarjeta por pantalla con un `Chip` "Calculado" / "Por calcular". Vigentes: Sol, viento y sombras (`/terreno/sol-viento`), Estanque y riego (`InfraAgua.tsx`), Energía (`InfraEnergia.tsx`), Materiales y permisos (`InfraMateriales.tsx`), Caminos (`InfraCaminos.tsx`) y Árboles del predio (`InfraArboles.tsx`).
+
+Pantallas con mapa (caminos, árboles): reusan `MapaSolViento`; para marcar puntos se le pasa `onTocar` y `textoMarcar` (muestra la mira y el botón "Marcar el centro del mapa"). La leyenda va con `LeyendaMapa` de `Infra.tsx`, arriba de la `TablaDatos`.
 
 Pantallas de cálculo sin mapa (estanque, energía, materiales): cifra principal (`CifraInfra`), pestañas de opción si hay más de una, tarjeta con `TablaDatos`, avisos, y una tarjeta con los desplegables "Qué revisar en terreno", "Cómo se calculó", "Lo que esta vista no muestra" y "Tus datos" (el formulario con el único `.ps-btn`). Sin cálculo guardado, el formulario va abierto en su tarjeta. Si una pantalla depende de otra (materiales necesita el estanque), muestra un aviso amarillo con enlace a la que falta.
 

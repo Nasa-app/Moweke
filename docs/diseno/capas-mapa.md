@@ -64,31 +64,34 @@ Leyenda: barra de degradado de 14 px y radio 7, extremos rotulados y mínimo/mit
 
 Tokens ya en `tokens.css` para sacar los hex de `PanelSolViento.tsx` (PR 11): `--mapa-sombra`, `--mapa-sol`, `--mapa-panel`, `--mapa-molino`.
 
-## Caminería (propuesta)
+## Caminería
 
-Basado en `services/infra_caminos.py`: ruta de menor costo entre acceso, casa, corrales, estanque y potreros.
+Pantalla `InfraCaminos.tsx` sobre `MapaSolViento` con `onTocar` (el productor marca los puntos), sin brújula. Basado en `services/infra_caminos.py`: ruta de menor costo entre la entrada, casa, corrales, estanque y potreros. Cada ruta se corta por sus tramos (`cortarLinea` de `lib/infraMapa.ts`) para colorear la pendiente.
 
-| Elemento | Dibujo | Color |
-|---|---|---|
-| Camino propuesto, pendiente hasta 8 % | polyline peso 5, punteada `6 8` (es anteproyecto) | #f4f4f0 |
-| Tramo entre 8 y 12 % | mismo trazo | `--semaforo-amarillo` |
-| Tramo en zigzag (> 12 %) | mismo trazo | `--semaforo-rojo` |
-| Cruce obligado de un obstáculo (cauce, arbolado, cultivo) | circleMarker r7 con rótulo | `--semaforo-rojo` |
-| Acceso, casa, corral, estanque | circleMarker r9 con rótulo | `--verde`; estanque `--agua` |
-| Zona que se evita (HAND < 2 m, marcada por el productor) | polígono sin relleno, punteado | #ffffff |
+| Elemento | Estado | Dibujo | Color |
+|---|---|---|---|
+| Camino propuesto, pendiente hasta 8 % | Vigente | polyline peso 5, punteada `6 8` (es anteproyecto) | `--mapa-camino` (#f4f4f0) |
+| Tramo entre 8 y 12 % | Vigente | mismo trazo | `--semaforo-amarillo` |
+| Tramo en zigzag (> 12 %) | Vigente | mismo trazo | `--semaforo-rojo` |
+| Alcantarilla (cruce con una línea de desagüe) | Vigente | circleMarker r7, borde 2, rótulo "Alcantarilla" | `--mapa-canal` |
+| Entrada, casa, corrales, potrero | Vigente | circleMarker r9 con rótulo | `--verde` |
+| Estanque | Vigente | circleMarker r9 con rótulo | `--agua` |
+| Cruce obligado de un obstáculo (arbolado, cultivo) | Propuesta | circleMarker r7 con rótulo | `--semaforo-rojo` |
+| Zona que se evita (marcada por el productor) | Propuesta | polígono sin relleno, punteado | `--blanco` |
 
-## Árboles del predio (propuesta)
+## Árboles del predio
 
-Basado en `services/infra_arboles.py`.
+Pantalla `InfraArboles.tsx` sobre `MapaSolViento` con brújula. El servicio no devuelve rasters: la protección y la sombra se dan como cifras, no como capa. Las cortinas se dibujan como un segmento desde su centro, a lo largo de su eje (`segmento` de `lib/infraMapa.ts`).
 
-| Elemento | Dibujo | Color |
-|---|---|---|
-| Cortina existente | polyline peso 5 | `--oliva` con borde blanco (dos líneas: blanca peso 8 debajo) |
-| Hueco en la cortina | polyline peso 5 | `--semaforo-amarillo` |
-| Cortina nueva sugerida | polyline peso 4, punteada `6 8` | `--oliva` |
-| Zona protegida del viento | raster, igual que el abrigo de Sol y viento | `--agua` / `--celeste` |
-| Sombra a las 14:00 del 15 de enero | raster, igual que la sombra de Sol y viento | #603aa8 |
-| Hilera de sombra sugerida | polyline peso 4, punteada | `--ilus-sol` |
+| Elemento | Estado | Dibujo | Color |
+|---|---|---|---|
+| Cortina existente | Vigente | polyline peso 5 sobre una blanca de peso 8 | `--oliva` |
+| Hueco en la cortina | Vigente | polyline peso 5, del largo del hueco (mínimo 8 m) | `--semaforo-amarillo` |
+| Hilera nueva sugerida | Vigente | polyline peso 4, punteada `6 8` | `--oliva` |
+| Hilera de sombra sugerida (si falta sombra) | Vigente | polyline peso 4, punteada | `--ilus-sol` |
+| Dónde se juntan los animales | Vigente | circleMarker r7 con rótulo | `--ilus-techo` |
+| Zona protegida del viento | Propuesta (falta raster en el servicio) | raster, igual que el abrigo de Sol y viento | `--agua` / `--celeste` |
+| Sombra a las 14:00 del 15 de enero | Propuesta (falta raster en el servicio) | raster, igual que la sombra de Sol y viento | `--mapa-sombra` |
 
 ## Vigilancia del entorno (propuesta)
 

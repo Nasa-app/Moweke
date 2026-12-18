@@ -39,6 +39,7 @@
   --mapa-sol: #f7c948;
   --mapa-panel: #1f3a63;
   --mapa-molino: #f4f4f0;
+  --mapa-camino: #f4f4f0;         /* camino propuesto con pendiente hasta 8 % */
   --ilus-tierra: #d9cbb0;
   --ilus-tierra-borde: #8a6d45;
   --ilus-hoja: #829e30;
