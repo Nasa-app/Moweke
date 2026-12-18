@@ -11,7 +11,7 @@ import { SerieMensual } from '../components/grafico/SerieMensual'
 import { ReglaPH } from '../components/grafico/ReglaPH'
 import { VasoAgua } from '../components/grafico/VasoAgua'
 import { ArcoSol } from '../components/grafico/ArcoSol'
-import { IconoIncendio, IconoSiguiente, IconoUbicacion } from '../components/icons'
+import { IconoIncendio, IconoPlanificar, IconoSiguiente, IconoUbicacion } from '../components/icons'
 import { usePredio } from '../state/PredioContext'
 import {
   ApiError, guardarNombre, guardarSuelo, sitioParcela, mensajeDeError, verParcela,
@@ -195,6 +195,16 @@ export default function Terreno() {
         </span>
         <IconoSiguiente stroke="var(--verde)" />
       </Link>
+      <Link to="/terreno/infra" className="ps-card" style={{ margin: '12px 16px 0 16px', textDecoration: 'none', color: 'var(--carbon)', display: 'flex', alignItems: 'center', gap: 12 }}>
+        <span aria-hidden="true" style={{ width: 52, height: 52, borderRadius: 14, background: 'var(--menta)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+          <IconoPlanificar stroke="var(--verde)" />
+        </span>
+        <span style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+          <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-fuerte)', lineHeight: 1.1 }}>{t('infra_titulo')}</span>
+          <span className="ps-detalle">{t('infra_enlace_terreno')}</span>
+          </span>
+          <IconoSiguiente stroke="var(--verde)" />
+        </Link>
       <Link to="/terreno/sol-viento" className="ps-card" style={{ margin: '12px 16px 0 16px', textDecoration: 'none', color: 'var(--carbon)', display: 'flex', alignItems: 'center', gap: 12 }}>
         <span aria-hidden="true" style={{ width: 52, height: 52, borderRadius: 14, background: 'var(--ilus-sol)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--blanco)" strokeWidth="2.2" strokeLinecap="round"><circle cx="12" cy="12" r="4.5" /><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" /></svg>

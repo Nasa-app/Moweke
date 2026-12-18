@@ -442,6 +442,41 @@ label:has(> input.visually-hidden:focus-visible) {
   font-weight: var(--fw-fuerte);
 }
 
+/* Grupo de pestañas: hasta 4 por fila, fondo hundido. Dentro van .ps-pill con radio del grupo. */
+.ps-grupo-pestanas {
+  display: grid;
+  grid-template-columns: repeat(var(--columnas, 4), minmax(0, 1fr));
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-radius: var(--radius-grupo);
+  background: var(--hundido);
+}
+.ps-grupo-pestanas .ps-pill {
+  border-radius: var(--radius-grupo-pill);
+  min-height: 48px;
+}
+
+/* Campo de texto o número de los formularios en tarjeta. */
+.ps-campo {
+  min-height: 48px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-control);
+  border: 2px solid var(--borde-control);
+  background: var(--blanco);
+  color: var(--carbon);
+  font: var(--fw-fuerte) var(--fs-lg) var(--font-texto);
+}
+.ps-etiqueta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-fuerte);
+  min-width: 0;
+}
+
 .ps-banner-emergencia {
   background: var(--riesgo-texto);
   color: #ffffff;

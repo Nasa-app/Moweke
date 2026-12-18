@@ -1,4 +1,4 @@
-/* Tokens de diseño de mogen — fuente de verdad: design-system/tokens.json del handoff.
+/* Tokens de diseño de mogen — este archivo es la fuente de verdad (docs/diseno/tokens.json es un espejo para leer).
    No inventar colores, radios ni tamaños fuera de aquí. */
 :root {
   /* Color */
@@ -29,7 +29,16 @@
   --semaforo-rojo: #a9542f;
   --mapa-canal: #1f6fd1;
   --mapa-flecha: #7fd0ff;
-  --mapa-punto-bajo: #c0392b;
+  --mapa-punto-bajo: #c0392b;     /* punto bajo marcado a mano */
+  --mapa-punto-alto: #c0392b;     /* punto más alto del predio */
+  --mapa-linea-claro: #2b2823;    /* borde del predio sobre el mapa claro */
+  --mapa-somera-1: #d9cbb0;       /* agua somera: poco probable */
+  --mapa-somera-2: #7fb3e0;       /* agua somera: segunda opción */
+  --mapa-somera-3: #1f4fa3;       /* agua somera: buscar primero */
+  --mapa-sombra: #603aa8;
+  --mapa-sol: #f7c948;
+  --mapa-panel: #1f3a63;
+  --mapa-molino: #f4f4f0;
   --ilus-tierra: #d9cbb0;
   --ilus-tierra-borde: #8a6d45;
   --ilus-hoja: #829e30;
@@ -74,6 +83,8 @@
   --radius-boton: 16px;
   --radius-tarjeta: 20px;
   --radius-pildora: 22px;
+  --radius-grupo: 30px;        /* grupo de pestañas */
+  --radius-grupo-pill: 26px;   /* pestaña dentro del grupo */
 
   /* Tamaños */
   --toque-min: 44px;

@@ -1247,3 +1247,131 @@ export function reportarIndicador(idIndicador: number, fechaObservada: string) {
 }
 
 export { BASE_URL }
+
+// ---------------------------------------------------------------- planificar infraestructura
+// Cada submódulo guarda su último plan: GET lo lee (404 si no hay) y POST lo calcula y lo reemplaza.
+
+export type Confianza = 'baja' | 'media' | 'alta'
+
+export interface PlanGuardado<E, R> {
+  entrada: E
+  resultado: R
+  actualizado: string
+}
+
+export interface EntradaHidrica {
+  id_cultivo?: number | null
+  cabezas?: Partial<Record<TipoAnimal, number>> | null
+  superficie_m2?: number | null
+  aporte_l_s?: number
+  canal_l_s?: number | null
+}
+
+export interface EstanquePlan {
+  volumen_util_m3: number
+  volumen_necesario_m3: number
+  falta_m3: number
+  cabe: boolean
+  profundidad_util_m: number
+  talud: string
+  espejo_lado_m: number
+  fondo_lado_m: number
+  borde_libre_m: number
+}
+
+export interface CombinacionHidrica {
+  metodo_riego?: 'goteo' | 'aspersion' | 'surco'
+  fuente_presion: 'gravedad' | 'bombeo_solar'
+  eficiencia?: number
+  demanda_m3?: { normal: number; seco: number }
+  cobertura_ano_seco_pct: number
+  estanque: EstanquePlan
+  trabajo: number
+  bombeo?: { disponible: boolean; motivo?: string; altura_dinamica_m?: number; energia_bomba_kwh_dia?: number; horas_sol_pico?: number; kwp?: number }
+  cota_estanque_m?: number
+  carga_disponible_m?: number
+  verificar_en_terreno: string[]
+  confianza_limitada_por: string[]
+  confianza: Confianza
+}
+
+export interface PlanHidrico {
+  disponible: boolean
+  motivo?: string
+  tipo?: 'cultivo' | 'ganado'
+  ua?: number
+  demanda?: { litros_dia?: number; estiaje_dias?: number; estiaje_m3?: number; anios?: number }
+  bebederos?: { litros_dia: number; distancia_max_m: number; n_minimo: number }
+  metodos_descartados?: { metodo: string; motivo: string }[]
+  descartados?: { metodo: string; motivo: string }[]
+  combinaciones?: CombinacionHidrica[]
+  supuestos?: string[]
+  terreno?: {
+    pendiente_pct: number | null
+    arcilla_pct: number | null
+    arena_pct: number | null
+    anegable?: { disponible: boolean; parte_predio?: number | null; evitar_estanque_y_bodega?: boolean }
+    clima_extremo?: { disponible: boolean; dias_helada?: { mediana: number; maximo: number }; dias_calor?: { mediana: number; maximo: number }; proteger_helada?: boolean; proteger_calor?: boolean }
+  }
+  fuentes?: Record<string, string>
+}
+
+export interface EntradaEnergia {
+  personas: number
+  consumo_casa_kwh_mes?: number | null
+  kwp_bombeo?: number | null
+  conectada?: boolean
+}
+
+export interface PlanEnergia {
+  disponible: boolean
+  motivo?: string
+  fotovoltaica?: {
+    modo: 'conectada' | 'aislada'
+    kwh_por_kwp_mes: number[]
+    kwh_por_kwp_ano: number
+    casa: { consumo_kwh_mes: number; kwp: number; generacion_kwh_mes: number[] }
+    bombeo: { kwp: number; meses: number[] }
+    kwp_total: number
+    mes_exigente: number
+    bateria_util_kwh: number | null
+    area_paneles_m2: number
+  }
+  termica?: { disponible: boolean; litros_dia?: number; area_colector_m2?: number; acumulador_l?: number; mes_minimo_sol?: number; ahorro_electrico_kwh_ano?: number }
+  fuente_radiacion?: string | null
+  confianza?: Confianza
+  verificar_en_terreno?: string[]
+}
+
+export interface EntradaMateriales {
+  combinacion?: number
+  en_cauce?: boolean | null
+}
+
+export type TramiteDga = 'aprobacion_dga' | 'declaracion_jurada_dga' | 'sin_tramite_art_294'
+export interface PlanMateriales {
+  disponible: boolean
+  motivo?: string
+  combinacion?: number
+  normativa?: { tramite: TramiteDga; capacidad_m3: number; muro_m: number; en_cauce: boolean | null; cita: { norma: string; fuente: string; leida: string }; vigencia: string; verificar_en_terreno: string[] }
+  estanque?: { obra: { tipo: string | null; motivo?: string; alternativa?: string }; sello: { material: string | null; espesor_m?: number; espesor_mm?: number; motivo?: string }; confianza: Confianza; verificar_en_terreno: string[] }
+  tuberia?: { clase_pn: number | null; motivo?: string | null; presion_estatica_m?: number; presion_trabajo_bar?: number; material?: string; confianza: Confianza; verificar_en_terreno: string[] }
+  paneles?: { disponible: boolean; motivo?: string; kwp?: number; area_m2?: number; montaje?: string; inclinacion_grados?: number; orientacion?: 'norte' | 'sur'; fundacion?: string; confianza?: Confianza; verificar_en_terreno?: string[] }
+  advertencias?: string[]
+}
+
+export type SubmoduloInfra = 'hidrica' | 'energia' | 'materiales'
+type EntradaDe = { hidrica: EntradaHidrica; energia: EntradaEnergia; materiales: EntradaMateriales }
+type PlanDe = { hidrica: PlanHidrico; energia: PlanEnergia; materiales: PlanMateriales }
+
+// null si el predio todavía no tiene ese plan.
+export function leerPlanInfra<S extends SubmoduloInfra>(idParcela: number, submodulo: S): Promise<PlanGuardado<EntradaDe[S], PlanDe[S]> | null> {
+  return peticion<PlanGuardado<EntradaDe[S], PlanDe[S]>>(`/api/parcelas/${idParcela}/infraestructura/${submodulo}`).catch((err) => {
+    if (err instanceof ApiError && err.status === 404) return null
+    throw err
+  })
+}
+
+export function calcularPlanInfra<S extends SubmoduloInfra>(idParcela: number, submodulo: S, entrada: EntradaDe[S]) {
+  return peticion<PlanDe[S]>(`/api/parcelas/${idParcela}/infraestructura/${submodulo}`, { method: 'POST', body: entrada })
+}

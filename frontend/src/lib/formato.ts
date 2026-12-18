@@ -217,3 +217,15 @@ export function diasDesde(hoy: string, cuantos: number): string[] {
     return `${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, '0')}-${String(f.getDate()).padStart(2, '0')}`
   })
 }
+
+// Lee un número escrito con coma o punto decimal. Vacío o inválido: null.
+// Con coma, los puntos son de miles ("1.234,5"). Sin coma, un punto seguido de tres cifras o varios puntos también lo
+// son ("15.000"), como escribe numero(); si no, el punto es decimal ("1.5").
+export function leerNumero(texto: string): number | null {
+  let limpio = texto.trim().replace(/\s/g, '')
+  if (!limpio) return null
+  if (limpio.includes(',')) limpio = limpio.replace(/\./g, '').replace(',', '.')
+  else if (/^-?\d{1,3}(\.\d{3})+$/.test(limpio)) limpio = limpio.replace(/\./g, '')
+  const n = Number(limpio)
+  return Number.isFinite(n) ? n : null
+}

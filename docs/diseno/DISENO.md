@@ -1,6 +1,6 @@
 # Guía visual de mogen
 
-Léela antes de crear o cambiar una pantalla. Describe cómo se ve la app hoy, según el código de `main` al 17-dic-2026.
+Léela antes de crear o cambiar una pantalla. Describe cómo se ve la app hoy, según el código de `main` al 18-dic-2026.
 Si algo de aquí choca con el código, manda el código: corrige esta guía en el mismo PR.
 
 - Fuente de los valores: `frontend/src/styles/tokens.css` (variables) y `frontend/src/styles/global.css` (clases `ps-*`).
@@ -36,7 +36,7 @@ Usa siempre `var(--token)`. No escribas hex en un componente nuevo. Si falta un 
 | Cielo | `--cielo` | #dceef6 | fondo de chips y botones de clima |
 | Semáforo | `--semaforo-verde / -amarillo / -rojo` | #617f26 / #c99a4e / #a9542f | barras, puntos de chip, escalas de 3 niveles |
 | Estados (fondo/texto) | `--favorable-*`, `--precaucion-*`, `--riesgo-*` | ver tokens | `Chip`, `Aviso` |
-| Mapa | `--mapa-canal`, `--mapa-flecha`, `--mapa-punto-bajo` | #1f6fd1 / #7fd0ff / #c0392b | capas de agua |
+| Mapa | `--mapa-*` | ver `capas-mapa.md` | capas del mapa (agua, agua somera, sol y sombra, paneles) |
 | Ilustración | `--ilus-*` | ver tokens | dibujos SVG (`DibujosTutorial`, `grafico/`) |
 
 Regla del relleno: **el verde lleno es solo para la acción principal** (`.ps-btn`). Lo elegido se marca con menta y borde verde (`.ps-pill.activo`).
@@ -63,7 +63,7 @@ Cifras con unidad: `numero()` de `lib/formato.ts` (coma decimal, punto de miles)
 
 - Espaciado: `--space-1..6` = 4, 8, 12, 16, 24, 32 px. Margen lateral de pantalla: `.ps-pad` (24) para texto, `.ps-pad-16` (16) para tarjetas y mapa.
 - Separación entre bloques de una pantalla: 12 px (`marginTop: 12`). Dentro de una tarjeta: `gap: var(--space-4)`.
-- Radios: chip 8 · control 14 · botón 16 · tarjeta 20 · píldora 22 · grupo de pestañas 30 (pill interior 26).
+- Radios: chip 8 · control 14 · botón 16 · tarjeta 20 · píldora 22 · grupo de pestañas 30 (pill interior 26): `--radius-grupo` y `--radius-grupo-pill`.
 - Sombras: `--sombra-1` para tarjetas y mapa; `--sombra-2` para el menú inferior; `--sombra-cta` solo en el botón principal.
 
 ## 5. Componentes
@@ -75,7 +75,7 @@ Reusa antes de crear. Todos están en `frontend/src/components/`.
 | Pantalla | `Screen` + `BarraSuperior volverA="..."` | `derecha` para un dato de contexto (`.ps-contexto`, p. ej. "7,91 ha") |
 | Título de pantalla | `.ps-h1` | uno por pantalla |
 | Tarjeta | `.ps-card` (blanca con sombra) o `.ps-card-plana` (hundida, para leyendas) | padding 16; 24 si es la tarjeta principal |
-| Pestañas de capa | grupo `role="group"` con `.ps-pill` dentro, fondo `--hundido`, radio 30 | ver `Zonas.tsx` y `PanelSolViento.tsx`. Máximo 4 pestañas por fila |
+| Pestañas de capa | `.ps-grupo-pestanas` (`role="group"`) con `.ps-pill` dentro; `--columnas` fija cuántas por fila | máximo 4 por fila. `Opciones` de `Infra.tsx` lo arma para elecciones excluyentes (sí/no, opción 1/2/3) |
 | Opción sí/no | dos `.ps-pill` o `.ps-btn` + `.ps-btn-secundario` | el elegido lleno solo si es la acción |
 | Botón principal | `.ps-btn` | uno por vista |
 | Botón que abre una sección | `.ps-btn` si está abierta, `.ps-btn-secundario` si no, `aria-pressed`, alto 48 | patrón "Sistema hídrico" / "Riego" |
@@ -86,7 +86,10 @@ Reusa antes de crear. Todos están en `frontend/src/components/`.
 | Detalle plegado | `Desplegable titulo resumen nivel` | "Cómo se calculó", "Cómo leer el mapa", "Lo que esta vista no muestra" |
 | Mapa | `MapaCeldas`, `MapaCanal`, `MapaSolViento` (`Mapa.tsx`) | `.ps-mapa`: 380 px de alto, radio 22. Ver `capas-mapa.md` |
 | Deslizador | `input type=range` con `accentColor: var(--verde)` y rótulo + valor arriba | ver `Deslizador` en `PanelSolViento.tsx` |
-| Campo de texto | input con borde 2 px `--borde-control`, radio 12–14, alto 44–48, letra 700 | hoy se repite como `const CAMPO` en varias tarjetas |
+| Campo de texto | `.ps-campo` dentro de `label.ps-etiqueta`; para números, `CampoNumero` de `Infra.tsx` (lee coma o punto con `leerNumero`) | alto 48, borde 2 px, radio 14, letra 18 / 700 |
+| Cifra principal | `CifraInfra` de `Infra.tsx`: rótulo, cifra 48 con unidad 22 y frase de lectura | `agua` la pinta azul (estanque, desagüe) |
+| Barra y título de una pantalla del módulo | `EncabezadoInfra` de `Infra.tsx` | volver al índice y hectáreas a la derecha |
+| Qué revisar en terreno | `ListaVerificar claves={...}` | textos en `infra_verificar_<clave>` |
 | Barra 0–100 | `.ps-barra` | |
 | Gráficos | `components/grafico/` (`SerieMensual`, `TiraDias`, `VasoAgua`, `ArcoSol`...) | SVG propio, sin librerías de gráficos |
 | Íconos | `icons.tsx` (`IconoSol`, `IconoLluvia`, `IconoAlerta`...) | no agregues librerías de íconos |
@@ -94,6 +97,10 @@ Reusa antes de crear. Todos están en `frontend/src/components/`.
 ## 6. Patrón de pantalla "Planificar infraestructura"
 
 Todas las pantallas del módulo (sistema hídrico, energía, caminería, materiales, vigilancia del entorno, agua subterránea, árboles del predio, sol y viento) siguen el mismo orden. El modelo es `Zonas.tsx` (Sistema hídrico) y `PanelSolViento.tsx` (PR 11).
+
+El índice del módulo es `/terreno/infra` (`Infraestructura.tsx`), enlazado desde Tu terreno: una tarjeta por pantalla con un `Chip` "Calculado" / "Por calcular". Vigentes: Sol, viento y sombras (`/terreno/sol-viento`), Estanque y riego (`InfraAgua.tsx`), Energía (`InfraEnergia.tsx`) y Materiales y permisos (`InfraMateriales.tsx`).
+
+Pantallas de cálculo sin mapa (estanque, energía, materiales): cifra principal (`CifraInfra`), pestañas de opción si hay más de una, tarjeta con `TablaDatos`, avisos, y una tarjeta con los desplegables "Qué revisar en terreno", "Cómo se calculó", "Lo que esta vista no muestra" y "Tus datos" (el formulario con el único `.ps-btn`). Sin cálculo guardado, el formulario va abierto en su tarjeta. Si una pantalla depende de otra (materiales necesita el estanque), muestra un aviso amarillo con enlace a la que falta.
 
 1. `BarraSuperior` con volver y la superficie del predio a la derecha.
 2. `.ps-h1` con el nombre de la pantalla.
@@ -128,9 +135,9 @@ Si el predio es chico para el dato, se dice con un aviso amarillo y se dibuja me
 
 Arreglar al tocar estos archivos, no en un PR aparte:
 
-- `Zonas.tsx`, `TarjetaAguaSomera.tsx` y `PanelSolViento.tsx` (PR 11) tienen hex escritos a mano para el mapa (#1f6fd1, #c0392b, #603aa8...). Pásalos a los tokens `--mapa-*` que propone `capas-mapa.md`.
-- `const CAMPO` se repite en `TarjetaAguaTemporada`, `TarjetaDesague` y `FormularioLote` con alturas distintas (44 y 48). Conviene una clase `.ps-campo`.
-- `tokens.css` dice que su fuente es "design-system/tokens.json del handoff", que no está en el repo. La fuente real hoy es `tokens.css`.
+- `PanelSolViento.tsx` (PR 11) tiene hex escritos a mano para el mapa (#603aa8, #f7c948...). Los tokens `--mapa-*` ya existen: úsalos.
+- Las escalas de Altura, Pendiente y Cauce en `Zonas.tsx` siguen en hex porque `colorEnEscala` mezcla hex.
+- `const CAMPO` se repite en `TarjetaAguaTemporada`, `TarjetaDesague`, `TarjetaPastoreo` y `FormularioLote` con alturas distintas (44 y 48). Ya existe `.ps-campo`: cámbialas al tocarlas.
 
 ## 10. Referencias
 

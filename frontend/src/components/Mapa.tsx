@@ -7,6 +7,7 @@ import type { Punto } from '../lib/geometria'
 import { guardar, leer } from '../state/storage'
 import { useI18n } from '../i18n'
 import { tr } from '../i18n/dictionary'
+import { colorDeToken } from '../lib/escalas'
 
 type Base = 'satelite' | 'mapa'
 
@@ -34,8 +35,8 @@ const BASES: Record<Base, { url: string; opciones: () => L.TileLayerOptions }> =
 
 // Sobre el satélite las líneas van blancas; sobre el mapa claro, oscuras.
 // Los colores del trazado de agua viven en tokens.css; Leaflet los pide como texto, asi que se leen de ahi.
-const color = (token: string) => getComputedStyle(document.documentElement).getPropertyValue(token).trim()
-const colorLinea = (base: Base) => (base === 'mapa' ? '#2b2823' : '#ffffff')
+const color = colorDeToken
+const colorLinea = (base: Base) => color(base === 'mapa' ? '--mapa-linea-claro' : '--blanco')
 
 // La rueda pide el doble de recorrido por nivel de zoom que lo normal (60): con un trackpad, un solo gesto saltaba varios niveles.
 function crearMapa(contenedor: HTMLElement, opciones: L.MapOptions = {}): L.Map {
@@ -193,7 +194,7 @@ export function MapaDibujo({
     })
     nuevo.on('zoomend', () => setCerca(nuevo.getZoom() >= ZOOM_MINIMO_PARA_MARCAR))
     // Con ratón, un punto sigue al cursor y muestra dónde caería la próxima esquina. Con el dedo no hay cursor: no sale.
-    const fantasma = L.circleMarker([0, 0], { radius: 8, color: '#ffffff', weight: 3, fillColor: '#3f611c', fillOpacity: 0.6, interactive: false })
+    const fantasma = L.circleMarker([0, 0], { radius: 8, color: color('--blanco'), weight: 3, fillColor: color('--verde'), fillOpacity: 0.6, interactive: false })
     nuevo.on('mousemove', (evento: L.LeafletMouseEvent) => {
       if (nuevo.getZoom() < ZOOM_MINIMO_PARA_MARCAR) {
         fantasma.remove()
@@ -325,7 +326,7 @@ export function MapaCeldas({
         const p = (entidad as unknown as CeldaMapa).properties
         const marcada = `${p.i},${p.j}` === elegida
         return p.valor === null
-          ? { color: colorLinea(base), weight: marcada ? 3 : 1, fillColor: '#33302c', fillOpacity: 0.35, dashArray: '4 4' }
+          ? { color: colorLinea(base), weight: marcada ? 3 : 1, fillColor: color('--carbon'), fillOpacity: 0.35, dashArray: '4 4' }
           : { color: colorLinea(base), weight: marcada ? 4 : 1, fillColor: colorDe(p.valor), fillOpacity: 0.78 }
       },
       onEachFeature: (entidad, figura) => {
@@ -338,7 +339,7 @@ export function MapaCeldas({
       for (const l of hidrico.lineas ?? []) {
         L.polyline([[l.desde[1], l.desde[0]], [l.hasta[1], l.hasta[0]]], { color: color('--mapa-canal'), weight: 3 + 6 * Math.sqrt(l.celdas / tope), opacity: 0.95, lineCap: 'round', interactive: false }).addTo(grupo)
       }
-      if (hidrico.alto) L.circleMarker([hidrico.alto.punto[1], hidrico.alto.punto[0]], { radius: 9, color: color('--blanco'), weight: 3, fillColor: color('--mapa-punto-bajo'), fillOpacity: 1 }).bindTooltip(t('hidrico_alto_corto'), { permanent: true, direction: 'top' }).addTo(grupo)
+      if (hidrico.alto) L.circleMarker([hidrico.alto.punto[1], hidrico.alto.punto[0]], { radius: 9, color: color('--blanco'), weight: 3, fillColor: color('--mapa-punto-alto'), fillOpacity: 1 }).bindTooltip(t('hidrico_alto_corto'), { permanent: true, direction: 'top' }).addTo(grupo)
       if (hidrico.bajo) L.circleMarker([hidrico.bajo.punto[1], hidrico.bajo.punto[0]], { radius: 9, color: color('--blanco'), weight: 3, fillColor: color('--mapa-canal'), fillOpacity: 1 }).bindTooltip(t('hidrico_bajo_corto'), { permanent: true, direction: 'top' }).addTo(grupo)
     }
   }, [celdas, colorDe, elegida, perimetro, base, hidrico, t])
