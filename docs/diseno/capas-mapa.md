@@ -75,7 +75,7 @@ Pantalla `InfraCaminos.tsx` sobre `MapaSolViento` con `onTocar` (el productor ma
 | Camino propuesto, pendiente hasta 8 % | Vigente | polyline peso 5, punteada `6 8` (es anteproyecto) | `--mapa-camino` (#f4f4f0) |
 | Tramo entre 8 y 12 % | Vigente | mismo trazo | `--semaforo-amarillo` |
 | Tramo en zigzag (> 12 %) | Vigente | mismo trazo | `--semaforo-rojo` |
-| Alcantarilla (cruce con una línea de desagüe) | Vigente | circleMarker r7, borde 2, rótulo "Alcantarilla" | `--mapa-canal` |
+| Alcantarilla (cruce con una línea de desagüe) | Vigente | circleMarker r7, borde 2, sin rótulo (lo explica la leyenda, para no tapar los puntos marcados) | `--mapa-canal` |
 | Entrada, casa, corrales, potrero | Vigente | circleMarker r9 con rótulo | `--verde` |
 | Estanque | Vigente | circleMarker r9 con rótulo | `--agua` |
 | Cruce obligado de un obstáculo (arbolado, cultivo) | Propuesta | circleMarker r7 con rótulo | `--semaforo-rojo` |
@@ -89,8 +89,8 @@ Pantalla `InfraArboles.tsx` sobre `MapaSolViento` con brújula. El servicio no d
 |---|---|---|---|
 | Cortina existente | Vigente | polyline peso 5 sobre una blanca de peso 8 | `--oliva` |
 | Hueco en la cortina | Vigente | polyline peso 5, del largo del hueco (mínimo 8 m) | `--semaforo-amarillo` |
-| Hilera nueva sugerida | Vigente | polyline peso 4, punteada `6 8` | `--oliva` |
-| Hilera de sombra sugerida (si falta sombra) | Vigente | polyline peso 4, punteada | `--ilus-sol` |
+| Hilera nueva sugerida | Vigente | polyline peso 5, punteada `6 8`, sobre borde blanco peso 8 para leerse en el satélite | `--oliva` |
+| Hilera de sombra sugerida (si falta sombra) | Vigente | polyline peso 5, punteada, sobre borde blanco peso 8 | `--ilus-sol` |
 | Dónde se juntan los animales | Vigente | circleMarker r7 con rótulo | `--ilus-techo` |
 | Zona protegida del viento | Propuesta (falta raster en el servicio) | raster, igual que el abrigo de Sol y viento | `--agua` / `--celeste` |
 | Sombra a las 14:00 del 15 de enero | Propuesta (falta raster en el servicio) | raster, igual que la sombra de Sol y viento | `--mapa-sombra` |

@@ -81,7 +81,7 @@ export default function InfraCaminos() {
       const piezas = cortarLinea(r.geometria.coordinates, r.tramos.map((x) => x.largo_m))
       piezas.forEach((pieza, i) => lineas.push({ puntos: pieza, color: colorDeToken(COLOR_TRAMO[r.tramos[i]?.tipo ?? 'llana']), peso: 5, punteada: true }))
     }
-    const alcantarillas = rutas.flatMap((r) => r.obras.alcantarillas).map((a) => ({ lon: a.punto[0], lat: a.punto[1], color: colorDeToken('--mapa-canal'), radio: 7, texto: t('infra_cam_alcantarilla') }))
+    const alcantarillas = rutas.flatMap((r) => r.obras.alcantarillas).map((a) => ({ lon: a.punto[0], lat: a.punto[1], color: colorDeToken('--mapa-canal'), radio: 7 }))
     return {
       lineas,
       puntos: [
@@ -89,7 +89,7 @@ export default function InfraCaminos() {
         ...puntos.map((p) => ({ lon: p.lon, lat: p.lat, color: colorDeToken(colorPunto(p.tipo)), texto: rotulo(p.nombre) })),
       ],
     }
-  }, [rutas, puntos, rotulo, t])
+  }, [rutas, puntos, rotulo])
 
   if (!idParcela) return <Navigate to="/terreno/perimetro" replace />
 
@@ -184,7 +184,7 @@ export default function InfraCaminos() {
 
         {rutas.length && plan ? (
           <>
-            <CifraInfra rotulo={t('infra_cam_cifra')} cifra={numero(plan.longitud_total_m)} unidad="m" lectura={t('infra_cam_lectura', { n: rutas.length })} />
+            <CifraInfra rotulo={t('infra_cam_cifra')} cifra={numero(plan.longitud_total_m)} unidad="m" lectura={t(rutas.length === 1 ? 'infra_cam_lectura_uno' : 'infra_cam_lectura', { n: rutas.length })} />
             <div className="ps-card" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
               <LeyendaMapa items={[
                 { forma: 'linea', color: 'var(--mapa-camino)', punteada: true, texto: t('infra_cam_ley_llana') },

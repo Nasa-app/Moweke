@@ -243,7 +243,7 @@ export function MapaDibujo({
   }, [esquinas, base])
 
   return (
-    <div ref={envoltura} style={{ position: 'relative' }}>
+    <div ref={envoltura} style={{ position: 'relative', isolation: 'isolate' }}>
       <div ref={contenedor} className={`ps-mapa ${cerca ? 'ps-mapa-marcando' : ''}`} role="application" aria-label={t('mapa_aria_dibujo')} />
       <SelectorBase base={base} onCambio={cambiarBase} />
       <AvisoGesto gesto={gesto} />

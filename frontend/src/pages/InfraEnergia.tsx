@@ -144,7 +144,7 @@ export default function InfraEnergia() {
           </>
         ) : null}
 
-        {leido && !plan ? <p className="ps-cuerpo" style={{ margin: 0 }}>{t('infra_sin_plan')}</p> : null}
+        {leido && !plan ? <p className="ps-cuerpo" style={{ margin: '0 var(--space-2)' }}>{t('infra_sin_plan')}</p> : null}
         {leido && !plan ? <div className="ps-card">{formulario}</div> : null}
 
         {plan ? (
