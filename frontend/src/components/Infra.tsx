@@ -86,3 +86,26 @@ export function Opciones<V extends string | number | boolean | null>({ etiqueta,
     </div>
   )
 }
+
+// Leyenda del mapa en una fila (texto 16, peso 800), con la misma muestra que se dibuja: línea 22×5, punto 14 con
+// borde blanco, área 22×12. Una línea punteada se muestra con rayas.
+export interface MuestraLeyenda { forma: 'linea' | 'punto' | 'area'; color: string; punteada?: boolean; texto: string }
+export function LeyendaMapa({ items }: { items: MuestraLeyenda[] }) {
+  return (
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2) var(--space-5)', fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-titulo)' }}>
+      {items.map((m) => (
+        <span key={m.texto} style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+          <span
+            aria-hidden="true"
+            style={m.forma === 'punto'
+              ? { width: 14, height: 14, borderRadius: 7, background: m.color, border: '2px solid var(--blanco)', boxShadow: '0 0 0 1px var(--borde-control)' }
+              : m.forma === 'area'
+                ? { width: 22, height: 12, borderRadius: 3, background: m.color }
+                : { width: 22, height: 5, borderRadius: 3, background: m.punteada ? `repeating-linear-gradient(to right, ${m.color} 0 5px, transparent 5px 9px)` : m.color, boxShadow: '0 0 0 1px var(--borde-control)' }}
+          />
+          {m.texto}
+        </span>
+      ))}
+    </div>
+  )
+}

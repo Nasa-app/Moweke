@@ -39,6 +39,7 @@
   --mapa-sol: #f7c948;
   --mapa-panel: #1f3a63;
   --mapa-molino: #f4f4f0;
+  --mapa-camino: #f4f4f0;         /* camino propuesto con pendiente hasta 8 % */
   --mapa-sol-anio-1: #4b3f72;     /* sol del año: 60 % o menos */
   --mapa-sol-anio-2: #c99a4e;     /* sol del año: 85 % */
   --mapa-sol-anio-3: #f7d046;     /* sol del año: 100 % */
