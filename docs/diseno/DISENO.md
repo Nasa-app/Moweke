@@ -138,8 +138,6 @@ Si el predio es chico para el dato, se dice con un aviso amarillo y se dibuja me
 
 Arreglar al tocar estos archivos, no en un PR aparte:
 
-- `PanelSolViento.tsx` (PR 11) tiene hex escritos a mano para el mapa (#603aa8, #f7c948...). Los tokens `--mapa-*` ya existen: úsalos.
-- Las escalas de Altura, Pendiente y Cauce en `Zonas.tsx` siguen en hex porque `colorEnEscala` mezcla hex.
 - `const CAMPO` se repite en `TarjetaAguaTemporada`, `TarjetaDesague`, `TarjetaPastoreo` y `FormularioLote` con alturas distintas (44 y 48). Ya existe `.ps-campo`: cámbialas al tocarlas.
 
 ## 10. Referencias

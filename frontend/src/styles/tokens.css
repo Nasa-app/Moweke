@@ -43,6 +43,27 @@
   --mapa-sol-anio-1: #4b3f72;     /* sol del año: 60 % o menos */
   --mapa-sol-anio-2: #c99a4e;     /* sol del año: 85 % */
   --mapa-sol-anio-3: #f7d046;     /* sol del año: 100 % */
+  /* Escalas de las capas de celdas (Zonas), de menor a mayor */
+  --escala-ndvi-1: #d9cbb0;
+  --escala-ndvi-2: #d9a85b;
+  --escala-ndvi-3: #829e30;
+  --escala-ndvi-4: #3f611c;
+  --escala-altura-1: #eef4d9;
+  --escala-altura-2: #d9a85b;
+  --escala-altura-3: #8e4b2c;
+  --escala-pendiente-1: #617f26;
+  --escala-pendiente-2: #d9a85b;
+  --escala-pendiente-3: #a9542f;
+  --escala-hand-1: #2f6f9f;
+  --escala-hand-2: #9cc3d8;
+  --escala-hand-3: #eef4d9;
+  /* Vista 3D (Escena3D) */
+  --escena-noche: #1b2a3a;        /* cielo de noche */
+  --escena-alba: #e8b98a;         /* cielo al amanecer y atardecer */
+  --escena-luz-suelo: #5f6b3a;    /* luz que rebota del suelo */
+  --escena-luz-sol: #fff4dc;      /* luz directa del sol */
+  --escena-pasto-fuera: #c4c9aa;  /* suelo fuera del predio */
+  --escena-tierra-alta: #b08c60;  /* capa agua: lo más alto del predio */
   --ilus-tierra: #d9cbb0;
   --ilus-tierra-borde: #8a6d45;
   --ilus-hoja: #829e30;

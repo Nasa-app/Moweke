@@ -4,7 +4,7 @@ import { Chip } from '../components/Chip'
 import { Screen, BarraSuperior, Titulo } from '../components/Screen'
 import { MapaCeldas } from '../components/Mapa'
 import { mapaParcela, mensajeDeError, sistemaHidrico, verParcela, type SistemaHidrico, type CapaMapa, type CeldaMapa, type MapaPredio, type Poligono } from '../lib/api'
-import { COLORES_NDVI, DOMINIO_NDVI, colorEnEscala } from '../lib/escalas'
+import { COLORES_NDVI, DOMINIO_NDVI, colorDeToken, colorEnEscala, coloresDeTokens, degradado } from '../lib/escalas'
 import { fechaCorta, numero } from '../lib/formato'
 import { CAPAS_FIJAS, TONO_IMAGEN, diasDesdeFecha, estadoDeImagen, fechaDelMapa, haceDias } from '../lib/temporalidad'
 import { usePredio } from '../state/PredioContext'
@@ -31,17 +31,17 @@ const CAPAS: Record<CapaMapa, {
     formato: (v) => numero(v, 2),
   },
   altitud: {
-    colores: ['#eef4d9', '#d9a85b', '#8e4b2c'],
+    colores: ['--escala-altura-1', '--escala-altura-2', '--escala-altura-3'],
     dominio: (r) => [r.minimo, Math.max(r.maximo, r.minimo + 1)],
     formato: (v) => `${numero(v)} m`,
   },
   pendiente: {
-    colores: ['#617f26', '#d9a85b', '#a9542f'],
+    colores: ['--escala-pendiente-1', '--escala-pendiente-2', '--escala-pendiente-3'],
     dominio: () => [0, 30],
     formato: (v) => `${numero(v, 1)} %`,
   },
   hand: {
-    colores: ['#2f6f9f', '#9cc3d8', '#eef4d9'],
+    colores: ['--escala-hand-1', '--escala-hand-2', '--escala-hand-3'],
     dominio: () => [0, 10],
     formato: (v) => `${numero(v, 1)} m`,
   },
@@ -112,7 +112,11 @@ export default function Zonas() {
     [actual, capa],
   )
   const colorDe = useMemo(
-    () => (valor: number) => (dominio ? colorEnEscala(CAPAS[capa].colores, dominio, valor) : '#ffffff'),
+    () => {
+      const colores = coloresDeTokens(CAPAS[capa].colores)
+      const blanco = colorDeToken('--blanco')
+      return (valor: number) => (dominio ? colorEnEscala(colores, dominio, valor) : blanco)
+    },
     [capa, dominio],
   )
   const celdas = useMemo(() => actual?.features ?? [], [actual])
@@ -218,7 +222,7 @@ export default function Zonas() {
       {actual?.resumen && dominio ? (
         <section aria-label={t('zonas_leyenda_aria')} className="ps-pad-16" style={{ marginTop: 12 }}>
           <div className="ps-card-plana" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <div aria-hidden="true" style={{ height: 14, borderRadius: 7, background: `linear-gradient(to right, ${config.colores.join(', ')})` }} />
+            <div aria-hidden="true" style={{ height: 14, borderRadius: 7, background: degradado(config.colores) }} />
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--fs-sm)', fontWeight: 700 }}>
               <span>
                 {t(`zonas_bajo_${capa}`)} · {config.formato(dominio[0])}
