@@ -72,9 +72,16 @@ export default function InfraArboles() {
         lineas.push({ puntos: eje, color: blanco, peso: 8 }, { puntos: eje, color: oliva, peso: 5 })
         for (const h of c.huecos) lineas.push({ puntos: segmento(h.punto, c.azimut_eje, Math.max(h.largo_m, 8)), color: amarillo, peso: 5 })
       }
-      for (const h of listo.cortinas_nuevas?.hileras ?? []) lineas.push({ puntos: [aLatLon(h.desde), aLatLon(h.hasta)], color: oliva, peso: 4, punteada: true })
+      // Las punteadas llevan un borde blanco debajo para que se lean sobre el satélite.
+      for (const h of listo.cortinas_nuevas?.hileras ?? []) {
+        const eje: [number, number][] = [aLatLon(h.desde), aLatLon(h.hasta)]
+        lineas.push({ puntos: eje, color: blanco, peso: 8 }, { puntos: eje, color: oliva, peso: 5, punteada: true })
+      }
       const sugerida = sombra?.hilera_sugerida
-      if (sugerida && !sombra?.cubre) lineas.push({ puntos: [aLatLon(sugerida.desde), aLatLon(sugerida.hasta)], color: colorDeToken('--ilus-sol'), peso: 4, punteada: true })
+      if (sugerida && !sombra?.cubre) {
+        const eje: [number, number][] = [aLatLon(sugerida.desde), aLatLon(sugerida.hasta)]
+        lineas.push({ puntos: eje, color: blanco, peso: 8 }, { puntos: eje, color: colorDeToken('--ilus-sol'), peso: 5, punteada: true })
+      }
     }
     if (animales) puntos.push({ lon: animales.lon, lat: animales.lat, color: colorDeToken('--ilus-techo'), radio: 7, texto: t('infra_arb_ley_animales') })
     return { lineas, puntos }
@@ -175,12 +182,13 @@ export default function InfraArboles() {
                 [t('infra_arb_fila_cortinas'), numero(listo.cortinas?.length ?? 0)],
                 ...(alturaObj ? [[t('infra_arb_fila_altura'), alturaObj.origen === 'sugerida' ? t('infra_arb_altura_sugerida', { m: numero(alturaObj.metros) }) : `${numero(alturaObj.metros)} m`]] as [string, string][] : []),
                 ...(nuevas?.hileras.length ? [
-                  [t('infra_arb_fila_hileras'), t('infra_arb_hileras', { n: nuevas.hileras.length, m: numero(nuevas.metros_totales) })],
+                  [t('infra_arb_fila_hileras'), t(nuevas.hileras.length === 1 ? 'infra_arb_hileras_uno' : 'infra_arb_hileras', { n: nuevas.hileras.length, m: numero(nuevas.metros_totales) })],
                   [t('infra_arb_fila_separacion'), `${numero(nuevas.separacion_m)} m`],
                 ] as [string, string][] : []),
-                ...(sombra?.disponible ? [
+                // Sin sombra útil no se muestran ceros: si indicó vacas, el aviso de abajo dice qué falta.
+                ...(sombra?.disponible && (sombra.area_sombra_m2 ?? 0) > 0 ? [
                   [t('infra_arb_fila_sombra'), `${numero(sombra.area_sombra_m2)} m²`],
-                  [t('infra_arb_fila_vacas'), t('infra_rango', { a: numero(sombra.vacas_cubiertas?.min), b: numero(sombra.vacas_cubiertas?.max) })],
+                  ...((sombra.vacas_cubiertas?.max ?? 0) > 0 ? [[t('infra_arb_fila_vacas'), t('infra_rango', { a: numero(sombra.vacas_cubiertas?.min), b: numero(sombra.vacas_cubiertas?.max) })]] : []),
                 ] as [string, string][] : []),
                 ...(sombra?.vacas && sombra.necesario_m2 ? [[t('infra_arb_fila_necesitan', { n: sombra.vacas }), `${t('infra_rango', { a: numero(sombra.necesario_m2.min), b: numero(sombra.necesario_m2.max) })} m²`]] as [string, string][] : []),
               ]} />

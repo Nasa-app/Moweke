@@ -9,6 +9,7 @@ import {
   type Cultivo, type EntradaHidrica, type PlanHidrico, type TipoAnimal,
 } from '../lib/api'
 import { fechaCorta, leerNumero, nombreEspecie, numero } from '../lib/formato'
+import { nombresOpcionesRiego } from '../lib/infra'
 import { usePredio } from '../state/PredioContext'
 import { useI18n } from '../i18n'
 import { tr } from '../i18n/dictionary'
@@ -168,7 +169,7 @@ export default function InfraAgua() {
                 : t('infra_agua_lectura_cultivo', { metodo: t(`infra_metodo_${combo.metodo_riego}`), fuente, pct: numero(combo.cobertura_ano_seco_pct) })}
             />
             {combos.length > 1 ? (
-              <Opciones etiqueta={t('infra_agua_opciones_aria')} valor={opcion} onCambio={setOpcion} opciones={combos.map((_, i) => ({ valor: i, texto: t('infra_agua_opcion', { n: i + 1 }) }))} />
+              <Opciones etiqueta={t('infra_agua_opciones_aria')} valor={opcion} onCambio={setOpcion} opciones={nombresOpcionesRiego(combos, t).map((texto, valor) => ({ valor, texto }))} />
             ) : null}
             <div className="ps-card" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
               <TablaDatos filas={[
@@ -206,7 +207,7 @@ export default function InfraAgua() {
           </>
         ) : null}
 
-        {leido && !plan ? <p className="ps-cuerpo" style={{ margin: 0 }}>{t('infra_sin_plan')}</p> : null}
+        {leido && !plan ? <p className="ps-cuerpo" style={{ margin: '0 var(--space-2)' }}>{t('infra_sin_plan')}</p> : null}
         {leido && !plan ? <div className="ps-card">{formulario}</div> : null}
 
         {plan ? (

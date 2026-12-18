@@ -5,8 +5,9 @@ import { Aviso } from '../components/Aviso'
 import { Chip, type TonoChip } from '../components/Chip'
 import { Desplegable, TablaDatos } from '../components/TablaDatos'
 import { EncabezadoInfra, ListaVerificar, Opciones } from '../components/Infra'
-import { calcularPlanInfra, leerPlanInfra, mensajeDeError, type PlanMateriales, type TramiteDga } from '../lib/api'
+import { calcularPlanInfra, leerPlanInfra, mensajeDeError, type CombinacionHidrica, type PlanMateriales, type TramiteDga } from '../lib/api'
 import { fechaCorta, numero } from '../lib/formato'
+import { nombresOpcionesRiego } from '../lib/infra'
 import { usePredio } from '../state/PredioContext'
 import { useI18n } from '../i18n'
 import { tr } from '../i18n/dictionary'
@@ -18,7 +19,7 @@ const SECCION = { display: 'flex', flexDirection: 'column', gap: 'var(--space-3)
 export default function InfraMateriales() {
   const { t } = useI18n()
   const { idParcela } = usePredio()
-  const [opciones, setOpciones] = useState<number | null>(null)   // combinaciones del plan del estanque; 0 = no hay plan
+  const [opciones, setOpciones] = useState<CombinacionHidrica[] | null>(null)   // opciones del plan del estanque; [] = no hay plan
   const [combinacion, setCombinacion] = useState(0)
   const [enCauce, setEnCauce] = useState<boolean | null>(null)
   const [plan, setPlan] = useState<PlanMateriales | null>(null)
@@ -40,8 +41,9 @@ export default function InfraMateriales() {
         }
         const hidrico = rHidrico.status === 'fulfilled' ? rHidrico.value : undefined
         const guardado = rGuardado.status === 'fulfilled' ? rGuardado.value : null
-        const n = hidrico === undefined ? null : hidrico?.resultado.disponible ? hidrico.resultado.combinaciones?.length ?? 0 : 0
-        setOpciones(n)
+        const combos = hidrico === undefined ? null : hidrico?.resultado.disponible ? hidrico.resultado.combinaciones ?? [] : []
+        const n = combos?.length ?? null
+        setOpciones(combos)
         if (guardado) {
           // El estanque se pudo recalcular con menos opciones que las de este plan.
           setCombinacion(Math.min(guardado.entrada.combinacion ?? 0, Math.max(0, (n ?? 1) - 1)))
@@ -75,7 +77,7 @@ export default function InfraMateriales() {
       .finally(() => setCalculando(false))
   }
 
-  const sinHidrico = opciones === 0
+  const sinHidrico = opciones?.length === 0
   const listo = plan
   const norma = listo?.normativa
   const est = listo?.estanque
@@ -90,8 +92,8 @@ export default function InfraMateriales() {
 
   const formulario = (
     <form onSubmit={calcular} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-      {opciones && opciones > 1 ? (
-        <Opciones etiqueta={t('infra_mat_cual')} valor={combinacion} onCambio={setCombinacion} opciones={Array.from({ length: opciones }, (_, i) => ({ valor: i, texto: t('infra_agua_opcion', { n: i + 1 }) }))} />
+      {opciones && opciones.length > 1 ? (
+        <Opciones etiqueta={t('infra_mat_cual')} valor={combinacion} onCambio={setCombinacion} opciones={nombresOpcionesRiego(opciones, t).map((texto, valor) => ({ valor, texto }))} />
       ) : null}
       <Opciones etiqueta={t('infra_mat_cauce')} valor={enCauce} onCambio={setEnCauce} opciones={[{ valor: true, texto: t('si') }, { valor: false, texto: t('no') }, { valor: null, texto: t('infra_mat_no_se') }]} />
       <button type="submit" className="ps-btn" disabled={calculando || sinHidrico}>
@@ -176,7 +178,7 @@ export default function InfraMateriales() {
         {listo && confianzaBaja ? <Aviso tono="advertencia" rol="ninguno" style={{ margin: 0 }}>{t('infra_confianza_baja')}</Aviso> : null}
         {fallo ? <Aviso tono="advertencia" rol="ninguno" style={{ margin: 0 }}>{t('infra_error_calcular')}{plan ? ` ${t('infra_no_guardado')}` : ''}</Aviso> : null}
 
-        {leido && !sinHidrico && !plan ? <p className="ps-cuerpo" style={{ margin: 0 }}>{t('infra_sin_plan')}</p> : null}
+        {leido && !sinHidrico && !plan ? <p className="ps-cuerpo" style={{ margin: '0 var(--space-2)' }}>{t('infra_sin_plan')}</p> : null}
         {leido && !sinHidrico && !plan ? <div className="ps-card">{formulario}</div> : null}
 
         {plan && !sinHidrico ? (
