@@ -52,17 +52,17 @@ Leyenda: barra de degradado de 14 px y radio 7, extremos rotulados y mínimo/mit
 
 | Elemento | Estado | Dibujo | Color |
 |---|---|---|---|
-| Zona en sombra | Vigente | raster, opacidad 0.8 | #603aa8 |
-| Sol a la hora elegida | Vigente | rayo desde el centro, peso 5 + punto r12 "☀ 14:00" | #f7c948 |
+| Zona en sombra | Vigente | raster, opacidad 0.8 | #603aa8 (`--mapa-sombra`) |
+| Sol a la hora elegida | Vigente | rayo desde el centro, peso 5 + punto r12 "☀ 14:00" | #f7c948 (`--mapa-sol`) |
 | Rumbo de salida y puesta | Vigente | rayos punteados, peso 3 + puntos r6 con la hora | #d9a85b (`--ilus-sol`) |
-| Flechas de viento del mes | Vigente | polylines, peso `2 + min(4, 0,8·v)` | #ffffff |
+| Flechas de viento del mes | Vigente | polylines, peso `2 + min(4, 0,8·v)` | #ffffff (`--blanco`) |
 | Abrigo fuerte (< 10 alturas) | Vigente | raster | #2b6480 (`--agua`) |
 | Abrigo leve (10–15 alturas) | Vigente | raster | #8ec3dd (`--celeste`) |
-| Sol del año | Vigente | raster, opacidad 0.7, escala 60 % #4b3f72 → 85 % #c99a4e → 100 % #f7d046 | |
-| Paneles | Vigente | polígono, borde blanco 3, relleno 0.9, rótulo "x kWp" | #1f3a63 |
-| Molino | Vigente | circleMarker r9 con rótulo | #f4f4f0 |
+| Sol del año | Vigente | raster, opacidad 0.7, escala 60 % → 85 % → 100 % | #4b3f72 → #c99a4e → #f7d046 (`--mapa-sol-anio-1/2/3`) |
+| Paneles | Vigente | polígono, borde blanco 3, relleno 0.9, rótulo "x kWp" | #1f3a63 (`--mapa-panel`) |
+| Molino | Vigente | circleMarker r9 con rótulo | #f4f4f0 (`--mapa-molino`) |
 
-Tokens ya en `tokens.css` para sacar los hex de `PanelSolViento.tsx` (PR 11): `--mapa-sombra`, `--mapa-sol`, `--mapa-panel`, `--mapa-molino`.
+`PanelSolViento.tsx` toma todos estos colores de `tokens.css`: `hex()` para Leaflet y los rasters, `var()` para la leyenda.
 
 ## Caminería (propuesta)
 

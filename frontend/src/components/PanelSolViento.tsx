@@ -9,6 +9,7 @@ import {
 } from '../lib/escena3d'
 import type { Poligono } from '../lib/api'
 import { nombreMes, numero } from '../lib/formato'
+import { colorDeToken } from '../lib/escalas'
 import { useI18n } from '../i18n'
 
 // Sol, viento, agua y energía sobre el mapa plano del predio, con la misma forma que el Sistema hídrico de Zonas: pestañas
@@ -17,9 +18,16 @@ type Pestana = 'sol' | 'viento' | 'agua' | 'energia'
 const VERANO = diaDelAnio(12, 21)
 const INVIERNO = diaDelAnio(6, 21)
 const LEYENDA = { display: 'inline-flex', alignItems: 'center', gap: 'var(--space-2)' } as const
-const PUNTO = { width: 14, height: 14, borderRadius: 7, border: '2px solid #fff', boxShadow: '0 0 0 1px rgba(0,0,0,.25)' } as const
+const PUNTO = { width: 14, height: 14, borderRadius: 7, border: '2px solid var(--blanco)', boxShadow: '0 0 0 1px rgba(0,0,0,.25)' } as const
 const BARRA = { width: 22, height: 12, borderRadius: 3 } as const
-const COLOR = { sombra: '#603aa8', abrigoFuerte: '#2b6480', abrigoLeve: '#8ec3dd', agua: '#1f6fd1', alto: '#c0392b', sol: '#f7c948', salida: '#d9a85b', panel: '#1f3a63' }
+// Tokens de tokens.css. Leaflet y los rasters necesitan el hex (hex()); la leyenda usa var().
+const COLOR = {
+  sombra: '--mapa-sombra', abrigoFuerte: '--agua', abrigoLeve: '--celeste', agua: '--mapa-canal', alto: '--mapa-punto-alto', sol: '--mapa-sol',
+  salida: '--ilus-sol', panel: '--mapa-panel', molino: '--mapa-molino', viento: '--blanco', borde: '--blanco',
+  solAnio1: '--mapa-sol-anio-1', solAnio2: '--mapa-sol-anio-2', solAnio3: '--mapa-sol-anio-3',
+} as const
+const hex = (k: keyof typeof COLOR) => colorDeToken(COLOR[k])
+const css = (k: keyof typeof COLOR) => `var(${COLOR[k]})`
 
 function hoyEnChile(): { dia: number; hora: number; anio: number } {
   const p = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Santiago', hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric' })
@@ -87,29 +95,32 @@ export function PanelSolViento({ escena, agua, inicial, fondo }: {
       if (luz.salida !== null && luz.puesta !== null) {
         const s = posicionSolar(o.lat, o.lon, mes, diaMes, luz.salida, offset)
         const p = posicionSolar(o.lat, o.lon, mes, diaMes, luz.puesta, offset)
-        lineas.push({ puntos: rayo(centro, s.azimut, alcance).map(ll), color: COLOR.salida, peso: 3, punteada: true })
-        lineas.push({ puntos: rayo(centro, p.azimut, alcance).map(ll), color: COLOR.salida, peso: 3, punteada: true })
+        lineas.push({ puntos: rayo(centro, s.azimut, alcance).map(ll), color: hex('salida'), peso: 3, punteada: true })
+        lineas.push({ puntos: rayo(centro, p.azimut, alcance).map(ll), color: hex('salida'), peso: 3, punteada: true })
         const [ls, lo] = ll(rayo(centro, s.azimut, alcance)[1])
         const [ps, po] = ll(rayo(centro, p.azimut, alcance)[1])
-        puntos.push({ lat: ls, lon: lo, color: COLOR.salida, radio: 6, texto: t('mapa_sol_sale', { h: horaTexto(luz.salida) }) })
-        puntos.push({ lat: ps, lon: po, color: COLOR.salida, radio: 6, texto: t('mapa_sol_pone', { h: horaTexto(luz.puesta) }) })
+        puntos.push({ lat: ls, lon: lo, color: hex('salida'), radio: 6, texto: t('mapa_sol_sale', { h: horaTexto(luz.salida) }) })
+        puntos.push({ lat: ps, lon: po, color: hex('salida'), radio: 6, texto: t('mapa_sol_pone', { h: horaTexto(luz.puesta) }) })
       }
       if (sol.elevacion > 0) {
-        lineas.push({ puntos: rayo(centro, sol.azimut, alcance * 0.85).map(ll), color: COLOR.sol, peso: 5 })
+        lineas.push({ puntos: rayo(centro, sol.azimut, alcance * 0.85).map(ll), color: hex('sol'), peso: 5 })
         const [la, lo] = ll(rayo(centro, sol.azimut, alcance * 0.85)[1])
-        puntos.push({ lat: la, lon: lo, color: COLOR.sol, radio: 12, texto: `☀ ${horaTexto(hora)}` })
+        puntos.push({ lat: la, lon: lo, color: hex('sol'), radio: 12, texto: `☀ ${horaTexto(hora)}` })
       }
+      const sombraRgb = rgb(hex('sombra'))
       const imagen = a && sombraAhora && sol.elevacion > 0
-        ? { url: imagenGrilla(a, (k) => (sombraAhora[k] && (!predio || predio[k]) && a.alturas[k] < ALTURA_ARBOL_MIN_M ? [...rgb(COLOR.sombra), 200] : null)), ...cajaGrilla(a, o), opacidad: 0.8 }
+        ? { url: imagenGrilla(a, (k) => (sombraAhora[k] && (!predio || predio[k]) && a.alturas[k] < ALTURA_ARBOL_MIN_M ? [...sombraRgb, 200] : null)), ...cajaGrilla(a, o), opacidad: 0.8 }
         : null
       return { imagen, lineas, puntos }
     }
     if (pestana === 'viento') {
       const lineas: CapasMapaSol['lineas'] = viento
-        ? flechasViento(escena.perimetro, viento.desde_grados, viento.velocidad_media_ms).map((f) => ({ puntos: f.map(ll), color: '#ffffff', peso: 2 + Math.min(4, viento.velocidad_media_ms * 0.8) }))
+        ? flechasViento(escena.perimetro, viento.desde_grados, viento.velocidad_media_ms).map((f) => ({ puntos: f.map(ll), color: hex('viento'), peso: 2 + Math.min(4, viento.velocidad_media_ms * 0.8) }))
         : []
+      const fuerte = rgb(hex('abrigoFuerte'))
+      const leve = rgb(hex('abrigoLeve'))
       const imagen = a && abrigoMes
-        ? { url: imagenGrilla(a, (k) => (predio && !predio[k] ? null : abrigoMes[k] === 2 ? [...rgb(COLOR.abrigoFuerte), 210] : abrigoMes[k] === 1 ? [...rgb(COLOR.abrigoLeve), 190] : null)), ...cajaGrilla(a, o), opacidad: 0.75 }
+        ? { url: imagenGrilla(a, (k) => (predio && !predio[k] ? null : abrigoMes[k] === 2 ? [...fuerte, 210] : abrigoMes[k] === 1 ? [...leve, 190] : null)), ...cajaGrilla(a, o), opacidad: 0.75 }
         : null
       return { imagen, lineas }
     }
@@ -117,23 +128,24 @@ export function PanelSolViento({ escena, agua, inicial, fondo }: {
       if (!agua) return {}
       const tope = Math.max(1, ...agua.lineas.map((l) => l.celdas))
       const puntos: CapasMapaSol['puntos'] = []
-      if (agua.alto) { const [la, lo] = ll([agua.alto.x, agua.alto.y]); puntos.push({ lat: la, lon: lo, color: COLOR.alto, texto: t('hidrico_alto_corto') }) }
-      if (agua.bajo) { const [la, lo] = ll([agua.bajo.x, agua.bajo.y]); puntos.push({ lat: la, lon: lo, color: COLOR.agua, texto: t('hidrico_bajo_corto') }) }
-      return { lineas: agua.lineas.map((l) => ({ puntos: [ll(l.desde), ll(l.hasta)], color: COLOR.agua, peso: 3 + 6 * Math.sqrt(l.celdas / tope) })), puntos }
+      if (agua.alto) { const [la, lo] = ll([agua.alto.x, agua.alto.y]); puntos.push({ lat: la, lon: lo, color: hex('alto'), texto: t('hidrico_alto_corto') }) }
+      if (agua.bajo) { const [la, lo] = ll([agua.bajo.x, agua.bajo.y]); puntos.push({ lat: la, lon: lo, color: hex('agua'), texto: t('hidrico_bajo_corto') }) }
+      return { lineas: agua.lineas.map((l) => ({ puntos: [ll(l.desde), ll(l.hasta)], color: hex('agua'), peso: 3 + 6 * Math.sqrt(l.celdas / tope) })), puntos }
     }
     const e = escena.energia
     if (!e?.disponible) return {}
-    const imagen = { url: imagenGrilla(e.sol, (k) => [...colorSol(e.sol.pct[k]), 200]), ...cajaGrilla(e.sol, o), opacidad: 0.7 }
+    const paradasSol = [rgb(hex('solAnio1')), rgb(hex('solAnio2')), rgb(hex('solAnio3'))] as const
+    const imagen = { url: imagenGrilla(e.sol, (k) => [...colorSol(e.sol.pct[k], paradasSol), 200]), ...cajaGrilla(e.sol, o), opacidad: 0.7 }
     const poligonos: CapasMapaSol['poligonos'] = []
     const pv = e.paneles
     if (pv.disponible && pv.centro && pv.lado_m) {
       const [cx, cy] = pv.centro
       const m = Math.max(pv.lado_m, 16) / 2 // se dibuja de al menos 16 m para que se vea
-      poligonos.push({ puntos: [[cx - m, cy - m], [cx + m, cy - m], [cx + m, cy + m], [cx - m, cy + m]].map((q) => ll(q as [number, number])), color: '#ffffff', relleno: COLOR.panel, texto: t('mapa_paneles', { kwp: numero(pv.kwp ?? 0, 1) }) })
+      poligonos.push({ puntos: [[cx - m, cy - m], [cx + m, cy - m], [cx + m, cy + m], [cx - m, cy + m]].map((q) => ll(q as [number, number])), color: hex('borde'), relleno: hex('panel'), texto: t('mapa_paneles', { kwp: numero(pv.kwp ?? 0, 1) }) })
     }
     const puntos: CapasMapaSol['puntos'] = (e.molinos.sitios ?? []).map((s, n) => {
       const [la, lo] = ll(s.punto)
-      return { lat: la, lon: lo, color: '#f4f4f0', texto: t('mapa_molino', { n: n + 1, torre: s.torre_m }) }
+      return { lat: la, lon: lo, color: hex('molino'), texto: t('mapa_molino', { n: n + 1, torre: s.torre_m }) }
     })
     return { imagen, poligonos, puntos }
     // ll y t dependen de o y del idioma, que ya están en la lista.
@@ -182,27 +194,27 @@ export function PanelSolViento({ escena, agua, inicial, fondo }: {
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2) var(--space-5)', fontSize: 'var(--fs-md)', fontWeight: 800 }}>
           {pestana === 'sol' ? (
             <>
-              <span style={LEYENDA}><span aria-hidden="true" style={{ ...PUNTO, background: COLOR.sol }} />{t('mapa_ley_sol')}</span>
-              <span style={LEYENDA}><span aria-hidden="true" style={{ width: 22, height: 0, borderTop: `3px dashed ${COLOR.salida}` }} />{t('mapa_ley_salida')}</span>
-              <span style={LEYENDA}><span aria-hidden="true" style={{ ...BARRA, background: COLOR.sombra }} />{t('mapa_ley_sombra')}</span>
+              <span style={LEYENDA}><span aria-hidden="true" style={{ ...PUNTO, background: css('sol') }} />{t('mapa_ley_sol')}</span>
+              <span style={LEYENDA}><span aria-hidden="true" style={{ width: 22, height: 0, borderTop: `3px dashed ${css('salida')}` }} />{t('mapa_ley_salida')}</span>
+              <span style={LEYENDA}><span aria-hidden="true" style={{ ...BARRA, background: css('sombra') }} />{t('mapa_ley_sombra')}</span>
             </>
           ) : pestana === 'viento' ? (
             <>
               <span style={LEYENDA}><span aria-hidden="true" style={{ fontSize: 20, lineHeight: 1, color: 'var(--carbon)' }}>➜</span>{t('mapa_ley_viento')}</span>
-              <span style={LEYENDA}><span aria-hidden="true" style={{ ...BARRA, background: COLOR.abrigoFuerte }} />{t('mapa_ley_abrigo_fuerte')}</span>
-              <span style={LEYENDA}><span aria-hidden="true" style={{ ...BARRA, background: COLOR.abrigoLeve }} />{t('mapa_ley_abrigo_leve')}</span>
+              <span style={LEYENDA}><span aria-hidden="true" style={{ ...BARRA, background: css('abrigoFuerte') }} />{t('mapa_ley_abrigo_fuerte')}</span>
+              <span style={LEYENDA}><span aria-hidden="true" style={{ ...BARRA, background: css('abrigoLeve') }} />{t('mapa_ley_abrigo_leve')}</span>
             </>
           ) : pestana === 'agua' ? (
             <>
-              <span style={LEYENDA}><span aria-hidden="true" style={{ width: 22, height: 5, borderRadius: 3, background: COLOR.agua }} />{t('hidrico_ley_desague')}</span>
-              <span style={LEYENDA}><span aria-hidden="true" style={{ ...PUNTO, background: COLOR.alto }} />{t('hidrico_alto_corto')}</span>
-              <span style={LEYENDA}><span aria-hidden="true" style={{ ...PUNTO, background: COLOR.agua }} />{t('hidrico_bajo_corto')}</span>
+              <span style={LEYENDA}><span aria-hidden="true" style={{ width: 22, height: 5, borderRadius: 3, background: css('agua') }} />{t('hidrico_ley_desague')}</span>
+              <span style={LEYENDA}><span aria-hidden="true" style={{ ...PUNTO, background: css('alto') }} />{t('hidrico_alto_corto')}</span>
+              <span style={LEYENDA}><span aria-hidden="true" style={{ ...PUNTO, background: css('agua') }} />{t('hidrico_bajo_corto')}</span>
             </>
           ) : (
             <>
-              <span style={LEYENDA}><span aria-hidden="true" style={{ ...BARRA, background: 'linear-gradient(90deg, #4b3f72, #c99a4e, #f7d046)' }} />{t('mapa_ley_sol_ano')}</span>
-              <span style={LEYENDA}><span aria-hidden="true" style={{ ...BARRA, background: COLOR.panel, border: '2px solid #fff' }} />{t('mapa_ley_paneles')}</span>
-              <span style={LEYENDA}><span aria-hidden="true" style={{ ...PUNTO, background: '#f4f4f0' }} />{t('mapa_ley_molino')}</span>
+              <span style={LEYENDA}><span aria-hidden="true" style={{ ...BARRA, background: `linear-gradient(90deg, ${css('solAnio1')}, ${css('solAnio2')}, ${css('solAnio3')})` }} />{t('mapa_ley_sol_ano')}</span>
+              <span style={LEYENDA}><span aria-hidden="true" style={{ ...BARRA, background: css('panel'), border: `2px solid ${css('borde')}` }} />{t('mapa_ley_paneles')}</span>
+              <span style={LEYENDA}><span aria-hidden="true" style={{ ...PUNTO, background: css('molino') }} />{t('mapa_ley_molino')}</span>
             </>
           )}
         </div>
