@@ -1,5 +1,6 @@
 // Escalas de color de los mapas del predio. Un color significa lo mismo en cualquier predio cuando la escala es fija.
-export const COLORES_NDVI = ['#d9cbb0', '#d9a85b', '#829e30', '#3f611c']
+// Las escalas son nombres de token de tokens.css: colorEnEscala necesita el hex (coloresDeTokens) y la leyenda usa degradado().
+export const COLORES_NDVI = ['--escala-ndvi-1', '--escala-ndvi-2', '--escala-ndvi-3', '--escala-ndvi-4']
 export const DOMINIO_NDVI: [number, number] = [0.1, 0.9]
 
 function mezclar(desde: string, hasta: string, t: number): string {
@@ -15,3 +16,10 @@ export function colorEnEscala(colores: string[], [minimo, maximo]: [number, numb
 
 // Valor de un token de tokens.css. Leaflet dibuja en SVG con atributos, que no entienden var(--token).
 export const colorDeToken = (token: string) => getComputedStyle(document.documentElement).getPropertyValue(token).trim()
+export const coloresDeTokens = (tokens: string[]) => tokens.map(colorDeToken)
+export const degradado = (tokens: string[]) => `linear-gradient(to right, ${tokens.map((t) => `var(${t})`).join(', ')})`
+// [r, g, b] de un token, para pintar píxeles en un canvas.
+export function rgbDeToken(token: string): [number, number, number] {
+  const hex = colorDeToken(token)
+  return [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)]
+}

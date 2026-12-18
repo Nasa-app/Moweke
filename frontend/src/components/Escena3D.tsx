@@ -4,6 +4,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js'
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js'
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js'
+import { colorDeToken as tok, rgbDeToken } from '../lib/escalas'
 import { alturaSuelo, colorSol, grosorAgua, haciaElSol, solEn, ALTURA_ARBOL_MIN_M, type AguaLocal, type Escena, type VientoMes } from '../lib/escena3d'
 
 // Terreno 3D del predio: relieve, árboles, sol con su arco, sombras, puntos cardinales y líneas de viento. Ejes de three:
@@ -63,7 +64,7 @@ function cartel(texto: string, escala: number): THREE.Sprite {
   g.beginPath()
   g.roundRect(0, 0, c.width, c.height, 18)
   g.fill()
-  g.fillStyle = '#33302c'
+  g.fillStyle = tok('--carbon')
   g.textBaseline = 'middle'
   g.fillText(texto, 20, 34)
   const t = new THREE.CanvasTexture(c)
@@ -93,9 +94,9 @@ function letrero(texto: string, fondo: string, color: string, px = 128): THREE.S
 }
 
 function colorCielo(elev: number): THREE.Color {
-  const noche = new THREE.Color('#1b2a3a')
-  const alba = new THREE.Color('#e8b98a')
-  const dia = new THREE.Color('#dceef6')
+  const noche = new THREE.Color(tok('--escena-noche'))
+  const alba = new THREE.Color(tok('--escena-alba'))
+  const dia = new THREE.Color(tok('--cielo'))
   if (elev <= -6) return noche
   if (elev <= 0) return noche.clone().lerp(alba, (elev + 6) / 6)
   if (elev <= 12) return alba.clone().lerp(dia, elev / 12)
@@ -186,8 +187,8 @@ export function Escena3D({ escena, azimut, elevacion, arco, viento, abrigoViento
       geo.translate(0, 0.5, 0)
       const arboles = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial(), celdas.length)
       const m = new THREE.Matrix4()
-      const oscuro = new THREE.Color('#1d4939')
-      const claro = new THREE.Color('#617f26')
+      const oscuro = new THREE.Color(tok('--verde-oscuro'))
+      const claro = new THREE.Color(tok('--semaforo-verde'))
       const col = new THREE.Color()
       celdas.forEach((k, n) => {
         const i = k % a.nx
@@ -221,16 +222,16 @@ export function Escena3D({ escena, azimut, elevacion, arco, viento, abrigoViento
       }
     }
     const borde = new THREE.Mesh(new THREE.TubeGeometry(camino, Math.max(64, camino.curves.length * 2), diag * 0.0018 + 0.6, 6, false),
-      new THREE.MeshBasicMaterial({ color: '#ffffff' }))
+      new THREE.MeshBasicMaterial({ color: tok('--blanco') }))
     escenaGl.add(borde)
 
     // Puntos cardinales en el borde de la escena.
     const margen = diag * 0.06
     const cardinales: [string, number, number, string][] = [
-      ['N', xc, r.y0 + largo + margen, '#a9542f'], ['S', xc, r.y0 - margen, '#33302c'],
-      ['E', r.x0 + ancho + margen, yc, '#33302c'], ['O', r.x0 - margen, yc, '#33302c']]
+      ['N', xc, r.y0 + largo + margen, tok('--semaforo-rojo')], ['S', xc, r.y0 - margen, tok('--carbon')],
+      ['E', r.x0 + ancho + margen, yc, tok('--carbon')], ['O', r.x0 - margen, yc, tok('--carbon')]]
     for (const [txt, x, y, fondo] of cardinales) {
-      const s = letrero(txt, fondo, '#ffffff')
+      const s = letrero(txt, fondo, tok('--blanco'))
       s.position.set(x, zmax * 0.5 + diag * 0.03, -y)
       s.scale.setScalar(diag * 0.05)
       s.renderOrder = 10
@@ -238,9 +239,9 @@ export function Escena3D({ escena, azimut, elevacion, arco, viento, abrigoViento
     }
 
     // Sol, cielo y arco.
-    const cielo = new THREE.HemisphereLight('#ffffff', '#5f6b3a', 0.9)
+    const cielo = new THREE.HemisphereLight(tok('--blanco'), tok('--escena-luz-suelo'), 0.9)
     escenaGl.add(cielo)
-    const sol = new THREE.DirectionalLight('#fff4dc', 2.2)
+    const sol = new THREE.DirectionalLight(tok('--escena-luz-sol'), 2.2)
     sol.castShadow = true
     sol.shadow.mapSize.set(2048, 2048)
     const cam = sol.shadow.camera
@@ -252,7 +253,7 @@ export function Escena3D({ escena, azimut, elevacion, arco, viento, abrigoViento
     sol.shadow.normalBias = 1.5
     sol.target.position.copy(centro)
     escenaGl.add(sol, sol.target)
-    const disco = new THREE.Mesh(new THREE.SphereGeometry(diag * 0.025, 24, 16), new THREE.MeshBasicMaterial({ color: '#f7c948' }))
+    const disco = new THREE.Mesh(new THREE.SphereGeometry(diag * 0.025, 24, 16), new THREE.MeshBasicMaterial({ color: tok('--mapa-sol') }))
     escenaGl.add(disco)
     const grupoArco = new THREE.Group()
     escenaGl.add(grupoArco)
@@ -312,7 +313,7 @@ export function Escena3D({ escena, azimut, elevacion, arco, viento, abrigoViento
       const incl = ((pv.inclinacion_grados ?? 30) * Math.PI) / 180
       const signo = pv.mirando_a === 'sur' ? 1 : -1
       const geo = new THREE.BoxGeometry(lado, 0.08, fondo)
-      const mat = new THREE.MeshLambertMaterial({ color: '#1f3a63' })
+      const mat = new THREE.MeshLambertMaterial({ color: tok('--mapa-panel') })
       for (let f = 0; f < filas; f++) {
         const y = cy - lado / 2 + (f + 0.5) * (lado / filas)
         const fila = new THREE.Mesh(geo, mat)
@@ -326,7 +327,7 @@ export function Escena3D({ escena, azimut, elevacion, arco, viento, abrigoViento
       grupoEnergia.add(c)
     }
     if (en?.molinos.disponible && en.molinos.sitios) {
-      const matTorre = new THREE.MeshLambertMaterial({ color: '#f4f4f0' })
+      const matTorre = new THREE.MeshLambertMaterial({ color: tok('--mapa-molino') })
       en.molinos.sitios.forEach((m, n) => {
         const [x, y] = m.punto
         const z0 = alturaSuelo(r, x, y)
@@ -504,12 +505,12 @@ export function Escena3D({ escena, azimut, elevacion, arco, viento, abrigoViento
       return st.centro.clone().addScaledVector(new THREE.Vector3(e, u, -n), st.radio)
     }
     const linea = new THREE.Line(new THREE.BufferGeometry().setFromPoints(sobre.map(punto)),
-      new THREE.LineDashedMaterial({ color: '#d9a85b', dashSize: st.radio * 0.03, gapSize: st.radio * 0.02 }))
+      new THREE.LineDashedMaterial({ color: tok('--ilus-sol'), dashSize: st.radio * 0.03, gapSize: st.radio * 0.02 }))
     linea.computeLineDistances()
     st.arco.add(linea)
     for (const s of sobre)
       if (Math.abs(s.hora - Math.round(s.hora)) < 1e-6 && Math.round(s.hora) % 2 === 0 && s.elevacion > 2) {
-        const l = letrero(`${Math.round(s.hora)}h`, 'rgba(255,255,255,0.85)', '#6b4a12', 96)
+        const l = letrero(`${Math.round(s.hora)}h`, 'rgba(255,255,255,0.85)', tok('--precaucion-texto'), 96)
         l.position.copy(punto(s))
         l.scale.setScalar(st.radio * 0.07)
         st.arco.add(l)
@@ -542,9 +543,9 @@ export function Escena3D({ escena, azimut, elevacion, arco, viento, abrigoViento
     lienzo.width = 64
     lienzo.height = 4
     const g = lienzo.getContext('2d')!
-    g.fillStyle = '#1f6fd1'
+    g.fillStyle = tok('--mapa-canal')
     g.fillRect(0, 0, 64, 4)
-    g.fillStyle = '#7fd0ff'
+    g.fillStyle = tok('--mapa-flecha')
     g.fillRect(40, 0, 14, 4)
     const flujo = new THREE.CanvasTexture(lienzo)
     flujo.colorSpace = THREE.SRGBColorSpace
@@ -565,7 +566,7 @@ export function Escena3D({ escena, azimut, elevacion, arco, viento, abrigoViento
     const pin = (p: { x: number; y: number; altitud_m: number }, color: string, texto: string) => {
       const z = alturaSuelo(r, p.x, p.y)
       const alto = diag * 0.035
-      const palo = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, alto, 8), new THREE.MeshBasicMaterial({ color: '#ffffff' }))
+      const palo = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, alto, 8), new THREE.MeshBasicMaterial({ color: tok('--blanco') }))
       palo.position.set(p.x, z + alto / 2, -p.y)
       const bola = new THREE.Mesh(new THREE.SphereGeometry(diag * 0.007, 16, 12), new THREE.MeshBasicMaterial({ color }))
       bola.position.set(p.x, z + alto, -p.y)
@@ -573,8 +574,8 @@ export function Escena3D({ escena, azimut, elevacion, arco, viento, abrigoViento
       c.position.set(p.x, z + alto + diag * 0.025, -p.y)
       grupo.add(palo, bola, c)
     }
-    if (agua.alto) pin(agua.alto, '#c0392b', `Alto · ${Math.round(agua.alto.altitud_m)} m`)
-    if (agua.bajo) pin(agua.bajo, '#1f6fd1', `Bajo · ${Math.round(agua.bajo.altitud_m)} m`)
+    if (agua.alto) pin(agua.alto, tok('--mapa-punto-alto'), `Alto · ${Math.round(agua.alto.altitud_m)} m`)
+    if (agua.bajo) pin(agua.bajo, tok('--mapa-canal'), `Bajo · ${Math.round(agua.bajo.altitud_m)} m`)
     st.escenaGl.add(grupo)
     aguaGl.current = { grupo, flujo }
     return () => {
@@ -600,31 +601,33 @@ export function Escena3D({ escena, azimut, elevacion, arco, viento, abrigoViento
     const { lienzo, textura } = st
     const g = lienzo.getContext('2d')!
     const img = g.createImageData(lienzo.width, lienzo.height)
-    const pastoDentro = [163, 180, 108]
-    const pastoFuera = [196, 201, 170]
-    const tonoSombra = [96, 58, 168]
+    const pastoDentro = rgbDeToken('--ilus-pasto')
+    const pastoFuera = rgbDeToken('--escena-pasto-fuera')
+    const tonoSombra = rgbDeToken('--mapa-sombra')
     const rel = escena.relieve
     const gc = a?.celda_m ?? ((rel.nx - 1) * rel.paso_m) / 63
     const gx0 = a?.x0 ?? rel.x0
     const gy0 = a?.y0 ?? rel.y0
     const zmax = Math.max(...rel.alturas)
-    const abrigoFuerte = [43, 100, 128]
-    const abrigoLeve = [142, 195, 221]
+    const abrigoFuerte = rgbDeToken('--agua')
+    const abrigoLeve = rgbDeToken('--celeste')
+    const tierraAlta = rgbDeToken('--escena-tierra-alta')
+    const coloresSol = [rgbDeToken('--mapa-sol-anio-1'), rgbDeToken('--mapa-sol-anio-2'), rgbDeToken('--mapa-sol-anio-3')] as const
     for (let j = 0; j < lienzo.height; j++)
       for (let i = 0; i < lienzo.width; i++) {
         const k = j * lienzo.width + i
-        let c = predio && predio[k] ? pastoDentro : pastoFuera
+        let c: number[] = predio && predio[k] ? pastoDentro : pastoFuera
         const m = mascara && a ? mascara[k] : 0
         if (capa === 'sombra' && m) c = mezclar(c, tonoSombra, 0.8)
         if (capa === 'abrigo' && m === 2) c = mezclar(c, abrigoFuerte, 0.7)
         if (capa === 'abrigo' && m === 1) c = mezclar(c, abrigoLeve, 0.7)
         if (capa === 'agua') {
           const t = zmax > 0 ? alturaSuelo(rel, gx0 + (i + 0.5) * gc, gy0 + (j + 0.5) * gc) / zmax : 0
-          c = mezclar(c, mezclar([142, 195, 221], [176, 140, 96], t), 0.55)
+          c = mezclar(c, mezclar(abrigoLeve, tierraAlta, t), 0.55)
         }
         if (capa === 'energia' && escena.energia) {
           const pct = solEn(escena.energia, gx0 + (i + 0.5) * gc, gy0 + (j + 0.5) * gc)
-          if (pct !== null) c = mezclar(c, colorSol(pct), 0.75)
+          if (pct !== null) c = mezclar(c, colorSol(pct, coloresSol), 0.75)
         }
         const o = ((lienzo.height - 1 - j) * lienzo.width + i) * 4
         img.data[o] = c[0]

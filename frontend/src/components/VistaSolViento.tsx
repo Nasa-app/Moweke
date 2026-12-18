@@ -85,17 +85,17 @@ export function VistaSolViento({ escena, inicial, agua }: { escena: Escena; inic
           <g ref={rosa}>
             {[['N', 0], ['E', 90], ['S', 180], ['O', 270]].map(([l, g]) => (
               <text key={l} x="48" y="20" textAnchor="middle" transform={`rotate(${g} 48 48)`}
-                style={{ font: "800 15px 'Alegreya Sans', system-ui", fill: l === 'N' ? '#a9542f' : '#33302c' }}>{l}</text>
+                style={{ font: "800 15px 'Alegreya Sans', system-ui", fill: l === 'N' ? 'var(--semaforo-rojo)' : 'var(--carbon)' }}>{l}</text>
             ))}
-            <path d="M48 26 L53 48 L48 44 L43 48 Z" fill="#a9542f" />
-            <path d="M48 70 L53 48 L48 52 L43 48 Z" fill="#75806f" />
+            <path d="M48 26 L53 48 L48 44 L43 48 Z" fill="var(--semaforo-rojo)" />
+            <path d="M48 70 L53 48 L48 52 L43 48 Z" fill="var(--borde-control)" />
             {viento ? (
               <g transform={`rotate(${viento.desde_grados} 48 48)`}>
-                <path d="M48 6 L48 34" stroke="#2b6480" strokeWidth="4" strokeLinecap="round" />
-                <path d="M41 28 L48 38 L55 28" fill="none" stroke="#2b6480" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M48 6 L48 34" stroke="var(--agua)" strokeWidth="4" strokeLinecap="round" />
+                <path d="M41 28 L48 38 L55 28" fill="none" stroke="var(--agua)" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
               </g>
             ) : null}
-            {sol.elevacion > 0 ? <circle cx={48 + 38 * Math.sin((sol.azimut * Math.PI) / 180)} cy={48 - 38 * Math.cos((sol.azimut * Math.PI) / 180)} r="6" fill="#f7c948" stroke="#d9a85b" /> : null}
+            {sol.elevacion > 0 ? <circle cx={48 + 38 * Math.sin((sol.azimut * Math.PI) / 180)} cy={48 - 38 * Math.cos((sol.azimut * Math.PI) / 180)} r="6" fill="var(--mapa-sol)" stroke="var(--ilus-sol)" /> : null}
           </g>
         </svg>
         <p className="ps-detalle" style={{ position: 'absolute', left: 12, bottom: 8, margin: 0, color: 'var(--carbon)', background: 'rgba(255,255,255,.8)', borderRadius: 8, padding: '2px 8px' }}>
