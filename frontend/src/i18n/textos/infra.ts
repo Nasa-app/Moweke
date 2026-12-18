@@ -30,6 +30,7 @@ export const textos: Record<string, { es: string; en: string }> = {
   infra_confianza_baja: { es: 'Faltan datos del predio: toma estas cifras como un orden de magnitud y revisa la lista de abajo.', en: 'Plot data is missing: take these figures as a rough order of magnitude and check the list below.' },
   infra_opcional: { es: '{campo} (opcional)', en: '{campo} (optional)' },
   infra_fuentes: { es: 'Fuentes: {fuentes}', en: 'Sources: {fuentes}' },
+  infra_no_guardado: { es: 'Se muestra el último cálculo guardado.', en: 'Showing the last saved calculation.' },
   infra_sin_plan: { es: 'Todavía no hay un cálculo. Completa los datos y toca Calcular.', en: 'No calculation yet. Fill in the data and tap Calculate.' },
 
   // estanque y riego
@@ -38,6 +39,7 @@ export const textos: Record<string, { es: string; en: string }> = {
   infra_agua_cultivo: { es: 'Un cultivo', en: 'A crop' },
   infra_agua_ganado: { es: 'Ganado', en: 'Livestock' },
   infra_agua_elige_cultivo: { es: 'Cultivo', en: 'Crop' },
+  infra_agua_error_cultivos: { es: 'No se pudieron leer los cultivos del predio. Vuelve a abrir la pantalla.', en: 'Could not read the plot’s crops. Open the screen again.' },
   infra_agua_sin_cultivos: { es: 'Este predio no tiene cultivos registrados.', en: 'This plot has no crops registered.' },
   infra_agua_agregar_cultivo: { es: 'Agregar un cultivo', en: 'Add a crop' },
   infra_agua_superficie: { es: 'Superficie a regar o de pastoreo, en m²', en: 'Area to irrigate or graze, in m²' },

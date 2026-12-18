@@ -22,6 +22,8 @@ export default function InfraAgua() {
   const { t } = useI18n()
   const { idParcela, idCultivoActivo } = usePredio()
   const [cultivos, setCultivos] = useState<Cultivo[] | null>(null)
+  const [errorCultivos, setErrorCultivos] = useState(false)
+  const [fallo, setFallo] = useState<PlanHidrico | null>(null)   // último cálculo sin resultado: no se guardó
   const [modo, setModo] = useState<'cultivo' | 'ganado'>('cultivo')
   const [idCultivo, setIdCultivo] = useState<number | null>(idCultivoActivo)
   const [cabezas, setCabezas] = useState(SIN_CABEZAS)
@@ -39,12 +41,8 @@ export default function InfraAgua() {
     if (!idParcela) return
     let vigente = true
     listarCultivos(idParcela)
-      .then(({ cultivos: lista }) => {
-        if (!vigente) return
-        setCultivos(lista)
-        setIdCultivo((actual) => (actual && lista.some((c) => c.id === actual) ? actual : lista[0]?.id ?? null))
-      })
-      .catch(() => vigente && setCultivos([]))
+      .then(({ cultivos: lista }) => vigente && setCultivos(lista))
+      .catch(() => vigente && setErrorCultivos(true))
     leerPlanInfra(idParcela, 'hidrica')
       .then((g) => {
         if (!vigente || !g) return
@@ -68,14 +66,16 @@ export default function InfraAgua() {
 
   if (!idParcela) return <Navigate to="/terreno/perimetro" replace />
 
+  // El cultivo elegido (o el del plan guardado) puede ya no existir: se toma el primero de la lista.
+  const cultivoValido = cultivos?.some((c) => c.id === idCultivo) ? idCultivo : cultivos?.[0]?.id ?? null
   const cabezasNum = Object.fromEntries(TIPOS.map((k) => [k, Math.max(0, Math.round(leerNumero(cabezas[k]) ?? 0))])) as Record<TipoAnimal, number>
-  const listo = modo === 'cultivo' ? idCultivo !== null : TIPOS.some((k) => cabezasNum[k] > 0)
+  const listo = modo === 'cultivo' ? cultivoValido !== null : TIPOS.some((k) => cabezasNum[k] > 0)
 
   function calcular(e: FormEvent) {
     e.preventDefault()
     if (!idParcela || !listo) return
     const entrada: EntradaHidrica = {
-      ...(modo === 'cultivo' ? { id_cultivo: idCultivo } : { cabezas: cabezasNum }),
+      ...(modo === 'cultivo' ? { id_cultivo: cultivoValido } : { cabezas: cabezasNum }),
       superficie_m2: leerNumero(superficie) || null,
       aporte_l_s: leerNumero(aporte) ?? 0,
       canal_l_s: leerNumero(canal) || null,
@@ -84,9 +84,11 @@ export default function InfraAgua() {
     setError(null)
     calcularPlanInfra(idParcela, 'hidrica', entrada)
       .then((r) => {
+        if (!r.disponible) return setFallo(r)
+        setFallo(null)
         setPlan(r)
         setOpcion(0)
-        setActualizado(r.disponible ? new Date().toISOString() : null)
+        setActualizado(new Date().toISOString())
       })
       .catch((err) => setError(mensajeDeError(err, tr('infra_error_calcular'))))
       .finally(() => setCalculando(false))
@@ -104,14 +106,16 @@ export default function InfraAgua() {
     <form onSubmit={calcular} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
       <Opciones etiqueta={t('infra_agua_para')} valor={modo} onCambio={setModo} opciones={[{ valor: 'cultivo', texto: t('infra_agua_cultivo') }, { valor: 'ganado', texto: t('infra_agua_ganado') }]} />
       {modo === 'cultivo' ? (
-        cultivos && cultivos.length === 0 ? (
+        errorCultivos ? (
+          <Aviso tono="error" style={{ margin: 0 }}>{t('infra_agua_error_cultivos')}</Aviso>
+        ) : cultivos && cultivos.length === 0 ? (
           <Aviso tono="advertencia" rol="ninguno" style={{ margin: 0 }} accion={<Link to="/especies" style={{ color: 'var(--verde)', fontWeight: 800 }}>{t('infra_agua_agregar_cultivo')}</Link>}>
             {t('infra_agua_sin_cultivos')}
           </Aviso>
         ) : (
           <label className="ps-etiqueta">
             {t('infra_agua_elige_cultivo')}
-            <select className="ps-campo" value={idCultivo ?? ''} onChange={(e) => setIdCultivo(Number(e.target.value) || null)}>
+            <select className="ps-campo" value={cultivoValido ?? ''} onChange={(e) => setIdCultivo(Number(e.target.value) || null)}>
               {(cultivos ?? []).map((c) => (
                 <option key={c.id} value={c.id}>{nombreEspecie(c.especie)} · {fechaCorta(c.fecha_siembra)}</option>
               ))}
@@ -145,9 +149,10 @@ export default function InfraAgua() {
         {error ? <Aviso tono="error" style={{ margin: 0 }}>{error}</Aviso> : null}
         {!leido ? <span className="ps-nota">{t('cargando')}</span> : null}
 
-        {plan && !plan.disponible ? (
+        {fallo ? (
           <Aviso tono="advertencia" rol="ninguno" style={{ margin: 0 }}>
-            {plan.motivo && t(`infra_agua_motivo_${plan.motivo}`) !== `infra_agua_motivo_${plan.motivo}` ? t(`infra_agua_motivo_${plan.motivo}`) : t('infra_agua_motivo', { motivo: plan.motivo ?? '' })}
+            {fallo.motivo && t(`infra_agua_motivo_${fallo.motivo}`) !== `infra_agua_motivo_${fallo.motivo}` ? t(`infra_agua_motivo_${fallo.motivo}`) : t('infra_agua_motivo', { motivo: fallo.motivo ?? '' })}
+            {plan ? ` ${t('infra_no_guardado')}` : ''}
           </Aviso>
         ) : null}
 

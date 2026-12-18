@@ -23,6 +23,7 @@ export default function InfraEnergia() {
   const [conectada, setConectada] = useState(false)
   const [plan, setPlan] = useState<PlanEnergia | null>(null)
   const [declarado, setDeclarado] = useState(false)
+  const [fallo, setFallo] = useState(false)   // el último cálculo no dio resultado: no se guardó
   const [actualizado, setActualizado] = useState<string | null>(null)
   const [leido, setLeido] = useState(false)
   const [calculando, setCalculando] = useState(false)
@@ -67,9 +68,11 @@ export default function InfraEnergia() {
     setError(null)
     calcularPlanInfra(idParcela, 'energia', entrada)
       .then((r) => {
+        setFallo(!r.disponible)
+        if (!r.disponible) return
         setPlan(r)
         setDeclarado(entrada.consumo_casa_kwh_mes != null)
-        setActualizado(r.disponible ? new Date().toISOString() : null)
+        setActualizado(new Date().toISOString())
       })
       .catch((err) => setError(mensajeDeError(err, tr('infra_error_calcular'))))
       .finally(() => setCalculando(false))
@@ -99,7 +102,7 @@ export default function InfraEnergia() {
       <div className="ps-pad-16" style={{ marginTop: 'var(--space-3)', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
         {error ? <Aviso tono="error" style={{ margin: 0 }}>{error}</Aviso> : null}
         {!leido ? <span className="ps-nota">{t('cargando')}</span> : null}
-        {plan && !plan.disponible ? <Aviso tono="advertencia" rol="ninguno" style={{ margin: 0 }}>{t('infra_energia_motivo')}</Aviso> : null}
+        {fallo ? <Aviso tono="advertencia" rol="ninguno" style={{ margin: 0 }}>{t('infra_energia_motivo')}{plan ? ` ${t('infra_no_guardado')}` : ''}</Aviso> : null}
 
         {fv ? (
           <>

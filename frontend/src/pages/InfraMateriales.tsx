@@ -23,6 +23,7 @@ export default function InfraMateriales() {
   const [enCauce, setEnCauce] = useState<boolean | null>(null)
   const [plan, setPlan] = useState<PlanMateriales | null>(null)
   const [actualizado, setActualizado] = useState<string | null>(null)
+  const [fallo, setFallo] = useState(false)   // el último cálculo no dio resultado: no se guardó
   const [leido, setLeido] = useState(false)
   const [calculando, setCalculando] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -30,18 +31,25 @@ export default function InfraMateriales() {
   useEffect(() => {
     if (!idParcela) return
     let vigente = true
-    Promise.all([leerPlanInfra(idParcela, 'hidrica'), leerPlanInfra(idParcela, 'materiales')])
-      .then(([hidrico, guardado]) => {
+    // Cada lectura por su lado: si falla una, lo que trae la otra se muestra igual.
+    Promise.allSettled([leerPlanInfra(idParcela, 'hidrica'), leerPlanInfra(idParcela, 'materiales')])
+      .then(([rHidrico, rGuardado]) => {
         if (!vigente) return
-        setOpciones(hidrico?.resultado.disponible ? hidrico.resultado.combinaciones?.length ?? 0 : 0)
+        if (rHidrico.status === 'rejected' || rGuardado.status === 'rejected') {
+          setError(mensajeDeError(rHidrico.status === 'rejected' ? rHidrico.reason : (rGuardado as PromiseRejectedResult).reason, tr('infra_error_leer')))
+        }
+        const hidrico = rHidrico.status === 'fulfilled' ? rHidrico.value : undefined
+        const guardado = rGuardado.status === 'fulfilled' ? rGuardado.value : null
+        const n = hidrico === undefined ? null : hidrico?.resultado.disponible ? hidrico.resultado.combinaciones?.length ?? 0 : 0
+        setOpciones(n)
         if (guardado) {
-          setCombinacion(guardado.entrada.combinacion ?? 0)
+          // El estanque se pudo recalcular con menos opciones que las de este plan.
+          setCombinacion(Math.min(guardado.entrada.combinacion ?? 0, Math.max(0, (n ?? 1) - 1)))
           setEnCauce(guardado.entrada.en_cauce ?? null)
           setPlan(guardado.resultado)
           setActualizado(guardado.actualizado)
         }
       })
-      .catch((err) => vigente && setError(mensajeDeError(err, tr('infra_error_leer'))))
       .finally(() => vigente && setLeido(true))
     return () => {
       vigente = false
@@ -57,15 +65,18 @@ export default function InfraMateriales() {
     setError(null)
     calcularPlanInfra(idParcela, 'materiales', { combinacion, en_cauce: enCauce })
       .then((r) => {
+        if (r.motivo === 'combinacion_inexistente') setCombinacion(0)
+        setFallo(!r.disponible)
+        if (!r.disponible) return
         setPlan(r)
-        setActualizado(r.disponible ? new Date().toISOString() : null)
+        setActualizado(new Date().toISOString())
       })
       .catch((err) => setError(mensajeDeError(err, tr('infra_error_calcular'))))
       .finally(() => setCalculando(false))
   }
 
   const sinHidrico = opciones === 0
-  const listo = plan?.disponible ? plan : null
+  const listo = plan
   const norma = listo?.normativa
   const est = listo?.estanque
   const tub = listo?.tuberia
@@ -163,7 +174,7 @@ export default function InfraMateriales() {
 
         {listo?.advertencias?.includes('parte_del_predio_anegable_evitar_el_estanque') ? <Aviso tono="advertencia" rol="ninguno" style={{ margin: 0 }}>{t('infra_mat_anegable')}</Aviso> : null}
         {listo && confianzaBaja ? <Aviso tono="advertencia" rol="ninguno" style={{ margin: 0 }}>{t('infra_confianza_baja')}</Aviso> : null}
-        {plan && !plan.disponible && plan.motivo !== 'sin_plan_hidrico' ? <Aviso tono="advertencia" rol="ninguno" style={{ margin: 0 }}>{t('infra_error_calcular')}</Aviso> : null}
+        {fallo ? <Aviso tono="advertencia" rol="ninguno" style={{ margin: 0 }}>{t('infra_error_calcular')}{plan ? ` ${t('infra_no_guardado')}` : ''}</Aviso> : null}
 
         {leido && !sinHidrico && !plan ? <p className="ps-cuerpo" style={{ margin: 0 }}>{t('infra_sin_plan')}</p> : null}
         {leido && !sinHidrico && !plan ? <div className="ps-card">{formulario}</div> : null}
