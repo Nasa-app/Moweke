@@ -6,11 +6,12 @@ import { Desplegable, TablaDatos } from './TablaDatos'
 import { aguaSomera, guardarConfigAgua, type AguaSomera, type CeldaMapa, type ChequeoAgua, type NivelAguaSomera, type Poligono, type PuntoChequeoAgua } from '../lib/api'
 import { fechaCorta } from '../lib/formato'
 import { useI18n } from '../i18n'
+import { colorDeToken } from '../lib/escalas'
 
 // Donde conviene buscar agua somera primero. Nunca dice "aqui hay agua": ordena donde mirar y deja la confirmacion a la
 // lista de chequeo en terreno.
 const VALOR: Record<NivelAguaSomera, number> = { primero: 2, segundo: 1, poco: 0 }
-const COLOR = ['#d9cbb0', '#7fb3e0', '#1f4fa3']   // poco, segunda opcion, buscar primero
+const COLOR = ['--mapa-somera-1', '--mapa-somera-2', '--mapa-somera-3']   // poco, segunda opcion, buscar primero
 const PUNTOS: PuntoChequeoAgua[] = ['plantas', 'vertiente', 'norias', 'barreno', 'sev']
 const SEGUNDOS_ENTRE_CONSULTAS = 20
 
@@ -39,7 +40,7 @@ export function TarjetaAguaSomera({ idParcela, perimetro }: { idParcela: number;
     type: 'Feature', geometry: f.geometry,
     properties: { i: n, j: 0, fraccion_dentro: 1, valor: VALOR[f.properties.nivel], fecha: null, dias_de_antiguedad: null, visible: 1 },
   })), [datos])
-  const colorDe = useCallback((v: number) => COLOR[v] ?? COLOR[0], [])
+  const colorDe = useCallback((v: number) => colorDeToken(COLOR[v] ?? COLOR[0]), [])
 
   function marcar(punto: PuntoChequeoAgua, hecho: boolean) {
     setChequeo((c) => ({ ...c, [punto]: hecho }))
@@ -63,7 +64,7 @@ export function TarjetaAguaSomera({ idParcela, perimetro }: { idParcela: number;
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, auto)', justifyContent: 'start', gap: 'var(--space-2) var(--space-5)', fontSize: 'var(--fs-md)', fontWeight: 800 }}>
             {(['primero', 'segundo', 'poco'] as NivelAguaSomera[]).map((n) => (
               <span key={n} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                <span aria-hidden="true" style={{ width: 16, height: 16, borderRadius: 4, background: COLOR[VALOR[n]] }} />{t(`somera_nivel_${n}`)}
+                <span aria-hidden="true" style={{ width: 16, height: 16, borderRadius: 4, background: `var(${COLOR[VALOR[n]]})` }} />{t(`somera_nivel_${n}`)}
               </span>
             ))}
           </div>

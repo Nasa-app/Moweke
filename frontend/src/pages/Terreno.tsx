@@ -11,7 +11,7 @@ import { SerieMensual } from '../components/grafico/SerieMensual'
 import { ReglaPH } from '../components/grafico/ReglaPH'
 import { VasoAgua } from '../components/grafico/VasoAgua'
 import { ArcoSol } from '../components/grafico/ArcoSol'
-import { IconoIncendio, IconoSiguiente, IconoUbicacion } from '../components/icons'
+import { IconoIncendio, IconoPlanificar, IconoSiguiente, IconoUbicacion } from '../components/icons'
 import { usePredio } from '../state/PredioContext'
 import {
   ApiError, guardarNombre, guardarSuelo, sitioParcela, mensajeDeError, verParcela,
@@ -192,6 +192,16 @@ export default function Terreno() {
         <span style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
           <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-fuerte)', lineHeight: 1.1 }}>{t('agua_predio_titulo')}</span>
           <span className="ps-detalle">{t('agua_predio_enlace')}</span>
+        </span>
+        <IconoSiguiente stroke="var(--verde)" />
+      </Link>
+      <Link to="/terreno/infra" className="ps-card" style={{ margin: '12px 16px 0 16px', textDecoration: 'none', color: 'var(--carbon)', display: 'flex', alignItems: 'center', gap: 12 }}>
+        <span aria-hidden="true" style={{ width: 52, height: 52, borderRadius: 14, background: 'var(--menta)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+          <IconoPlanificar stroke="var(--verde)" />
+        </span>
+        <span style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+          <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-fuerte)', lineHeight: 1.1 }}>{t('infra_titulo')}</span>
+          <span className="ps-detalle">{t('infra_enlace_terreno')}</span>
         </span>
         <IconoSiguiente stroke="var(--verde)" />
       </Link>

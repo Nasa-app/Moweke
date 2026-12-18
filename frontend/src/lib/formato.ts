@@ -217,3 +217,11 @@ export function diasDesde(hoy: string, cuantos: number): string[] {
     return `${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, '0')}-${String(f.getDate()).padStart(2, '0')}`
   })
 }
+
+// Lee un número escrito con coma o punto decimal. Vacío o inválido: null.
+export function leerNumero(texto: string): number | null {
+  const limpio = texto.trim().replace(/\s/g, '').replace(',', '.')
+  if (!limpio) return null
+  const n = Number(limpio)
+  return Number.isFinite(n) ? n : null
+}

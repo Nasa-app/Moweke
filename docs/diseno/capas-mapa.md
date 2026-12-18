@@ -6,7 +6,8 @@ Cómo se dibuja cada cosa sobre el mapa del predio (Leaflet, `frontend/src/compo
 ## Reglas comunes
 
 - Base: satélite Esri por defecto, con selector Satélite/Mapa arriba a la derecha (`SelectorBase`). La atribución siempre visible.
-- Borde del predio: línea de 3 px, **blanca sobre satélite** y `#2b2823` sobre el mapa claro (`colorLinea(base)`), sin relleno.
+- Borde del predio: línea de 3 px, **blanca sobre satélite** y `--mapa-linea-claro` (#2b2823) sobre el mapa claro (`colorLinea(base)`), sin relleno.
+- Leaflet dibuja con atributos SVG, que no entienden `var(--token)`: pasa el color con `colorDeToken('--token')` de `lib/escalas.ts`.
 - Todo punto es `circleMarker` con borde blanco de 3 px y relleno lleno. Radio 9 (importante), 7 (secundario) y 6 (auxiliar).
 - Rótulo de un punto: `bindTooltip(texto, { permanent: true, direction: 'top' })`, texto corto ("Alto", "Salida").
 - Líneas: `lineCap: 'round'`, opacidad 0.95, `interactive: false` salvo que se puedan tocar.
@@ -23,12 +24,12 @@ Cómo se dibuja cada cosa sobre el mapa del predio (Leaflet, `frontend/src/compo
 | Línea de desagüe (acumulación) | Vigente | polyline, peso `3 + 6·√(celdas/tope)` | #1f6fd1 | `--mapa-canal` |
 | Canal de desagüe trazado | Vigente | polyline, peso 7 | #1f6fd1 | `--mapa-canal` |
 | Flechas de bajada del agua | Vigente | polylines cortas, peso 3 | #7fd0ff | `--mapa-flecha` |
-| Punto más alto | Vigente | circleMarker r9 | #c0392b | `--mapa-punto-bajo` (nombre engañoso: renombrar a `--mapa-punto-alto`) |
+| Punto más alto | Vigente | circleMarker r9 | #c0392b | `--mapa-punto-alto` |
 | Punto más bajo / salida | Vigente | circleMarker r9 | #1f6fd1 | `--mapa-canal` |
 | Punto bajo marcado a mano | Vigente | circleMarker r7, borde 2 | #c0392b | `--mapa-punto-bajo` |
-| Agua somera: poco probable | Vigente | celda, relleno 0.78 | #d9cbb0 | propuesta `--mapa-somera-1` (= `--ilus-tierra`) |
-| Agua somera: segunda opción | Vigente | celda, relleno 0.78 | #7fb3e0 | propuesta `--mapa-somera-2` |
-| Agua somera: buscar primero | Vigente | celda, relleno 0.78 | #1f4fa3 | propuesta `--mapa-somera-3` |
+| Agua somera: poco probable | Vigente | celda, relleno 0.78 | #d9cbb0 | `--mapa-somera-1` |
+| Agua somera: segunda opción | Vigente | celda, relleno 0.78 | #7fb3e0 | `--mapa-somera-2` |
+| Agua somera: buscar primero | Vigente | celda, relleno 0.78 | #1f4fa3 | `--mapa-somera-3` |
 | Estanque propuesto | Propuesta | polígono, borde blanco 3, relleno 0.9 | #2b6480 | `--agua` |
 | Pozo de control DGA cercano | Propuesta | circleMarker r7 | #2b6480 | `--agua` |
 | Área de restricción o prohibición DGA | Propuesta | polígono sin relleno, línea punteada 3 | #a9542f | `--semaforo-rojo` |
@@ -61,7 +62,7 @@ Leyenda: barra de degradado de 14 px y radio 7, extremos rotulados y mínimo/mit
 | Paneles | Vigente | polígono, borde blanco 3, relleno 0.9, rótulo "x kWp" | #1f3a63 |
 | Molino | Vigente | circleMarker r9 con rótulo | #f4f4f0 |
 
-Tokens propuestos para sacar los hex de `PanelSolViento.tsx`: `--mapa-sombra`, `--mapa-sol`, `--mapa-panel`, `--mapa-molino`.
+Tokens ya en `tokens.css` para sacar los hex de `PanelSolViento.tsx` (PR 11): `--mapa-sombra`, `--mapa-sol`, `--mapa-panel`, `--mapa-molino`.
 
 ## Caminería (propuesta)
 

@@ -12,3 +12,6 @@ export function colorEnEscala(colores: string[], [minimo, maximo]: [number, numb
   const tramo = Math.min(colores.length - 2, Math.floor(posicion))
   return mezclar(colores[tramo], colores[tramo + 1], posicion - tramo)
 }
+
+// Valor de un token de tokens.css. Leaflet dibuja en SVG con atributos, que no entienden var(--token).
+export const colorDeToken = (token: string) => getComputedStyle(document.documentElement).getPropertyValue(token).trim()
