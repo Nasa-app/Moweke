@@ -6,6 +6,7 @@ import { guardarLocal, leerLocal } from './cacheLocal'
 import { esViejo, registrarFresco, registrarViejo } from './frescura'
 import type { NombresCatalogo } from './nombres'
 import { tr } from '../i18n/dictionary'
+import type { Escena } from './escena3d'
 
 // Una consulta que tarda más que esto se da por perdida: mejor un aviso claro que una pantalla esperando sin fin.
 const TIEMPO_MAX_MS = 90_000
@@ -1131,6 +1132,13 @@ export type OpcionesDesague = { pendiente_pct?: number; largo_m?: number; punto_
 
 export function canalDesague(idParcela: number, opciones: OpcionesDesague = {}) {
   return peticion<CanalDesague>(`/api/parcelas/${idParcela}/desague`, { query: opciones })
+}
+
+// Terreno 3D del predio (relieve, árboles y viento por mes) para la vista "Sol, viento y sombras".
+export type EscenaPredio = Escena | { disponible: false; motivo: 'sin_relieve' }
+
+export function escenaPredio(idParcela: number) {
+  return peticion<EscenaPredio>(`/api/parcelas/${idParcela}/escena-3d`)
 }
 
 export interface SistemaHidrico {
