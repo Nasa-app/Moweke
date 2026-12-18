@@ -98,7 +98,7 @@ Reusa antes de crear. Todos están en `frontend/src/components/`.
 
 Todas las pantallas del módulo (sistema hídrico, energía, caminería, materiales, vigilancia del entorno, agua subterránea, árboles del predio, sol y viento) siguen el mismo orden. El modelo es `Zonas.tsx` (Sistema hídrico) y `PanelSolViento.tsx` (PR 11).
 
-El índice del módulo es `/terreno/infra` (`Infraestructura.tsx`), enlazado desde Tu terreno: una tarjeta por pantalla con un `Chip` "Calculado" / "Por calcular". Vigentes: Estanque y riego (`InfraAgua.tsx`), Energía (`InfraEnergia.tsx`) y Materiales y permisos (`InfraMateriales.tsx`).
+El índice del módulo es `/terreno/infra` (`Infraestructura.tsx`), enlazado desde Tu terreno: una tarjeta por pantalla con un `Chip` "Calculado" / "Por calcular". Vigentes: Sol, viento y sombras (`/terreno/sol-viento`), Estanque y riego (`InfraAgua.tsx`), Energía (`InfraEnergia.tsx`) y Materiales y permisos (`InfraMateriales.tsx`).
 
 Pantallas de cálculo sin mapa (estanque, energía, materiales): cifra principal (`CifraInfra`), pestañas de opción si hay más de una, tarjeta con `TablaDatos`, avisos, y una tarjeta con los desplegables "Qué revisar en terreno", "Cómo se calculó", "Lo que esta vista no muestra" y "Tus datos" (el formulario con el único `.ps-btn`). Sin cálculo guardado, el formulario va abierto en su tarjeta. Si una pantalla depende de otra (materiales necesita el estanque), muestra un aviso amarillo con enlace a la que falta.
 

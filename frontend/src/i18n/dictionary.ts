@@ -2,6 +2,7 @@ import { textos as textosLib } from './textos/lib'
 import { textos as textosAnalisis } from './textos/analisis'
 import { textos as textosGanado } from './textos/ganado'
 import { textos as textosAgua } from './textos/agua'
+import { textos as textosSol } from './textos/sol'
 import { textos as textosInicio } from './textos/inicio'
 import { textos as textosOnboarding } from './textos/onboarding'
 import { textos as textosInfra } from './textos/infra'
@@ -263,6 +264,7 @@ export const diccionario: Record<string, { es: string; en: string }> = {
   ...textosAnalisis,
   ...textosGanado,
   ...textosAgua,
+  ...textosSol,
   ...textosInicio,
   ...textosOnboarding,
   ...textosInfra,

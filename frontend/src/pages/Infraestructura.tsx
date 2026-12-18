@@ -41,6 +41,7 @@ export default function Infraestructura() {
     { a: '/terreno/zonas', titulo: t('infra_ir_hidrico'), detalle: t('infra_ir_hidrico_det'), estado: null },
     { a: '/terreno/infra/agua', titulo: t('infra_ir_agua'), detalle: t('infra_ir_agua_det'), estado: estado('hidrica') },
     { a: '/terreno/infra/energia', titulo: t('infra_ir_energia'), detalle: t('infra_ir_energia_det'), estado: estado('energia') },
+    { a: '/terreno/sol-viento', titulo: t('sol_titulo'), detalle: t('sol_enlace'), estado: null },
     { a: '/terreno/infra/materiales', titulo: t('infra_ir_materiales'), detalle: t('infra_ir_materiales_det'), estado: estado('materiales') },
   ]
 

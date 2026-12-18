@@ -447,3 +447,93 @@ export function MapaCanal({ perimetro, trazado, salida, puntoBajo, bajada, onMar
     </>
   )
 }
+
+// Capas de la vista "Sol, viento y sombras" sobre el mapa plano. Las arma la página (lib/escena3d.ts las pasa a lon/lat):
+// una imagen (sombra, abrigo o sol del año), líneas (flechas de viento, rumbo del sol, agua), polígonos (paneles) y puntos
+// con su rótulo (sol, molinos, alto y bajo).
+export interface CapasMapaSol {
+  imagen?: { url: string; sur: number; oeste: number; norte: number; este: number; opacidad?: number } | null
+  lineas?: { puntos: [number, number][]; color: string; peso: number; punteada?: boolean }[]
+  poligonos?: { puntos: [number, number][]; color: string; relleno: string; texto?: string }[]
+  puntos?: { lat: number; lon: number; color: string; texto?: string; radio?: number }[]
+}
+
+export function MapaSolViento({ perimetro, capas, etiqueta, fondo }: {
+  perimetro: Poligono
+  capas: CapasMapaSol
+  etiqueta?: string
+  // Imagen de fondo en lugar de las teselas (la vista previa fuera de la app no puede pedirlas).
+  fondo?: { url: string; sur: number; oeste: number; norte: number; este: number; atribucion: string }
+}) {
+  const contenedor = useRef<HTMLDivElement>(null)
+  const envoltura = useRef<HTMLDivElement>(null)
+  const mapa = useRef<L.Map | null>(null)
+  const grupo = useRef<L.LayerGroup | null>(null)
+  const { t } = useI18n()
+  const [base, cambiarBase] = useBase()
+  const [tactil] = useState(esTactil)
+  const gesto = useGestosCooperativos(mapa, envoltura, tactil)
+
+  useEffect(() => {
+    if (!contenedor.current) return
+    const nuevo = crearMapa(contenedor.current, { dragging: !tactil })
+    grupo.current = L.layerGroup().addTo(nuevo)
+    mapa.current = nuevo
+    return () => {
+      nuevo.remove()
+      mapa.current = null
+      grupo.current = null
+    }
+  }, [tactil])
+
+  useCapaBaseSalvo(mapa, base, !fondo)
+
+  useEffect(() => {
+    if (!mapa.current || !fondo) return
+    const capa = L.imageOverlay(fondo.url, [[fondo.sur, fondo.oeste], [fondo.norte, fondo.este]], { attribution: fondo.atribucion }).addTo(mapa.current)
+    capa.bringToBack()
+    return () => { capa.remove() }
+  }, [fondo])
+
+  useEffect(() => {
+    const contorno = L.geoJSON(perimetro as GeoJSON.Polygon)
+    mapa.current?.fitBounds(contorno.getBounds(), { padding: [24, 24] })
+  }, [perimetro])
+
+  useEffect(() => {
+    const g = grupo.current
+    if (!g) return
+    g.clearLayers()
+    const { imagen, lineas = [], poligonos = [], puntos = [] } = capas
+    if (imagen) L.imageOverlay(imagen.url, [[imagen.sur, imagen.oeste], [imagen.norte, imagen.este]], { opacity: imagen.opacidad ?? 0.75, interactive: false }).addTo(g)
+    L.geoJSON(perimetro as GeoJSON.Polygon, { style: { color: colorLinea(fondo ? 'satelite' : base), weight: 3, fill: false }, interactive: false }).addTo(g)
+    for (const p of poligonos) {
+      const f = L.polygon(p.puntos, { color: p.color, weight: 3, fillColor: p.relleno, fillOpacity: 0.9, interactive: false }).addTo(g)
+      if (p.texto) f.bindTooltip(p.texto, { permanent: true, direction: 'top' })
+    }
+    for (const l of lineas) L.polyline(l.puntos, { color: l.color, weight: l.peso, opacity: 0.95, lineCap: 'round', lineJoin: 'round', dashArray: l.punteada ? '6 8' : undefined, interactive: false }).addTo(g)
+    for (const p of puntos) {
+      const m = L.circleMarker([p.lat, p.lon], { radius: p.radio ?? 9, color: '#ffffff', weight: 3, fillColor: p.color, fillOpacity: 1 }).addTo(g)
+      if (p.texto) m.bindTooltip(p.texto, { permanent: true, direction: 'top' })
+    }
+  }, [capas, perimetro, base, fondo])
+
+  return (
+    <div ref={envoltura} style={{ position: 'relative' }}>
+      <div ref={contenedor} className="ps-mapa" role="application" aria-label={etiqueta ?? t('mapa_aria_celdas')} />
+      {fondo ? null : <SelectorBase base={base} onCambio={cambiarBase} />}
+      <span aria-hidden="true" style={{ position: 'absolute', left: 12, bottom: 30, zIndex: 2, width: 34, height: 34, borderRadius: 17, background: 'rgba(255,255,255,.94)', boxShadow: 'var(--sombra-1)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, color: '#a9542f', fontSize: 'var(--fs-md)' }}>N↑</span>
+      <AvisoGesto gesto={gesto} />
+    </div>
+  )
+}
+
+function useCapaBaseSalvo(mapa: RefObject<L.Map | null>, base: Base, activa: boolean) {
+  const { idioma } = useI18n()
+  useEffect(() => {
+    if (!mapa.current || !activa) return
+    const capa = L.tileLayer(BASES[base].url, BASES[base].opciones()).addTo(mapa.current)
+    capa.bringToBack()
+    return () => { capa.remove() }
+  }, [mapa, base, idioma, activa])
+}

@@ -84,11 +84,11 @@ def _metros(transform, lat: float) -> tuple[float, float]:
 
 # ------------------------------------------------------------------ viento
 
-def viento_dominante(dirs, vels) -> dict | None:
+def viento_dominante(dirs, vels, dias_min: int = DIAS_VIENTO_MIN) -> dict | None:
     """Sector (de 16) de donde sopla mas seguido y direccion media dentro de el. `dirs` en grados desde donde sopla."""
     d, v = np.asarray(dirs, float), np.asarray(vels, float)
     ok = np.isfinite(d) & np.isfinite(v)
-    if ok.sum() < DIAS_VIENTO_MIN:
+    if ok.sum() < dias_min:
         return None
     d, v = d[ok], v[ok]
     sector = np.floor(((d + 11.25) % 360) / 22.5).astype(int)
