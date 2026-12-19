@@ -11,7 +11,7 @@ import { TarjetaRiego } from '../components/TarjetaRiego'
 import { TarjetaAguaTemporada } from '../components/TarjetaAguaTemporada'
 import { TareasDelDia } from '../components/TareasDelDia'
 import { useGanado } from '../state/useGanado'
-import { IconoCalor, IconoCampana, IconoHelada, IconoIncendio, IconoInundacion, IconoLluvia, IconoPerfil, IconoSequia, IconoTelefono } from '../components/icons'
+import { IconoCalor, IconoCampana, IconoHelada, IconoIncendio, IconoInundacion, IconoLapiz, IconoLluvia, IconoAlerta, IconoOjo, IconoReportar, IconoSequia, IconoSol, IconoTelefono } from '../components/icons'
 import { useSeguimiento } from '../state/useSeguimiento'
 import { climaParcela, verParcela, type DiaClima, type DiaConFocos, type EventoDano } from '../lib/api'
 import { cieloDelDia } from '../lib/tiempo'
@@ -24,6 +24,7 @@ import { useReportes } from '../state/useReportes'
 import { useI18n } from '../i18n'
 import { localeVigente } from '../i18n/dictionary'
 import { Aviso } from '../components/Aviso'
+import { Cuadro } from '../components/Cuadro'
 
 // Un foco de calor se avisa en la portada si es de los últimos días; más viejo queda en Alertas.
 const DIAS_FOCO_RECIENTE = 3
@@ -91,9 +92,6 @@ export default function Inicio() {
           </span>
           <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: 'var(--fs-2xl)', lineHeight: 1.05 }}>{t('inicio_titulo')}</h1>
         </div>
-        <Link to="/perfil" aria-label={t('hoy_mi_perfil')} style={{ width: 44, height: 44, borderRadius: 22, background: 'var(--hundido)', color: 'var(--carbon)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <IconoPerfil />
-        </Link>
       </div>
 
       <SelectorParcelas />
@@ -136,6 +134,17 @@ export default function Inicio() {
         lotes={ganado && !ganado.sin_evaluar ? ganado.lotes : []}
         onCambio={recargar}
       />
+
+      {idParcela ? (
+        <section aria-labelledby="anotar-titulo" className="ps-pad-16" style={{ marginTop: 14 }}>
+          <h2 id="anotar-titulo" className="ps-h2" style={{ margin: '0 4px 8px' }}>{t('hoy_anotar_titulo')}</h2>
+          <div className="ps-grid-3">
+            {activo ? <Cuadro variante="boton" destino="/reportar" icono={<IconoReportar tamano={26} />} titulo={t('hoy_anotar_etapa')} /> : null}
+            {activo ? <Cuadro variante="boton" destino="/cultivo" icono={<IconoLapiz tamano={26} />} titulo={t('hoy_anotar_labor')} /> : null}
+            <Cuadro variante="boton" destino="/reportar/observacion" icono={<IconoOjo tamano={26} />} titulo={t('hoy_anotar_senal')} />
+          </div>
+        </section>
+      ) : null}
 
       <div style={{ position: 'relative', margin: '14px 16px 0 16px' }}>
         <EscenaTerreno conCultivo={activo !== null} etiqueta={t('inicio_escena_aria')} />
@@ -220,9 +229,6 @@ export default function Inicio() {
                 })}
               </ol>
             ) : null}
-            <Link to="/reportar" className="ps-btn" style={{ marginTop: 18, width: '100%', boxSizing: 'border-box', minHeight: 56, display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}>
-              {t('inicio_cuentanos')}
-            </Link>
           </>
         ) : cultivos ? (
           <>
@@ -254,12 +260,24 @@ export default function Inicio() {
 
       {idParcela ? (
         <div className="ps-grid-2" style={{ margin: '14px 16px 0 16px' }}>
-          <Link to="/clima" className="ps-card" style={{ textDecoration: 'none', color: 'var(--carbon)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'var(--fs-lg)', fontWeight: 700, minHeight: 56 }}>
-            {t('clima_titulo')}
-          </Link>
-          <Link to="/alertas" className="ps-card" style={{ textDecoration: 'none', color: 'var(--carbon)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'var(--fs-lg)', fontWeight: 700, minHeight: 56 }}>
-            {t('alertas_titulo')}
-          </Link>
+          <Cuadro
+            variante="boton"
+            tono="clima"
+            destino="/clima"
+            icono={cielo ? <cielo.Icono tamano={26} /> : <IconoSol tamano={26} />}
+            esquina={diaClima?.tmax != null ? `${numero(diaClima.tmax)}°${diaClima.tmin != null ? ` / ${numero(diaClima.tmin)}°` : ''}` : undefined}
+            titulo={t('clima_titulo')}
+            detalle={t('hoy_clima_det')}
+          />
+          <Cuadro
+            variante="boton"
+            tono={alertas.length ? 'riesgo' : 'neutro'}
+            destino="/alertas"
+            icono={<IconoAlerta tamano={26} />}
+            esquina={alertas.length ? String(alertas.length) : t('hoy_alertas_ninguna')}
+            titulo={t('alertas_titulo')}
+            detalle={t('hoy_alertas_det')}
+          />
         </div>
       ) : null}
 

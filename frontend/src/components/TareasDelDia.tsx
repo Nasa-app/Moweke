@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ComponentType } from 'react'
 import { Link } from 'react-router-dom'
 import {
   anularLabor, anularRiego, canalDesague, declararLabor, declararRiego, leerConfigAgua, mensajeDeError,
@@ -10,8 +10,11 @@ import { ORDEN_SEVERIDAD } from '../lib/ganado'
 import { guardar, leer } from '../state/storage'
 import { useI18n } from '../i18n'
 import { Aviso } from './Aviso'
-import { Chip, type TonoChip } from './Chip'
-import { IconoCheck } from './icons'
+import { Chip } from './Chip'
+import { Cuadro } from './Cuadro'
+import {
+  IconoAlerta, IconoCalor, IconoCheck, IconoGota, IconoHelada, IconoInundacion, IconoOlas, IconoSequia, IconoVaca,
+} from './icons'
 
 const CLAVE_HECHAS = 'tareas_hechas'
 // Peligros con una acción escrita (tareas_accion_<peligro>); los demás dicen "Revisa el cultivo".
@@ -37,7 +40,18 @@ function useExcesos(idParcela: number | null) {
   return excesos && excesos.idParcela === idParcela ? excesos.lista : []
 }
 
-function tono(t: Tarea): TonoChip {
+// El dibujo de cada tarea: se reconoce sin leer.
+const ICONO_DANO: Record<string, ComponentType<{ tamano?: number }>> = {
+  helada: IconoHelada, calor: IconoCalor, sequia: IconoSequia, anegamiento: IconoInundacion,
+}
+function iconoDe(x: Tarea): ComponentType<{ tamano?: number }> {
+  if (x.tipo === 'riego') return IconoGota
+  if (x.tipo === 'desague') return IconoOlas
+  if (x.tipo === 'ganado') return IconoVaca
+  return ICONO_DANO[x.peligro] ?? IconoAlerta
+}
+
+function tono(t: Tarea): 'riesgo' | 'precaucion' | 'neutro' {
   if (t.tipo === 'ganado') return ORDEN_SEVERIDAD[t.severidad] >= ORDEN_SEVERIDAD.alta ? 'riesgo' : 'precaucion'
   if (t.tipo === 'dano') return t.efecto === 'total' ? 'riesgo' : 'precaucion'
   return t.urgente ? 'precaucion' : 'neutro'
@@ -60,6 +74,7 @@ export function TareasDelDia({ hoy, idParcela, idCultivo, especie, riego, evento
   const [hechas, setHechas] = useState<Hechas>(() => leer<Hechas>(CLAVE_HECHAS, {}))
   const [enviando, setEnviando] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [elegida, setElegida] = useState<string | null>(null)
 
   const tareas = armarTareas({ hoy, idParcela, idCultivo, riego, eventos, excesos, lotes })
   if (!idParcela) return null
@@ -110,27 +125,34 @@ export function TareasDelDia({ hoy, idParcela, idCultivo, especie, riego, evento
         return {
           titulo: t('tareas_dano_titulo', { peligro: nombreClave(x.peligro), especie: cultivo }),
           detalle: `${t(CON_ACCION.has(x.peligro) ? `tareas_accion_${x.peligro}` : 'tareas_accion_otro')} ${t('tareas_si_no', { efecto: nombreEfecto(x.efecto).toLowerCase() })}`,
-          boton: x.anotacion?.labor === 'fungicida' ? t('tareas_aplique_fungicida') : x.anotacion?.labor === 'riego' ? t('riego_ya_regue') : t('tareas_hecho'),
+          boton: x.anotacion?.labor === 'fungicida' ? t('tareas_aplique_fungicida') : x.anotacion?.labor === 'riego' ? t('riego_ya_regue')
+            : x.peligro === 'helada' ? t('tareas_boton_helada') : x.peligro === 'anegamiento' ? t('tareas_boton_desague') : t('tareas_hecho'),
           a: '/alertas',
         }
       case 'desague':
         return {
           titulo: t('tareas_desague_titulo'),
           detalle: t('tareas_desague_detalle', { mm: numero(x.mm) }),
-          boton: t('tareas_hecho'),
+          boton: t('tareas_boton_desague'),
           a: '/terreno/agua',
         }
       case 'ganado':
         return {
           titulo: `${x.nombre ?? t('ganado_lote_sin_nombre', { especie: t(`ganado_especie_${x.especie}`) })}: ${t(`ganado_alerta_${x.alerta}`)}`,
           detalle: t(`tareas_ganado_${x.alerta}`),
-          boton: t('tareas_hecho'),
+          boton: t('tareas_boton_ganado'),
           a: '/ganado',
         }
     }
   }
 
+  // La cifra que hay que medir para hacer la tarea, en grande. Sin cifra, solo el dibujo.
+  const cifra = (x: Tarea) => (x.tipo === 'riego' && x.mm !== null) || x.tipo === 'desague' ? `${numero(x.mm!)} mm` : null
+
   const pendientes = tareas.filter((x) => !estaHecha(x, hechas)).length
+  // La principal es la que se tocó o, si no, la primera sin hacer (la lista ya viene ordenada por urgencia).
+  const principal = tareas.find((x) => x.clave === elegida) ?? tareas.find((x) => !estaHecha(x, hechas)) ?? null
+  const resto = tareas.filter((x) => x !== principal)
 
   return (
     <section aria-labelledby="tareas-titulo" className="ps-card" style={{ margin: '14px 16px 0 16px', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
@@ -139,40 +161,63 @@ export function TareasDelDia({ hoy, idParcela, idCultivo, especie, riego, evento
         {tareas.length ? <span className="ps-contexto">{t(pendientes === 1 ? 'tareas_pendiente_uno' : 'tareas_pendientes', { n: pendientes })}</span> : null}
       </div>
       {tareas.length === 0 ? <p className="ps-cuerpo" style={{ margin: 0 }}>{t('tareas_vacio')}</p> : null}
-      {tareas.length ? (
-        <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column' }}>
-          {tareas.map((x, i) => {
+      {tareas.length && !principal ? <p className="ps-cuerpo" style={{ margin: 0 }}>{t('tareas_todo_listo')}</p> : null}
+      {principal ? (() => {
+        const x = principal
+        const hecha = estaHecha(x, hechas)
+        const { titulo, detalle, boton, a } = textos(x)
+        const Icono = iconoDe(x)
+        const valor = cifra(x)
+        return (
+          <div className={`ps-tarea-principal ps-cuadro-${hecha ? 'favorable' : tono(x)}`}>
+            <div className="ps-cuadro-fila">
+              <span className="ps-cuadro-icono ps-tarea-icono"><Icono tamano={34} /></span>
+              {valor && !hecha ? <span className="ps-cifra-media">{valor}</span> : <Chip tono={hecha ? 'favorable' : tono(x)}>{hecha ? t('tareas_listo') : cuando(x)}</Chip>}
+            </div>
+            {valor && !hecha ? <span><Chip tono={tono(x)}>{cuando(x)}</Chip></span> : null}
+            <h3 className="ps-h2" style={{ margin: 0 }}>{titulo}</h3>
+            {!hecha && detalle ? <span className="ps-lectura">{detalle}</span> : null}
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              {hecha ? (
+                <>
+                  <IconoCheck tamano={24} stroke="var(--verde)" />
+                  <button type="button" className="ps-btn-texto" disabled={enviando === x.clave} onClick={() => cambiar(x, false)}>
+                    {t('deshacer')}
+                  </button>
+                </>
+              ) : (
+                <button type="button" className="ps-btn" style={{ flex: 1 }} disabled={enviando === x.clave} onClick={() => cambiar(x, true)}>
+                  {enviando === x.clave ? t('cargando') : boton}
+                </button>
+              )}
+              <Link to={a} className="ps-enlace">{t('tareas_ver')}</Link>
+            </div>
+          </div>
+        )
+      })() : null}
+      {resto.length ? (
+        <div className="ps-grid-2" role="list" aria-label={t('tareas_otras')}>
+          {resto.map((x) => {
             const hecha = estaHecha(x, hechas)
-            const { titulo, detalle, boton, a } = textos(x)
+            const Icono = iconoDe(x)
             return (
-              <li key={x.clave} style={{ padding: 'var(--space-3) 0', borderTop: i ? '1px solid var(--linea)' : undefined, display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
-                <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 }}>
-                  <strong style={{ fontSize: 'var(--fs-lg)', fontWeight: 700, lineHeight: 1.2, color: hecha ? 'var(--texto-tenue)' : undefined }}>{titulo}</strong>
-                  <Chip tono={hecha ? 'favorable' : tono(x)}>{hecha ? t('tareas_listo') : cuando(x)}</Chip>
-                </div>
-                {!hecha && detalle ? <span className="ps-lectura">{detalle}</span> : null}
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                  {hecha ? (
-                    <>
-                      <IconoCheck tamano={20} stroke="var(--verde)" />
-                      <button type="button" className="ps-btn-texto" disabled={enviando === x.clave} onClick={() => cambiar(x, false)}>
-                        {t('deshacer')}
-                      </button>
-                    </>
-                  ) : (
-                    <button type="button" className="ps-btn-secundario" style={{ minHeight: 48, flex: 1 }} disabled={enviando === x.clave} onClick={() => cambiar(x, true)}>
-                      {enviando === x.clave ? t('cargando') : boton}
-                    </button>
-                  )}
-                  <Link to={a} className="ps-enlace">{t('tareas_ver')}</Link>
-                </div>
-              </li>
+              <div role="listitem" key={x.clave} style={{ display: 'flex' }}>
+                <Cuadro
+                  variante="boton"
+                  tono={hecha ? 'favorable' : tono(x)}
+                  icono={<Icono tamano={26} />}
+                  esquina={hecha ? t('tareas_listo') : cifra(x) ?? cuando(x)}
+                  titulo={textos(x).titulo}
+                  onTocar={() => setElegida(x.clave)}
+                  marca={hecha ? <IconoCheck tamano={22} stroke="var(--verde)" /> : undefined}
+                />
+              </div>
             )
           })}
-        </ul>
+        </div>
       ) : null}
       {error ? <Aviso tono="error" style={{ margin: 0 }}>{error}</Aviso> : null}
-      <span className="ps-nota">{t('tareas_nota')}</span>
+      <span className="ps-lectura">{t('tareas_nota')}</span>
     </section>
   )
 }

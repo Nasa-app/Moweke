@@ -891,3 +891,8 @@ button.ps-cuadro, a.ps-cuadro { cursor: pointer; }
 .ps-conteo-cifras { display: grid; gap: var(--space-2); }
 .ps-conteo-fila { display: flex; flex-direction: column; gap: var(--space-1); }
 .ps-conteo-dibujos { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+
+/* Tarea principal de Hoy: la más urgente, grande, con su dibujo, su cifra y la acción exacta. */
+.ps-tarea-principal { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); border-radius: var(--radius-tarjeta); }
+.ps-tarea-principal.ps-cuadro-neutro { background: var(--hundido); }
+.ps-tarea-icono { width: var(--tarea-icono); height: var(--tarea-icono); }
