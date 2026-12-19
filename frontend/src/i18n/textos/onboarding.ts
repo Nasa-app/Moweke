@@ -60,9 +60,6 @@ export const textos: Record<string, { es: string; en: string }> = {
   onb_antes_parcela: { es: 'Sobre tu predio (opcional)', en: 'About your plot (optional)' },
   onb_antes_sector: { es: 'Sector o localidad', en: 'Area or village' },
   onb_antes_sector_ejemplo: { es: 'Por ejemplo, Aucar', en: 'For example, Aucar' },
-  onb_terreno_plano: { es: 'Plano', en: 'Flat' },
-  onb_terreno_ladera: { es: 'Ladera', en: 'Hillside' },
-  onb_terreno_alto: { es: 'Alto', en: 'High ground' },
 
   // onboarding: cultivos
   onb_cultivos_sub: {
@@ -91,7 +88,7 @@ export const textos: Record<string, { es: string; en: string }> = {
 
   // onboarding: listo
   onb_listo_falta_titulo: { es: 'Falta marcar tu predio', en: 'Your plot is not marked yet' },
-  onb_listo_falta_detalle: { es: 'Sin ella no hay clima ni suelo que analizar', en: 'Without it there is no weather or soil to analyse' },
+  onb_listo_falta_detalle: { es: 'Sin el predio marcado no hay clima ni suelo que analizar', en: 'Without a marked plot there is no weather or soil to analyse' },
   onb_listo_mejor_titulo: { es: 'Lo que mejor se da', en: 'What grows best' },
   onb_listo_ninguna_titulo: { es: 'Ninguna especie resultó apta', en: 'No species turned out suitable' },
   onb_listo_ninguna_detalle: { es: 'Revisa el detalle de tu terreno', en: 'Check the details of your land' },

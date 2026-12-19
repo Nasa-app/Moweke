@@ -190,9 +190,6 @@ export const textos: Record<string, { es: string; en: string }> = {
   fuentes_tus_parcelas: { es: 'Tus predios y cultivos', en: 'Your plots and crops' },
   fuentes_lo_que_marcas: { es: 'Lo que marcas y anotas tú', en: 'What you mark and write down' },
   fuentes_se_guarda: { es: 'Se guarda en tu cuenta de mogen', en: 'Saved in your mogen account' },
-  fuentes_confianza_aria: { es: 'Confianza: 3 de 4, basada en tu comuna', en: 'Confidence: 3 out of 4, based on your town' },
-  fuentes_basado_comuna: { es: 'Basado en tu comuna', en: 'Based on your town' },
-  fuentes_sube_a_4: { es: 'Sube a 4 con tu segunda temporada', en: 'Goes up to 4 with your second season' },
 
   // preparando tu predio
   preparando_error_ver: { es: 'No pudimos ver cómo va. Revisa tu conexión e inténtalo de nuevo.', en: "We couldn't check progress. Check your connection and try again." },
