@@ -1,5 +1,5 @@
 import { IndiceSeccion } from '../components/IndiceSeccion'
-import { IconoArbol, IconoCamino, IconoCubo, IconoEstanque, IconoOjo, IconoOlas, IconoPanel, IconoRotar } from '../components/icons'
+import { IconoArbol, IconoLapiz, IconoCamino, IconoCubo, IconoEstanque, IconoOjo, IconoOlas, IconoPanel, IconoRotar } from '../components/icons'
 import { useI18n } from '../i18n'
 import { usePredio } from '../state/PredioContext'
 import { useEstadoObras, type EstadoObra, type Obra } from '../state/useEstadoObras'
@@ -22,6 +22,7 @@ export default function Planificar() {
       titulo={t('nav_planificar')}
       sub={t('planificar_sub')}
       entradas={[
+        { a: '/planificar/etapas', clave: 'planificar_etapas', Icono: IconoLapiz, detalle: 'planificar_etapas_det', tono: 'precaucion' },
         { a: '/planificar/rotacion', clave: 'planificar_rotacion', Icono: IconoRotar, detalle: 'planificar_rotacion_det' },
         { a: '/terreno/infra/agua', clave: 'infra_ir_agua', Icono: IconoEstanque, detalle: 'planificar_agua_det', ...con('hidrica') },
         { a: '/terreno/infra/energia', clave: 'infra_ir_energia', Icono: IconoPanel, detalle: 'planificar_energia_det', ...con('energia') },

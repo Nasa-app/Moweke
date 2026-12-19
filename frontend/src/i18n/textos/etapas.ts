@@ -1,0 +1,53 @@
+/** Planificar: plan por etapas de la parcela. */
+export const textos: Record<string, { es: string; en: string }> = {
+  etapas_titulo: { es: 'Tu plan por etapas', en: 'Your step-by-step plan' },
+  etapas_sub: { es: 'Qué hacer primero y en qué época', en: 'What to do first and when' },
+  etapas_sub_voc: { es: 'Tu terreno sirve sobre todo para: {voc}', en: 'Your land is best for: {voc}' },
+  etapas_partir: { es: 'Por dónde partir', en: 'Where to start' },
+  etapas_regla: { es: 'El orden sale de qué obra necesita a otra y de la época del año. Las épocas son del hemisferio sur.', en: 'The order comes from which work needs another one first, and from the season. Seasons are for the southern hemisphere.' },
+  etapas_todo_hecho: { es: 'Marcaste todas las etapas como hechas.', en: 'You marked every stage as done.' },
+
+  etapa_conocer: { es: 'Conocer tu terreno', en: 'Get to know your land' },
+  etapa_conocer_cuando: { es: 'Antes de gastar', en: 'Before spending' },
+  etapa_conocer_porque: { es: 'Saber para qué sirve y qué agua hay cambia todo lo que viene después.', en: 'Knowing what it is good for and what water there is changes everything that follows.' },
+  etapa_agua: { es: 'Guardar agua', en: 'Store water' },
+  etapa_agua_cuando: { es: 'Antes de octubre', en: 'Before October' },
+  etapa_agua_porque: { es: 'El estanque se llena con la lluvia de invierno. Hecho antes de la primavera, ya sirve este verano.', en: 'The pond fills with winter rain. Built before spring, it already helps this summer.' },
+  etapa_entrar: { es: 'Entrar al campo', en: 'Get around the land' },
+  etapa_entrar_cuando: { es: 'En verano, con el suelo seco', en: 'In summer, with dry ground' },
+  etapa_entrar_porque: { es: 'El camino va al estanque y a los potreros: se traza después de ubicarlos.', en: 'The track goes to the pond and the paddocks: it is laid out once they are placed.' },
+  etapa_proteger: { es: 'Proteger del viento', en: 'Shelter from the wind' },
+  etapa_proteger_cuando: { es: 'De junio a agosto', en: 'June to August' },
+  etapa_proteger_porque: { es: 'Los árboles se plantan en invierno y tardan años en abrigar, por eso van temprano.', en: 'Trees are planted in winter and take years to give shelter, so they go early.' },
+  etapa_producir: { es: 'Producir y sumar energía', en: 'Produce and add energy' },
+  etapa_producir_cuando: { es: 'Desde la primavera', en: 'From spring' },
+  etapa_producir_porque: { es: 'Con agua y abrigo, conviene empezar a producir. Los paneles se calculan con la bomba del riego ya definida.', en: 'With water and shelter in place, it is time to produce. Solar panels are sized once the irrigation pump is set.' },
+
+  etapas_estado_hecha: { es: 'Hecha', en: 'Done' },
+  etapas_estado_ahora: { es: 'Ahora', en: 'Now' },
+  etapas_estado_despues: { es: 'Después', en: 'Later' },
+
+  etapas_item_visto: { es: 'Visto', en: 'Seen' },
+  etapas_item_hecha: { es: 'Hecha', en: 'Done' },
+  etapas_item_por_hacer: { es: 'Por hacer', en: 'To do' },
+  etapas_item_sin_plan: { es: 'Calcular', en: 'Calculate' },
+  etapas_item_requiere: { es: 'Primero el estanque', en: 'Pond first' },
+
+  etapas_obra_vocacion: { es: 'Para qué sirve', en: 'What it is good for' },
+  etapas_obra_subterranea: { es: 'Agua bajo tierra', en: 'Groundwater' },
+  etapas_obra_vigilancia: { es: 'Alrededores', en: 'Surroundings' },
+  etapas_obra_hidrica: { es: 'Estanque y riego', en: 'Pond and irrigation' },
+  etapas_obra_materiales: { es: 'Materiales', en: 'Materials' },
+  etapas_obra_caminos: { es: 'Camino', en: 'Track' },
+  etapas_obra_arboles: { es: 'Cortina de árboles', en: 'Tree windbreak' },
+  etapas_obra_producir: { es: 'Producir', en: 'Produce' },
+  etapas_obra_energia: { es: 'Paneles de sol', en: 'Solar panels' },
+
+  etapas_marcar: { es: 'Ya hice: {obra}', en: 'Done: {obra}' },
+  etapas_marcar_titulo: { es: 'Marca lo que ya hiciste', en: 'Mark what you have done' },
+  etapas_no_incluye: { es: 'Lo que este plan no incluye', en: 'What this plan leaves out' },
+  etapas_no_incluye_det: { es: 'Costos y cercos: la app todavía no los calcula. Pide un presupuesto con las medidas de cada obra.', en: 'Costs and fences: the app does not calculate them yet. Ask for a quote with the size of each work.' },
+
+  planificar_etapas: { es: 'Tu plan por etapas', en: 'Step-by-step plan' },
+  planificar_etapas_det: { es: 'Qué hacer primero y cuándo', en: 'What to do first and when' },
+}

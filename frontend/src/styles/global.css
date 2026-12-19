@@ -902,3 +902,88 @@ button.ps-cuadro, a.ps-cuadro { cursor: pointer; }
 .ps-rayas { display: flex; gap: 3px; justify-content: flex-end; margin-top: var(--space-1); }
 .ps-rayas i { width: var(--raya-ancho); height: var(--raya-alto); border-radius: 3px; background: var(--blanco); box-shadow: inset 0 0 0 1px var(--borde-control); }
 .ps-rayas i.llena { background: var(--carbon); box-shadow: none; }
+
+/* ---- plan por etapas: línea de tiempo con un número por etapa ---- */
+.ps-etapa-partir {
+  background: var(--precaucion-fondo);
+  color: var(--precaucion-texto);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.ps-etapa-frase {
+  margin: 0;
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-titulo);
+  color: var(--carbon);
+}
+.ps-etapas {
+  list-style: none;
+  margin: var(--space-4) 0 0 0;
+  display: flex;
+  flex-direction: column;
+}
+.ps-etapa {
+  display: flex;
+  gap: var(--space-3);
+}
+.ps-etapa-riel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: none;
+  width: var(--etapa-num);
+}
+.ps-etapa-num {
+  width: var(--etapa-num);
+  height: var(--etapa-num);
+  border-radius: calc(var(--etapa-num) / 2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-titulo);
+  border: var(--etapa-borde) solid var(--linea);
+  background: var(--hundido);
+  color: var(--texto-tenue);
+}
+.ps-etapa-num-hecha { background: var(--favorable-fondo); color: var(--favorable-texto); border-color: var(--favorable-texto); }
+.ps-etapa-num-ahora { background: var(--precaucion-fondo); color: var(--precaucion-texto); border-color: var(--precaucion-texto); }
+.ps-etapa-linea {
+  flex: 1;
+  width: var(--etapa-linea);
+  margin: var(--space-1) 0;
+  border-radius: var(--etapa-linea);
+  background: var(--linea);
+}
+.ps-etapa-linea-hecha { background: var(--favorable-texto); }
+.ps-etapa-cuerpo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+.ps-etapa-cabeza {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.ps-etapa-cuando {
+  font-size: var(--fs-md);
+  font-weight: var(--fw-fuerte);
+  color: var(--texto-tenue);
+}
+.ps-etapa-marcas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.ps-etapa-marcas .ps-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-3);
+}

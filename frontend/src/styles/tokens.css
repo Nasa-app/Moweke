@@ -118,6 +118,9 @@
   --tarea-icono: 60px;         /* dibujo de la tarea principal de Hoy */
   --raya-ancho: 12px;          /* raya del nivel de una vocación */
   --raya-alto: 8px;
+  --etapa-num: 48px;           /* número de cada etapa del plan */
+  --etapa-borde: 3px;
+  --etapa-linea: 4px;          /* línea que une las etapas */
   --fs-cifra-media: 36px;      /* cifra de un cuadro: lo que se cuenta, mide o compra */
   --punto-anio: 18px;          /* punto de un año en PuntosAnios */
   --boton-alto: 60px;
