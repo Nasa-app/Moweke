@@ -8,6 +8,8 @@ import { ApiError, listarCultivos, planRotacion, type Cultivo, type EstrategiaRo
 import { aPorcentaje, fechaCorta, nombreEspecie } from '../lib/formato'
 import { useI18n } from '../i18n'
 import { Aviso } from '../components/Aviso'
+import { Cuadro } from '../components/Cuadro'
+import { IconoFruta, IconoLibro, IconoRotar } from '../components/icons'
 
 const OPCIONES_MAX = 3
 
@@ -32,7 +34,7 @@ function Avisos({ estrategia }: { estrategia: EstrategiaRotacion }) {
   if (!estrategia.advertencias.length) return null
   return (
     <details>
-      <summary className="ps-nota" style={{ cursor: 'pointer', fontWeight: 700, minHeight: 44, display: 'flex', alignItems: 'center' }}>{t('plan_avisos', { n: estrategia.advertencias.length })}</summary>
+      <summary className="ps-lectura" style={{ cursor: 'pointer', fontWeight: 700, minHeight: 44, display: 'flex', alignItems: 'center' }}>{t('plan_avisos', { n: estrategia.advertencias.length })}</summary>
       <ul style={{ margin: '4px 0 0 0', paddingLeft: 18 }}>
         {estrategia.advertencias.map((a) => (
           <li key={a} className="ps-lectura">{a}</li>
@@ -49,6 +51,7 @@ export default function Rotacion() {
   const [plan, setPlan] = useState<{ idParcela: number; datos: PlanRotacion } | null>(null)
   const [fallo, setFallo] = useState<'clima' | 'error' | null>(null)
   const [errorCultivos, setErrorCultivos] = useState(false)
+  const [elegida, setElegida] = useState<string | null>(null)
 
   useEffect(() => {
     if (!idParcela) return
@@ -119,7 +122,7 @@ export default function Rotacion() {
               <b style={{ fontSize: 'var(--fs-xl)', fontWeight: 800 }}>{nombreEspecie(actual.especie)}</b>
               <span className="ps-detalle">{t('plan_sembrado_el', { fecha: fechaCorta(actual.fecha_siembra) })}</span>
               {antes.length ? (
-                <span className="ps-nota">{t('plan_antes')}: {antes.map((c) => `${nombreEspecie(c.especie)} (${c.fecha_siembra.slice(0, 4)})`).join(' · ')}</span>
+                <span className="ps-lectura">{t('plan_antes')}: {antes.map((c) => `${nombreEspecie(c.especie)} (${c.fecha_siembra.slice(0, 4)})`).join(' · ')}</span>
               ) : null}
             </Link>
           </section>
@@ -148,7 +151,7 @@ export default function Rotacion() {
                       <Secuencia especies={mejor.secuencia.slice(1)} />
                     </>
                   ) : null}
-                  <span className="ps-nota">{t('plan_cumple')} · {t('plan_temporadas', { n: mejor.temporadas })}</span>
+                  <span className="ps-lectura">{t('plan_cumple')} · {t('plan_temporadas', { n: mejor.temporadas })}</span>
                   <Avisos estrategia={mejor} />
                   <Link to={`/especies/analisis?especie=${encodeURIComponent(mejor.secuencia[0])}`} className="ps-btn" style={{ marginTop: 4 }}>
                     {t('planificar_ver')} {nombreEspecie(mejor.secuencia[0])}
@@ -157,14 +160,30 @@ export default function Rotacion() {
               ) : null}
 
               {otras.length ? <h3 className="ps-contexto" style={{ margin: '6px 4px 0 4px' }}>{t('plan_otras')}</h3> : null}
-              {otras.map((e) => (
-                <article key={e.secuencia.join('>') + e.tipo} className="ps-card-plana" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-                    <b style={{ fontSize: 'var(--fs-lg)', fontWeight: 700 }}>{e.tipo === 'base' ? t('plan_repetir', { especie: nombreEspecie(e.secuencia[0]) }) : nombreEspecie(e.secuencia[0])}</b>
-                    {e.puntaje !== null ? <b style={{ fontSize: 'var(--fs-lg)', fontWeight: 700, color: 'var(--verde)' }}>{t('plan_puntaje', { n: aPorcentaje(e.puntaje) })}</b> : null}
-                  </div>
+              {otras.length ? (
+                <div className="ps-grid-2">
+                  {otras.map((e) => {
+                    const clave = e.secuencia.join('>') + e.tipo
+                    return (
+                      <Cuadro
+                        key={clave}
+                        variante="boton"
+                        tono={e.cumple_reglas ? (clave === elegida ? 'favorable' : 'neutro') : 'precaucion'}
+                        icono={<IconoRotar tamano={26} />}
+                        esquina={e.puntaje !== null ? t('plan_puntaje', { n: aPorcentaje(e.puntaje) }) : undefined}
+                        titulo={e.tipo === 'base' ? t('plan_repetir', { especie: nombreEspecie(e.secuencia[0]) }) : nombreEspecie(e.secuencia[0])}
+                        detalle={e.cumple_reglas ? t('plan_temporadas', { n: e.temporadas }) : t('plan_no_cumple_corto')}
+                        onTocar={() => setElegida(clave === elegida ? null : clave)}
+                      />
+                    )
+                  })}
+                </div>
+              ) : null}
+              {/* La opción tocada muestra la secuencia completa y sus avisos debajo de los cuadros. */}
+              {otras.filter((e) => e.secuencia.join('>') + e.tipo === elegida).map((e) => (
+                <article key="detalle" className="ps-card-plana" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                   <Secuencia especies={e.secuencia} />
-                  <span className="ps-nota" style={{ color: e.cumple_reglas ? undefined : 'var(--riesgo-texto)', fontWeight: e.cumple_reglas ? undefined : 700 }}>{e.cumple_reglas ? t('plan_cumple') : t('plan_no_cumple')} · {t('plan_temporadas', { n: e.temporadas })}</span>
+                  <span className="ps-lectura" style={{ color: e.cumple_reglas ? undefined : 'var(--riesgo-texto)', fontWeight: e.cumple_reglas ? undefined : 700 }}>{e.cumple_reglas ? t('plan_cumple') : t('plan_no_cumple')} · {t('plan_temporadas', { n: e.temporadas })}</span>
                   <Avisos estrategia={e} />
                 </article>
               ))}
@@ -176,12 +195,8 @@ export default function Rotacion() {
 
       <div className="ps-pad-16" style={{ margin: '14px 16px 12px 16px', display: 'flex', flexDirection: 'column', gap: 6 }}>
         <div className="ps-grid-2">
-          <Link to="/especies" className="ps-card" style={{ textDecoration: 'none', color: 'var(--carbon)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, fontSize: 'var(--fs-md)', fontWeight: 700, minHeight: 56 }}>
-            {t('planificar_especies')}
-          </Link>
-          <Link to="/historial" className="ps-card" style={{ textDecoration: 'none', color: 'var(--carbon)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, fontSize: 'var(--fs-md)', fontWeight: 700, minHeight: 56 }}>
-            {t('planificar_historial')}
-          </Link>
+          <Cuadro variante="boton" destino="/especies" icono={<IconoFruta tamano={26} />} titulo={t('planificar_especies')} />
+          <Cuadro variante="boton" destino="/historial" icono={<IconoLibro tamano={26} />} titulo={t('planificar_historial')} />
         </div>
       </div>
     </Screen>

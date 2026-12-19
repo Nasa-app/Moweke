@@ -160,6 +160,7 @@ export const textos: Record<string, { es: string; en: string }> = {
   plan_repetir: { es: 'Repetir {especie}', en: 'Repeat {especie}' },
   plan_puntaje: { es: '{n}%', en: '{n}%' },
   plan_cumple: { es: 'Respeta las reglas de rotación', en: 'Follows the rotation rules' },
+  plan_no_cumple_corto: { es: 'No respeta la rotación', en: 'Breaks the rotation' },
   plan_no_cumple: { es: 'No respeta las reglas de rotación', en: 'Breaks the rotation rules' },
   plan_avisos: { es: 'Avisos ({n})', en: 'Notes ({n})' },
   plan_temporadas: { es: '{n} temporadas', en: '{n} seasons' },
