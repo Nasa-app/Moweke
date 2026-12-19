@@ -91,6 +91,7 @@ Reusa antes de crear. Todos están en `frontend/src/components/`.
 | Cifra principal | `CifraInfra` de `Infra.tsx`: rótulo, cifra 48 con unidad 22 y frase de lectura | `agua` la pinta azul (estanque, desagüe) |
 | Barra y título de una pantalla del módulo | `EncabezadoInfra` de `Infra.tsx` | volver al índice y hectáreas a la derecha |
 | Qué revisar en terreno | `ListaVerificar claves={...}` | textos en `infra_verificar_<clave>` |
+| Tareas del día | `TareasDelDia` (Hoy, arriba) | una fila por tarea: `Chip` con el plazo, qué hacer, `.ps-lectura` con el porqué, `.ps-btn-secundario` "Hecho" (alto 48) y enlace "Ver". Marcada: `Chip` favorable "Hecho" y "Deshacer". Riego, fungicida y labores se anotan en el registro del cultivo; lo demás queda en el teléfono. La lista sale de `lib/tareas.ts` |
 | Barra 0–100 | `.ps-barra` | |
 | Gráficos | `components/grafico/` (`SerieMensual`, `TiraDias`, `VasoAgua`, `ArcoSol`...) | SVG propio, sin librerías de gráficos |
 | Íconos | `icons.tsx` (`IconoSol`, `IconoLluvia`, `IconoAlerta`...) | no agregues librerías de íconos |

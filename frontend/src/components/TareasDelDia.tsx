@@ -1,0 +1,178 @@
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import {
+  anularLabor, anularRiego, canalDesague, declararLabor, declararRiego, leerConfigAgua, mensajeDeError,
+  type EventoDano, type LoteEvaluado, type OpcionesDesague, type Riego,
+} from '../lib/api'
+import { armarTareas, estaHecha, podarHechas, type Hechas, type Tarea } from '../lib/tareas'
+import { diaSemana, fechaCorta, nombreClave, nombreEfecto, nombreEspecie, numero } from '../lib/formato'
+import { ORDEN_SEVERIDAD } from '../lib/ganado'
+import { guardar, leer } from '../state/storage'
+import { useI18n } from '../i18n'
+import { Aviso } from './Aviso'
+import { Chip, type TonoChip } from './Chip'
+import { IconoCheck } from './icons'
+
+const CLAVE_HECHAS = 'tareas_hechas'
+// Peligros con una acción escrita (tareas_accion_<peligro>); los demás dicen "Revisa el cultivo".
+const CON_ACCION = new Set(['helada', 'calor', 'sequia', 'anegamiento', 'tizon'])
+
+// Lluvia que sobra en los próximos días, con las medidas del canal que el productor guardó (las mismas de Agua del
+// predio). Si no se puede leer, no hay tarea de desagüe: la tarjeta completa sigue en Agua del predio.
+function useExcesos(idParcela: number | null) {
+  const [excesos, setExcesos] = useState<{ idParcela: number; lista: { fecha: string; exceso_mm: number; horas: number | null }[] } | null>(null)
+  useEffect(() => {
+    if (!idParcela) return
+    let vigente = true
+    leerConfigAgua(idParcela)
+      .then((c) => c.desague ?? {})
+      .catch(() => leer<OpcionesDesague>(`desague_${idParcela}`, {}))
+      .then((op) => canalDesague(idParcela, op))
+      .then((d) => vigente && setExcesos({ idParcela, lista: d.proximos_excesos }))
+      .catch(() => vigente && setExcesos({ idParcela, lista: [] }))
+    return () => {
+      vigente = false
+    }
+  }, [idParcela])
+  return excesos && excesos.idParcela === idParcela ? excesos.lista : []
+}
+
+function tono(t: Tarea): TonoChip {
+  if (t.tipo === 'ganado') return ORDEN_SEVERIDAD[t.severidad] >= ORDEN_SEVERIDAD.alta ? 'riesgo' : 'precaucion'
+  if (t.tipo === 'dano') return t.efecto === 'total' ? 'riesgo' : 'precaucion'
+  return t.urgente ? 'precaucion' : 'neutro'
+}
+
+// En Hoy: lo que conviene hacer hoy y en los próximos días, cada cosa con "Hecho". Riego y fungicida se anotan en el
+// registro del cultivo (cambian el cálculo); lo demás queda marcado en este teléfono.
+export function TareasDelDia({ hoy, idParcela, idCultivo, especie, riego, eventos, lotes, onCambio }: {
+  hoy: string
+  idParcela: number | null
+  idCultivo: number | null
+  especie: string | null
+  riego: Riego | null
+  eventos: EventoDano[]
+  lotes: LoteEvaluado[]
+  onCambio: () => void
+}) {
+  const { t } = useI18n()
+  const excesos = useExcesos(idParcela)
+  const [hechas, setHechas] = useState<Hechas>(() => leer<Hechas>(CLAVE_HECHAS, {}))
+  const [enviando, setEnviando] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  const tareas = armarTareas({ hoy, idParcela, idCultivo, riego, eventos, excesos, lotes })
+  if (!idParcela) return null
+
+  function marcar(clave: string, hecha: boolean) {
+    const nuevas = podarHechas({ ...hechas }, hoy)
+    if (hecha) nuevas[clave] = hoy
+    else delete nuevas[clave]
+    setHechas(nuevas)
+    guardar(CLAVE_HECHAS, nuevas)
+  }
+
+  async function cambiar(tarea: Tarea, hecha: boolean) {
+    setError(null)
+    const a = tarea.anotacion
+    if (a && idCultivo !== null) {
+      setEnviando(tarea.clave)
+      try {
+        if (a.labor === 'riego') await (hecha ? declararRiego(idCultivo, hoy) : anularRiego(idCultivo, hoy))
+        else await (hecha ? declararLabor(idCultivo, a.labor, hoy) : anularLabor(idCultivo, a.labor, hoy))
+      } catch (err) {
+        setError(mensajeDeError(err, t('tareas_error_anotar')))
+        setEnviando(null)
+        return
+      }
+      setEnviando(null)
+      marcar(tarea.clave, hecha)
+      onCambio()
+      return
+    }
+    marcar(tarea.clave, hecha)
+  }
+
+  const cuando = (x: Tarea) =>
+    x.urgente ? t('tareas_hoy') : x.tipo === 'riego' ? t('tareas_antes_del', { fecha: fechaCorta(x.hasta) }) : `${diaSemana(x.desde)} ${fechaCorta(x.desde)}`
+
+  function textos(x: Tarea): { titulo: string; detalle: string; boton: string; a: string } {
+    const cultivo = especie ? nombreEspecie(especie).toLowerCase() : ''
+    switch (x.tipo) {
+      case 'riego':
+        return {
+          titulo: t('tareas_riego_titulo', { especie: cultivo }),
+          detalle: x.mm !== null ? t('tareas_riego_detalle', { mm: numero(x.mm) }) : '',
+          boton: t('riego_ya_regue'),
+          a: '/cultivo',
+        }
+      case 'dano':
+        return {
+          titulo: t('tareas_dano_titulo', { peligro: nombreClave(x.peligro), especie: cultivo }),
+          detalle: `${t(CON_ACCION.has(x.peligro) ? `tareas_accion_${x.peligro}` : 'tareas_accion_otro')} ${t('tareas_si_no', { efecto: nombreEfecto(x.efecto).toLowerCase() })}`,
+          boton: x.anotacion?.labor === 'fungicida' ? t('tareas_aplique_fungicida') : x.anotacion?.labor === 'riego' ? t('riego_ya_regue') : t('tareas_hecho'),
+          a: '/alertas',
+        }
+      case 'desague':
+        return {
+          titulo: t('tareas_desague_titulo'),
+          detalle: t('tareas_desague_detalle', { mm: numero(x.mm) }),
+          boton: t('tareas_hecho'),
+          a: '/terreno/agua',
+        }
+      case 'ganado':
+        return {
+          titulo: `${x.nombre ?? t('ganado_lote_sin_nombre', { especie: t(`ganado_especie_${x.especie}`) })}: ${t(`ganado_alerta_${x.alerta}`)}`,
+          detalle: t(`tareas_ganado_${x.alerta}`),
+          boton: t('tareas_hecho'),
+          a: '/ganado',
+        }
+    }
+  }
+
+  const pendientes = tareas.filter((x) => !estaHecha(x, hechas)).length
+
+  return (
+    <section aria-labelledby="tareas-titulo" className="ps-card" style={{ margin: '14px 16px 0 16px', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
+      <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
+        <h2 id="tareas-titulo" className="ps-h2" style={{ margin: 0 }}>{t('tareas_titulo')}</h2>
+        {tareas.length ? <span className="ps-contexto">{t(pendientes === 1 ? 'tareas_pendiente_uno' : 'tareas_pendientes', { n: pendientes })}</span> : null}
+      </div>
+      {tareas.length === 0 ? <p className="ps-cuerpo" style={{ margin: 0 }}>{t('tareas_vacio')}</p> : null}
+      {tareas.length ? (
+        <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column' }}>
+          {tareas.map((x, i) => {
+            const hecha = estaHecha(x, hechas)
+            const { titulo, detalle, boton, a } = textos(x)
+            return (
+              <li key={x.clave} style={{ padding: 'var(--space-3) 0', borderTop: i ? '1px solid var(--linea)' : undefined, display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
+                <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 }}>
+                  <strong style={{ fontSize: 'var(--fs-lg)', fontWeight: 700, lineHeight: 1.2, color: hecha ? 'var(--texto-tenue)' : undefined }}>{titulo}</strong>
+                  <Chip tono={hecha ? 'favorable' : tono(x)}>{hecha ? t('tareas_listo') : cuando(x)}</Chip>
+                </div>
+                {!hecha && detalle ? <span className="ps-lectura">{detalle}</span> : null}
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                  {hecha ? (
+                    <>
+                      <IconoCheck tamano={20} stroke="var(--verde)" />
+                      <button type="button" className="ps-btn-texto" disabled={enviando === x.clave} onClick={() => cambiar(x, false)}>
+                        {t('deshacer')}
+                      </button>
+                    </>
+                  ) : (
+                    <button type="button" className="ps-btn-secundario" style={{ minHeight: 48, flex: 1 }} disabled={enviando === x.clave} onClick={() => cambiar(x, true)}>
+                      {enviando === x.clave ? t('cargando') : boton}
+                    </button>
+                  )}
+                  <Link to={a} className="ps-enlace">{t('tareas_ver')}</Link>
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+      ) : null}
+      {error ? <Aviso tono="error" style={{ margin: 0 }}>{error}</Aviso> : null}
+      <span className="ps-nota">{t('tareas_nota')}</span>
+    </section>
+  )
+}
