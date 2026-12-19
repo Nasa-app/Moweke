@@ -79,7 +79,7 @@ Pantalla `InfraCaminos.tsx` sobre `MapaSolViento` con `onTocar` (el productor ma
 | Entrada, casa, corrales, potrero | Vigente | circleMarker r9 con rótulo | `--verde` |
 | Estanque | Vigente | circleMarker r9 con rótulo | `--agua` |
 | Cruce obligado de un obstáculo (arbolado, cultivo) | Propuesta | circleMarker r7 con rótulo | `--semaforo-rojo` |
-| Zona que se evita (marcada por el productor) | Propuesta | polígono sin relleno, punteado | `--blanco` |
+| Zona que se evita (marcada por el productor) | Vigente | polígono borde 3, relleno 0.25; mientras se marca, borde punteado y esquinas r6. No va en blanco punteado para no confundirse con el camino propuesto | `--semaforo-rojo` |
 
 ## Árboles del predio
 
@@ -103,7 +103,7 @@ Pantalla `InfraVigilancia.tsx`, basada en `services/infra_vigilancia.py`. Las zo
 |---|---|---|---|
 | Cuenca aguas arriba | Vigente | área sin relleno, punteada `6 8`, peso 2 | `--mapa-flecha` |
 | Anillo de 500 m | Vigente | área sin relleno (con el predio como hueco), punteada, peso 2 | `--blanco` |
-| Franja del lado del viento | Vigente | área con relleno 0.15, sin borde | `--blanco` |
+| Franja del lado del viento | Vigente | área con relleno 0.35 y borde continuo peso 2, encima del anillo (con 0.15 sin borde no se leía sobre el satélite) | `--blanco` |
 | Contorno del cambio (tala, tranque, movimiento de tierra, anegamiento) | Vigente | área con borde 3 y relleno 0.35 | confianza media `--semaforo-amarillo`, baja `--texto-tenue` |
 | Contorno de un cambio ya revisado | Vigente | misma área, sin relleno y con borde punteado | igual que arriba |
 | Punto del cambio | Vigente | circleMarker r9 con borde blanco 3, para verlo a la escala de 3 km; sin relleno si ya se revisó | igual que arriba |

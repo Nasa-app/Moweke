@@ -69,9 +69,10 @@ export default function InfraVigilancia() {
   const capas = useMemo<CapasMapaSol>(() => {
     const blanco = colorDeToken('--blanco')
     const areas: NonNullable<CapasMapaSol['areas']> = []
-    // Zonas vigiladas (revisiones desde dic-2026): la franja del viento rellena suave, el anillo y la cuenca solo con borde.
-    if (geometrias?.franja_viento) areas.push({ geometria: geometrias.franja_viento, color: blanco, peso: 0, relleno: blanco, opacidad: 0.15 })
+    // Zonas vigiladas (revisiones desde dic-2026): el anillo y la cuenca solo con borde punteado; la franja del viento encima,
+    // con relleno 0.35 y borde continuo, para que se lea sobre el satélite y no se confunda con el anillo.
     if (geometrias?.anillo_500m) areas.push({ geometria: geometrias.anillo_500m, color: blanco, peso: 2, punteada: true })
+    if (geometrias?.franja_viento) areas.push({ geometria: geometrias.franja_viento, color: blanco, peso: 2, relleno: blanco, opacidad: 0.35 })
     if (geometrias?.cuenca_aguas_arriba) areas.push({ geometria: geometrias.cuenca_aguas_arriba, color: colorDeToken('--mapa-flecha'), peso: 2, punteada: true })
     for (const a of avisos) {
       const color = colorDeToken(colorAviso(a))
