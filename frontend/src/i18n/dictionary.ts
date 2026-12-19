@@ -6,6 +6,7 @@ import { textos as textosSol } from './textos/sol'
 import { textos as textosInicio } from './textos/inicio'
 import { textos as textosOnboarding } from './textos/onboarding'
 import { textos as textosInfra } from './textos/infra'
+import { textos as textosTareas } from './textos/tareas'
 
 export type Idioma = 'es' | 'en'
 
@@ -266,6 +267,7 @@ export const diccionario: Record<string, { es: string; en: string }> = {
   ...textosInicio,
   ...textosOnboarding,
   ...textosInfra,
+  ...textosTareas,
 }
 
 // Idioma en uso para el código que no es un componente (lib/*.ts): lo fija el I18nProvider en cada

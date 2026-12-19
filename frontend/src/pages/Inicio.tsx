@@ -9,12 +9,13 @@ import { SenalesLocales } from '../components/SenalesLocales'
 import { TarjetaGanado } from '../components/TarjetaGanado'
 import { TarjetaRiego } from '../components/TarjetaRiego'
 import { TarjetaAguaTemporada } from '../components/TarjetaAguaTemporada'
-import { TarjetaDesague } from '../components/TarjetaDesague'
-import { IconoCalor, IconoCampana, IconoHelada, IconoIncendio, IconoInundacion, IconoLluvia, IconoPerfil, IconoSequia, IconoSiguiente, IconoTelefono } from '../components/icons'
+import { TareasDelDia } from '../components/TareasDelDia'
+import { useGanado } from '../state/useGanado'
+import { IconoCalor, IconoCampana, IconoHelada, IconoIncendio, IconoInundacion, IconoLluvia, IconoPerfil, IconoSequia, IconoTelefono } from '../components/icons'
 import { useSeguimiento } from '../state/useSeguimiento'
 import { climaParcela, verParcela, type DiaClima, type DiaConFocos, type EventoDano } from '../lib/api'
 import { cieloDelDia } from '../lib/tiempo'
-import { aIso, diasEntre, fechaCorta, nombreClave, nombreEfecto, nombreEspecie, nombreFase, nombreHorizonte, numero } from '../lib/formato'
+import { aIso, diasEntre, fechaCorta, nombreClave, nombreEspecie, nombreFase, numero } from '../lib/formato'
 import { fasesLunares } from '../lib/luna'
 import { VerdorParcelas } from '../components/VerdorParcelas'
 import { PasosSiguientes } from '../components/PasosSiguientes'
@@ -43,6 +44,8 @@ export default function Inicio() {
       vigente = false
     }
   }, [idParcela])
+
+  const { datos: ganado } = useGanado(idParcela)
 
   const { reportes: reportesCultivo, pendientes: reportesPendientes } = useReportes(activo?.id ?? null)
   const ultimoReporte = reportesPendientes[reportesPendientes.length - 1] ?? reportesCultivo?.[0] ?? null
@@ -121,7 +124,20 @@ export default function Inicio() {
         </section>
       ) : null}
 
-      <div style={{ position: 'relative', margin: '8px 16px 0 16px' }}>
+      <SelectorCultivos cultivos={cultivos} activo={activo} onElegir={setCultivoActivo} />
+
+      <TareasDelDia
+        hoy={hoy}
+        idParcela={idParcela}
+        idCultivo={activo?.id ?? null}
+        especie={activo?.especie ?? null}
+        riego={fenologia?.riego ?? null}
+        eventos={(fenologia?.fases ?? []).flatMap((f) => f.eventos)}
+        lotes={ganado && !ganado.sin_evaluar ? ganado.lotes : []}
+        onCambio={recargar}
+      />
+
+      <div style={{ position: 'relative', margin: '14px 16px 0 16px' }}>
         <EscenaTerreno conCultivo={activo !== null} etiqueta={t('inicio_escena_aria')} />
         {diaClima && (diaClima.tmax !== null || cielo) ? (
           <Link
@@ -160,8 +176,6 @@ export default function Inicio() {
           </span>
         ) : null}
       </div>
-
-      <SelectorCultivos cultivos={cultivos} activo={activo} onElegir={setCultivoActivo} />
 
       <div className="ps-pad-16" style={{ marginTop: 14, textAlign: 'center' }}>
         {!idParcela ? (
@@ -228,31 +242,15 @@ export default function Inicio() {
 
       {idParcela === null || cultivos !== null ? <PasosSiguientes tieneParcela={idParcela !== null} tieneCultivos={(cultivos?.length ?? 0) > 0} /> : null}
 
-      {porVenir.length ? (
-        <Link to="/alertas" className="ps-card" style={{ margin: '14px 16px 0 16px', textDecoration: 'none', color: 'var(--carbon)', display: 'flex', alignItems: 'center', gap: 12, boxShadow: '0 0 0 2px var(--semaforo-amarillo), var(--sombra-1)' }}>
-          <span style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-            <span className="ps-contexto">{nombreHorizonte('pronostico')}</span>
-            <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 700, lineHeight: 1.15 }}>
-              {t('inicio_peligro_hacia', { peligro: nombreClave(porVenir[0].peligro), fecha: fechaCorta(porVenir[0].primer_dia) })}
-            </span>
-            <span className="ps-detalle">
-              {nombreEfecto(porVenir[0].efecto)}
-              {porVenir.length > 1 ? t('inicio_y_mas', { n: porVenir.length - 1 }) : ''}
-            </span>
-          </span>
-          <IconoSiguiente stroke="var(--precaucion-texto)" />
-        </Link>
-      ) : null}
 
       {activo && fenologia ? (
         <TarjetaRiego riego={fenologia.riego} idCultivo={activo.id} hoy={fenologia.hoy} onCambio={recargar} />
       ) : null}
       {activo && fenologia ? <TarjetaAguaTemporada idCultivo={activo.id} resumen /> : null}
-      {idParcela ? <TarjetaDesague idParcela={idParcela} resumen /> : null}
 
       {idParcela ? <SenalesLocales idParcela={idParcela} /> : null}
 
-      {idParcela ? <TarjetaGanado idParcela={idParcela} /> : null}
+      {idParcela ? <TarjetaGanado datos={ganado} /> : null}
 
       {idParcela ? (
         <div className="ps-grid-2" style={{ margin: '14px 16px 0 16px' }}>

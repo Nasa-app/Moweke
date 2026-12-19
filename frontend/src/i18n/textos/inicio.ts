@@ -45,8 +45,6 @@ export const textos: Record<string, { es: string; en: string }> = {
   inicio_cuentanos: { es: 'Cuéntanos cómo va', en: 'Tell us how it is going' },
   inicio_sin_cultivos_o: { es: 'o mira', en: 'or see' },
   inicio_sin_cultivos_mira: { es: 'qué conviene sembrar', en: 'what is best to plant' },
-  inicio_peligro_hacia: { es: '{peligro} hacia el {fecha}', en: '{peligro} around {fecha}' },
-  inicio_y_mas: { es: ' · y {n} más', en: ' · and {n} more' },
 
   // selectores
   selector_parcela_aria: { es: 'Predio', en: 'Plot' },

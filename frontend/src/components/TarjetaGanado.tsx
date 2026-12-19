@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { useGanado } from '../state/useGanado'
+import type { GanadoHoy } from '../lib/api'
 import { diasDesde, fechaCorta } from '../lib/formato'
 import { ORDEN_SEVERIDAD } from '../lib/ganado'
 import { useI18n } from '../i18n'
@@ -7,9 +7,8 @@ import { TiraDias, type TonoDia } from './grafico/TiraDias'
 
 // En Hoy: cuántas alertas del clima hay en los lotes y la más fuerte, o el aviso de que se pueden registrar animales.
 // Si no se pudo leer se calla: Ganado es opcional y la pantalla propia ya muestra el error.
-export function TarjetaGanado({ idParcela }: { idParcela: number }) {
+export function TarjetaGanado({ datos }: { datos: GanadoHoy | null }) {
   const { t } = useI18n()
-  const { datos } = useGanado(idParcela)
   if (!datos) return null
 
   const alertas = datos.lotes.flatMap((l) => l.alertas ?? []).filter((a) => a.severidad !== 'info')
