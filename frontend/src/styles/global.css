@@ -852,3 +852,40 @@ body {
 .ps-mira::before, .ps-mira::after { content: ''; position: absolute; background: var(--mapa-punto-bajo); box-shadow: 0 0 0 1px var(--blanco); }
 .ps-mira::before { left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px; }
 .ps-mira::after { top: 50%; left: 0; right: 0; height: 2px; margin-top: -1px; }
+
+/* Cuadro de 4 esquinas: dibujo arriba a la izquierda, estado arriba a la derecha,
+   nombre o cifra abajo a la izquierda, flecha o ✓ abajo a la derecha. */
+.ps-cuadro { display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-2); min-height: var(--cuadro-alto-min); padding: var(--space-3); border-radius: var(--radius-tarjeta); background: var(--blanco); box-shadow: var(--sombra-1); color: var(--carbon); text-decoration: none; text-align: left; border: 0; font: inherit; width: 100%; }
+button.ps-cuadro, a.ps-cuadro { cursor: pointer; }
+.ps-cuadro:focus-visible { outline: 3px solid var(--verde); outline-offset: 2px; }
+.ps-cuadro-favorable { background: var(--favorable-fondo); }
+.ps-cuadro-precaucion { background: var(--precaucion-fondo); }
+.ps-cuadro-riesgo { background: var(--riesgo-fondo); }
+.ps-cuadro-clima { background: var(--cielo); }
+.ps-cuadro-fila { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-2); }
+.ps-cuadro-abajo { align-items: flex-end; }
+.ps-cuadro-icono { display: inline-flex; align-items: center; justify-content: center; width: var(--cuadro-icono); height: var(--cuadro-icono); border-radius: 50%; background: var(--blanco); flex: none; }
+.ps-cuadro-esquina { font-size: var(--fs-sm); font-weight: var(--fw-fuerte); text-align: right; }
+.ps-cuadro-texto { display: flex; flex-direction: column; min-width: 0; }
+.ps-cuadro-valor { font-size: var(--fs-xl); font-weight: var(--fw-fuerte); line-height: 1.1; }
+.ps-cuadro-titulo { font-size: var(--fs-lg); font-weight: var(--fw-fuerte); line-height: 1.2; }
+.ps-cuadro-detalle { font-size: var(--fs-md); line-height: 1.3; }
+.ps-cuadro-flecha { flex: none; }
+.ps-cifra-media { font-size: var(--fs-cifra-media); font-weight: var(--fw-fuerte); line-height: 1; white-space: nowrap; }
+
+/* ¿De dónde sale?: la fuente de un dato, a un toque, nunca en letra chica. */
+.ps-de-donde-boton { min-height: var(--toque-min); padding: 0 var(--space-2); background: none; border: 0; color: var(--verde); font: inherit; font-size: var(--fs-md); font-weight: var(--fw-fuerte); text-decoration: underline; cursor: pointer; }
+
+/* Un punto por año: verde si fue bueno, rosado si fue malo. */
+.ps-puntos-anios ul { display: grid; gap: var(--space-1); list-style: none; margin: 0; padding: 0; }
+.ps-puntos-anios li, .ps-puntos-leyenda i { width: var(--punto-anio); height: var(--punto-anio); border-radius: 50%; display: inline-block; }
+.ps-puntos-anios .bueno { background: var(--favorable-texto); }
+.ps-puntos-anios .malo { background: var(--riesgo-fondo); box-shadow: inset 0 0 0 2px var(--riesgo-texto); }
+.ps-puntos-leyenda { display: flex; gap: var(--space-4); margin-top: var(--space-2); font-size: var(--fs-md); font-weight: var(--fw-fuerte); }
+.ps-puntos-leyenda span { display: inline-flex; align-items: center; gap: var(--space-1); }
+
+/* Conteo con dibujos: las cifras grandes arriba, los dibujos de apoyo abajo. */
+.ps-conteo { display: flex; flex-direction: column; gap: var(--space-3); }
+.ps-conteo-cifras { display: grid; gap: var(--space-2); }
+.ps-conteo-fila { display: flex; flex-direction: column; gap: var(--space-1); }
+.ps-conteo-dibujos { display: flex; flex-wrap: wrap; gap: var(--space-1); }
