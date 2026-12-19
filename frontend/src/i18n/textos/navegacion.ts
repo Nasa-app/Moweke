@@ -1,0 +1,38 @@
+/** Pestañas Mi campo, Planificar y Ayuda. */
+export const textos: Record<string, { es: string; en: string }> = {
+  nav_campo: { es: 'Mi campo', en: 'My farm' },
+  nav_ayuda: { es: 'Ayuda', en: 'Help' },
+
+  campo_titulo: { es: 'Mi campo', en: 'My farm' },
+  campo_sub: { es: 'Cómo está lo tuyo y qué puede dar tu terreno.', en: 'How your farm is doing and what your land can give.' },
+  campo_cultivos_det: { es: 'Etapa, riego y riesgos', en: 'Stage, watering and risks' },
+  campo_ganado_det: { es: 'Pasto, calor y agua', en: 'Grass, heat and water' },
+  campo_terreno: { es: 'Terreno y clima', en: 'Land and climate' },
+  campo_terreno_det: { es: 'Suelo, lluvia y heladas', en: 'Soil, rain and frost' },
+  campo_zonas: { es: 'Mapa por zonas', en: 'Map by zones' },
+  campo_zonas_det: { es: 'Verdor, agua y pendiente', en: 'Greenness, water and slope' },
+  campo_agua: { es: 'Agua', en: 'Water' },
+  campo_agua_det: { es: 'Cuánta hay y cuánta falta', en: 'How much there is and how much is missing' },
+  campo_sol: { es: 'Sol y viento', en: 'Sun and wind' },
+  campo_sol_det: { es: 'Sombras y abrigo', en: 'Shade and shelter' },
+  campo_especies_det: { es: 'Lo que mejor se da aquí', en: 'What grows best here' },
+  campo_historial_det: { es: 'Años anteriores', en: 'Past years' },
+  campo_parcelas_det: { es: 'Cambiar o agregar', en: 'Switch or add' },
+
+  planificar_sub: { es: 'Lo que decides una vez y haces después.', en: 'What you decide once and do later.' },
+  planificar_rotacion: { es: 'Qué sembrar después', en: 'What to plant next' },
+  planificar_rotacion_det: { es: 'Rotación de 3 años', en: '3-year rotation' },
+  planificar_agua_det: { es: 'Cuánta agua guardar', en: 'How much water to store' },
+  planificar_energia_det: { es: 'Paneles y consumo', en: 'Panels and use' },
+  planificar_caminos_det: { es: 'Por dónde pasar', en: 'Where to go through' },
+  planificar_arboles_det: { es: 'Cortinas y bosque', en: 'Windbreaks and woodland' },
+  planificar_subterranea_det: { es: 'Pozos cercanos', en: 'Nearby wells' },
+  planificar_vigilancia_det: { es: 'Fuego y cambios cerca', en: 'Fire and changes nearby' },
+  planificar_materiales_det: { es: 'Qué comprar y permisos', en: 'What to buy and permits' },
+
+  ayuda_sub: { es: 'Tu cuenta y de dónde sale cada dato.', en: 'Your account and where each number comes from.' },
+  ayuda_perfil: { es: 'Mi cuenta', en: 'My account' },
+  ayuda_perfil_det: { es: 'Datos, idioma y borrar', en: 'Details, language and delete' },
+  ayuda_fuentes: { es: 'De dónde salen los datos', en: 'Where the data comes from' },
+  ayuda_fuentes_det: { es: 'Satélites y estaciones', en: 'Satellites and stations' },
+}

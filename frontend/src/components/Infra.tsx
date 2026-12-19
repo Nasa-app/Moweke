@@ -8,7 +8,7 @@ import { useI18n } from '../i18n'
 // Piezas comunes de las pantallas de "Planificar infraestructura" (docs/diseno/DISENO.md, sección 6).
 
 // Barra con volver al índice y la superficie del predio a la derecha, y el título de la pantalla.
-export function EncabezadoInfra({ titulo, volverA = '/terreno/infra' }: { titulo: string; volverA?: string }) {
+export function EncabezadoInfra({ titulo, volverA = '/planificar' }: { titulo: string; volverA?: string }) {
   const { idParcela } = usePredio()
   const [ha, setHa] = useState<number | null>(null)
   useEffect(() => {

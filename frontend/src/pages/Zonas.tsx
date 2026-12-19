@@ -158,7 +158,7 @@ export default function Zonas() {
 
   return (
     <Screen>
-      <BarraSuperior volverA="/terreno" derecha={actual ? <span className="ps-contexto">{numero(actual.hectareas, 2)} ha</span> : undefined} />
+      <BarraSuperior volverA="/campo" derecha={actual ? <span className="ps-contexto">{numero(actual.hectareas, 2)} ha</span> : undefined} />
       <Titulo>{t('zonas_titulo')}</Titulo>
 
       <div className="ps-pad-16" style={{ marginTop: 14 }}>

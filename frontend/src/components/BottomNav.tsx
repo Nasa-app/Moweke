@@ -1,17 +1,16 @@
 import { Link, useLocation } from 'react-router-dom'
-import { IconoCultivos, IconoGanado, IconoHoy, IconoPlanificar, IconoTerreno } from './icons'
+import { IconoAyuda, IconoHoy, IconoLapiz, IconoTerreno } from './icons'
 import { rutaSinMenu, seccionDe, type Seccion } from '../lib/rutas'
 import { useI18n } from '../i18n'
 
 const ITEMS = [
   { ruta: '/hoy', seccion: 'hoy', clave: 'nav_hoy', Icono: IconoHoy },
-  { ruta: '/cultivo', seccion: 'cultivo', clave: 'nav_cultivos', Icono: IconoCultivos },
-  { ruta: '/ganado', seccion: 'ganado', clave: 'nav_ganado', Icono: IconoGanado },
-  { ruta: '/terreno', seccion: 'terreno', clave: 'nav_terreno', Icono: IconoTerreno },
-  { ruta: '/planificar', seccion: 'planificar', clave: 'nav_planificar', Icono: IconoPlanificar },
+  { ruta: '/campo', seccion: 'campo', clave: 'nav_campo', Icono: IconoTerreno },
+  { ruta: '/planificar', seccion: 'planificar', clave: 'nav_planificar', Icono: IconoLapiz },
+  { ruta: '/ayuda', seccion: 'ayuda', clave: 'nav_ayuda', Icono: IconoAyuda },
 ] as const
 
-// La pestaña queda marcada en toda su sección, no solo en su pantalla principal: en /terreno/zonas sigue activa Terreno.
+// La pestaña queda marcada en toda su sección, no solo en su pantalla principal: en /terreno/zonas sigue activa Mi campo.
 // `aria-current="page"` solo en la pantalla exacta; en una pantalla interior, "true".
 function estadoActivo(pathname: string, ruta: string, seccion: Seccion, actual: Seccion | null) {
   if (pathname === ruta) return 'page' as const

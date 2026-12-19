@@ -145,7 +145,7 @@ export default function Terreno() {
 
   return (
     <Screen>
-      <BarraSuperior />
+      <BarraSuperior volverA="/campo" />
       <Titulo sub={subtitulo}>{t('terreno_titulo')}</Titulo>
       <SelectorParcelas />
 

@@ -163,7 +163,7 @@ export default function Ganado() {
 
   return (
     <Screen>
-      <BarraSuperior volverA="/hoy" />
+      <BarraSuperior volverA="/campo" />
       <Titulo sub={t('ganado_sub')}>{t('ganado_titulo')}</Titulo>
       <p className="ps-lectura" style={{ margin: '10px 20px 0 20px' }}>{t('ganado_aviso')}</p>
       <SelectorParcelas />

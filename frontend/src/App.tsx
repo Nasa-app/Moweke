@@ -22,6 +22,9 @@ const OnbCultivos = lazy(() => import('./pages/onboarding/OnbCultivos'))
 const OnbListo = lazy(() => import('./pages/onboarding/OnbListo'))
 const Perfil = lazy(() => import('./pages/Perfil'))
 const Rotacion = lazy(() => import('./pages/Rotacion'))
+const Campo = lazy(() => import('./pages/Campo'))
+const Planificar = lazy(() => import('./pages/Planificar'))
+const Ayuda = lazy(() => import('./pages/Ayuda'))
 const Terreno = lazy(() => import('./pages/Terreno'))
 const Perimetro = lazy(() => import('./pages/Perimetro'))
 const Parcelas = lazy(() => import('./pages/Parcelas'))
@@ -79,7 +82,10 @@ function App() {
 
               <Route path="/perfil" element={<RutaPrivada><Perfil /></RutaPrivada>} />
 
-              <Route path="/planificar" element={<RutaPrivada><Rotacion /></RutaPrivada>} />
+              <Route path="/campo" element={<RutaPrivada><Campo /></RutaPrivada>} />
+              <Route path="/planificar" element={<RutaPrivada><Planificar /></RutaPrivada>} />
+              <Route path="/planificar/rotacion" element={<RutaPrivada><Rotacion /></RutaPrivada>} />
+              <Route path="/ayuda" element={<RutaPrivada><Ayuda /></RutaPrivada>} />
               <Route path="/terreno" element={<RutaPrivada><Terreno /></RutaPrivada>} />
               <Route path="/terreno/parcelas" element={<RutaPrivada><Parcelas /></RutaPrivada>} />
               <Route path="/terreno/perimetro" element={<RutaPrivada><Perimetro /></RutaPrivada>} />

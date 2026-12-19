@@ -37,7 +37,7 @@ export default function Parcelas() {
 
   return (
     <Screen>
-      <BarraSuperior volverA="/terreno" />
+      <BarraSuperior volverA="/campo" />
       <Titulo sub={t('parcelas_sub')}>{t('parcelas_titulo')}</Titulo>
 
       {parcelas === null && !error ? <p className="ps-pad ps-nota" style={{ margin: '16px 0 0 0' }}>{t('cargando')}</p> : null}

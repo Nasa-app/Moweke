@@ -316,7 +316,7 @@ label:has(> input.visually-hidden:focus-visible) {
   box-sizing: border-box;
   padding: 8px;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: center;
   gap: 4px;
   background: var(--blanco);
@@ -864,7 +864,9 @@ button.ps-cuadro, a.ps-cuadro { cursor: pointer; }
 .ps-cuadro-clima { background: var(--cielo); }
 .ps-cuadro-fila { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-2); }
 .ps-cuadro-abajo { align-items: flex-end; }
-.ps-cuadro-icono { display: inline-flex; align-items: center; justify-content: center; width: var(--cuadro-icono); height: var(--cuadro-icono); border-radius: 50%; background: var(--blanco); flex: none; }
+.ps-cuadro-icono { display: inline-flex; align-items: center; justify-content: center; width: var(--cuadro-icono); height: var(--cuadro-icono); border-radius: 50%; background: var(--blanco); color: var(--verde); flex: none; }
+.ps-cuadro-boton { border: 2px solid var(--linea); }
+.ps-cuadro-boton .ps-cuadro-icono { background: var(--menta); }
 .ps-cuadro-esquina { font-size: var(--fs-sm); font-weight: var(--fw-fuerte); text-align: right; }
 .ps-cuadro-texto { display: flex; flex-direction: column; min-width: 0; }
 .ps-cuadro-valor { font-size: var(--fs-xl); font-weight: var(--fw-fuerte); line-height: 1.1; }

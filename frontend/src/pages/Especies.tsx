@@ -128,7 +128,7 @@ export default function Especies() {
 
   return (
     <Screen>
-      <BarraSuperior volverA="/terreno" />
+      <BarraSuperior volverA="/campo" />
       <Titulo sub={ranking ? t('especies_sub', { aptas: ranking.especies_aptas, evaluadas: ranking.especies_evaluadas }) : undefined}>
         {t('especies_titulo')}
       </Titulo>

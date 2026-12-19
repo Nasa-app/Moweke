@@ -18,7 +18,7 @@ export default function Fuentes() {
   const { idParcela } = usePredio()
   return (
     <Screen>
-      <BarraSuperior volverA="/cultivo" />
+      <BarraSuperior volverA="/ayuda" />
       <Titulo>{t('fuentes_titulo')}</Titulo>
 
       <div className="ps-pad-16" style={{ marginTop: 18, display: 'flex', flexDirection: 'column', gap: 12 }}>
