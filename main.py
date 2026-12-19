@@ -582,6 +582,46 @@ async def yo(usuario: dict = Depends(usuario_actual)):
     return usuario
 
 
+# Todo lo que guarda la cuenta, hijos antes que padres: las tablas sin ON DELETE CASCADE harian fallar el borrado del
+# predio o de la cuenta. Se nombran tambien las que tienen cascada, para no depender de que la base de produccion
+# tenga cada migracion al dia. tests/test_borrar_cuenta.py revisa que ninguna tabla que apunte a la cuenta, a sus
+# predios o a sus cultivos quede fuera de esta lista.
+_PREDIOS = "SELECT id FROM parcela WHERE id_usuario = :u"
+_CULTIVOS = f"SELECT id FROM predio_cultivos WHERE id_parcela IN ({_PREDIOS})"
+_BUSQUEDAS = f"SELECT id FROM alerta_busqueda_variedad WHERE id_parcela_solicitante IN ({_PREDIOS})"
+_TABLAS_DEL_PREDIO = (
+    "clima_historico_parcela", "prioridades_agricultor", "job_extraccion", "cache_consulta_grilla", "cache_celda",
+    "calibracion_microclima_parcela", "notificacion_pendiente", "lote_ganado", "relieve_parcela", "parcela_agua",
+    "plan_infraestructura", "vigilancia_aviso", "vigilancia_revision",
+)
+BORRADO_CUENTA = (
+    f"DELETE FROM fenologia_observada WHERE id_cultivo IN ({_CULTIVOS})",
+    f"DELETE FROM manejo_predio WHERE id_cultivo IN ({_CULTIVOS})",
+    f"DELETE FROM predio_cultivos WHERE id_parcela IN ({_PREDIOS})",
+    f"DELETE FROM respuesta_alerta WHERE id_alerta IN ({_BUSQUEDAS}) OR id_usuario_respondiente = :u",
+    f"DELETE FROM alerta_busqueda_variedad WHERE id_parcela_solicitante IN ({_PREDIOS})",
+    *(f"DELETE FROM {tabla} WHERE id_parcela IN ({_PREDIOS})" for tabla in _TABLAS_DEL_PREDIO),
+    "DELETE FROM bioindicador_observado WHERE id_usuario = :u",
+    "DELETE FROM observacion_indicador WHERE id_usuario = :u",
+    "DELETE FROM caracteristica_variedad_aportada WHERE id_usuario_aportante = :u",
+    "DELETE FROM parcela WHERE id_usuario = :u",
+    "DELETE FROM usuarios WHERE id = :u",
+)
+
+
+@app.post("/api/auth/cuenta/borrar")
+async def borrar_cuenta(session: AsyncSession = Depends(obtener_sesion), usuario: dict = Depends(usuario_actual)):
+    """Borra la cuenta y todo lo suyo en el servidor: predios, cultivos, labores, reportes, animales, planes,
+    señales de la zona y la cuenta misma. Es lo que promete el registro ("borras todo desde tu perfil"). Va en una
+    sola transaccion: o se borra todo o nada. Una cuenta de admin no se borra desde aqui."""
+    if usuario["rol"] != "agricultor":
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Solo se borran cuentas de agricultor desde la app")
+    for sentencia in BORRADO_CUENTA:
+        await session.execute(text(sentencia), {"u": usuario["id"]})
+    await session.commit()
+    return {"borrada": True}
+
+
 # ---------------------------------------------------------------- flujo de predio (agricultor)
 # Punto + hectareas -> poligono -> ingesta de las fuentes de sitio -> especies candidatas.
 
