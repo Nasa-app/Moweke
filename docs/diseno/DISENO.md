@@ -54,6 +54,10 @@ Cuatro pestañas, una por pregunta: **Hoy** (qué hago hoy), **Mi campo** (cómo
 
 El orden y la pantalla de entrada dependen de cómo usa mogen la persona (`lib/perfilUso.ts`), que se pregunta al registrar el predio y se cambia en Ayuda: quien **ya produce** abre en Hoy; quien **está empezando** abre en Mi campo y esa pestaña va primero. Sin respuesta, se comporta como "ya produce".
 
+### Plan por etapas
+
+`/planificar/etapas` (`pages/Etapas.tsx`, lógica en `lib/etapas.ts`): 5 etapas en una línea de tiempo (`.ps-etapas`). Cada etapa tiene un número en un círculo (`--etapa-num`, verde si está hecha, ocre si es la actual, gris después), una línea que la une con la siguiente (`--etapa-linea`), una tarjeta con título, cuándo conviene y por qué va en ese orden, sus obras en `Cuadro` de a dos y, abajo, botones `.ps-pill` para marcar cada obra como hecha (queda en el teléfono). Arriba, un aviso ocre dice por dónde partir; al final, lo que el plan no incluye (costos y cercos). El orden sale de qué obra depende de otra y de la época del año (hemisferio sur), nunca de precios.
+
 ## 3. Tipografía
 
 Fuente única: Alegreya Sans (`--font-texto`). La marca "mogen" usa `--font-marca`.

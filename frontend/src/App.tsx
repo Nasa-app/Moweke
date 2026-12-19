@@ -22,6 +22,7 @@ const OnbCultivos = lazy(() => import('./pages/onboarding/OnbCultivos'))
 const OnbListo = lazy(() => import('./pages/onboarding/OnbListo'))
 const Perfil = lazy(() => import('./pages/Perfil'))
 const Rotacion = lazy(() => import('./pages/Rotacion'))
+const Etapas = lazy(() => import('./pages/Etapas'))
 const Campo = lazy(() => import('./pages/Campo'))
 const Planificar = lazy(() => import('./pages/Planificar'))
 const Ayuda = lazy(() => import('./pages/Ayuda'))
@@ -84,6 +85,7 @@ function App() {
 
               <Route path="/campo" element={<RutaPrivada><Campo /></RutaPrivada>} />
               <Route path="/planificar" element={<RutaPrivada><Planificar /></RutaPrivada>} />
+              <Route path="/planificar/etapas" element={<RutaPrivada><Etapas /></RutaPrivada>} />
               <Route path="/planificar/rotacion" element={<RutaPrivada><Rotacion /></RutaPrivada>} />
               <Route path="/ayuda" element={<RutaPrivada><Ayuda /></RutaPrivada>} />
               <Route path="/terreno" element={<RutaPrivada><Terreno /></RutaPrivada>} />
