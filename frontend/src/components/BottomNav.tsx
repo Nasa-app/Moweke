@@ -1,6 +1,7 @@
 import { Link, useLocation } from 'react-router-dom'
 import { IconoAyuda, IconoHoy, IconoLapiz, IconoTerreno } from './icons'
 import { rutaSinMenu, seccionDe, type Seccion } from '../lib/rutas'
+import { ordenSecciones, usePerfilUso } from '../lib/perfilUso'
 import { useI18n } from '../i18n'
 
 const ITEMS = [
@@ -20,13 +21,14 @@ function estadoActivo(pathname: string, ruta: string, seccion: Seccion, actual: 
 export function BottomNav() {
   const { pathname } = useLocation()
   const { t } = useI18n()
+  const perfil = usePerfilUso()
 
   if (rutaSinMenu(pathname)) return null
   const actual = seccionDe(pathname)
 
   return (
     <nav className="ps-nav" aria-label={t('nav_principal')}>
-      {ITEMS.map(({ ruta, seccion, clave, Icono }) => {
+      {ordenSecciones(perfil).map((sec) => ITEMS.find((i) => i.seccion === sec)!).map(({ ruta, seccion, clave, Icono }) => {
         const activo = estadoActivo(pathname, ruta, seccion, actual)
         return (
           <Link key={ruta} to={ruta} className={`ps-nav-item ${activo ? 'activo' : ''}`} aria-current={activo}>

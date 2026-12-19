@@ -3,10 +3,11 @@ import { Screen, BarraSuperior, Titulo } from '../../components/Screen'
 import { StepDots } from '../../components/StepDots'
 import { IconoSiguiente } from '../../components/icons'
 import { useI18n } from '../../i18n'
+import { guardarPerfilUso, type PerfilUso } from '../../lib/perfilUso'
 
-function Opcion({ a, titulo, sub }: { a: string; titulo: string; sub: string }) {
+function Opcion({ a, perfil, titulo, sub }: { a: string; perfil: PerfilUso; titulo: string; sub: string }) {
   return (
-    <Link to={a} className="ps-card" style={{ textDecoration: 'none', color: 'var(--carbon)', display: 'flex', alignItems: 'center', gap: 10, padding: 16 }}>
+    <Link to={a} onClick={() => guardarPerfilUso(perfil)} className="ps-card" style={{ textDecoration: 'none', color: 'var(--carbon)', display: 'flex', alignItems: 'center', gap: 10, padding: 16 }}>
       <span style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
         <span style={{ fontSize: 'var(--fs-xl)', fontWeight: 800, lineHeight: 1.1 }}>{titulo}</span>
         <span className="ps-contexto">{sub}</span>
@@ -26,8 +27,8 @@ export default function OnbMeta() {
       <Titulo>{t('onb_meta_titulo')}</Titulo>
 
       <div className="ps-pad-16" style={{ marginTop: 18, display: 'flex', flexDirection: 'column', gap: 14 }}>
-        <Opcion a="/onboarding/cultivos" titulo={t('onb_seguir_cultivo')} sub={t('onb_seguir_cultivo_sub')} />
-        <Opcion a="/onboarding/listo" titulo={t('onb_elegir_que_sembrar')} sub={t('onb_elegir_que_sembrar_sub')} />
+        <Opcion a="/onboarding/cultivos" perfil="produce" titulo={t('onb_ya_produzco')} sub={t('onb_ya_produzco_sub')} />
+        <Opcion a="/onboarding/listo" perfil="empieza" titulo={t('onb_estoy_empezando')} sub={t('onb_estoy_empezando_sub')} />
       </div>
 
       <Link to="/onboarding/antes" className="ps-btn-texto" style={{ margin: '12px 16px 0 16px' }}>

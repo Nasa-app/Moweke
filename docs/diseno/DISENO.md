@@ -52,6 +52,8 @@ Regla del relleno: **el verde lleno es solo para la acción principal** (`.ps-bt
 
 Cuatro pestañas, una por pregunta: **Hoy** (qué hago hoy), **Mi campo** (cómo está lo mío y qué puede dar), **Planificar** (lo que se decide una vez: rotación y obras) y **Ayuda** (cuenta y fuentes). Mi campo, Planificar y Ayuda abren un índice de botones con dibujo de a dos (`IndiceSeccion`), que lleva a las pantallas de siempre: ninguna dirección cambió salvo la rotación, que pasó de `/planificar` a `/planificar/rotacion`. A qué pestaña pertenece cada pantalla está en `lib/rutas.ts`.
 
+El orden y la pantalla de entrada dependen de cómo usa mogen la persona (`lib/perfilUso.ts`), que se pregunta al registrar el predio y se cambia en Ayuda: quien **ya produce** abre en Hoy; quien **está empezando** abre en Mi campo y esa pestaña va primero. Sin respuesta, se comporta como "ya produce".
+
 ## 3. Tipografía
 
 Fuente única: Alegreya Sans (`--font-texto`). La marca "mogen" usa `--font-marca`.

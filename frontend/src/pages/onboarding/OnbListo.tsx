@@ -6,12 +6,14 @@ import { IconoCheck, IconoSiguiente } from '../../components/icons'
 import { usePredio } from '../../state/PredioContext'
 import { CATEGORIAS_COMIDA, candidatasSiembra, listarCultivos, type Cultivo } from '../../lib/api'
 import { fechaCorta, nombreEspecie } from '../../lib/formato'
+import { usePerfilUso, rutaInicio } from '../../lib/perfilUso'
 import { useI18n } from '../../i18n'
 
 type Candidata = Awaited<ReturnType<typeof candidatasSiembra>>['candidatas'][number]
 
 export default function OnbListo() {
   const { t } = useI18n()
+  const perfil = usePerfilUso()
   const { idParcela } = usePredio()
   const [aptas, setAptas] = useState<Candidata[] | null>(null)
   const [reuniendo, setReuniendo] = useState(false)
@@ -95,8 +97,8 @@ export default function OnbListo() {
         <Link to="/especies" className="ps-btn">
           {t('onb_ver_que_sembrar')}
         </Link>
-        <Link to="/hoy" className="ps-btn-texto">
-          {t('onb_ir_a_hoy')}
+        <Link to={rutaInicio(perfil)} className="ps-btn-texto">
+          {t(perfil === 'empieza' ? 'onb_ir_a_campo' : 'onb_ir_a_hoy')}
         </Link>
       </div>
     </Screen>
