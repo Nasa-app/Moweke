@@ -1,14 +1,19 @@
 import { IndiceSeccion } from '../components/IndiceSeccion'
 import { IconoCultivos, IconoFruta, IconoGanado, IconoGota, IconoLibro, IconoMapa, IconoSol, IconoTerreno } from '../components/icons'
 import { useI18n } from '../i18n'
+import { usePredio } from '../state/PredioContext'
+import { VocacionesPredio } from '../components/VocacionesPredio'
 
-// Mi campo: cómo está lo que hay y qué puede dar el terreno.
+// Mi campo: para qué sirve el terreno (las cuatro vocaciones) y, debajo, cómo está lo que hay.
 export default function Campo() {
   const { t } = useI18n()
+  const { idParcela } = usePredio()
   return (
     <IndiceSeccion
       titulo={t('campo_titulo')}
       sub={t('campo_sub')}
+      arriba={idParcela ? <VocacionesPredio idParcela={idParcela} /> : null}
+      tituloEntradas={idParcela ? t('campo_lo_que_hay') : undefined}
       entradas={[
         { a: '/cultivo', clave: 'nav_cultivos', Icono: IconoCultivos, detalle: 'campo_cultivos_det' },
         { a: '/ganado', clave: 'nav_ganado', Icono: IconoGanado, detalle: 'campo_ganado_det' },

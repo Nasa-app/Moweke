@@ -5,6 +5,7 @@ export const textos: Record<string, { es: string; en: string }> = {
 
   campo_titulo: { es: 'Mi campo', en: 'My farm' },
   campo_sub: { es: 'Cómo está lo tuyo y qué puede dar tu terreno.', en: 'How your farm is doing and what your land can give.' },
+  campo_lo_que_hay: { es: 'Lo que hay en tu campo', en: 'What is on your farm' },
   campo_cultivos_det: { es: 'Etapa, riego y riesgos', en: 'Stage, watering and risks' },
   campo_ganado_det: { es: 'Pasto, calor y agua', en: 'Grass, heat and water' },
   campo_terreno: { es: 'Terreno y clima', en: 'Land and climate' },

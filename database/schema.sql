@@ -531,6 +531,13 @@ CREATE INDEX idx_lote_ganado_parcela ON lote_ganado (id_parcela);
 -- Los numeros biologicos viven aca, no en el codigo. `confianza`: C corroborada (2 fuentes o mas coinciden),
 -- U fuente unica, I inferido por quien diseña (sin fuente). Una regla sin parametro verificado no alerta:
 -- el motor responde "consultar" (services/motor_ganado.py).
+-- Cortes de nivel de la nota por vocacion (services/vocaciones.py). Valores de partida: database/migracion_vocaciones.sql.
+CREATE TABLE regla_vocacion (
+  clave VARCHAR PRIMARY KEY,
+  valor JSONB NOT NULL,
+  nota TEXT
+);
+
 CREATE TABLE regla_ganado (
   clave VARCHAR PRIMARY KEY,
   valor JSONB NOT NULL,

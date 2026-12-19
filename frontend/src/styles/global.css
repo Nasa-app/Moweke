@@ -897,3 +897,8 @@ button.ps-cuadro, a.ps-cuadro { cursor: pointer; }
 .ps-tarea-principal { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); border-radius: var(--radius-tarjeta); }
 .ps-tarea-principal.ps-cuadro-neutro { background: var(--hundido); }
 .ps-tarea-icono { width: var(--tarea-icono); height: var(--tarea-icono); }
+
+/* Nivel de una vocación en cuatro rayas, junto a la palabra: se ve sin leer. */
+.ps-rayas { display: flex; gap: 3px; justify-content: flex-end; margin-top: var(--space-1); }
+.ps-rayas i { width: var(--raya-ancho); height: var(--raya-alto); border-radius: 3px; background: var(--blanco); box-shadow: inset 0 0 0 1px var(--borde-control); }
+.ps-rayas i.llena { background: var(--carbon); box-shadow: none; }

@@ -767,6 +767,34 @@ export interface PlanRotacion {
   estrategias: EstrategiaRotacion[]
 }
 
+export type NivelVocacion = 'dificil' | 'regular' | 'bueno' | 'muy_bueno'
+export interface NotaVocacion {
+  vocacion: 'cultivos' | 'frutales' | 'bosque' | 'ganado'
+  nivel: NivelVocacion
+  puntaje: number
+  especies: string[]
+  frena: string | null
+  evaluadas: number
+  nivel_con_riego: NivelVocacion | null
+  confianza: 'aproximada' | 'falta_informacion'
+  // Solo ganado
+  nivel_forraje?: NivelVocacion | null
+  nivel_pasto?: NivelVocacion | null
+  ua_ha?: number | null
+  animales?: number | null
+}
+export interface VocacionesPredio {
+  parcela: number
+  hectareas: number | null
+  vocaciones: NotaVocacion[]
+  faltan: string[]
+}
+
+// Para qué sirve el terreno: una nota por vocación. Responde 409 si todavía no hay clima del predio.
+export function leerVocaciones(idParcela: number) {
+  return conMemoria(`vocaciones/${idParcela}`, () => peticion<VocacionesPredio>(`/api/parcelas/${idParcela}/vocaciones`))
+}
+
 // Qué sembrar después de lo ya sembrado en el predio. Responde 409 si todavía no hay clima o historia suficiente.
 export function planRotacion(idParcela: number) {
   return conMemoria(`rotacion/${idParcela}`, () => peticion<PlanRotacion>(`/api/parcelas/${idParcela}/rotacion/comparar`))
