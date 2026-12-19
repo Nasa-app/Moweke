@@ -1508,6 +1508,7 @@ export interface AvisoEntorno {
   texto: string
   ha?: number | null
   centro?: [number, number] | null
+  contorno?: GeoJSON.MultiPolygon | null
   distancia_m?: number | null
   indicadores?: { ndvi_antes?: number | null; ndvi_despues?: number | null; vv_antes_db?: number | null; vv_despues_db?: number | null; focos?: number; frp_max_mw?: number | null }
   verificar_en_terreno?: string[]
@@ -1521,7 +1522,7 @@ export interface RevisionEntorno {
   terminada: string | null
   fecha: string
   n_avisos: number
-  zonas: { cuenca: { area_km2: number; truncada_por: 'distancia' | 'area' | null; tope_km: number; tope_km2: number } | null; anillo_m: number; franja_viento_m: number; viento: { desde_grados: number; sector: string; frecuencia_pct: number } | null; fuego_km: number; area_minima_ha: number; resolucion_m: number }
+  zonas: { cuenca: { area_km2: number; truncada_por: 'distancia' | 'area' | null; tope_km: number; tope_km2: number } | null; anillo_m: number; franja_viento_m: number; viento: { desde_grados: number; sector: string; frecuencia_pct: number } | null; fuego_km: number; area_minima_ha: number; resolucion_m: number; geometrias?: Partial<Record<'cuenca_aguas_arriba' | 'anillo_500m' | 'franja_viento', GeoJSON.MultiPolygon | null>> }
   cobertura: { optico: number; radar: number }
   ventanas: { antes: [string, string]; despues: [string, string] }
   sensores_usados: string[]

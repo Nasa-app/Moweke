@@ -20,6 +20,8 @@ import math
 from collections import deque
 
 import numpy as np
+from rasterio.features import shapes
+from rasterio.transform import Affine
 from rasterio.transform import xy
 
 ANILLO_M = 500.0
@@ -80,6 +82,42 @@ def _mes_dia(iso: str) -> str:
 
 def _metros(transform, lat: float) -> tuple[float, float]:
     return abs(transform.a) * 111_320 * math.cos(math.radians(lat)), abs(transform.e) * 110_540
+
+
+# ------------------------------------------------------------------ contornos
+
+CONTORNO_FACTOR = 3                   # las zonas se dibujan a 30 m: el borde de 10 m pesa mucho y no se ve a esa escala
+
+
+def contorno(mascara: np.ndarray, transform, lat: float, factor: int = CONTORNO_FACTOR, area_min_m2: float = AREA_MIN_M2) -> dict | None:
+    """La mascara como MultiPolygon GeoJSON (lon/lat, 6 decimales), para dibujarla. Se agrupa en bloques de `factor` px (un
+    bloque cuenta si tiene algun pixel marcado) y se descartan los trozos de menos de `area_min_m2`. Conserva los huecos: el
+    anillo lleva el predio adentro. None si no queda nada."""
+    m = np.asarray(mascara, bool)
+    if not m.any():
+        return None
+    if factor > 1:
+        alto, ancho = -(-m.shape[0] // factor) * factor, -(-m.shape[1] // factor) * factor
+        relleno = np.zeros((alto, ancho), bool)
+        relleno[:m.shape[0], :m.shape[1]] = m
+        m = relleno.reshape(alto // factor, factor, ancho // factor, factor).any(axis=(1, 3))
+        transform = transform @ Affine.scale(factor)
+    dx, dy = _metros(transform, lat)
+    poligonos = []
+    for geom, valor in shapes(m.astype(np.uint8), mask=m, transform=transform, connectivity=8):
+        if not valor:
+            continue
+        anillos = [[[round(x, 6), round(y, 6)] for x, y in anillo] for anillo in geom["coordinates"]]
+        if _area_px(anillos[0], transform) * dx * dy < area_min_m2:
+            continue
+        poligonos.append(anillos)
+    return {"type": "MultiPolygon", "coordinates": poligonos} if poligonos else None
+
+
+def _area_px(anillo: list, transform) -> float:
+    """Area de un anillo en pixeles de `transform` (formula del cordon)."""
+    s = sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(anillo, anillo[1:]))
+    return abs(s) / 2 / abs(transform.a * transform.e)
 
 
 # ------------------------------------------------------------------ viento
@@ -285,6 +323,9 @@ def detectar(*, transform, lat: float, predio: np.ndarray, zona: dict, ndvi_ante
             idx = (grupo[:, 0], grupo[:, 1])
             av = _armar(tipo, z, area_m2 / 1e4, float(lon), float(la), float(zona["distancia_m"][idx].min()), idx, ndvi_antes, ndvi_despues,
                         vv_antes, vv_despues, hand, ventanas, px_ha, cob, util, banderas)
+            huella = np.zeros(predio.shape, bool)
+            huella[idx] = True
+            av["contorno"] = contorno(huella, transform, lat, factor=1, area_min_m2=0)
             avisos.append(av)
     avisos.sort(key=lambda a: (-a["ha"], a["tipo"]))
     return {"avisos": avisos, "cobertura": cob, "ventanas": ventanas, "sensores_usados": [k for k, v in util.items() if v],

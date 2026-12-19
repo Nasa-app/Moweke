@@ -65,11 +65,23 @@ export default function InfraVigilancia() {
   }, [idParcela, enCurso, esperas, leer])
 
   const avisos = useMemo(() => datos?.avisos ?? [], [datos])
-  const capas = useMemo<CapasMapaSol>(() => ({
-    puntos: avisos.filter((a) => a.centro).map((a) => ({
-      lon: a.centro![0], lat: a.centro![1], color: colorDeToken(colorAviso(a)), hueco: a.visto,
-    })),
-  }), [avisos])
+  const geometrias = datos?.ultima_completa?.zonas.geometrias
+  const capas = useMemo<CapasMapaSol>(() => {
+    const blanco = colorDeToken('--blanco')
+    const areas: NonNullable<CapasMapaSol['areas']> = []
+    // Zonas vigiladas (revisiones desde dic-2026): la franja del viento rellena suave, el anillo y la cuenca solo con borde.
+    if (geometrias?.franja_viento) areas.push({ geometria: geometrias.franja_viento, color: blanco, peso: 0, relleno: blanco, opacidad: 0.15 })
+    if (geometrias?.anillo_500m) areas.push({ geometria: geometrias.anillo_500m, color: blanco, peso: 2, punteada: true })
+    if (geometrias?.cuenca_aguas_arriba) areas.push({ geometria: geometrias.cuenca_aguas_arriba, color: colorDeToken('--mapa-flecha'), peso: 2, punteada: true })
+    for (const a of avisos) {
+      const color = colorDeToken(colorAviso(a))
+      if (a.contorno) areas.push({ geometria: a.contorno, color, peso: 3, punteada: a.visto, ...(a.visto ? {} : { relleno: color, opacidad: 0.35 }) })
+    }
+    return {
+      areas,
+      puntos: avisos.filter((a) => a.centro).map((a) => ({ lon: a.centro![0], lat: a.centro![1], color: colorDeToken(colorAviso(a)), hueco: a.visto })),
+    }
+  }, [avisos, geometrias])
 
   if (!idParcela) return <Navigate to="/terreno/perimetro" replace />
 
@@ -132,11 +144,16 @@ export default function InfraVigilancia() {
               unidad={t(sinVer === 1 ? 'infra_vig_cambio' : 'infra_vig_cambios')}
               lectura={t('infra_vig_lectura', { fecha: fechaCorta(rev.terminada ?? rev.fecha) })}
             />
-            {capas.puntos?.length ? (
+            {capas.puntos?.length || capas.areas?.length ? (
               <div className="ps-card" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
                 <LeyendaMapa items={[
-                  { forma: 'punto', color: 'var(--semaforo-amarillo)', texto: t('infra_vig_ley_media') },
-                  { forma: 'punto', color: 'var(--texto-tenue)', texto: t('infra_vig_ley_baja') },
+                  ...(avisos.length ? [
+                    { forma: 'punto' as const, color: 'var(--semaforo-amarillo)', texto: t('infra_vig_ley_media') },
+                    { forma: 'punto' as const, color: 'var(--texto-tenue)', texto: t('infra_vig_ley_baja') },
+                  ] : []),
+                  ...(geometrias?.cuenca_aguas_arriba ? [{ forma: 'linea' as const, color: 'var(--mapa-flecha)', punteada: true, texto: t('infra_vig_ley_cuenca') }] : []),
+                  ...(geometrias?.anillo_500m ? [{ forma: 'linea' as const, color: 'var(--blanco)', punteada: true, texto: t('infra_vig_ley_anillo') }] : []),
+                  ...(geometrias?.franja_viento ? [{ forma: 'area' as const, color: 'var(--blanco)', texto: t('infra_vig_ley_franja') }] : []),
                 ]} />
                 {avisos.some((a) => a.visto) ? <span className="ps-nota">{t('infra_vig_ley_visto')}</span> : null}
               </div>

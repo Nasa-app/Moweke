@@ -172,3 +172,33 @@ def test_componentes_8_vecinos_y_filtro_de_ruido():
     m[10, 10] = True
     assert len(iv.componentes(m)) == 2
     assert len(iv.componentes(iv._mayoria(m))) == 1
+
+
+def test_contorno_de_las_zonas_para_dibujarlas():
+    from rasterio.features import geometry_mask
+    viento = iv.viento_dominante(np.full(200, 200.0), np.full(200, 3.0))
+    predio = predio_centro()
+    z = iv.zonas(predio, DX, DY, T, None, viento)
+    anillo = iv.contorno(z["anillo_500m"], T, LAT)
+    assert anillo["type"] == "MultiPolygon" and len(anillo["coordinates"]) == 1
+    assert len(anillo["coordinates"][0]) == 2                      # el predio queda como hueco
+    # rasterizado de vuelta, cubre el anillo y deja libre el predio (salvo el borde de 30 m)
+    dentro = ~geometry_mask([anillo], out_shape=predio.shape, transform=T)
+    assert dentro[z["anillo_500m"]].mean() > 0.99 and dentro[predio].mean() < 0.4
+    assert sum(len(r) for p in anillo["coordinates"] for r in p) < 200    # liviano: borde a 30 m
+    franja = iv.contorno(z["franja_viento"], T, LAT)
+    lats = [c[1] for p in franja["coordinates"] for c in p[0]]
+    assert min(lats) < T.f - (N // 2 + 10) * RES                      # sopla desde el SSO: la franja queda al sur
+    assert iv.contorno(np.zeros((N, N), bool), T, LAT) is None
+    sueltos = np.zeros((N, N), bool)
+    sueltos[5, 5] = True                                           # un pixel: menos de 0,5 ha
+    assert iv.contorno(sueltos, T, LAT) is None
+
+
+def test_cada_aviso_trae_el_contorno_del_cambio():
+    g = escenario(clase=np.full((N, N), 10, np.uint8), ndvi_antes=np.full((N, N), 0.85))
+    mancha(g, ["ndvi_despues"], 0.15, 40, 50, 80, 90)
+    r, _ = correr(g)
+    c = [x for x in r["avisos"] if x["tipo"] == "tala"][0]["contorno"]
+    lons = [p[0] for p in c["coordinates"][0][0]]
+    assert c["type"] == "MultiPolygon" and min(lons) >= T.c + 79 * T.a and max(lons) <= T.c + 91 * T.a

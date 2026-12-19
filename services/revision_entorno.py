@@ -133,7 +133,9 @@ async def _revisar(session: AsyncSession, id_parcela: int, hoy: date) -> dict:
     return {"fecha": hoy.isoformat(), "avisos": avisos, "n_avisos": len(avisos),
             "zonas": {"cuenca": zona["cuenca"], "anillo_m": iv.ANILLO_M, "franja_viento_m": iv.FRANJA_VIENTO_M,
                       "viento": e["viento"], "fuego_km": iv.FUEGO_M / 1000, "area_minima_ha": iv.AREA_MIN_M2 / 1e4,
-                      "resolucion_m": round((dx + dy) / 2)},
+                      "resolucion_m": round((dx + dy) / 2),
+                      # para dibujarlas: cada zona como MultiPolygon en lon/lat, a 30 m
+                      "geometrias": {k: iv.contorno(zona[k], t, p["lat"]) for k in ("cuenca_aguas_arriba", "anillo_500m", "franja_viento")}},
             "cobertura": det["cobertura"], "ventanas": ventanas, "sensores_usados": usados,
             "sin_cobertura_suficiente": det["sin_cobertura_suficiente"],
             "fuentes": {"optico": "Sentinel-2 L2A (Copernicus)", "radar": "Sentinel-1 GRD IW (Copernicus)",

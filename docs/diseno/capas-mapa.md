@@ -97,16 +97,17 @@ Pantalla `InfraArboles.tsx` sobre `MapaSolViento` con brújula. El servicio no d
 
 ## Vigilancia del entorno
 
-Pantalla `InfraVigilancia.tsx`, basada en `services/infra_vigilancia.py`. Los avisos están fuera del predio: el mapa encuadra el predio y los avisos (`ajustarPuntos`, margen 56 para que no queden bajo los botones).
+Pantalla `InfraVigilancia.tsx`, basada en `services/infra_vigilancia.py`. Las zonas y los avisos están fuera del predio: el mapa encuadra el predio, las zonas y los avisos (`ajustarPuntos`, margen 56 para que no queden bajo los botones). Las formas salen de `iv.contorno`: la máscara de cada zona a 30 m como MultiPolygon, y la de cada cambio a 10 m. Las revisiones anteriores al 19-dic-2026 no traen formas: el mapa muestra solo los puntos.
 
 | Elemento | Estado | Dibujo | Color |
 |---|---|---|---|
-| Aviso de cambio (tala, tranque, movimiento de tierra, anegamiento) | Vigente | circleMarker r9, borde blanco 3, sin rótulo (el tipo va en la tarjeta del aviso) | confianza media `--semaforo-amarillo`, baja `--texto-tenue` |
-| Aviso ya revisado | Vigente | circleMarker r9 sin relleno, borde 3 del color de su confianza | igual que arriba |
+| Cuenca aguas arriba | Vigente | área sin relleno, punteada `6 8`, peso 2 | `--mapa-flecha` |
+| Anillo de 500 m | Vigente | área sin relleno (con el predio como hueco), punteada, peso 2 | `--blanco` |
+| Franja del lado del viento | Vigente | área con relleno 0.15, sin borde | `--blanco` |
+| Contorno del cambio (tala, tranque, movimiento de tierra, anegamiento) | Vigente | área con borde 3 y relleno 0.35 | confianza media `--semaforo-amarillo`, baja `--texto-tenue` |
+| Contorno de un cambio ya revisado | Vigente | misma área, sin relleno y con borde punteado | igual que arriba |
+| Punto del cambio | Vigente | circleMarker r9 con borde blanco 3, para verlo a la escala de 3 km; sin relleno si ya se revisó | igual que arriba |
 | Foco de calor (FIRMS) | Vigente, sin mapa | solo tarjeta: el servicio no entrega su punto | — |
-| Cuenca aguas arriba | Propuesta (el servicio no entrega la geometría) | polígono sin relleno, punteado `6 8`, peso 2 | `--mapa-flecha` |
-| Anillo de 500 m | Propuesta (el servicio no entrega la geometría) | polígono sin relleno, punteado, peso 2 | `--blanco` |
-| Franja del lado del viento | Propuesta (el servicio no entrega la geometría) | polígono relleno 0.15, sin borde | `--blanco` |
 
 ## Agua subterránea
 
