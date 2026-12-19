@@ -8,6 +8,24 @@ import { tr } from '../i18n/dictionary'
 // pantalla, es la conexión.
 const SIN_MODULO = /dynamically imported module|Importing a module script failed|Failed to fetch dynamically|Loading chunk/i
 
+// Tras un despliegue, una pestaña abierta todavía pide los archivos de la versión anterior, que ya no existen. Con red,
+// recargar trae la versión nueva y la pantalla abre sin aviso. Se recarga una sola vez por minuto: si el archivo sigue
+// sin bajar, es la conexión y queda el aviso.
+const CLAVE_RECARGA = 'mogen-recarga-version'
+
+function recargarPorVersionNueva(): boolean {
+  if (!navigator.onLine) return false
+  try {
+    const ultima = Number(sessionStorage.getItem(CLAVE_RECARGA) ?? 0)
+    if (Date.now() - ultima < 60_000) return false
+    sessionStorage.setItem(CLAVE_RECARGA, String(Date.now()))
+  } catch {
+    return false
+  }
+  window.location.reload()
+  return true
+}
+
 type Estado = { fallo: boolean; sinConexion: boolean; rutaDelFallo: string | null }
 
 class Guarda extends Component<{ children: ReactNode; ruta: string }, Estado> {
@@ -25,6 +43,7 @@ class Guarda extends Component<{ children: ReactNode; ruta: string }, Estado> {
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
+    if (SIN_MODULO.test(error.message) && recargarPorVersionNueva()) return
     console.error(error, info.componentStack)
   }
 
