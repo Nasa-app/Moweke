@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Screen, BarraSuperior, Titulo } from '../../components/Screen'
-import { TERRENOS, guardarBorrador, leerBorrador } from '../../lib/comunas'
+import { guardarBorrador, leerBorrador } from '../../lib/comunas'
 import { leer, guardar } from '../../state/storage'
 import { useI18n } from '../../i18n'
 
@@ -14,11 +14,6 @@ const OPCIONES = [
   { valor: 'Nada', etiqueta: 'onb_antes_nada' },
   { valor: 'Otro', etiqueta: 'onb_antes_otro' },
 ]
-const ETIQUETA_TERRENO: Record<string, string> = {
-  Plano: 'onb_terreno_plano',
-  Ladera: 'onb_terreno_ladera',
-  Alto: 'onb_terreno_alto',
-}
 // Nada viene elegido de antemano: lo que no se responde queda sin responder, no como "Papa".
 const TEMPORADAS = [
   { clave: 'esta', etiqueta: 'onb_antes_esta' },
@@ -31,9 +26,9 @@ export default function OnbAntes() {
   const navigate = useNavigate()
   const [elegido, setElegido] = useState(() => leer<Record<string, string>>('onboarding_antes', {}))
 
-  // Sobre el predio ya marcado: opcional, y queda en este dispositivo (el servidor todavía no lo guarda).
+  // Sobre el predio ya marcado: opcional, y queda en este dispositivo. El sector se muestra en Tu terreno cuando el
+  // predio no tiene región.
   const [sector, setSector] = useState(() => leerBorrador().sector)
-  const [terreno, setTerreno] = useState(() => leerBorrador().terreno)
 
   function elegir(temporada: string, valor: string) {
     const nuevo = { ...elegido, [temporada]: valor }
@@ -76,26 +71,6 @@ export default function OnbAntes() {
             style={{ minHeight: 52, padding: '0 14px', borderRadius: 16, border: '2px solid var(--borde-control)', background: 'var(--blanco)', color: 'var(--carbon)', font: "700 var(--fs-lg) 'Alegreya Sans', sans-serif" }}
           />
         </label>
-        <div role="group" aria-label={t('onb_terreno')} style={{ marginTop: 12 }}>
-          <span style={{ display: 'block', fontSize: 'var(--fs-md)', fontWeight: 700, padding: '0 4px 6px' }}>{t('onb_terreno')}</span>
-          <div className="ps-grid-3">
-            {TERRENOS.map((tp) => (
-              <button
-                key={tp}
-                type="button"
-                aria-pressed={terreno === tp}
-                className={`ps-pill ${terreno === tp ? 'activo' : ''}`}
-                onClick={() => {
-                  const nuevo = terreno === tp ? '' : tp
-                  setTerreno(nuevo)
-                  guardarBorrador({ terreno: nuevo })
-                }}
-              >
-                {t(ETIQUETA_TERRENO[tp] ?? tp)}
-              </button>
-            ))}
-          </div>
-        </div>
       </fieldset>
 
       <div style={{ marginTop: 'auto', padding: '20px 16px 32px 16px', display: 'flex', flexDirection: 'column', gap: 6 }}>

@@ -76,7 +76,6 @@ const base: Record<string, { es: string; en: string }> = {
   // onboarding
   onb_predio_titulo: { es: 'Tu predio', en: 'Your plot' },
   onb_sector: { es: 'Sector', en: 'Sector' },
-  onb_terreno: { es: 'Terreno', en: 'Land' },
   onb_marcar_parcela: { es: 'Marcar mi predio', en: 'Mark my plot' },
   onb_privacidad_titulo: { es: 'Privacidad', en: 'Privacy' },
   onb_acepto: { es: 'Acepto que se guarde dónde está mi predio', en: 'I agree to save where my plot is' },
@@ -88,7 +87,7 @@ const base: Record<string, { es: string; en: string }> = {
   onb_priv_borrar: { es: 'Cuando quieras, borras todo desde tu perfil.', en: 'Whenever you want, you can delete everything from your profile.' },
   onb_leer_mas: { es: 'Leer más', en: 'Read more' },
   onb_antes_titulo: { es: '¿Qué sembraste antes?', en: 'What did you plant before?' },
-  onb_antes_sub: { es: 'Es opcional. Así sabemos qué le conviene a tu suelo.', en: "It's optional. That way we know what suits your soil." },
+  onb_antes_sub: { es: 'Es opcional. Queda en este teléfono y sirve para avisarte si repites la misma especie.', en: "It's optional. It stays on this phone and lets us warn you if you repeat the same crop." },
   onb_antes_opcional: { es: 'Contar qué sembraste antes (opcional)', en: 'Tell us what you planted before (optional)' },
   onb_no_me_acuerdo: { es: 'No me acuerdo', en: "I don't remember" },
   onb_meta_titulo: { es: '¿Qué quieres hacer ahora?', en: 'What do you want to do now?' },
@@ -253,7 +252,6 @@ const base: Record<string, { es: string; en: string }> = {
 
   // fuentes
   fuentes_titulo: { es: '¿De dónde salen los datos?', en: 'Where does the data come from?' },
-  fuentes_que_tan_seguro: { es: 'Qué tan seguro es', en: 'How reliable is this' },
   fuentes_mas_precision: { es: 'Datos más exactos: marca tu predio', en: 'More accurate data: mark your plot' },
 }
 

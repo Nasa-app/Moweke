@@ -291,8 +291,8 @@ export const textos: Record<string, { es: string; en: string }> = {
     en: 'No weather damage for this crop, neither past nor in the forecast until {fecha}.',
   },
   alertas_nota_final: {
-    es: 'Los límites de daño de cada etapa son de referencia: aún no se han probado en terreno. El cálculo supone que no riegas.',
-    en: "The damage limits for each stage are a reference: they haven't been tested in the field yet. The calculation assumes you don't irrigate.",
+    es: 'Los límites de daño de cada etapa son de referencia: aún no se han probado en terreno. El cálculo solo cuenta los riegos que anotas en el registro del cultivo.',
+    en: "The damage limits for each stage are a reference: they haven't been tested in the field yet. The calculation only counts the irrigations you log in the crop record.",
   },
 
   // Perfil
