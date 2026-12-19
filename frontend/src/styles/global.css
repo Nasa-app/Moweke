@@ -867,6 +867,7 @@ button.ps-cuadro, a.ps-cuadro { cursor: pointer; }
 .ps-cuadro-icono { display: inline-flex; align-items: center; justify-content: center; width: var(--cuadro-icono); height: var(--cuadro-icono); border-radius: 50%; background: var(--blanco); color: var(--verde); flex: none; }
 .ps-cuadro-boton { border: 2px solid var(--linea); }
 .ps-cuadro-boton .ps-cuadro-icono { background: var(--menta); }
+.ps-cuadro-boton:not(.ps-cuadro-neutro) .ps-cuadro-icono { background: var(--blanco); }
 .ps-cuadro-esquina { font-size: var(--fs-sm); font-weight: var(--fw-fuerte); text-align: right; }
 .ps-cuadro-texto { display: flex; flex-direction: column; min-width: 0; }
 .ps-cuadro-valor { font-size: var(--fs-xl); font-weight: var(--fw-fuerte); line-height: 1.1; }
