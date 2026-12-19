@@ -56,7 +56,7 @@ async def registrar_avisos(session: AsyncSession, id_parcela: int, avisos: list[
             DO UPDATE SET ultima_vez = now(), confianza = EXCLUDED.confianza, texto = EXCLUDED.texto, detalle = EXCLUDED.detalle
             RETURNING (xmax = 0) AS nuevo
         """), {"id": id_parcela, "t": a["tipo"], "z": a["zona"], "h": a["huella"], "c": a["confianza"], "x": a["texto"],
-               "d": json.dumps({k: a.get(k) for k in ("ha", "centro", "distancia_m", "indicadores", "verificar_en_terreno")})}
+               "d": json.dumps({k: a.get(k) for k in ("ha", "centro", "contorno", "distancia_m", "indicadores", "verificar_en_terreno")})}
                                      )).scalar_one()
         nuevos += bool(creado)
     await session.commit()

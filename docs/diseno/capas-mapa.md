@@ -95,17 +95,29 @@ Pantalla `InfraArboles.tsx` sobre `MapaSolViento` con brújula. El servicio no d
 | Zona protegida del viento | Propuesta (falta raster en el servicio) | raster, igual que el abrigo de Sol y viento | `--agua` / `--celeste` |
 | Sombra a las 14:00 del 15 de enero | Propuesta (falta raster en el servicio) | raster, igual que la sombra de Sol y viento | `--mapa-sombra` |
 
-## Vigilancia del entorno (propuesta)
+## Vigilancia del entorno
 
-Basado en `services/infra_vigilancia.py`. Las zonas están fuera del predio: el mapa abre con más zoom afuera para que se vean.
+Pantalla `InfraVigilancia.tsx`, basada en `services/infra_vigilancia.py`. Las zonas y los avisos están fuera del predio: el mapa encuadra el predio, las zonas y los avisos (`ajustarPuntos`, margen 56 para que no queden bajo los botones). Las formas salen de `iv.contorno`: la máscara de cada zona a 30 m como MultiPolygon, y la de cada cambio a 10 m. Las revisiones anteriores al 19-dic-2026 no traen formas: el mapa muestra solo los puntos.
 
-| Elemento | Dibujo | Color |
-|---|---|---|
-| Cuenca aguas arriba | polígono sin relleno, punteado `6 8`, peso 2 | `--mapa-flecha` |
-| Anillo de 500 m | polígono sin relleno, punteado, peso 2 | #ffffff |
-| Franja del lado del viento | polígono relleno 0.15, sin borde | #ffffff |
-| Aviso de cambio (tala, tranque, movimiento de tierra, anegamiento) | polígono borde 3, relleno 0.35, rótulo con el tipo | confianza media `--semaforo-amarillo`, baja `--texto-tenue` |
-| Aviso ya visto | mismo polígono, relleno 0, borde punteado | igual que arriba |
+| Elemento | Estado | Dibujo | Color |
+|---|---|---|---|
+| Cuenca aguas arriba | Vigente | área sin relleno, punteada `6 8`, peso 2 | `--mapa-flecha` |
+| Anillo de 500 m | Vigente | área sin relleno (con el predio como hueco), punteada, peso 2 | `--blanco` |
+| Franja del lado del viento | Vigente | área con relleno 0.15, sin borde | `--blanco` |
+| Contorno del cambio (tala, tranque, movimiento de tierra, anegamiento) | Vigente | área con borde 3 y relleno 0.35 | confianza media `--semaforo-amarillo`, baja `--texto-tenue` |
+| Contorno de un cambio ya revisado | Vigente | misma área, sin relleno y con borde punteado | igual que arriba |
+| Punto del cambio | Vigente | circleMarker r9 con borde blanco 3, para verlo a la escala de 3 km; sin relleno si ya se revisó | igual que arriba |
+| Foco de calor (FIRMS) | Vigente, sin mapa | solo tarjeta: el servicio no entrega su punto | — |
+
+## Agua subterránea
+
+Pantalla `InfraSubterranea.tsx`, basada en `services/infra_agua_subterranea.py`. Es el mapa de agua somera con el indicio térmico encima.
+
+| Elemento | Estado | Dibujo | Color |
+|---|---|---|---|
+| Celda por nivel (buscar primero, segunda opción, poco probable) | Vigente | polígono de la celda, relleno 0.6, borde 1 del mismo color | `--mapa-somera-3`, `--mapa-somera-2`, `--mapa-somera-1` |
+| Celda más fresca en verano (Landsat) | Vigente | mismo polígono con borde 3 | `--agua` |
+| Pozos de control de la DGA | No se dibujan | están hasta 15 km: van en la tabla | — |
 
 ## Energía y materiales
 

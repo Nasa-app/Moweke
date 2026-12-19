@@ -100,7 +100,7 @@ export function LeyendaMapa({ items }: { items: MuestraLeyenda[] }) {
             style={m.forma === 'punto'
               ? { width: 14, height: 14, borderRadius: 7, background: m.color, border: '2px solid var(--blanco)', boxShadow: '0 0 0 1px var(--borde-control)' }
               : m.forma === 'area'
-                ? { width: 22, height: 12, borderRadius: 3, background: m.color }
+                ? { width: 22, height: 12, borderRadius: 3, background: m.color, boxShadow: '0 0 0 1px var(--borde-control)' }
                 : { width: 22, height: 5, borderRadius: 3, background: m.punteada ? `repeating-linear-gradient(to right, ${m.color} 0 5px, transparent 5px 9px)` : m.color, boxShadow: '0 0 0 1px var(--borde-control)' }}
           />
           {m.texto}
