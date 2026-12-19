@@ -617,6 +617,11 @@ export function renovarSesion() {
   return peticion<{ access_token: string }>('/api/auth/renovar', { method: 'POST' })
 }
 
+// Borra en el servidor la cuenta y todo lo suyo (predios, cultivos, reportes, animales, planes). No se deshace.
+export function borrarCuenta() {
+  return peticion<{ borrada: boolean }>('/api/auth/cuenta/borrar', { method: 'POST', body: {} })
+}
+
 export function quienSoy() {
   return conRespaldo('quien_soy', () => peticion<Usuario>('/api/auth/yo'))
 }

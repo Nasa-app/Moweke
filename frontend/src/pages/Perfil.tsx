@@ -1,8 +1,11 @@
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Screen, BarraSuperior } from '../components/Screen'
 import { useAuth } from '../state/AuthContext'
 import { usePredio } from '../state/PredioContext'
 import { IconoCandado, IconoUbicacion, IconoReloj } from '../components/icons'
+import { Aviso } from '../components/Aviso'
+import { borrarCuenta, mensajeDeError } from '../lib/api'
 import { useI18n } from '../i18n'
 
 export default function Perfil() {
@@ -11,8 +14,22 @@ export default function Perfil() {
   const { idParcela } = usePredio()
   const navigate = useNavigate()
 
-  function manejarBorrado() {
+  const [borrando, setBorrando] = useState(false)
+  const [errorBorrado, setErrorBorrado] = useState<string | null>(null)
+
+  // Primero se borra en el servidor; solo si eso resulta se limpia el teléfono. Si falla, nada se toca y se avisa:
+  // borrar solo el teléfono dejaría los datos en el servidor sin forma de volver a ellos.
+  async function manejarBorrado() {
     if (!confirm(t('perfil_confirmar_borrado'))) return
+    setBorrando(true)
+    setErrorBorrado(null)
+    try {
+      await borrarCuenta()
+    } catch (err) {
+      setErrorBorrado(mensajeDeError(err, t('perfil_error_borrado')))
+      setBorrando(false)
+      return
+    }
     cerrarSesion()
     navigate('/')
   }
@@ -58,13 +75,15 @@ export default function Perfil() {
 
 
       <div style={{ marginTop: 'auto', padding: '24px 16px 32px 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+        {errorBorrado ? <Aviso tono="error">{errorBorrado}</Aviso> : null}
         <button
           type="button"
           onClick={manejarBorrado}
+          disabled={borrando}
           style={{ minHeight: 56, borderRadius: 16, border: '2px solid var(--riesgo-texto)', background: 'transparent', color: 'var(--riesgo-texto)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, font: "700 var(--fs-lg) 'Alegreya Sans', sans-serif", cursor: 'pointer' }}
         >
           <IconoCandado stroke="currentColor" />
-          {t('perfil_borrar_datos')}
+          {borrando ? t('perfil_borrando') : t('perfil_borrar_datos')}
         </button>
         <button
           type="button"
