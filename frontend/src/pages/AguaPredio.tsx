@@ -12,7 +12,7 @@ export default function AguaPredio() {
   if (!idParcela) return <Navigate to="/terreno/perimetro" replace />
   return (
     <Screen>
-      <BarraSuperior volverA="/terreno" />
+      <BarraSuperior volverA="/campo" />
       <Titulo sub={t('agua_predio_sub')}>{t('agua_predio_titulo')}</Titulo>
       {activo ? <TarjetaAguaTemporada idCultivo={activo.id} /> : <p className="ps-nota" style={{ margin: '14px 20px 0' }}>{t('agua_predio_sin_cultivo')}</p>}
       <TarjetaDesague idParcela={idParcela} />

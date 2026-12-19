@@ -48,7 +48,7 @@ export default function Perfil() {
 
   return (
     <Screen>
-      <BarraSuperior volverA="/hoy" />
+      <BarraSuperior volverA="/ayuda" />
       <div style={{ margin: '16px 20px 0 20px', display: 'flex', alignItems: 'center', gap: 14 }}>
         <span aria-hidden="true" style={{ width: 64, height: 64, borderRadius: 32, background: 'var(--menta)', color: 'var(--verde)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'var(--fs-2xl)', fontWeight: 800 }}>
           {(usuario?.nombre ?? 'A')[0]?.toUpperCase()}

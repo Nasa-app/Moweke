@@ -53,7 +53,7 @@ export default function Infraestructura() {
 
   return (
     <Screen>
-      <EncabezadoInfra titulo={t('infra_titulo')} volverA="/terreno" />
+      <EncabezadoInfra titulo={t('infra_titulo')} volverA="/planificar" />
       <p className="ps-pad ps-lectura" style={{ margin: 'var(--space-2) 0 0 0' }}>{t('infra_sub')}</p>
       <nav aria-label={t('infra_titulo')} className="ps-pad-16" style={{ marginTop: 'var(--space-3)', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
         {pasos.map((p) => (

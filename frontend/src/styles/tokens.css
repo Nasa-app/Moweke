@@ -80,9 +80,9 @@
 
   /* Escala de texto: seis tamaños y uno solo para atribuciones. Nada de tamaños sueltos en los componentes. */
   --fs-xs: 13px;   /* solo atribuciones y fuentes */
-  --fs-sm: 14px;   /* apoyo: etiquetas, notas, datos secundarios */
-  --fs-md: 16px;   /* lectura */
-  --fs-lg: 18px;   /* nombres de elementos, botones */
+  --fs-sm: 16px;   /* apoyo: etiquetas, notas, datos secundarios */
+  --fs-md: 18px;   /* lectura */
+  --fs-lg: 20px;   /* nombres de elementos, botones */
   --fs-xl: 22px;   /* títulos de sección y cifras medianas */
   --fs-2xl: 30px;  /* título de pantalla */
   --fs-3xl: 48px;  /* cifra principal */

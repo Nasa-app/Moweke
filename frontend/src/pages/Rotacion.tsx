@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Screen } from '../components/Screen'
+import { Screen, BarraSuperior } from '../components/Screen'
 import { Cargando } from '../components/Cargando'
 import { CompatRing } from '../components/CompatRing'
 import { usePredio } from '../state/PredioContext'
@@ -82,8 +82,9 @@ export default function Rotacion() {
 
   return (
     <Screen>
-      <div style={{ padding: '48px 20px 0 20px', display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}>
-        <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: 'var(--fs-2xl)', lineHeight: 1 }}>{t('planificar_titulo')}</h1>
+      <BarraSuperior volverA="/planificar" />
+      <div style={{ padding: '8px 20px 0 20px', display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}>
+        <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: 'var(--fs-2xl)', lineHeight: 1 }}>{t('planificar_rotacion')}</h1>
         {idParcela ? <span className="ps-contexto">{t('rotacion_segun_parcela')}</span> : null}
       </div>
 

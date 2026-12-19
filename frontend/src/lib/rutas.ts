@@ -1,15 +1,15 @@
 // A qué pestaña del menú inferior pertenece cada pantalla, y en cuáles el menú se esconde.
 
-export type Seccion = 'hoy' | 'cultivo' | 'ganado' | 'terreno' | 'planificar'
+export type Seccion = 'hoy' | 'campo' | 'planificar' | 'ayuda'
 
 // Una pantalla pertenece a la pestaña desde la que se llega a ella. Las que no aparecen (por ejemplo /fuentes, que se
 // abre desde varios lados) no marcan ninguna.
 const SECCIONES: ReadonlyArray<readonly [Seccion, readonly string[]]> = [
-  ['hoy', ['/hoy', '/alertas', '/clima', '/perfil', '/reportar']],
-  ['cultivo', ['/cultivo', '/historial']],
-  ['ganado', ['/ganado']],
-  ['terreno', ['/terreno', '/especies']],
-  ['planificar', ['/planificar']],
+  // Planificar va antes que Mi campo: las obras viven bajo /terreno/infra pero se deciden desde Planificar.
+  ['planificar', ['/planificar', '/terreno/infra']],
+  ['ayuda', ['/ayuda', '/perfil', '/fuentes']],
+  ['hoy', ['/hoy', '/alertas', '/clima', '/reportar']],
+  ['campo', ['/campo', '/cultivo', '/ganado', '/terreno', '/especies', '/historial']],
 ]
 
 function incluye(base: string, pathname: string): boolean {

@@ -11,7 +11,7 @@ export function PasosSiguientes({ tieneParcela, tieneCultivos }: { tieneParcela:
     ? { clave: 'tutorial_1', a: '/terreno/perimetro', Dibujo: DibujoParcela }
     : !tieneCultivos
       ? { clave: 'tutorial_3', a: '/especies', Dibujo: DibujoSembrar }
-      : { clave: 'tutorial_4', a: '/planificar', Dibujo: DibujoRotacion }
+      : { clave: 'tutorial_4', a: '/planificar/rotacion', Dibujo: DibujoRotacion }
   const { Dibujo } = paso
   return (
     <section aria-labelledby="siguiente-paso" className="ps-pad-16" style={{ marginTop: 16 }}>

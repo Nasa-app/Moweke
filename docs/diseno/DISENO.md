@@ -48,6 +48,10 @@ Usa siempre `var(--token)`. No escribas hex en un componente nuevo. Si falta un 
 
 Regla del relleno: **el verde lleno es solo para la acción principal** (`.ps-btn`). Lo elegido se marca con menta y borde verde (`.ps-pill.activo`).
 
+### Navegación
+
+Cuatro pestañas, una por pregunta: **Hoy** (qué hago hoy), **Mi campo** (cómo está lo mío y qué puede dar), **Planificar** (lo que se decide una vez: rotación y obras) y **Ayuda** (cuenta y fuentes). Mi campo, Planificar y Ayuda abren un índice de botones con dibujo de a dos (`IndiceSeccion`), que lleva a las pantallas de siempre: ninguna dirección cambió salvo la rotación, que pasó de `/planificar` a `/planificar/rotacion`. A qué pestaña pertenece cada pantalla está en `lib/rutas.ts`.
+
 ## 3. Tipografía
 
 Fuente única: Alegreya Sans (`--font-texto`). La marca "mogen" usa `--font-marca`.
@@ -58,9 +62,9 @@ Siete tamaños, ninguno suelto:
 | `--fs-3xl` | 48 | 800 | cifra principal de una tarjeta | `.ps-cifra` |
 | `--fs-2xl` | 30 | 800 | título de pantalla | `.ps-h1` |
 | `--fs-xl` | 22 | 700–800 | título de sección, cifras medianas | `.ps-h2` |
-| `--fs-lg` | 18 | 700 | botones, nombres de elementos | `.ps-btn` |
-| `--fs-md` | 16 | 400–700 | lectura | `.ps-cuerpo`, `.ps-lectura` |
-| `--fs-sm` | 14 | 500–700 | notas, rótulos, datos secundarios | `.ps-detalle`, `.ps-nota` |
+| `--fs-lg` | 20 | 700 | botones, nombres de elementos | `.ps-btn` |
+| `--fs-md` | 18 | 400–700 | lectura | `.ps-cuerpo`, `.ps-lectura` |
+| `--fs-sm` | 16 | 500–700 | notas, rótulos, datos secundarios | `.ps-detalle`, `.ps-nota` |
 | `--fs-xs` | 13 | 400 | solo fuentes y atribuciones | `.ps-atribucion` |
 
 Pesos: 800 solo para título de pantalla y cifras; 700 para títulos de sección, botones, rótulos y leyendas; 500 para lo secundario.
@@ -100,6 +104,7 @@ Reusa antes de crear. Todos están en `frontend/src/components/`.
 | Qué revisar en terreno | `ListaVerificar claves={...}` | textos en `infra_verificar_<clave>` |
 | Tareas del día | `TareasDelDia` (Hoy, arriba de la escena del predio) | una fila por tarea: `Chip` con el plazo, qué hacer, `.ps-lectura` con el porqué, `.ps-btn-secundario` "Hecho" (alto 48) y enlace "Ver". Marcada: `Chip` favorable "Hecho" y "Deshacer". Riego, fungicida y labores se anotan en el registro del cultivo; lo demás queda en el teléfono. La lista sale de `lib/tareas.ts` |
 | Barra 0–100 | `.ps-barra` | |
+| Índice de una pestaña | `IndiceSeccion titulo sub entradas` | título, frase y `Cuadro` botón de a dos. Usado por Mi campo, Planificar y Ayuda |
 | Cuadro de 4 esquinas | `Cuadro icono esquina titulo detalle tono variante destino/onTocar marca` | arriba izq.: dibujo en círculo de 44; arriba der.: estado o nombre del dato; abajo izq.: nombre (`boton`) o cifra (`dato`); abajo der.: flecha si se toca, o `marca` (✓). Alto mínimo `--cuadro-alto-min`. Tonos favorable, precaucion, riesgo, clima, neutro. Va en `.ps-grid-2` (datos) o `.ps-grid-3` (botones con dibujo) |
 | Fuente de un dato | `DeDondeSale` | botón "¿De dónde sale?" que abre la fuente en `.ps-lectura`. Reemplaza la línea de fuente en letra chica |
 | Años buenos y malos | `PuntosAnios anios={[{anio, bueno}]}` (`grafico/`) | un punto por año, verde o rosado con borde, con leyenda. El patrón se lee sin contar |
