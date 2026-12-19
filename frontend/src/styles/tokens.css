@@ -113,6 +113,10 @@
 
   /* Tamaños */
   --toque-min: 44px;
+  --cuadro-alto-min: 118px;    /* cuadro de 4 esquinas: filas parejas en la cuadrícula */
+  --cuadro-icono: 44px;        /* círculo del dibujo en la esquina de arriba */
+  --fs-cifra-media: 36px;      /* cifra de un cuadro: lo que se cuenta, mide o compra */
+  --punto-anio: 18px;          /* punto de un año en PuntosAnios */
   --boton-alto: 60px;
   --nav-alto: 56px;
   --reserva-nav: 100px;   /* espacio al pie para que la navegación fija no tape contenido */

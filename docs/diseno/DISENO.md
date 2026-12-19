@@ -17,6 +17,13 @@ Si algo de aquí choca con el código, manda el código: corrige esta guía en e
 5. **Honestidad del dato.** Cada cifra muestra su fuente (`.ps-atribucion`) y, si es estimación, lo dice con un `Aviso tono="advertencia"`. No se muestra confianza "alta" para datos satelitales de 30 m.
 6. **El color nunca va solo.** Todo estado lleva texto o ícono además del color (`Chip` con punto, `Aviso` con ícono, leyenda con rótulo).
 
+### Números y dibujos
+
+- **Número adelante** cuando la persona tiene que contar, medir, comprar o agendar: vacas que aguanta el pasto, mm a regar, °C y hora de la helada, m³ del estanque, metros de cortina, fechas de siembra.
+- **Solo dibujo** cuando se compara o se ve un patrón: aptitud por vocación, años buenos y malos, mapa, curvas del año.
+- Cada color va con una palabra ("Bien", "Cuidado", "Peligro") y cada dato se puede tocar para ver de dónde sale.
+- Usa el ancho: datos en cuadros de 2 columnas, botones con dibujo de a 3. Sin carruseles laterales.
+
 ## 2. Color
 
 Usa siempre `var(--token)`. No escribas hex en un componente nuevo. Si falta un color, agrégalo a `tokens.css` con nombre y úsalo desde ahí.
@@ -93,6 +100,12 @@ Reusa antes de crear. Todos están en `frontend/src/components/`.
 | Qué revisar en terreno | `ListaVerificar claves={...}` | textos en `infra_verificar_<clave>` |
 | Tareas del día | `TareasDelDia` (Hoy, arriba de la escena del predio) | una fila por tarea: `Chip` con el plazo, qué hacer, `.ps-lectura` con el porqué, `.ps-btn-secundario` "Hecho" (alto 48) y enlace "Ver". Marcada: `Chip` favorable "Hecho" y "Deshacer". Riego, fungicida y labores se anotan en el registro del cultivo; lo demás queda en el teléfono. La lista sale de `lib/tareas.ts` |
 | Barra 0–100 | `.ps-barra` | |
+| Cuadro de 4 esquinas | `Cuadro icono esquina titulo detalle tono variante destino/onTocar marca` | arriba izq.: dibujo en círculo de 44; arriba der.: estado o nombre del dato; abajo izq.: nombre (`boton`) o cifra (`dato`); abajo der.: flecha si se toca, o `marca` (✓). Alto mínimo `--cuadro-alto-min`. Tonos favorable, precaucion, riesgo, clima, neutro. Va en `.ps-grid-2` (datos) o `.ps-grid-3` (botones con dibujo) |
+| Fuente de un dato | `DeDondeSale` | botón "¿De dónde sale?" que abre la fuente en `.ps-lectura`. Reemplaza la línea de fuente en letra chica |
+| Años buenos y malos | `PuntosAnios anios={[{anio, bueno}]}` (`grafico/`) | un punto por año, verde o rosado con borde, con leyenda. El patrón se lee sin contar |
+| Cuánto alcanza | `ConteoDibujos cifras filas` (`grafico/`) | cifras grandes arriba (`.ps-cifra-media`, 36) y dibujos de apoyo abajo, p. ej. vacas que aguanta el pasto contra las que hay |
+| Dos series por mes | `SerieMensual comparar rotulos` | `comparar` dibuja una segunda barra al lado (lluvia contra lo que pide el cultivo); `rotulos` escribe bajo el mes lo que falta, en rojo |
+| Medidor de llenado | `VasoAgua fraccion ariaLabel` | `fraccion` 0–1 para cualquier cosa que se llena (estanque, agua en la tierra) |
 | Gráficos | `components/grafico/` (`SerieMensual`, `TiraDias`, `VasoAgua`, `ArcoSol`...) | SVG propio, sin librerías de gráficos |
 | Íconos | `icons.tsx` (`IconoSol`, `IconoLluvia`, `IconoAlerta`...) | no agregues librerías de íconos |
 

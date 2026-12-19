@@ -316,3 +316,172 @@ export function IconoSequia(props: Props) {
     </svg>
   )
 }
+
+// Dibujos de la interfaz para personas que leen poco: uno por idea, de línea, sin relleno.
+export function IconoGota(props: Props) {
+  return (
+    <svg {...base(props)} stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 3c-4 5-6 8-6 11a6 6 0 0 0 12 0c0-3-2-6-6-11z" />
+    </svg>
+  )
+}
+
+export function IconoArbol(props: Props) {
+  return (
+    <svg {...base(props)} stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 22v-6M12 2l6 8h-3l4 6H5l4-6H6z" />
+    </svg>
+  )
+}
+
+export function IconoFruta(props: Props) {
+  return (
+    <svg {...base(props)} stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 7c-3-2-8-1-8 5 0 5 3 9 5 9 1 0 2-1 3-1s2 1 3 1c2 0 5-4 5-9 0-6-5-7-8-5zM12 7c0-2 1-4 3-4" />
+    </svg>
+  )
+}
+
+export function IconoPanel(props: Props) {
+  return (
+    <svg {...base(props)} stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 4h16l-2 10H6zM8 4l-1 10M13 4v10M18 4l1 10M5 9h14M12 14v6M8 20h8" />
+    </svg>
+  )
+}
+
+export function IconoEstanque(props: Props) {
+  return (
+    <svg {...base(props)} stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 10h18l-2 9H5zM3 10c3-2 6 2 9 0s6 2 9 0" />
+    </svg>
+  )
+}
+
+export function IconoOlas(props: Props) {
+  return (
+    <svg {...base(props)} stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 8c3-2 6 2 9 0s6 2 9 0M3 13c3-2 6 2 9 0s6 2 9 0M3 18c3-2 6 2 9 0s6 2 9 0" />
+    </svg>
+  )
+}
+
+export function IconoCamino(props: Props) {
+  return (
+    <svg {...base(props)} stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M8 21l2-18M16 21l-2-18M12 6v2M12 11v2M12 16v2" />
+    </svg>
+  )
+}
+
+export function IconoLibro(props: Props) {
+  return (
+    <svg {...base(props)} stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14" />
+    </svg>
+  )
+}
+
+export function IconoChat(props: Props) {
+  return (
+    <svg {...base(props)} stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 5h16v11H9l-5 4z" />
+    </svg>
+  )
+}
+
+export function IconoMapa(props: Props) {
+  return (
+    <svg {...base(props)} stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14" />
+    </svg>
+  )
+}
+
+export function IconoBasura(props: Props) {
+  return (
+    <svg {...base(props)} stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" />
+    </svg>
+  )
+}
+
+export function IconoAyuda(props: Props) {
+  return (
+    <svg {...base(props)} stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7M12 17v.01" />
+    </svg>
+  )
+}
+
+export function IconoRotar(props: Props) {
+  return (
+    <svg {...base(props)} stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 12a8 8 0 0 1 14-5l2-2v6h-6l2-2a5 5 0 0 0-9 3M20 12a8 8 0 0 1-14 5l-2 2v-6h6l-2 2a5 5 0 0 0 9-3" />
+    </svg>
+  )
+}
+
+export function IconoAve(props: Props) {
+  return (
+    <svg {...base(props)} stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 12c4 0 6-4 9-4s5 2 5 4h4l-3 2c-1 3-4 5-8 5-3 0-5-2-6-4z" />
+    </svg>
+  )
+}
+
+export function IconoPasto(props: Props) {
+  return (
+    <svg {...base(props)} stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 20c1-5 2-8 4-10M10 20c0-5 1-9 3-12M16 20c0-4 1-7 4-9M2 20h20" />
+    </svg>
+  )
+}
+
+export function IconoTermometro(props: Props) {
+  return (
+    <svg {...base(props)} stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M10 4a2 2 0 1 1 4 0v10a4 4 0 1 1-4 0zM12 10v7" />
+    </svg>
+  )
+}
+
+export function IconoOjo(props: Props) {
+  return (
+    <svg {...base(props)} stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0" />
+    </svg>
+  )
+}
+
+export function IconoLapiz(props: Props) {
+  return (
+    <svg {...base(props)} stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 20l4-1 11-11-3-3L5 16zM14 7l3 3" />
+    </svg>
+  )
+}
+
+export function IconoTala(props: Props) {
+  return (
+    <svg {...base(props)} stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M5 20h14M8 20v-6h8v6M9 14c-1-3 1-5 3-5s4 2 3 5" />
+    </svg>
+  )
+}
+
+export function IconoCubo(props: Props) {
+  return (
+    <svg {...base(props)} stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 3l8 4v10l-8 4-8-4V7zM12 11l8-4M12 11L4 7M12 11v10" />
+    </svg>
+  )
+}
+
+export function IconoVaca(props: Props) {
+  return (
+    <svg {...base(props)} stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 9h11v6H4zM6 15v4M13 15v4M15 10l3-2h2v4h-2l-3 1M18 8l-1-2M20 8l1-2M4 10l-2 3" />
+    </svg>
+  )
+}
