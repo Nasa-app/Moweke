@@ -60,6 +60,7 @@ import services.zonas as zonas
 from services.riego import calendario_semanal, lluvia_reciente
 import services.agua_cosecha as agua_cosecha
 import services.motor_pastoreo as motor_pastoreo
+import services.vocaciones as vocaciones
 import services.surcos as surcos
 import services.desague as desague
 import services.trazado_canal as trazado_canal
@@ -1022,6 +1023,65 @@ async def candidatas_siembra(id_parcela: int, tareas: BackgroundTasks,
         "suelo_sin_declarar": catalogo_especies.suelo_sin_declarar(datos_sitio),
         "candidatas": lista,
     }
+
+
+async def _cortes_vocacion(session: AsyncSession) -> dict:
+    """Cortes de nivel de regla_vocacion sobre los valores de partida del codigo. Si la tabla aun no existe en una base
+    ya desplegada (falta correr database/migracion_vocaciones.sql), quedan los del codigo."""
+    cortes = dict(vocaciones.CORTES_POR_DEFECTO)
+    try:
+        async with session.begin_nested():
+            filas = (await session.execute(text("SELECT clave, valor FROM regla_vocacion"))).mappings().all()
+    except Exception as exc:  # noqa: BLE001 -- tabla ausente: se sigue con los valores del codigo
+        _log.warning("regla_vocacion no disponible (%s): se usan los cortes del codigo", exc.__class__.__name__)
+        return cortes
+    for f in filas:
+        if f["clave"] in cortes:
+            cortes[f["clave"]] = json.loads(f["valor"]) if isinstance(f["valor"], str) else f["valor"]
+    return cortes
+
+
+@app.get("/api/parcelas/{id_parcela}/vocaciones")
+async def vocaciones_predio(id_parcela: int, tareas: BackgroundTasks, session: AsyncSession = Depends(obtener_sesion),
+                            usuario: dict = Depends(usuario_actual)):
+    """Para que sirve este terreno: una nota por vocacion (cultivos, frutales, bosque, ganado) con las especies que la
+    sostienen, que la frena y si con riego subiria. Ver services/vocaciones.py. Responde 409 mientras no haya clima."""
+    parcela = await _parcela_autorizada(id_parcela, usuario, session)
+    jobs = await ingesta_predio.encolar(session, id_parcela, ingesta_predio.FUENTES_DE_SITIO)
+    if jobs:
+        tareas.add_task(ingesta_predio.ingerir_predio, id_parcela, jobs)
+    sitio = await leer_sitio(session, id_parcela)
+    datos_sitio, clima, correccion, altitud, _textura = _armar_datos_sitio(parcela, sitio)
+    if datos_sitio["normales"]["tmedia"] is None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Todavía no hay un año de clima para este predio")
+    historia = await leer_historia(session, id_parcela)
+    filtro = vocaciones.TODAS_LAS_CATEGORIAS
+
+    async def ranking(riego: bool):
+        clave = (id_parcela, riego, "observado", filtro, None, tuple(sorted((parcela["suelo"] or {}).items())),
+                 sitio["periodo_clima"], len(historia or {}), sitio["ph"], sitio["awc_mm"], altitud)
+
+        async def calcular():
+            async with base_de_datos.SessionLocal() as sesion_propia:
+                return await multianual.ranking_multianual(
+                    datos_sitio, multianual.RepositorioCacheado(RepositorioPostgres(sesion_propia), _ALMACEN_CATALOGO),
+                    historia, clima, parcela["lat"], categorias=filtro, riego=riego, delta_temp=correccion,
+                    calentamiento_c_por_decada=ESCENARIOS_CALENTAMIENTO["observado"])
+        return (await _RANKINGS.obtener(clave, calcular))[0]
+
+    sin_riego, con_riego = await ranking(False), await ranking(True)
+
+    reglas = await _reglas_ganado(session)
+    ks = None
+    if clima is not None and len(clima):
+        numerico = clima[["tmin", "tmax", "lluvia"]].astype(float).dropna()
+        awc = sitio["awc_mm"] or catalogo_especies.AWC_POR_DEFECTO_MM
+        ks = (balance_agua(numerico, parcela["lat"], awc)["agua"] / 0.5).clip(upper=1.0)
+    cortes = await _cortes_vocacion(session)
+    ua_ha = vocaciones.carga_ua_ha(vocaciones.produccion_pasto_anual(clima, ks, reglas), reglas, cortes["utilizacion_pasto"])
+    return {"parcela": id_parcela, "hectareas": parcela["hectareas"],
+            **vocaciones.vocaciones(sin_riego, con_riego, ua_ha, parcela["hectareas"], cortes,
+                                    catalogo_especies.datos_faltantes(datos_sitio))}
 
 
 @app.get("/api/parcelas/{id_parcela}/ventana_siembra")

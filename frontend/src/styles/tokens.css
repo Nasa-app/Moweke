@@ -116,6 +116,8 @@
   --cuadro-alto-min: 118px;    /* cuadro de 4 esquinas: filas parejas en la cuadrícula */
   --cuadro-icono: 44px;        /* círculo del dibujo en la esquina de arriba */
   --tarea-icono: 60px;         /* dibujo de la tarea principal de Hoy */
+  --raya-ancho: 12px;          /* raya del nivel de una vocación */
+  --raya-alto: 8px;
   --fs-cifra-media: 36px;      /* cifra de un cuadro: lo que se cuenta, mide o compra */
   --punto-anio: 18px;          /* punto de un año en PuntosAnios */
   --boton-alto: 60px;
