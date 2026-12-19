@@ -124,7 +124,20 @@ export default function Inicio() {
         </section>
       ) : null}
 
-      <div style={{ position: 'relative', margin: '8px 16px 0 16px' }}>
+      <SelectorCultivos cultivos={cultivos} activo={activo} onElegir={setCultivoActivo} />
+
+      <TareasDelDia
+        hoy={hoy}
+        idParcela={idParcela}
+        idCultivo={activo?.id ?? null}
+        especie={activo?.especie ?? null}
+        riego={fenologia?.riego ?? null}
+        eventos={(fenologia?.fases ?? []).flatMap((f) => f.eventos)}
+        lotes={ganado && !ganado.sin_evaluar ? ganado.lotes : []}
+        onCambio={recargar}
+      />
+
+      <div style={{ position: 'relative', margin: '14px 16px 0 16px' }}>
         <EscenaTerreno conCultivo={activo !== null} etiqueta={t('inicio_escena_aria')} />
         {diaClima && (diaClima.tmax !== null || cielo) ? (
           <Link
@@ -163,19 +176,6 @@ export default function Inicio() {
           </span>
         ) : null}
       </div>
-
-      <SelectorCultivos cultivos={cultivos} activo={activo} onElegir={setCultivoActivo} />
-
-      <TareasDelDia
-        hoy={hoy}
-        idParcela={idParcela}
-        idCultivo={activo?.id ?? null}
-        especie={activo?.especie ?? null}
-        riego={fenologia?.riego ?? null}
-        eventos={(fenologia?.fases ?? []).flatMap((f) => f.eventos)}
-        lotes={ganado && !ganado.sin_evaluar ? ganado.lotes : []}
-        onCambio={recargar}
-      />
 
       <div className="ps-pad-16" style={{ marginTop: 14, textAlign: 'center' }}>
         {!idParcela ? (
