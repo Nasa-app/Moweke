@@ -81,6 +81,21 @@ Pantalla `InfraCaminos.tsx` sobre `MapaSolViento` con `onTocar` (el productor ma
 | Cruce obligado de un obstáculo (arbolado, cultivo) | Propuesta | circleMarker r7 con rótulo | `--semaforo-rojo` |
 | Zona que se evita (marcada por el productor) | Vigente | polígono borde 3, relleno 0.25; mientras se marca, borde punteado y esquinas r6. No va en blanco punteado para no confundirse con el camino propuesto | `--semaforo-rojo` |
 
+## Potreros
+
+Pantalla `InfraPotreros.tsx` sobre `MapaSolViento`, sin brújula. Basado en `services/infra_potreros.py`. Los círculos para arrastrar solo salen en "Mover cercos" y solo en los postes que comparten dos potreros.
+
+| Elemento | Estado | Dibujo | Color |
+|---|---|---|---|
+| Potrero | Vigente | área con borde 4 y relleno 0.12, con su número al centro | `--mapa-potrero` (#ffd84d) |
+| Franja de la estación elegida (cerco eléctrico) | Vigente | polyline peso 3, punteada `6 8` | `--blanco` |
+| Bajo húmedo apartado | Vigente | área con borde 2 y relleno 0.45 | `--mapa-somera-2` |
+| Árboles apartados | Vigente | área con borde 2 y relleno 0.45 | `--oliva` |
+| No pastorear (marcado por el productor) | Vigente | área con borde 3 y relleno 0.25; mientras se marca, borde punteado y esquinas r6 | `--semaforo-rojo` |
+| Bebedero propuesto | Vigente | circleMarker r7 | `--mapa-canal` |
+| Agua del productor | Vigente | circleMarker r9 con rótulo | `--agua` |
+| Poste que se puede mover | Vigente | marcador `.ps-esquina` sin número, zona de toque de 44 px | `--verde` |
+
 ## Árboles del predio
 
 Pantalla `InfraArboles.tsx` sobre `MapaSolViento` con brújula. El servicio no devuelve rasters: la protección y la sombra se dan como cifras, no como capa. Las cortinas se dibujan como un segmento desde su centro, a lo largo de su eje (`segmento` de `lib/infraMapa.ts`).

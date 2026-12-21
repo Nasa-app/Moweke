@@ -25,6 +25,7 @@ export const textos: Record<string, { es: string; en: string }> = {
   planificar_rotacion_det: { es: 'Rotación de 3 años', en: '3-year rotation' },
   planificar_agua_det: { es: 'Cuánta agua guardar', en: 'How much water to store' },
   planificar_energia_det: { es: 'Paneles y consumo', en: 'Panels and use' },
+  planificar_potreros_det: { es: 'Dónde van los cercos', en: 'Where fences go' },
   planificar_caminos_det: { es: 'Por dónde pasar', en: 'Where to go through' },
   planificar_arboles_det: { es: 'Cortinas y bosque', en: 'Windbreaks and woodland' },
   planificar_subterranea_det: { es: 'Pozos cercanos', en: 'Nearby wells' },

@@ -479,16 +479,19 @@ export interface CapasMapaSol {
   poligonos?: { puntos: [number, number][]; color: string; relleno: string; texto?: string; peso?: number; opacidad?: number }[]
   puntos?: { lat: number; lon: number; color: string; texto?: string; radio?: number; hueco?: boolean }[]
   // Áreas en GeoJSON (lon/lat), con huecos: zonas de vigilancia y contornos de cambios. Sin `relleno` van solo con borde.
-  areas?: { geometria: GeoJSON.Polygon | GeoJSON.MultiPolygon; color: string; peso?: number; punteada?: boolean; relleno?: string; opacidad?: number }[]
+  areas?: { geometria: GeoJSON.Polygon | GeoJSON.MultiPolygon; color: string; peso?: number; punteada?: boolean; relleno?: string; opacidad?: number; texto?: string }[]
+  // Puntos que se arrastran (postes de los potreros). Al soltar uno se llama a `onMover` con su id.
+  manijas?: { id: string; lat: number; lon: number }[]
 }
 
 // También es el mapa de las demás pantallas de infraestructura (caminería, árboles): `onTocar` deja marcar puntos, con la
 // mira y un botón para quien no puede tocar el mapa; `brujula` muestra el norte.
-export function MapaSolViento({ perimetro, capas, etiqueta, fondo, onTocar, textoMarcar, brujula = true, ajustarPuntos }: {
+export function MapaSolViento({ perimetro, capas, etiqueta, fondo, onTocar, onMover, textoMarcar, brujula = true, ajustarPuntos }: {
   perimetro: Poligono
   capas: CapasMapaSol
   etiqueta?: string
   onTocar?: (lon: number, lat: number) => void
+  onMover?: (id: string, lon: number, lat: number) => void
   textoMarcar?: string
   brujula?: boolean
   // El encuadre incluye los puntos y las áreas además del predio (vigilancia: las zonas y los avisos están afuera).
@@ -506,6 +509,8 @@ export function MapaSolViento({ perimetro, capas, etiqueta, fondo, onTocar, text
   const gesto = useGestosCooperativos(mapa, envoltura, tactil)
   const tocar = useRef(onTocar)
   useEffect(() => { tocar.current = onTocar }, [onTocar])
+  const mover = useRef(onMover)
+  useEffect(() => { mover.current = onMover }, [onMover])
   const marcarCentro = () => {
     const centro = mapa.current?.getCenter()
     if (centro) tocar.current?.(centro.lng, centro.lat)
@@ -547,11 +552,12 @@ export function MapaSolViento({ perimetro, capas, etiqueta, fondo, onTocar, text
     const g = grupo.current
     if (!g) return
     g.clearLayers()
-    const { imagen, lineas = [], poligonos = [], puntos = [], areas = [] } = capas
+    const { imagen, lineas = [], poligonos = [], puntos = [], areas = [], manijas = [] } = capas
     if (imagen) L.imageOverlay(imagen.url, [[imagen.sur, imagen.oeste], [imagen.norte, imagen.este]], { opacity: imagen.opacidad ?? 0.75, interactive: false }).addTo(g)
     L.geoJSON(perimetro as GeoJSON.Polygon, { style: { color: colorLinea(fondo ? 'satelite' : base), weight: 3, fill: false }, interactive: false }).addTo(g)
     for (const a of areas) {
-      L.geoJSON(a.geometria, { interactive: false, style: { color: a.color, weight: a.peso ?? 2, dashArray: a.punteada ? '6 8' : undefined, fill: !!a.relleno, fillColor: a.relleno, fillOpacity: a.opacidad ?? 0.15 } }).addTo(g)
+      const area = L.geoJSON(a.geometria, { interactive: false, style: { color: a.color, weight: a.peso ?? 2, dashArray: a.punteada ? '6 8' : undefined, fill: !!a.relleno, fillColor: a.relleno, fillOpacity: a.opacidad ?? 0.15 } }).addTo(g)
+      if (a.texto) area.bindTooltip(a.texto, { permanent: true, direction: 'center' })
     }
     for (const p of poligonos) {
       const f = L.polygon(p.puntos, { color: p.color, weight: p.peso ?? 3, fillColor: p.relleno, fillOpacity: p.opacidad ?? 0.9, interactive: false }).addTo(g)
@@ -566,6 +572,11 @@ export function MapaSolViento({ perimetro, capas, etiqueta, fondo, onTocar, text
         ? L.circleMarker([p.lat, p.lon], { radius: p.radio ?? 9, color: p.color, weight: 3, fillOpacity: 0, interactive: false }).addTo(g)
         : L.circleMarker([p.lat, p.lon], { radius: p.radio ?? 9, color: color('--blanco'), weight: (p.radio ?? 9) >= 9 ? 3 : 2, fillColor: p.color, fillOpacity: 1, interactive: false }).addTo(g)
       if (p.texto) m.bindTooltip(p.texto, { permanent: true, direction: 'top' })
+    }
+    for (const m of manijas) {
+      const marcador = L.marker([m.lat, m.lon], { draggable: true, icon: L.divIcon({ className: 'ps-esquina', html: '<span></span>', iconSize: [44, 44], iconAnchor: [22, 22] }) })
+      marcador.on('dragend', () => mover.current?.(m.id, marcador.getLatLng().lng, marcador.getLatLng().lat))
+      marcador.addTo(g)
     }
   }, [capas, perimetro, base, fondo])
 

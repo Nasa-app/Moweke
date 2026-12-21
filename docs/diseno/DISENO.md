@@ -56,7 +56,7 @@ El orden y la pantalla de entrada dependen de cómo usa mogen la persona (`lib/p
 
 ### Plan por etapas
 
-`/planificar/etapas` (`pages/Etapas.tsx`, lógica en `lib/etapas.ts`): 5 etapas en una línea de tiempo (`.ps-etapas`). Cada etapa tiene un número en un círculo (`--etapa-num`, verde si está hecha, ocre si es la actual, gris después), una línea que la une con la siguiente (`--etapa-linea`), una tarjeta con título, cuándo conviene y por qué va en ese orden, sus obras en `Cuadro` de a dos y, abajo, botones `.ps-pill` para marcar cada obra como hecha (queda en el teléfono). Arriba, un aviso ocre dice por dónde partir; al final, lo que el plan no incluye (costos y cercos). El orden sale de qué obra depende de otra y de la época del año (hemisferio sur), nunca de precios.
+`/planificar/etapas` (`pages/Etapas.tsx`, lógica en `lib/etapas.ts`): 5 etapas en una línea de tiempo (`.ps-etapas`). Cada etapa tiene un número en un círculo (`--etapa-num`, verde si está hecha, ocre si es la actual, gris después), una línea que la une con la siguiente (`--etapa-linea`), una tarjeta con título, cuándo conviene y por qué va en ese orden, sus obras en `Cuadro` de a dos y, abajo, botones `.ps-pill` para marcar cada obra como hecha (queda en el teléfono). Arriba, un aviso ocre dice por dónde partir; al final, lo que el plan no incluye (costos). El orden sale de qué obra depende de otra y de la época del año (hemisferio sur), nunca de precios.
 
 ## 3. Tipografía
 
@@ -127,9 +127,9 @@ Reusa antes de crear. Todos están en `frontend/src/components/`.
 
 Todas las pantallas del módulo (sistema hídrico, energía, caminería, materiales, vigilancia del entorno, agua subterránea, árboles del predio, sol y viento) siguen el mismo orden. El modelo es `Zonas.tsx` (Sistema hídrico) y `PanelSolViento.tsx` (PR 11).
 
-El índice del módulo es `/terreno/infra` (`Infraestructura.tsx`), enlazado desde Tu terreno: una tarjeta por pantalla con un `Chip` "Calculado" / "Por calcular". Vigentes: Sol, viento y sombras (`/terreno/sol-viento`), Estanque y riego (`InfraAgua.tsx`), Energía (`InfraEnergia.tsx`), Materiales y permisos (`InfraMateriales.tsx`), Caminos (`InfraCaminos.tsx`) y Árboles del predio (`InfraArboles.tsx`).
+El índice del módulo es `/terreno/infra` (`Infraestructura.tsx`), enlazado desde Tu terreno: una tarjeta por pantalla con un `Chip` "Calculado" / "Por calcular". Vigentes: Sol, viento y sombras (`/terreno/sol-viento`), Estanque y riego (`InfraAgua.tsx`), Energía (`InfraEnergia.tsx`), Materiales y permisos (`InfraMateriales.tsx`), Caminos (`InfraCaminos.tsx`), Potreros (`InfraPotreros.tsx`) y Árboles del predio (`InfraArboles.tsx`).
 
-Pantallas con mapa (caminos, árboles): reusan `MapaSolViento`; para marcar puntos se le pasa `onTocar` y `textoMarcar` (muestra la mira y el botón "Marcar el centro del mapa"). La leyenda va con `LeyendaMapa` de `Infra.tsx`, arriba de la `TablaDatos`.
+Pantallas con mapa (caminos, potreros, árboles): reusan `MapaSolViento`; `capas.manijas` con `onMover` agrega puntos que se arrastran (los postes de los potreros); para marcar puntos se le pasa `onTocar` y `textoMarcar` (muestra la mira y el botón "Marcar el centro del mapa"). La leyenda va con `LeyendaMapa` de `Infra.tsx`, arriba de la `TablaDatos`.
 
 Pantallas de cálculo sin mapa (estanque, energía, materiales): cifra principal (`CifraInfra`), pestañas de opción si hay más de una, tarjeta con `TablaDatos`, avisos, y una tarjeta con los desplegables "Qué revisar en terreno", "Cómo se calculó", "Lo que esta vista no muestra" y "Tus datos" (el formulario con el único `.ps-btn`). Sin cálculo guardado, el formulario va abierto en su tarjeta. Si una pantalla depende de otra (materiales necesita el estanque), muestra un aviso amarillo con enlace a la que falta.
 
@@ -166,7 +166,7 @@ Si el predio es chico para el dato, se dice con un aviso amarillo y se dibuja me
 
 Arreglar al tocar estos archivos, no en un PR aparte:
 
-- `const CAMPO` se repite en `TarjetaAguaTemporada`, `TarjetaDesague`, `TarjetaPastoreo` y `FormularioLote` con alturas distintas (44 y 48). Ya existe `.ps-campo`: cámbialas al tocarlas.
+- `const CAMPO` se repite en `TarjetaAguaTemporada`, `TarjetaDesague` y `FormularioLote` con alturas distintas (44 y 48). Ya existe `.ps-campo`: cámbialas al tocarlas.
 
 ## 10. Referencias
 

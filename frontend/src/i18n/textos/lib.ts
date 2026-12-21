@@ -333,6 +333,7 @@ export const textos: Record<string, { es: string; en: string }> = {
   servidor_perimetro_cruzado: { es: 'El perímetro se cruza a sí mismo; dibújalo de nuevo sin cruzar líneas', en: 'The outline crosses itself; draw it again without crossing lines' },
   servidor_especie_no_catalogo: { es: 'La especie no está en el catálogo', en: 'This species is not in the catalog' },
   servidor_cultivo_no_existe: { es: 'Cultivo no existe', en: 'Crop does not exist' },
+  servidor_perimetro_potreros: { es: 'Dibuja el perímetro del predio antes de dividirlo en potreros.', en: 'Draw the plot boundary before dividing it into paddocks.' },
   servidor_perimetro_caminos: { es: 'Dibuja el perímetro del predio antes de trazar caminos.', en: 'Draw the plot boundary before planning tracks.' },
   servidor_perimetro_arboles: { es: 'Dibuja el perímetro del predio antes de planificar los árboles.', en: 'Draw the plot boundary before planning trees.' },
   servidor_un_poligono: { es: 'El predio debe ser un solo polígono.', en: 'The plot must be a single polygon.' },

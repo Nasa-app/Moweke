@@ -112,6 +112,49 @@ class EntradaArboles(BaseModel):
     punto_animales: PuntoLonLat | None = None
 
 
+TOPE_POTREROS = 12        # infra_potreros.TOPE_POTREROS
+
+
+def _anillo_valido(v: list) -> bool:
+    return (4 <= len(v) <= TOPE_VERTICES and v[0] == v[-1]
+            and all(len(p) == 2 and -180 <= p[0] <= 180 and -90 <= p[1] <= 90 for p in v))
+
+
+class EntradaPotreros(BaseModel):
+    """Cuerpo de POST infraestructura/potreros: el rebano, cuantos potreros (omitido: los que pide la rotacion), de
+    donde sale el agua y lo que no se pastorea. Con `dibujo` (los potreros corregidos a mano, cada uno una lista de
+    anillos [lon, lat]) no se divide de nuevo: se miden esos."""
+    model_config = ConfigDict(strict=True, extra="forbid")
+    cabezas: dict[Literal["vaca", "vaquilla_novillo", "ternero", "oveja"], int]
+    n_potreros: int | None = Field(None, ge=2, le=TOPE_POTREROS)
+    agua: list[PuntoLonLat] = Field(default_factory=list, max_length=5)
+    excluir: list[list[list[float]]] = Field(default_factory=list, max_length=TOPE_POLIGONOS)
+    separar_humedo: bool = True
+    separar_arboles: bool = True
+    dibujo: list[list[list[list[float]]]] | None = Field(None, min_length=2, max_length=TOPE_POTREROS)
+
+    @field_validator("cabezas")
+    @classmethod
+    def _cabezas(cls, v):
+        if any(n < 0 or n > TOPE_CABEZAS for n in v.values()) or not any(v.values()):
+            raise ValueError("cabezas fuera de rango")
+        return v
+
+    @field_validator("excluir")
+    @classmethod
+    def _excluir(cls, v):
+        if not all(_anillo_valido(a) for a in v):
+            raise ValueError("anillo invalido: pares [lon, lat] y cerrado")
+        return v
+
+    @field_validator("dibujo")
+    @classmethod
+    def _dibujo(cls, v):
+        if v is not None and not all(1 <= len(p) <= 20 and all(_anillo_valido(a) for a in p) for p in v):
+            raise ValueError("potrero invalido: anillos de pares [lon, lat] y cerrados")
+        return v
+
+
 def kwp_de_plan_hidrico(plan: dict | None) -> float:
     """kWp de bombeo de la combinacion principal de un plan hidrico guardado; 0 si no bombea o no hay plan."""
     try:
