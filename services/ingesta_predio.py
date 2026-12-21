@@ -29,9 +29,9 @@ dato tiene mas de HORAS_VIGENCIA_DIARIA.
                     Necesita COPERNICUS_CLIENT_ID/SECRET, y solo corre donde sentinel2_nubes
                     midio cielo suficientemente despejado ('no_aplica' en el resto)
   hls_ndvi          NDVI del poligono a 30 m de NASA (HLS), en los mismos intervalos. Necesita
-                    EARTHDATA_TOKEN; mismo criterio de 'no_aplica' que sentinel2_ndvi
+                    EARTHDATA_USUARIO/CLAVE (o EARTHDATA_TOKEN); mismo criterio de 'no_aplica' que sentinel2_ndvi
   hls_celdas        la ultima escena HLS con buen cielo, pixel a pixel, como NDVI por celda de la grilla
-                    (cache_celda, capa 'ndvi_hls'): la imagen del predio en Hoy. Necesita EARTHDATA_TOKEN.
+                    (cache_celda, capa 'ndvi_hls'): la imagen del predio en Hoy. Igual que hls_ndvi.
   sentinel2_celdas  el mismo NDVI pero por celda de la grilla del predio (cache_celda):
                     es lo que dibuja el mapa. Corre en cualquier zona -- en una nublada el
                     mapa muestra datos mas viejos, y lo dice
@@ -580,7 +580,7 @@ async def _hls_ndvi(session: AsyncSession, id_parcela: int, lat: float, lon: flo
                                       desde.isoformat(), hoy.isoformat())
     if not escenas:
         return "sin_cobertura"
-    lecturas = await asyncio.to_thread(cliente_hls.ndvi_de_escenas, os.environ["EARTHDATA_TOKEN"], escenas,
+    lecturas = await asyncio.to_thread(cliente_hls.ndvi_de_escenas, await asyncio.to_thread(cliente_hls.token_earthdata), escenas,
                                        json.loads(p["perimetro"]))
     filas = []
     for r in resumir_hls(lecturas):
@@ -612,9 +612,10 @@ async def _hls_celdas(session: AsyncSession, id_parcela: int, lat: float, lon: f
         return "sin_cobertura"
     perimetro = json.loads(p["perimetro"])
     grilla = [c for c in await leer_grilla(session, id_parcela) if c["fraccion"] >= FRACCION_MIN_CELDA]
+    token = await asyncio.to_thread(cliente_hls.token_earthdata)
     for escena in reversed(escenas[-ESCENAS_HLS_CELDAS_MAX:]):
         try:
-            pixeles = await asyncio.to_thread(cliente_hls.ndvi_pixeles, os.environ["EARTHDATA_TOKEN"], escena, perimetro)
+            pixeles = await asyncio.to_thread(cliente_hls.ndvi_pixeles, token, escena, perimetro)
         except (cliente_hls.ErrorHLS, OSError):
             continue
         if cliente_hls.visible_de(pixeles) < VISIBLE_MIN:
@@ -844,7 +845,8 @@ def _sin_configurar(fuente: str) -> bool:
     if fuente in ("sentinel2_ndvi", "sentinel2_celdas", "verdor_verano"):
         return not (os.environ.get("COPERNICUS_CLIENT_ID") and os.environ.get("COPERNICUS_CLIENT_SECRET"))
     if fuente in ("hls_ndvi", "hls_celdas"):
-        return not os.environ.get("EARTHDATA_TOKEN")
+        return not ((os.environ.get("EARTHDATA_USUARIO") and os.environ.get("EARTHDATA_CLAVE"))
+                    or os.environ.get("EARTHDATA_TOKEN"))
     return False
 
 

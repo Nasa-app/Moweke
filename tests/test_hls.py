@@ -134,7 +134,8 @@ def test_resumir_hls_los_intervalos_usan_la_misma_fecha_fija_que_sentinel():
 
 
 def test_hls_sin_token_es_sin_configurar(monkeypatch):
-    monkeypatch.delenv("EARTHDATA_TOKEN", raising=False)
+    for variable in ("EARTHDATA_TOKEN", "EARTHDATA_USUARIO", "EARTHDATA_CLAVE"):
+        monkeypatch.delenv(variable, raising=False)
     assert ingesta._sin_configurar("hls_ndvi")
     monkeypatch.setenv("EARTHDATA_TOKEN", "x")
     assert not ingesta._sin_configurar("hls_ndvi")
@@ -221,3 +222,79 @@ def test_hls_celdas_es_una_fuente_de_ingesta_con_su_capa_de_mapa():
     assert "hls_celdas" in ingesta.FUENTES and "hls_celdas" in ingesta._INGESTAS
     assert rc.CAPAS_MAPA["ndvi_hls"]["fuente_ingesta"] == "hls_celdas"
     assert ingesta._sin_configurar("hls_celdas") == ingesta._sin_configurar("hls_ndvi")
+
+
+# ---------------------------------------------------------------- token de Earthdata
+class _RespuestaEDL:
+    def __init__(self, datos, codigo=200):
+        self.datos, self.status_code, self.ok = datos, codigo, codigo < 400
+
+    def json(self):
+        return self.datos
+
+
+def _edl(monkeypatch, tokens):
+    """Simula la API de tokens de Earthdata sobre la lista `tokens`; devuelve el registro de llamadas."""
+    llamadas = []
+
+    def get(url, auth=None, timeout=None):
+        llamadas.append(("GET", url))
+        return _RespuestaEDL(list(tokens))
+
+    def post(url, params=None, auth=None, timeout=None):
+        llamadas.append(("POST", url))
+        if url.endswith("/revoke_token"):
+            tokens[:] = [t for t in tokens if t["access_token"] != params["token"]]
+            return _RespuestaEDL({})
+        nuevo = {"access_token": "nuevo", "expiration_date": "3/1/2027"}
+        tokens.append(nuevo)
+        return _RespuestaEDL(nuevo)
+
+    monkeypatch.setenv("EARTHDATA_USUARIO", "u")
+    monkeypatch.setenv("EARTHDATA_CLAVE", "c")
+    monkeypatch.setattr(hls, "_token_vigente", None)
+    monkeypatch.setattr(hls.requests, "get", get)
+    monkeypatch.setattr(hls.requests, "post", post)
+    return llamadas
+
+
+def test_token_usa_el_de_la_cuenta_que_vence_mas_tarde(monkeypatch):
+    llamadas = _edl(monkeypatch, [{"access_token": "a", "expiration_date": "1/13/2027"},
+                                  {"access_token": "b", "expiration_date": "2/10/2027"}])
+    assert hls.token_earthdata(hoy=date(2026, 12, 21)) == "b"
+    assert hls.token_earthdata(hoy=date(2026, 12, 21)) == "b"
+    assert llamadas == [("GET", f"{hls.URL_EDL}/tokens")]     # el segundo sale de memoria
+
+
+def test_token_por_vencer_se_reemplaza_revocando_el_mas_viejo(monkeypatch):
+    tokens = [{"access_token": "a", "expiration_date": "1/2/2027"}, {"access_token": "b", "expiration_date": "1/9/2027"}]
+    _edl(monkeypatch, tokens)
+    assert hls.token_earthdata(hoy=date(2027, 1, 5)) == "nuevo"
+    assert [t["access_token"] for t in tokens] == ["b", "nuevo"]
+
+
+def test_token_sin_ninguno_en_la_cuenta_crea_uno(monkeypatch):
+    _edl(monkeypatch, [])
+    assert hls.token_earthdata(hoy=date(2026, 12, 21)) == "nuevo"
+
+
+def test_token_rechazado_se_olvida(monkeypatch):
+    llamadas = _edl(monkeypatch, [{"access_token": "b", "expiration_date": "2/10/2027"}])
+    hls.token_earthdata(hoy=date(2026, 12, 21))
+    hls._olvidar_token("b")
+    hls.token_earthdata(hoy=date(2026, 12, 21))
+    assert llamadas.count(("GET", f"{hls.URL_EDL}/tokens")) == 2
+
+
+def test_token_sin_cuenta_usa_earthdata_token(monkeypatch):
+    monkeypatch.delenv("EARTHDATA_USUARIO", raising=False)
+    monkeypatch.delenv("EARTHDATA_CLAVE", raising=False)
+    monkeypatch.setenv("EARTHDATA_TOKEN", "fijo")
+    assert hls.token_earthdata() == "fijo"
+
+
+def test_hls_con_usuario_y_clave_esta_configurado(monkeypatch):
+    monkeypatch.delenv("EARTHDATA_TOKEN", raising=False)
+    monkeypatch.setenv("EARTHDATA_USUARIO", "u")
+    monkeypatch.setenv("EARTHDATA_CLAVE", "c")
+    assert not ingesta._sin_configurar("hls_celdas")
