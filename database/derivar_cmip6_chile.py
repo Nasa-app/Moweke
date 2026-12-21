@@ -20,6 +20,7 @@ import argparse
 import os
 import re
 import tempfile
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
@@ -39,6 +40,9 @@ BASE = range(1995, 2015)                    # los ultimos 20 anos del experiment
 FUTURO = range(2031, 2051)                  # centrado en 2040 (multianual.HORIZONTE_PROYECCION)
 LAT = (-56.0, -17.0)                        # Chile continental, Chiloe y Magallanes
 LON = (-76.0, -66.0)
+
+# La HDF5 que trae netCDF4 no es segura entre hilos (se cayo con un segfault): se baja en paralelo, se lee de a uno.
+_LECTURA = threading.Lock()
 
 SALIDA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cmip6_chile.nc")
 
@@ -111,7 +115,8 @@ def procesar(llave: str, variable: str, cache: str) -> str:
                     for bloque in r.iter_content(chunk_size=8 * 2**20):
                         tmp.write(bloque)
                 tmp.flush()
-                suma, dias, lat, lon = _recorte_mensual(tmp.name, variable)
+                with _LECTURA:
+                    suma, dias, lat, lon = _recorte_mensual(tmp.name, variable)
             np.savez(destino + ".tmp.npz", suma=suma, dias=dias, lat=lat, lon=lon)
             os.replace(destino + ".tmp.npz", destino)
             return destino
