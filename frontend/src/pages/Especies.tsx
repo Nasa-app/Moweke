@@ -14,7 +14,7 @@ import {
 } from '../lib/api'
 import {
   NOMBRE_ESCENARIO, TEXTO_CATEGORIA_CLIMA, aPorcentaje, fechaCorta, nombreClave, nombreEspecie, textoDatosFaltantes, textoVariedad,
-  textoEscenario, textoSueloSinDeclarar,
+  textoEscenario, textoIndicadoresClima, textoSueloSinDeclarar,
 } from '../lib/formato'
 import { useI18n } from '../i18n'
 import { tr } from '../i18n/dictionary'
@@ -170,6 +170,7 @@ export default function Especies() {
               ))}
             </div>
             <p className="ps-lectura" style={{ margin: '6px 8px 0 8px' }}>{textoEscenario(escenario, serie)}</p>
+            {textoIndicadoresClima(serie) ? <p className="ps-lectura" style={{ margin: '6px 8px 0 8px' }}>{textoIndicadoresClima(serie)}</p> : null}
 
             <span className="ps-contexto" style={{ display: 'block', marginTop: 12, padding: '0 4px' }}>{t('especies_que_mostrar')}</span>
             <div role="radiogroup" aria-label={t('especies_que_ver_aria')} style={{ marginTop: 4, display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 4, padding: 4, borderRadius: 30, background: 'var(--hundido)' }}>

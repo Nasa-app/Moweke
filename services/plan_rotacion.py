@@ -134,7 +134,7 @@ def _estrategia(tipo, seq, r, modeladas, placeholder, perfiles, fallas):
 # ---------------------------------------------------------------- el plan
 async def plan_rotacion(sitio: dict, repo, historia, lat: float | None, previos: list[str],
                         riego: bool = False, delta_temp: float = 0.0, calentamiento_c_por_decada: float | None = None,
-                        largo_max: int = 5, limite: int = 5) -> dict:
+                        cmip6: dict | None = None, largo_max: int = 5, limite: int = 5) -> dict:
     """Estrategias de rotacion del predio, desde la proxima temporada. `previos`: las especies ya sembradas, de la
     mas antigua a la mas reciente. `estado` es 'historia_insuficiente' si la serie no alcanza para evaluar anos (no hay
     plan), o 'ok'. La estrategia base es repetir el cultivo actual (el ultimo de `previos`). Siempre salen al menos
@@ -144,7 +144,7 @@ async def plan_rotacion(sitio: dict, repo, historia, lat: float | None, previos:
     perfiles = cat.perfiles
     vacios_sitio = _vacios_de_sitio(sitio)
     datos = await multianual.perdidas_anuales(sitio, repo, historia, lat, list(perfiles), riego, delta_temp,
-                                              calentamiento_c_por_decada)
+                                              calentamiento_c_por_decada, cmip6)
     if datos is None:
         minimo = multianual.ANIOS_RECIENTE + multianual.MIN_ANIOS_PERIODO
         return {"estado": "historia_insuficiente", "aviso": AVISO, "estrategias": [], "especies": [],
