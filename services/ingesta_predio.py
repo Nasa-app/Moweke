@@ -22,7 +22,7 @@ Y las que alimentan el seguimiento diario de un cultivo
 dato tiene mas de HORAS_VIGENCIA_DIARIA.
 
   power             tmin/tmax/lluvia/humedad relativa/radiacion diarios hasta hace ~3 dias
-  open_meteo        los ultimos dias segun modelo y el pronostico a 16 dias
+  pronostico        el pronostico de MET Norway, unos 9 dias hacia adelante
   firms             focos de calor de los ultimos 5 dias cerca del predio (solo si hay
                     FIRMS_MAP_KEY en el entorno; sin clave la fuente queda 'sin_configurar')
   sentinel2_ndvi    NDVI del poligono cada 5 dias, con la fraccion del predio que se vio.
@@ -71,8 +71,8 @@ from rasterio.transform import xy
 from rasterio.warp import transform as reproyectar
 
 from services import (cliente_clsoilmaps, cliente_copernicus, cliente_cr2met, cliente_daymet, cliente_dem,
-                      cliente_firms, cliente_hand, cliente_hls, cliente_openmeteo, cliente_power, cliente_soilgrids, cliente_solar, db)
-from services.motor_estres import calibrar_et0_mensual
+                      cliente_firms, cliente_hand, cliente_hls, cliente_metno, cliente_power, cliente_soilgrids, cliente_solar, db)
+from services.motor_estres import calibrar_et0_mensual, et0_penman_monteith
 from services.zona_horaria import hoy_local
 from services.repositorio_clima import (CAPAS_ET0_FACTOR_MENSUAL, CAPAS_GHI_MENSUAL, CAPAS_GHI_POWER,
                                         CAPAS_DISPONIBILIDAD_OPTICA,
@@ -95,9 +95,9 @@ PRODUCTOS = {
     "soilgrids": "v2.0_0-5cm",
     "cr2met": "v2.5_nrt_diario",
     "daymet": "v4r1_diario_1km",
-    "clima_historico": "openmeteo_era5_v1",
+    "clima_historico": "nasa_power_diario_v1",
     "power": "diario_ag",
-    "open_meteo": "pronostico_16d",
+    "pronostico": "met_norway_locationforecast_2.0",
     "firms": "VIIRS_NOAA20_NOAA21_NRT_5d",
     "sentinel2_nubes": "catalogo_L2A_24_meses",
     "relieve": "copernicus_dem_glo30",
@@ -114,7 +114,7 @@ FUENTES = tuple(PRODUCTOS)
 # no hacen falta en cada predio. No entran en la carga inicial ni en el refresco programado.
 FUENTES_A_PEDIDO = frozenset({"verdor_verano"})
 FUENTES_AUTOMATICAS = tuple(f for f in FUENTES if f not in FUENTES_A_PEDIDO)
-FUENTES_DIARIAS = frozenset({"power", "open_meteo", "firms", "sentinel2_ndvi", "sentinel2_celdas", "hls_ndvi", "hls_celdas"})
+FUENTES_DIARIAS = frozenset({"power", "pronostico", "firms", "sentinel2_ndvi", "sentinel2_celdas", "hls_ndvi", "hls_celdas"})
 DIAS_FIRMS = 5  # tope real de la API para productos _NRT
 # Un sensor cuyo ultimo dato es mas viejo que esto se da por caido: su "cero focos" no
 # vale como "sin incendios" (asi fallo en silencio VIIRS_SNPP_NRT desde el 2-nov-2026).
@@ -252,21 +252,22 @@ async def _elevacion_celda(session: AsyncSession, id_parcela: int, lat: float, l
 
 
 ANIO_INICIO_HISTORIA = 1991   # la normal estandar de la OMM empieza ahi; con el reciente son 35 anos
-ATRASO_ERA5_DIAS = 8          # el archivo de reanalisis llega con unos dias de atraso
+ATRASO_HISTORIA_DIAS = 8      # la radiacion de POWER llega con unos dias de atraso
 
 
 async def _clima_historico(session: AsyncSession, id_parcela: int, lat: float, lon: float) -> str | None:
-    """El clima diario de 1991 al ultimo ano completo: ERA5 (Open-Meteo), corregido contra el CR2MET del predio
-    como ya se corrige POWER (desplazamiento mensual de temperatura y un cociente de lluvia), y la calibracion
-    mensual de la ET0 de Hargreaves contra la Penman-Monteith de ERA5. Guarda un renglon por ano completo. Corre
+    """El clima diario de 1991 al ultimo ano completo: NASA POWER (celda de ~55 km), corregido contra el CR2MET del
+    predio como ya se corrige la serie diaria de POWER (desplazamiento mensual de temperatura y un cociente de lluvia),
+    y la calibracion mensual de la ET0 de Hargreaves contra una Penman-Monteith calculada con la radiacion, la humedad,
+    el viento y la presion de POWER. Guarda un renglon por ano completo. Corre
     despues de CR2MET, que aporta el traslape para corregir. Donde no hay CR2MET y el punto cae en la cobertura de
     Daymet, se corrige contra Daymet (minima por cuantiles; ver repositorio_clima.corregir_historia_contra_daymet)
-    y la fuente queda 'era5_open_meteo_corregido_daymet'; sin ninguno, guarda la serie sin corregir y lo dice.
+    y la fuente queda 'nasa_power_corregido_daymet'; sin ninguno, guarda la serie sin corregir y lo dice.
     La calibracion de la ET0 sigue siendo solo de Chile."""
     hoy = hoy_local()
-    era5 = await asyncio.to_thread(cliente_openmeteo.consultar_historia, lat, lon, f"{ANIO_INICIO_HISTORIA}-01-01",
-                                   (hoy - timedelta(days=ATRASO_ERA5_DIAS)).isoformat())
-    if era5[["tmin", "tmax", "lluvia"]].isna().any().any():
+    historia = await asyncio.to_thread(cliente_power.consultar_historia, *_celda(lat, lon), f"{ANIO_INICIO_HISTORIA}-01-01",
+                                   (hoy - timedelta(days=ATRASO_HISTORIA_DIAS)).isoformat())
+    if historia[["tmin", "tmax", "lluvia"]].isna().any().any():
         raise ValueError("la serie de reanalisis trae huecos")
     inicio, fin = ventana_clima(hoy)
     filas = (await session.execute(text(
@@ -280,18 +281,18 @@ async def _clima_historico(session: AsyncSession, id_parcela: int, lat: float, l
         cr2met = cr2met.rename(columns={"cr2met_tmin": "tmin", "cr2met_tmax": "tmax", "cr2met_lluvia": "lluvia"})
     sesgo, metodo = None, None
     if cr2met is not None:
-        corregido, sesgo = corregir_contra_referencia(cr2met, era5[["tmin", "tmax", "lluvia"]])
+        corregido, sesgo = corregir_contra_referencia(cr2met, historia[["tmin", "tmax", "lluvia"]])
     else:
         # Fuera de Chile: Daymet (1 km), si el punto cae en su cobertura. Se pide el registro completo en una sola
         # llamada: los cuantiles de la minima necesitan decadas de traslape, no los pocos anos que guarda _daymet.
         daymet = await asyncio.to_thread(cliente_daymet.consultar_daymet, *_celda(lat, lon),
                                          f"{ANIO_INICIO_HISTORIA}-01-01", f"{hoy.year - 1}-12-31")
-        corregido, metodo = (era5[["tmin", "tmax", "lluvia"]], None) if daymet.empty else \
-            corregir_historia_contra_daymet(daymet, era5[["tmin", "tmax", "lluvia"]])
+        corregido, metodo = (historia[["tmin", "tmax", "lluvia"]], None) if daymet.empty else \
+            corregir_historia_contra_daymet(daymet, historia[["tmin", "tmax", "lluvia"]])
     if cr2met is not None:
-        factores = calibrar_et0_mensual(cr2met, era5["et0_pm"], lat)
+        factores = calibrar_et0_mensual(cr2met, et0_penman_monteith(historia, lat), lat)
         await guardar_consultas_grilla(session, [
-            _fila(id_parcela, capa, inicio, fin, v, "0.05deg_~5km", "hargreaves_calibrado_vs_penman_monteith_era5")
+            _fila(id_parcela, capa, inicio, fin, v, "0.05deg_~5km", "hargreaves_calibrado_vs_penman_monteith_power")
             for capa, v in zip(CAPAS_ET0_FACTOR_MENSUAL, factores)])
     anios = {}
     for anio in range(ANIO_INICIO_HISTORIA, hoy.year):
@@ -299,7 +300,7 @@ async def _clima_historico(session: AsyncSession, id_parcela: int, lat: float, l
         if len(d) == (366 if pd.Timestamp(anio, 12, 31).dayofyear == 366 else 365):
             anios[anio] = d
     referencia = "_corregido_daymet" if metodo else "_corregido_cr2met" if sesgo else "_sin_corregir"
-    await guardar_historia(session, id_parcela, anios, "era5_open_meteo" + referencia, PRODUCTOS["clima_historico"])
+    await guardar_historia(session, id_parcela, anios, "nasa_power" + referencia, PRODUCTOS["clima_historico"])
     return None if anios else "sin_cobertura"
 
 
@@ -319,7 +320,7 @@ async def _clsoilmaps(session: AsyncSession, id_parcela: int, lat: float, lon: f
 
 
 def _celda(lat: float, lon: float) -> tuple[float, float]:
-    """POWER y Open-Meteo responden por celda de modelo (decenas de km): mandarles el
+    """POWER y MET Norway responden por celda de modelo (decenas de km): mandarles el
     punto a ~1 km da el mismo resultado y no revela la ubicacion exacta del predio."""
     return round(lat, 2), round(lon, 2)
 
@@ -330,7 +331,7 @@ COLUMNAS_DIARIAS = ("tmin", "tmax", "lluvia", "rh", "radiacion", "humedad_suelo_
 
 def _filas_diarias(id_parcela: int, clima, prefijo: str, resolucion: str, producto: str) -> list[dict]:
     """Una fila por dia y columna. Solo se guardan las columnas que la fuente trae: POWER entrega tambien la
-    humedad del suelo; Open-Meteo no."""
+    humedad del suelo; el pronostico no."""
     filas = []
     columnas = [c for c in COLUMNAS_DIARIAS if c in clima.columns]
     for fecha, dia in clima.iterrows():
@@ -390,12 +391,22 @@ async def _power_radiacion_mensual(session: AsyncSession, id_parcela: int, lat: 
         for capa, valor in zip(CAPAS_GHI_POWER, mensual)])
 
 
-async def _open_meteo(session: AsyncSession, id_parcela: int, lat: float, lon: float) -> str | None:
-    # Los dias pasados no entran a la serie del predio (ahi manda lo observado): se
-    # guardan para medir el sesgo del modelo contra CR2MET (repositorio_clima._sesgo_modelo).
-    clima = await asyncio.to_thread(cliente_openmeteo.consultar_pronostico, *_celda(lat, lon),
-                                     cliente_openmeteo.DIAS_PRONOSTICO_MAX, cliente_openmeteo.DIAS_PASADOS_MAX)
-    filas = _filas_diarias(id_parcela, clima, "openmeteo", "celda_de_modelo", "open-meteo_forecast_v1")
+async def _pronostico(session: AsyncSession, id_parcela: int, lat: float, lon: float) -> str | None:
+    """MET Norway no entrega dias pasados: lo que queda guardado de cada dia es el ultimo pronostico que lo cubrio
+    entero. Esos dias sirven despues para medir el sesgo del modelo contra CR2MET (repositorio_clima._sesgo_modelo) y
+    tapan los pocos dias en que POWER todavia no publica. Hoy, si ya paso parte del dia, solo se guarda cuando no hay
+    nada mejor (la primera consulta del predio): pisar el pronostico completo de ayer con medio dia daria minimas falsas."""
+    celda = _celda(lat, lon)
+    clima = cliente_metno.diario(await asyncio.to_thread(cliente_metno.consultar, *celda), celda[1], horas_minimas=1)
+    hoy = pd.Timestamp(hoy_local(lon))
+    if hoy in clima.index and clima.at[hoy, "horas"] < cliente_metno.HORAS_MINIMAS_DIA:
+        guardado = (await session.execute(text(
+            "SELECT 1 FROM cache_consulta_grilla WHERE id_parcela = :id AND capa = 'pronostico_tmin' AND periodo_inicio = :hoy"),
+            {"id": id_parcela, "hoy": hoy.date()})).first()
+        if guardado:
+            clima = clima.drop(index=hoy)
+    clima = clima[(clima.index <= hoy) | (clima["horas"] >= cliente_metno.HORAS_MINIMAS_DIA)]
+    filas = _filas_diarias(id_parcela, clima, "pronostico", "celda_de_modelo", PRODUCTOS["pronostico"])
     await guardar_consultas_grilla(session, filas)
     return None if filas else "sin_cobertura"
 
@@ -829,7 +840,7 @@ async def _inundacion(session: AsyncSession, id_parcela: int, lat: float, lon: f
 
 
 _INGESTAS = {"explorador_solar": _solar, "soilgrids": _soilgrids, "cr2met": _cr2met, "daymet": _daymet,
-             "clima_historico": _clima_historico, "power": _power, "open_meteo": _open_meteo, "firms": _firms,
+             "clima_historico": _clima_historico, "power": _power, "pronostico": _pronostico, "firms": _firms,
              "sentinel2_nubes": _sentinel2_nubes, "relieve": _relieve, "inundacion": _inundacion,
              "sentinel2_ndvi": _sentinel2_ndvi,
              "sentinel2_celdas": _sentinel2_celdas, "hls_ndvi": _hls_ndvi,
@@ -867,6 +878,7 @@ async def estado_ingesta(session: AsyncSession, id_parcela: int) -> dict:
                fecha_completado < date_trunc('month', now())
                  OR (extract(day FROM now()) >= 10
                      AND fecha_completado < date_trunc('month', now()) + interval '9 days') AS mes_vencido,
+               producto,
                -- Clima historico: vence al empezar un ano (el ano que termino pasa a ser un ano completo).
                fecha_completado < date_trunc('year', now()) AS anio_vencido,
                -- Verdor de fin de verano: en abril ya termino el verano del sur y hay uno nuevo que leer.
@@ -896,7 +908,7 @@ async def estado_ingesta(session: AsyncSession, id_parcela: int) -> dict:
                 (fuente in FUENTES_DIARIAS and f["horas_desde"] is not None
                  and f["horas_desde"] > HORAS_VIGENCIA.get(fuente, HORAS_VIGENCIA_DIARIA))
                 or (fuente in ("cr2met", "daymet") and f["mes_vencido"])
-                or (fuente == "clima_historico" and f["anio_vencido"])
+                or (fuente == "clima_historico" and (f["anio_vencido"] or f.get("producto", PRODUCTOS[fuente]) != PRODUCTOS[fuente]))
                 or (fuente == "verdor_verano" and f["verano_vencido"])):
             estado = "vencida"
         out[fuente] = {"estado": estado,

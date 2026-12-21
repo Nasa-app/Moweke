@@ -310,7 +310,8 @@ def test_daymet_corre_despues_de_cr2met_y_antes_de_la_historia():
 def _era5_sintetico(hoy):
     idx = pd.date_range("1991-01-01", f"{hoy.year - 1}-12-31", freq="D")
     base = 8.0 + 8.0 * np.sin(2 * np.pi * (idx.dayofyear - 110) / 365.25)
-    era5 = pd.DataFrame({"tmin": base, "tmax": base + 8, "lluvia": 1.0, "et0_pm": 2.0, "radiacion": 15.0}, index=idx)
+    era5 = pd.DataFrame({"tmin": base, "tmax": base + 8, "lluvia": 1.0, "radiacion": 15.0, "rh": 75.0, "viento2m": 2.0,
+                         "presion": 100.5}, index=idx)
     return era5
 
 
@@ -334,7 +335,7 @@ def _historia_ingestada(monkeypatch, filas_cr2met, daymet):
         pass
     monkeypatch.setattr(ingesta, "guardar_historia", guardar)
     monkeypatch.setattr(ingesta, "guardar_consultas_grilla", guardar_grilla)
-    monkeypatch.setattr(ingesta.cliente_openmeteo, "consultar_historia", lambda *a, **k: _era5_sintetico(hoy))
+    monkeypatch.setattr(ingesta.cliente_power, "consultar_historia", lambda *a, **k: _era5_sintetico(hoy))
     monkeypatch.setattr(ingesta.cliente_daymet, "consultar_daymet", daymet)
     return guardada
 
@@ -347,14 +348,14 @@ def test_la_historia_fuera_de_chile_se_corrige_con_daymet_y_la_fuente_lo_dice(mo
         return out
     guardada = _historia_ingestada(monkeypatch, [], daymet)
     assert correr(ingesta._clima_historico(SesionHistoria([]), 5, 45.0, -123.15)) is None
-    assert guardada["fuente"] == "era5_open_meteo_corregido_daymet"
+    assert guardada["fuente"] == "nasa_power_corregido_daymet"
     assert guardada["anios"][2000]["tmin"].mean() < _era5_sintetico(date.today()).loc["2000", "tmin"].mean() - 1.5
 
 
 def test_la_historia_sin_cobertura_de_daymet_ni_cr2met_queda_sin_corregir(monkeypatch):
     guardada = _historia_ingestada(monkeypatch, [], lambda *a, **k: pd.DataFrame(columns=["tmin", "tmax", "lluvia"]))
     correr(ingesta._clima_historico(SesionHistoria([]), 5, 51.5, 0.0))
-    assert guardada["fuente"] == "era5_open_meteo_sin_corregir"
+    assert guardada["fuente"] == "nasa_power_sin_corregir"
 
 
 def test_la_historia_en_chile_no_toca_daymet(monkeypatch):
@@ -366,4 +367,4 @@ def test_la_historia_en_chile_no_toca_daymet(monkeypatch):
              for d in pd.date_range(inicio, fin, freq="D") for k, v in (("tmin", 7.0), ("tmax", 15.0), ("lluvia", 1.0))]
     guardada = _historia_ingestada(monkeypatch, filas, no_debe_llamarse)
     correr(ingesta._clima_historico(SesionHistoria(filas), 5, -42.45, -73.78))
-    assert guardada["fuente"] == "era5_open_meteo_corregido_cr2met"
+    assert guardada["fuente"] == "nasa_power_corregido_cr2met"

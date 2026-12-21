@@ -23,8 +23,8 @@ export const textos: Record<string, { es: string; en: string }> = {
   ganado_tira_con_avisos: { es: 'avisos el {dias}', en: 'alerts on {dias}' },
   ganado_datos_predio: { es: 'Predio: {nombre} · {ha} ha · punto {lat}, {lon}', en: 'Plot: {nombre} · {ha} ha · point {lat}, {lon}' },
   ganado_datos_fuente: {
-    es: 'Pronóstico de Open-Meteo para ese punto, de {desde} a {hasta}. Es el mismo clima para todos los lotes del predio.',
-    en: 'Open-Meteo forecast for that point, from {desde} to {hasta}. All groups on the plot use the same weather.',
+    es: 'Pronóstico de MET Norway para ese punto, de {desde} a {hasta}. Es el mismo clima para todos los lotes del predio.',
+    en: 'MET Norway forecast for that point, from {desde} to {hasta}. All groups on the plot use the same weather.',
   },
   ganado_datos_nota: {
     es: 'THI y viento vienen del pronóstico por hora; si no hay, el calor se aproxima con la temperatura y el frío se calcula sin viento.',

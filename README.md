@@ -9,9 +9,9 @@ El código es MIT (ver `LICENSE`). Los datos de terceros tienen sus propias cond
 | Fuente | Qué se usa | Licencia o condiciones | Estado |
 |---|---|---|---|
 | CR2MET (CR2, Chile) | Temperatura y lluvia diaria, 5 km | Citar a CR2 | Condiciones exactas por confirmar con CR2 |
-| NASA POWER | Clima y radiación fuera de Chile; humedad del aire | Datos abiertos de NASA | Citar a NASA POWER |
+| NASA POWER | Clima y radiación fuera de Chile; humedad del aire; clima de 35 años (1991 en adelante, celda de ~55 km) | Datos abiertos de NASA | Citar a NASA POWER |
 | Daymet (ORNL DAAC) | Corrección del clima en Norteamérica | Datos abiertos, con cita | Citar a ORNL DAAC |
-| Open-Meteo | Pronóstico de 16 días y clima histórico | CC BY 4.0. El plan gratuito es solo para uso no comercial | Pendiente: escribir a Open-Meteo para el uso de ONG/hackathon |
+| MET Norway (Locationforecast 2.0) | Pronóstico de unos 9 días, tiempo de ahora y avisos de calor y viento del ganado (2 a 3 días) | CC BY 4.0, uso comercial permitido: citar "MET Norway" | Pide un User-Agent con el sitio de la app, menos de 20 consultas por segundo y respetar `Expires` |
 | SoilGrids (ISRIC) | pH, arcilla, arena, limo y carbono | CC BY 4.0 | Límite de unas 5 consultas por minuto |
 | CLSoilMaps (Dondé et al., CR2) | Agua disponible del suelo, Chile | CC BY 4.0, doi:10.5281/zenodo.7464210 | |
 | Copernicus DEM GLO-30 | Altura y pendiente | © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, provisto por la Unión Europea y la ESA bajo COPERNICUS | Texto exacto por confirmar con la fuente |

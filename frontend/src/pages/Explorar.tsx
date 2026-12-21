@@ -165,7 +165,7 @@ export default function Explorar() {
 
       {clima ? (
         <p className="ps-lectura" style={{ margin: '10px 20px 0 20px' }}>
-          {t('explorar_fuente_1')} <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a> (CC BY 4.0)
+          {t('explorar_fuente_1')} <a href="https://www.met.no/en" target="_blank" rel="noopener noreferrer">MET Norway</a> (CC BY 4.0)
         </p>
       ) : null}
 

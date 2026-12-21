@@ -208,7 +208,7 @@ export const textos: Record<string, { es: string; en: string }> = {
   preparando_clima_ano_fuente: { es: 'CR2MET, del Centro de Ciencia del Clima y la Resiliencia (Chile)', en: 'CR2MET, from the Center for Climate and Resilience Research (Chile)' },
   preparando_clima_dias_titulo: { es: 'Clima de estos días', en: 'Weather these days' },
   preparando_clima_dias_detalle: { es: 'Últimos días y pronóstico', en: 'Recent days and forecast' },
-  preparando_clima_dias_fuente: { es: 'NASA POWER (últimos días) y Open-Meteo.com (pronóstico a 16 días)', en: 'NASA POWER (recent days) and Open-Meteo.com (16-day forecast)' },
+  preparando_clima_dias_fuente: { es: 'NASA POWER (últimos días) y MET Norway (pronóstico a unos 9 días)', en: 'NASA POWER (recent days) and MET Norway (forecast of about 9 days)' },
   preparando_suelo_titulo: { es: 'Suelo', en: 'Soil' },
   preparando_suelo_detalle: { es: 'Acidez y agua que guarda', en: 'Acidity and the water it holds' },
   preparando_suelo_fuente: { es: 'SoilGrids, de ISRIC (acidez y textura), y CLSoilMaps, de Chile (agua que guarda)', en: 'SoilGrids, from ISRIC (acidity and texture), and CLSoilMaps, from Chile (water it holds)' },

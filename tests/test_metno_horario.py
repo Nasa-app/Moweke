@@ -1,9 +1,9 @@
-"""Open-Meteo por hora: el indice de calor y el viento del dia que necesita el ganado."""
+"""Pronostico por hora: el indice de calor y el viento del dia que necesita el ganado."""
 import math
 
 import pandas as pd
 
-import cliente_openmeteo as om
+import cliente_metno as om
 
 
 def horas(dia: str, n: int, temp: float, rh: float, viento: float, racha=None):

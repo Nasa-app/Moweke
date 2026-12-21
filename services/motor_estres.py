@@ -50,6 +50,37 @@ def et0_hargreaves(clima, lat):
     return np.clip(et0, 0, None)
 
 
+SIGMA_MJ = 4.903e-9   # Stefan-Boltzmann, MJ K-4 m-2 dia-1
+
+
+def _presion_saturacion(t):
+    return 0.6108 * np.exp(17.27 * t / (t + 237.3))
+
+
+def et0_penman_monteith(clima, lat):
+    """ET0 diaria (mm) de Penman-Monteith FAO-56 (ecuacion 6) con dato diario: tmin, tmax (C), rh (% media),
+    radiacion (MJ/m2/dia), viento2m (m/s a 2 m) y presion (kPa). El flujo de calor del suelo se toma 0, como
+    indica FAO-56 para pasos diarios. La elevacion para la radiacion de cielo despejado sale de la presion
+    (FAO-56, ecuacion 7 despejada). Un dia al que le falte cualquiera de esos datos queda NaN."""
+    tmin, tmax = clima["tmin"].to_numpy(float), clima["tmax"].to_numpy(float)
+    tmed = (tmin + tmax) / 2
+    es = (_presion_saturacion(tmax) + _presion_saturacion(tmin)) / 2
+    ea = clima["rh"].to_numpy(float) / 100.0 * es
+    delta = 4098 * _presion_saturacion(tmed) / (tmed + 237.3) ** 2
+    presion = clima["presion"].to_numpy(float)
+    gamma = 0.000665 * presion
+    z = 293.0 / 0.0065 * (1 - (presion / 101.3) ** (1 / 5.26))
+    ra = radiacion_extraterrestre(lat, clima.index.day_of_year.values) / 0.408        # MJ/m2/dia
+    rs = clima["radiacion"].to_numpy(float)
+    rso = (0.75 + 2e-5 * z) * ra
+    rnl = SIGMA_MJ * ((tmax + 273.16) ** 4 + (tmin + 273.16) ** 4) / 2 * (0.34 - 0.14 * np.sqrt(np.clip(ea, 0, None))) \
+        * (1.35 * np.clip(rs / rso, 0, 1) - 0.35)
+    rn = 0.77 * rs - rnl
+    u2 = clima["viento2m"].to_numpy(float)
+    et0 = (0.408 * delta * rn + gamma * 900 / (tmed + 273) * u2 * (es - ea)) / (delta + gamma * (1 + 0.34 * u2))
+    return pd.Series(np.clip(et0, 0, None), index=clima.index)
+
+
 def balance_agua(clima, lat, capacidad_mm, et0=None):
     """Balde diario. capacidad_mm = agua aprovechable del perfil (dato de suelo del usuario,
     o SoilGrids/CHLSOC/GAEZ mientras no haya dato local — ver seccion 10 del modelo conceptual).

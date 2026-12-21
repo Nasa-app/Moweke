@@ -13,7 +13,7 @@ import { Aviso } from '../components/Aviso'
 // Las fuentes de ingesta_predio.py agrupadas como las entiende quien mira su predio.
 const GRUPOS = [
   { clave: 'clima_ano', fuentes: ['cr2met'], origenes: ['Chile'] },
-  { clave: 'clima_dias', fuentes: ['power', 'open_meteo'], origenes: ['NASA', 'Otras fuentes'] },
+  { clave: 'clima_dias', fuentes: ['power', 'pronostico'], origenes: ['NASA', 'Otras fuentes'] },
   { clave: 'suelo', fuentes: ['soilgrids', 'clsoilmaps'], origenes: ['Otras fuentes', 'Chile'] },
   { clave: 'sol', fuentes: ['explorador_solar'], origenes: ['NASA', 'Chile'] },
   { clave: 'relieve', fuentes: ['relieve'], origenes: ['Copernicus'] },

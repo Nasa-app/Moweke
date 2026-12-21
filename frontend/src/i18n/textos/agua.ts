@@ -56,7 +56,7 @@ export const textos: Record<string, { es: string; en: string }> = {
     en: 'From {n} years of plot weather and {ef} % irrigation efficiency. Assumes continuous canal flow during working hours and even water along the furrow.',
   },
   agua_datos_canal: { es: 'Datos del canal y los surcos', en: 'Canal and furrow data' },
-  agua_sin_pronostico: { es: 'Las semanas con «—» están fuera del pronóstico (unos 16 días): se completan solas al avanzar.', en: 'Weeks with «—» are beyond the forecast (about 16 days): they fill in as days pass.' },
+  agua_sin_pronostico: { es: 'Las semanas con «—» están fuera del pronóstico (unos 9 días): se completan solas al avanzar.', en: 'Weeks with «—» are beyond the forecast (about 9 days): they fill in as days pass.' },
   agua_tile_normal: { es: 'L/m² de riego, año normal', en: 'L/m² irrigation, normal year' },
   agua_tile_seco: { es: 'L/m² de riego, año seco', en: 'L/m² irrigation, dry year' },
   agua_tile_acumular: { es: 'L/m² a acumular (año seco)', en: 'L/m² to store (dry year)' },

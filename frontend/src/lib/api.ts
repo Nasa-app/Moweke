@@ -299,7 +299,7 @@ export interface DiaClima {
   tmax: number | null
   lluvia_mm: number | null
   humedad_relativa: number | null
-  // Código de tiempo del día (WMO, de Open-Meteo); null donde el modelo no lo trae (días viejos).
+  // Código de tiempo del día (WMO, sacado del símbolo de MET Norway); null donde el modelo no lo trae (días viejos).
   codigo_tiempo: number | null
   fuente: string | null
   horizonte: 'observado' | 'pronostico'
@@ -312,7 +312,7 @@ export interface ClimaPredio {
   estado_ingesta: EstadoIngesta
 }
 
-// El tiempo de ahora en un punto (pronóstico de modelo de Open-Meteo, no medición).
+// El tiempo de ahora en un punto (pronóstico de modelo de MET Norway, no medición).
 export interface ClimaZona {
   hoy: string
   temperatura_c: number

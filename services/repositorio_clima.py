@@ -258,7 +258,7 @@ async def leer_sitio(session: AsyncSession, id_parcela: int, hoy: date | None = 
 
 DIAS_ESTIMADOS_MAX = 365  # hasta donde se extiende la serie con el ano anterior
 
-# Correccion de sesgo de celda. POWER (~55 km) y Open-Meteo (celda de modelo) promedian
+# Correccion de sesgo de celda. POWER (~55 km) y el pronostico (celda de modelo) promedian
 # mar, tierra y relieve: medido contra CR2MET (5 km) en tres puntos, POWER da minimas
 # 1,4-2,5 C mas altas, la mitad de la lluvia y casi ninguna helada. Se corrige cada
 # predio contra su propio CR2MET, con los dias en que ambas fuentes coinciden. Es un
@@ -310,9 +310,9 @@ def _sesgo_power(cr2met: pd.DataFrame, power: pd.DataFrame) -> dict | None:
 
 
 def _sesgo_modelo(cr2met: pd.DataFrame, modelo: pd.DataFrame) -> dict | None:
-    """Sesgo de Open-Meteo: una sola diferencia media de tmin y de tmax con los dias
-    recientes en comun (su historia guardada es de ~3 meses, no alcanza para un sesgo por
-    mes). La lluvia NO se corrige: ensayado, el cociente de un tramo corto no se sostiene
+    """Sesgo del pronostico: una sola diferencia media de tmin y de tmax con los dias
+    recientes en comun (lo guardado de cada dia es el ultimo pronostico que lo cubrio; con
+    pocos meses de historia no alcanza para un sesgo por mes). La lluvia NO se corrige: ensayado, el cociente de un tramo corto no se sostiene
     en el tramo siguiente (en San Fernando empeoro de 252 a 148 mm contra 228 reales)."""
     comun = cr2met[["tmin", "tmax"]].join(modelo[["tmin", "tmax"]], rsuffix="_m").dropna()
     if len(comun) < MIN_DIAS_TRASLAPE:
@@ -427,12 +427,12 @@ async def leer_clima_diario(session: AsyncSession, id_parcela: int, desde: date,
 
       observado   CR2MET (tmin/tmax/lluvia, 5 km) y, donde CR2MET no llega, POWER. La
                   humedad relativa siempre es de POWER (CR2MET no la trae).
-      pronostico  Open-Meteo: los dias recientes que todavia no tienen dato observado
-                  (analisis del modelo) y los 16 dias hacia adelante.
+      pronostico  MET Norway: los dias recientes que todavia no tienen dato observado
+                  (el ultimo pronostico guardado de cada uno) y unos 9 dias hacia adelante.
 
-    POWER y Open-Meteo entran corregidos por su sesgo contra el CR2MET del mismo predio
+    POWER y el pronostico entran corregidos por su sesgo contra el CR2MET del mismo predio
     (ver _sesgo_power/_sesgo_modelo); `fuente` lo dice ('power_corregido',
-    'open_meteo_corregido') y serie.attrs['correccion_sesgo'] trae los valores aplicados.
+    'met_norway_corregido') y serie.attrs['correccion_sesgo'] trae los valores aplicados.
     La humedad relativa no se corrige: no hay contra que medirla.
       estimado    Mas alla del pronostico: el mismo dia del ano anterior, tomado de lo
                   observado. Es una referencia para completar el ciclo, no un pronostico.
@@ -440,7 +440,7 @@ async def leer_clima_diario(session: AsyncSession, id_parcela: int, desde: date,
     La serie termina en el primer hueco de tmin/tmax que no se pueda cerrar interpolando
     3 dias -- pheno_engine.simular() se niega a correr sobre huecos. None si no hay nada."""
     hoy = hoy or hoy_local()
-    capas = [f"{p}_{v}" for p in ("cr2met", "power", "openmeteo", "daymet") for v in ("tmin", "tmax", "lluvia", "rh")]
+    capas = [f"{p}_{v}" for p in ("cr2met", "power", "pronostico", "daymet") for v in ("tmin", "tmax", "lluvia", "rh")]
     filas = (await session.execute(text("""
         SELECT periodo_inicio AS fecha, capa, valor, fecha_consulta::date AS consultado
         FROM cache_consulta_grilla
@@ -457,7 +457,7 @@ async def leer_clima_diario(session: AsyncSession, id_parcela: int, desde: date,
             ["tmin", "tmax", "lluvia", "rh"], axis=1)
 
     corte = pd.Timestamp(desde - timedelta(days=DIAS_ESTIMADOS_MAX + 1))
-    cr2met, power, modelo, daymet = de("cr2met"), de("power"), de("openmeteo"), de("daymet")
+    cr2met, power, modelo, daymet = de("cr2met"), de("power"), de("pronostico"), de("daymet")
     origen, referencia = elegir_referencia(cr2met, daymet)
     if origen != "daymet":
         cr2met, power, modelo = (b[b.index >= corte] for b in (cr2met, power, modelo))   # con CR2MET, como siempre
@@ -480,7 +480,7 @@ async def leer_clima_diario(session: AsyncSession, id_parcela: int, desde: date,
 
     for bloque, vale, fuente, horizonte in (
         (observado, hay_observado, None, "observado"),
-        (modelo, hay_modelo, "open_meteo_corregido" if sesgo_modelo else "open_meteo", "pronostico"),
+        (modelo, hay_modelo, "met_norway_corregido" if sesgo_modelo else "met_norway", "pronostico"),
         (anterior, pd.Series(True, index=anterior.index), "ano_anterior", "estimado"),
     ):
         dias = serie.index[serie["horizonte"].isna()].intersection(bloque.index[vale.reindex(bloque.index, fill_value=False)])
@@ -504,7 +504,7 @@ async def leer_clima_diario(session: AsyncSession, id_parcela: int, desde: date,
     redondo = lambda v: {k: round(x, 2) for k, x in v.items()} if isinstance(v, dict) else round(v, 2)
     serie.attrs["correccion_sesgo"] = {
         fuente: None if sesgo is None else {k: v if k == "dias_traslape" else redondo(v) for k, v in sesgo.items()}
-        for fuente, sesgo in (("power", sesgo_power), ("open_meteo", sesgo_modelo))}
+        for fuente, sesgo in (("power", sesgo_power), ("met_norway", sesgo_modelo))}
     return serie
 
 
