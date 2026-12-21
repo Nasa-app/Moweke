@@ -1,7 +1,8 @@
 """
 Cliente HLS v0.1 -- NDVI a 30 m de NASA (Harmonized Landsat Sentinel-2, v2.0), directo del
-catalogo STAC de LP DAAC, sin AppEEARS y sin usuario/clave: solo un token de Earthdata
-(EARTHDATA_TOKEN). Es la fuente NASA del verdor del predio.
+catalogo STAC de LP DAAC, sin AppEEARS: los archivos piden un token de Earthdata, que se saca solo
+con la cuenta (EARTHDATA_USUARIO/EARTHDATA_CLAVE, ver token_earthdata). Es la fuente NASA del verdor
+del predio.
 
 Dos sensores en el mismo producto: HLSL30 (Landsat 8/9, rojo B04, infrarrojo cercano B05) y
 HLSS30 (Sentinel-2 armonizado a la grilla de Landsat, rojo B04, infrarrojo cercano B8A).
@@ -15,13 +16,17 @@ GDAL no sirve. Se lee solo la ventana del predio, no la tesela de 110 km.
 Mascara de calidad (Fmask): un pixel sirve si los bits 1 a 5 son 0 (nube, nube adyacente,
 sombra de nube, nieve o hielo, agua). Un pixel sin dato de reflectancia (-9999) tampoco.
 
-Los tokens de Earthdata vencen (el cargado en Railway vence el 2027-01-13): cuando venza, la
-fuente falla con 401 y el detalle queda en job_extraccion.
+Los tokens de Earthdata duran 60 dias y la cuenta puede tener dos a la vez. token_earthdata() usa el
+que tenga la cuenta y pide otro cuando al que queda le faltan menos de DIAS_RENOVACION. Sin usuario y
+clave se usa EARTHDATA_TOKEN tal cual: cuando vence, la fuente falla con 401 y el detalle queda en
+job_extraccion.
 """
 from __future__ import annotations
 
+import os
+import threading
 from concurrent.futures import ThreadPoolExecutor
-
+from datetime import date, datetime, timedelta
 from urllib.parse import urlparse
 
 import numpy as np
@@ -94,6 +99,64 @@ def _cubre(feature: dict, caja: list[float]) -> bool:
     return min(xs) <= caja[0] and min(ys) <= caja[1] and max(xs) >= caja[2] and max(ys) >= caja[3]
 
 
+URL_EDL = "https://urs.earthdata.nasa.gov/api/users"
+DIAS_RENOVACION = 7   # un token al que le falta menos que esto se reemplaza antes de que una ingesta lo vea vencer
+_token_vigente: tuple[str, date] | None = None
+_candado_token = threading.Lock()
+
+
+def _vence(token: dict) -> date | None:
+    """Earthdata entrega la fecha como '1/13/2027'."""
+    try:
+        return datetime.strptime(token["expiration_date"], "%m/%d/%Y").date()
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
+def _respuesta_edl(r: requests.Response) -> object:
+    if r.status_code == 401:
+        raise ErrorHLS("Earthdata rechazo EARTHDATA_USUARIO/EARTHDATA_CLAVE (401)")
+    if not r.ok:
+        raise ErrorHLS(f"Earthdata no entrego el token ({r.status_code})")
+    return r.json()
+
+
+def token_earthdata(hoy: date | None = None, timeout: int = 30) -> str:
+    """Un token de Earthdata con al menos DIAS_RENOVACION dias por delante. Con EARTHDATA_USUARIO y
+    EARTHDATA_CLAVE: el de la cuenta que vence mas tarde, o uno nuevo si no queda ninguno asi (si ya hay
+    dos, antes se revoca el que vence primero). Se guarda en memoria hasta que entre en esos dias.
+    Sin usuario y clave: EARTHDATA_TOKEN."""
+    global _token_vigente
+    usuario, clave = os.environ.get("EARTHDATA_USUARIO"), os.environ.get("EARTHDATA_CLAVE")
+    if not (usuario and clave):
+        if not os.environ.get("EARTHDATA_TOKEN"):
+            raise ErrorHLS("faltan EARTHDATA_USUARIO/EARTHDATA_CLAVE o EARTHDATA_TOKEN")
+        return os.environ["EARTHDATA_TOKEN"]
+    limite = (hoy or date.today()) + timedelta(days=DIAS_RENOVACION)
+    with _candado_token:
+        if _token_vigente and _token_vigente[1] > limite:
+            return _token_vigente[0]
+        auth = (usuario, clave)
+        tokens = sorted(_respuesta_edl(requests.get(f"{URL_EDL}/tokens", auth=auth, timeout=timeout)),
+                        key=lambda t: _vence(t) or date.min)
+        if not tokens or (_vence(tokens[-1]) or date.min) <= limite:
+            if len(tokens) >= 2:
+                _respuesta_edl(requests.post(f"{URL_EDL}/revoke_token", params={"token": tokens[0]["access_token"]},
+                                             auth=auth, timeout=timeout))
+            tokens.append(_respuesta_edl(requests.post(f"{URL_EDL}/token", auth=auth, timeout=timeout)))
+        elegido = tokens[-1]
+        _token_vigente = (elegido["access_token"], _vence(elegido) or limite)
+        return _token_vigente[0]
+
+
+def _olvidar_token(token: str) -> None:
+    """Un token rechazado (revocado a mano, por ejemplo) no se vuelve a usar: la proxima ingesta pide otro."""
+    global _token_vigente
+    with _candado_token:
+        if _token_vigente and _token_vigente[0] == token:
+            _token_vigente = None
+
+
 def _url_firmada(token: str, href: str, timeout: int = 30) -> str:
     """El token solo viaja a servidores de NASA Earthdata: el href sale de la respuesta del catalogo, y un
     href ajeno no debe recibirlo."""
@@ -102,6 +165,7 @@ def _url_firmada(token: str, href: str, timeout: int = 30) -> str:
         raise ErrorHLS("un archivo del catalogo no apunta a Earthdata")
     r = requests.get(href, headers={"Authorization": f"Bearer {token}"}, allow_redirects=False, timeout=timeout)
     if r.status_code in (401, 403):
+        _olvidar_token(token)
         raise ErrorHLS(f"Earthdata rechazo el token ({r.status_code}): vencido o sin permiso")
     if r.status_code not in (301, 302, 303, 307) or "Location" not in r.headers:
         raise ErrorHLS(f"respuesta inesperada de LP DAAC: {r.status_code}")
