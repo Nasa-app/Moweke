@@ -1,38 +1,25 @@
 import { useState } from 'react'
-import { mensajeDeError, planPastoreo, type AvisoPastoreo, type PlanPastoreo, type Rebano, type TipoAnimal } from '../lib/api'
+import { Link } from 'react-router-dom'
+import { mensajeDeError, planPastoreo, type PlanPastoreo, type Rebano } from '../lib/api'
 import { numero } from '../lib/formato'
-import { guardar, leer } from '../state/storage'
+import { claveRebano, leerRebano, textoAvisoPastoreo, TIPOS_ANIMAL } from '../lib/pastoreo'
+import { guardar } from '../state/storage'
 import { useI18n } from '../i18n'
 import { Aviso } from './Aviso'
-
-const TIPOS: TipoAnimal[] = ['vaca', 'vaquilla_novillo', 'ternero', 'oveja']
-const CAMPO = { minHeight: 48, padding: '0 12px', borderRadius: 14, border: '2px solid var(--borde-control)', background: 'var(--blanco)', color: 'var(--carbon)', font: "700 var(--fs-lg) 'Alegreya Sans', sans-serif", width: '100%' } as const
-const ETIQUETA = { display: 'flex', flexDirection: 'column', gap: 4, fontSize: 'var(--fs-md)', fontWeight: 700 } as const
-const VACIO: Rebano = { vaca: 0, vaquilla_novillo: 0, ternero: 0, oveja: 0 }
-
-function textoAviso(a: AvisoPastoreo, t: (c: string, v?: Record<string, string | number>) => string): string {
-  const v: Record<string, string | number> =
-    a.tipo === 'ocupacion_fuera_de_rango' ? { a: a.rango?.[0] ?? 0, b: a.rango?.[1] ?? 0 }
-      : a.tipo === 'potrero_bajo_minimo' ? { ha: numero(a.minimo_ha, 1), d: a.ocupacion_ajustada_dias ?? 0 }
-        : a.tipo === 'superficie_insuficiente' ? { ha: numero(a.necesaria_ha, 1), ua: numero(a.ua_sostenibles, 1) }
-          : a.tipo === 'dividir_rebano' ? { ua: a.ua_max ?? 0, ha: a.ha_max ?? 0 } : {}
-  return t(`pastoreo_aviso_${a.tipo}`, v)
-}
 
 // Rotación de potreros para un solo rebaño: cabezas por tipo -> cuántos potreros, de qué tamaño y cuántos días.
 export function TarjetaPastoreo({ idParcela }: { idParcela: number }) {
   const { t } = useI18n()
-  const clave = `rebano_${idParcela}`
-  const [rebano, setRebano] = useState<Rebano>(() => leer(clave, VACIO))
+  const [rebano, setRebano] = useState<Rebano>(() => leerRebano(idParcela))
   const [plan, setPlan] = useState<PlanPastoreo | null>(null)
   const [cargando, setCargando] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const hayAnimales = TIPOS.some((k) => (rebano[k] ?? 0) > 0)
+  const hayAnimales = TIPOS_ANIMAL.some((k) => (rebano[k] ?? 0) > 0)
 
   async function calcular() {
     setCargando(true)
     setError(null)
-    guardar(clave, rebano)
+    guardar(claveRebano(idParcela), rebano)
     try {
       setPlan(await planPastoreo(idParcela, rebano))
     } catch (err) {
@@ -50,16 +37,16 @@ export function TarjetaPastoreo({ idParcela }: { idParcela: number }) {
       <h2 id="pastoreo-titulo" style={{ margin: 0, fontSize: 'var(--fs-xl)' }}>{t('pastoreo_titulo')}</h2>
       <p className="ps-detalle" style={{ margin: 0 }}>{t('pastoreo_sub')}</p>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-        {TIPOS.map((k) => (
-          <label key={k} style={ETIQUETA}>
+        {TIPOS_ANIMAL.map((k) => (
+          <label key={k} className="ps-etiqueta">
             {t(`pastoreo_${k}`)}
-            <input type="number" inputMode="numeric" min={0} max={5000} step={1} value={rebano[k] || ''} onChange={(ev) => cambiar(k, ev.target.value)} style={CAMPO} />
+            <input type="number" inputMode="numeric" min={0} max={5000} step={1} value={rebano[k] || ''} onChange={(ev) => cambiar(k, ev.target.value)} className="ps-campo" />
           </label>
         ))}
       </div>
-      <label style={ETIQUETA}>
+      <label className="ps-etiqueta">
         {t('pastoreo_superficie')}
-        <input type="number" inputMode="decimal" min={0.1} step="any" value={rebano.superficie_ha ?? ''} onChange={(ev) => cambiar('superficie_ha', ev.target.value)} style={CAMPO} />
+        <input type="number" inputMode="decimal" min={0.1} step="any" value={rebano.superficie_ha ?? ''} onChange={(ev) => cambiar('superficie_ha', ev.target.value)} className="ps-campo" />
       </label>
       <button type="button" className="ps-btn" disabled={!hayAnimales || cargando} onClick={calcular}>
         {cargando ? t('pastoreo_calculando') : t('pastoreo_calcular')}
@@ -68,10 +55,9 @@ export function TarjetaPastoreo({ idParcela }: { idParcela: number }) {
 
       {plan ? (
         <div role="status" style={{ display: 'flex', flexDirection: 'column', gap: 6, borderTop: '1px solid var(--linea)', paddingTop: 10 }}>
-          {plan.area_potrero_ha ? (
-            <span style={{ fontSize: 'var(--fs-xl)', fontWeight: 800 }}>{t('pastoreo_resumen', { n: plan.n_potreros, ha: numero(plan.area_potrero_ha.max, 1) })}</span>
-          ) : null}
-          <span style={{ fontSize: 'var(--fs-md)', fontWeight: 700 }}>{t('pastoreo_dias', { ocup: plan.ocupacion_elegida_dias, descanso: plan.descanso_dias })}</span>
+          <span style={{ fontSize: 'var(--fs-xl)', fontWeight: 800 }}>{t('pastoreo_resumen', { n: plan.n_potreros, ha: numero(plan.potrero_ha, 1) })}</span>
+          <span style={{ fontSize: 'var(--fs-md)', fontWeight: 700 }}>{t('pastoreo_dias', { ocup: numero(plan.dias_por_potrero, 0), descanso: plan.descanso_dias })}</span>
+          {plan.franjas_por_potrero > 1 ? <span className="ps-lectura">{t('pastoreo_franjas', { n: plan.franjas_por_potrero, d: numero(plan.dias_por_franja, 0) })}</span> : null}
           <span className="ps-detalle">{t('pastoreo_ua', { ua: numero(plan.ua.ua, 1), segmento: t(`pastoreo_segmento_${plan.segmento}`) })}</span>
           <span className="ps-detalle">
             {t('pastoreo_pasto', { kg: numero(plan.pasto_kg_ms_ha), residuo: numero(plan.residuo_kg_ms_ha), fuente: t(plan.pasto_medido ? 'pastoreo_pasto_satelite' : 'pastoreo_pasto_referencia') })}
@@ -81,9 +67,10 @@ export function TarjetaPastoreo({ idParcela }: { idParcela: number }) {
             {t('pastoreo_consumo', { min: numero(plan.demanda_ms_kg_dia.min), max: numero(plan.demanda_ms_kg_dia.max), amin: numero(plan.agua_bebida.min_l_dia), amax: numero(plan.agua_bebida.max_l_dia), tmax: numero(plan.agua_bebida.con_tmax_c) })}
           </span>
           {plan.avisos.map((a) => (
-            <Aviso key={a.tipo} tono="advertencia" rol="ninguno" style={{ margin: 0 }}>{textoAviso(a, t)}</Aviso>
+            <Aviso key={a.tipo} tono="advertencia" rol="ninguno" style={{ margin: 0 }}>{textoAvisoPastoreo(a, t)}</Aviso>
           ))}
           <span className="ps-nota">{t('pastoreo_nota')}</span>
+          <Link to="/terreno/infra/potreros" className="ps-btn-secundario" style={{ textDecoration: 'none' }}>{t('pastoreo_ver_mapa')}</Link>
         </div>
       ) : null}
     </section>

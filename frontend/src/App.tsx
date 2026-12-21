@@ -50,6 +50,7 @@ const InfraAgua = lazy(() => import('./pages/InfraAgua'))
 const InfraEnergia = lazy(() => import('./pages/InfraEnergia'))
 const InfraMateriales = lazy(() => import('./pages/InfraMateriales'))
 const InfraCaminos = lazy(() => import('./pages/InfraCaminos'))
+const InfraPotreros = lazy(() => import('./pages/InfraPotreros'))
 const InfraArboles = lazy(() => import('./pages/InfraArboles'))
 const InfraSubterranea = lazy(() => import('./pages/InfraSubterranea'))
 const InfraVigilancia = lazy(() => import('./pages/InfraVigilancia'))
@@ -98,6 +99,7 @@ function App() {
               <Route path="/terreno/infra/agua" element={<RutaPrivada><InfraAgua /></RutaPrivada>} />
               <Route path="/terreno/infra/energia" element={<RutaPrivada><InfraEnergia /></RutaPrivada>} />
               <Route path="/terreno/infra/materiales" element={<RutaPrivada><InfraMateriales /></RutaPrivada>} />
+              <Route path="/terreno/infra/potreros" element={<RutaPrivada><InfraPotreros /></RutaPrivada>} />
               <Route path="/terreno/infra/caminos" element={<RutaPrivada><InfraCaminos /></RutaPrivada>} />
               <Route path="/terreno/infra/arboles" element={<RutaPrivada><InfraArboles /></RutaPrivada>} />
               <Route path="/terreno/infra/subterranea" element={<RutaPrivada><InfraSubterranea /></RutaPrivada>} />

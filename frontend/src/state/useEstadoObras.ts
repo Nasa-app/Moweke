@@ -14,7 +14,7 @@ export function useEstadoObras(idParcela: number | null): (o: Obra) => EstadoObr
     let vigente = true
     const poner = (o: Obra, v: boolean) =>
       vigente && setHechos((h) => ({ idParcela, datos: { ...(h.idParcela === idParcela ? h.datos : {}), [o]: v } }))
-    for (const s of ['hidrica', 'energia', 'materiales', 'caminos', 'arboles'] as const) {
+    for (const s of ['hidrica', 'energia', 'materiales', 'caminos', 'arboles', 'potreros'] as const) {
       leerPlanInfra(idParcela, s).then((p) => poner(s, p !== null)).catch(() => {})
     }
     leerAguaSubterranea(idParcela).then((p) => poner('subterranea', p !== null)).catch(() => {})

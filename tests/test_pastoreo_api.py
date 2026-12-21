@@ -49,7 +49,7 @@ def test_plan_desde_satelite():
     r = correr(main.pastoreo(3, main.RebanoPastoreo(vaca=8, ternero=4), SesionFalsa([Resultado([])]), USUARIO))
     assert r["ua"]["ua"] == 9.6 and r["segmento"] == "comercial"
     assert r["pasto_medido"] and r["pasto_kg_ms_ha"] == 2500
-    assert r["crecimiento"]["metodo"] == "satelite" and r["descanso_dias"] >= 15
+    assert r["crecimiento"]["metodo"] == "satelite" and 18 <= r["descanso_dias"] <= 60
     assert r["superficie_ha"] == PARCELA["hectareas"] and r["n_potreros"] >= 2
 
 

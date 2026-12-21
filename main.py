@@ -72,6 +72,7 @@ import services.infra_hidrica as infra_hidrica
 import services.infra_energia as infra_energia
 import services.infra_materiales as infra_materiales
 import services.infra_caminos as infra_caminos
+import services.infra_potreros as infra_potreros
 import services.infra_agua_subterranea as infra_agua_subterranea
 import services.infra_arboles as infra_arboles
 import services.cliente_canopy as cliente_canopy
@@ -2779,20 +2780,9 @@ async def _energia_del_predio(session: AsyncSession, id_parcela: int) -> tuple[f
     return None, energia_predio.kwh_por_kwp_ano(sitio.get("ghi_mensual"))
 
 
-@app.post("/api/parcelas/{id_parcela}/pastoreo")
-async def pastoreo(id_parcela: int, datos: RebanoPastoreo, session: AsyncSession = Depends(obtener_sesion),
-                   usuario: dict = Depends(usuario_actual)):
-    """Plan de pastoreo rotativo de un rebano: UA, potreros (cuantos y de que tamano), dias de ocupacion y descanso,
-    pasto disponible por NDVI (Sentinel-2/HLS, con radar Sentinel-1 donde hubo nubes) y agua de bebida. No guarda
-    nada: es un calculo. Sobre el techo de la v1 (60 UA o 50 ha) calcula igual y avisa."""
-    parcela = await _parcela_autorizada(id_parcela, usuario, session)
-    hoy = hoy_local(parcela["lon"])
-    reglas = await _reglas_ganado(session)
-    superficie = datos.superficie_ha or parcela.get("hectareas")
-    if not superficie:
-        raise HTTPException(status.HTTP_409_CONFLICT, "Falta la superficie de pastoreo")
-    cabezas = {t: getattr(datos, t) for t in motor_pastoreo.TIPOS_ANIMAL}
-
+async def _pasto_predio(session: AsyncSession, parcela: dict, reglas: dict, hoy: date) -> dict:
+    """El pasto de hoy (kg MS/ha, None sin satelite reciente) y su crecimiento, para el pastoreo y los potreros."""
+    id_parcela = parcela["id"]
     opticos = [{"fecha": o["fecha"], "ndvi": o["ndvi"]} for o in await leer_ndvi(session, id_parcela, hoy - timedelta(days=90))]
     radar = [{"fecha": f["periodo_inicio"] + (f["periodo_fin"] - f["periodo_inicio"]) / 2, "vv": f["valor"]}
              for f in (await session.execute(text(
@@ -2822,11 +2812,110 @@ async def pastoreo(id_parcela: int, datos: RebanoPastoreo, session: AsyncSession
             base_t = proximos if len(proximos) else numerico.tail(7)
             tmedia = float(((base_t["tmin"] + base_t["tmax"]) / 2).mean())
     tasa = motor_pastoreo.tasa_crecimiento(serie, hoy, tmedia, ks_pasado, ks_proximo, reglas)
-    plan = motor_pastoreo.plan_pastoreo(cabezas, float(superficie), pasto, tasa["tasa"], reglas, datos.ocupacion_dias)
+    return {"pasto": pasto, "tasa": tasa, "serie": serie, "ks_pasado": ks_pasado, "ks_proximo": ks_proximo}
+
+
+@app.post("/api/parcelas/{id_parcela}/pastoreo")
+async def pastoreo(id_parcela: int, datos: RebanoPastoreo, session: AsyncSession = Depends(obtener_sesion),
+                   usuario: dict = Depends(usuario_actual)):
+    """Plan de pastoreo rotativo de un rebano: UA, potreros permanentes y franjas, dias de ocupacion y descanso segun la
+    estacion, pasto disponible por NDVI (Sentinel-2/HLS, con radar Sentinel-1 donde hubo nubes) y agua de bebida. No
+    guarda nada: es un calculo. Sobre el techo de la v1 (60 UA o 50 ha) calcula igual y avisa."""
+    parcela = await _parcela_autorizada(id_parcela, usuario, session)
+    hoy = hoy_local(parcela["lon"])
+    reglas = await _reglas_ganado(session)
+    superficie = datos.superficie_ha or parcela.get("hectareas")
+    if not superficie:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Falta la superficie de pastoreo")
+    cabezas = {t: getattr(datos, t) for t in motor_pastoreo.TIPOS_ANIMAL}
+    p = await _pasto_predio(session, parcela, reglas, hoy)
+    plan = motor_pastoreo.plan_pastoreo(cabezas, float(superficie), p["pasto"], p["tasa"]["tasa"], reglas,
+                                        motor_pastoreo.estacion(hoy.month, parcela["lat"]), p["tasa"]["metodo"],
+                                        datos.ocupacion_dias)
     return {"id_parcela": id_parcela, "hoy": hoy.isoformat(), "predio": _predio_leido(parcela), **plan,
-            "crecimiento": {**tasa, "ks_pasado": round(ks_pasado, 2), "ks_proximo": round(ks_proximo, 2)},
-            "ndvi": [{"fecha": p["fecha"].date().isoformat(), "ndvi": round(p["ndvi"], 3), "fuente": p["fuente"]}
-                     for p in serie]}
+            "crecimiento": {**p["tasa"], "ks_pasado": round(p["ks_pasado"], 2), "ks_proximo": round(p["ks_proximo"], 2)},
+            "ndvi": [{"fecha": x["fecha"].date().isoformat(), "ndvi": round(x["ndvi"], 3), "fuente": x["fuente"]}
+                     for x in p["serie"]]}
+
+
+# ---------------------------------------------------------------- planificar infraestructura: potreros
+
+SUBMODULO_POTREROS = "potreros"
+
+
+def _leer_grillas_potreros(lon_min: float, lat_min: float, lon_max: float, lat_max: float) -> dict:
+    """HAND y cobertura de la caja del predio (bloqueante: va en un hilo). Los dos son opcionales: sin ellos se divide
+    igual y la respuesta lo dice."""
+    leido = {"faltan": []}
+    for clave, leer in (("hand", cliente_hand.leer_hand), ("cobertura", cliente_worldcover.leer_cobertura)):
+        try:
+            leido[clave] = leer(lon_min, lat_min, lon_max, lat_max) or None
+        except Exception:   # red o servidor de la capa
+            leido[clave] = None
+        if leido[clave] is None:
+            leido["faltan"].append(clave)
+    return leido
+
+
+@app.post("/api/parcelas/{id_parcela}/infraestructura/potreros")
+async def calcular_infra_potreros(id_parcela: int, datos: repositorio_infra.EntradaPotreros,
+                                  session: AsyncSession = Depends(obtener_sesion), usuario: dict = Depends(usuario_actual)):
+    """Divide el predio en potreros permanentes de area parecida, aparta bajos humedos y arboles, ubica bebederos y dice
+    en cuantas franjas se parte cada potrero por estacion. Con `dibujo` mide los potreros corregidos a mano. Guarda."""
+    parcela = await _parcela_autorizada(id_parcela, usuario, session)
+    if not _perimetro_dibujado(parcela):
+        raise HTTPException(status.HTTP_409_CONFLICT, "Dibuja el perímetro del predio antes de dividirlo en potreros")
+    perimetro = parcela["perimetro"]
+    anillos = perimetro["coordinates"] if perimetro["type"] == "Polygon" else [a for p in perimetro["coordinates"] for a in p]
+    lons, lats = [c[0] for a in anillos for c in a], [c[1] for a in anillos for c in a]
+    leido = await asyncio.to_thread(_leer_grillas_potreros, min(lons), min(lats), max(lons), max(lats))
+    terreno = await asyncio.to_thread(infra_potreros.terreno, perimetro, leido["hand"], leido["cobertura"], datos.excluir,
+                                      datos.separar_humedo, datos.separar_arboles)
+    if not terreno["pedazos"] and not datos.dibujo:
+        return {"disponible": False, "motivo": "sin_superficie"}
+
+    hoy = hoy_local(parcela["lon"])
+    reglas = await _reglas_ganado(session)
+    cabezas = {t: datos.cabezas.get(t, 0) for t in motor_pastoreo.TIPOS_ANIMAL}
+    ocupacion = motor_pastoreo.segmento(motor_pastoreo.unidades_animal(cabezas, reglas)["ua"], reglas)["ocupacion_dias"][1]
+    if datos.dibujo:
+        potreros, motivo = infra_potreros.leer_dibujo(terreno, datos.dibujo)
+        if motivo:
+            return {"disponible": False, "motivo": motivo}
+    else:
+        util_ha = sum(p.area for p in terreno["pedazos"]) / 1e4
+        n = datos.n_potreros or motor_pastoreo.n_potreros_permanentes(util_ha, ocupacion, reglas)
+        potreros = await asyncio.to_thread(infra_potreros.dividir, terreno, n)
+        if len(potreros) < 2:
+            return {"disponible": False, "motivo": "sin_superficie"}
+
+    pasto = await _pasto_predio(session, parcela, reglas, hoy)
+    actual = motor_pastoreo.estacion(hoy.month, parcela["lat"])
+    rebano = motor_pastoreo.plan_pastoreo(cabezas, sum(p.area for p in potreros) / 1e4, pasto["pasto"], pasto["tasa"]["tasa"],
+                                          reglas, actual, pasto["tasa"]["metodo"], None, len(potreros))
+    descansos = {e: motor_pastoreo.descanso_hoy(e, None, "sin_dato", reglas)[0] for e in motor_pastoreo.ESTACIONES}
+    descansos[actual] = rebano["descanso_dias"]
+    plan = await asyncio.to_thread(infra_potreros.planificar, terreno, potreros, ocupacion, descansos,
+                                   [p.model_dump() for p in datos.agua])
+    plan.update(rebano=rebano, estacion=actual, corregido=bool(datos.dibujo))
+    if leido["faltan"]:
+        plan["confianza"] = "baja"
+    plan["fuentes"] = {"hand": "ASF HAND sobre Copernicus GLO-30 (30 m)" if leido["hand"] else None,
+                       "cobertura": "ESA WorldCover 2021 (10 m)" if leido["cobertura"] else None,
+                       "descanso": "INIA-INDAP, Boletín 368", "sin_leer": leido["faltan"]}
+    await repositorio_infra.guardar_plan(session, id_parcela, SUBMODULO_POTREROS, datos.model_dump(), plan)
+    return plan
+
+
+@app.get("/api/parcelas/{id_parcela}/infraestructura/potreros")
+async def leer_infra_potreros(id_parcela: int, session: AsyncSession = Depends(obtener_sesion),
+                              usuario: dict = Depends(usuario_actual)):
+    """Los potreros guardados del predio, o 404 si todavia no hay."""
+    await _parcela_autorizada(id_parcela, usuario, session)
+    guardado = await repositorio_infra.leer_plan(session, id_parcela, SUBMODULO_POTREROS)
+    if guardado is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Todavía no hay potreros dibujados")
+    return guardado
 
 
 # ---------------------------------------------------------------- fuentes nuevas (extension

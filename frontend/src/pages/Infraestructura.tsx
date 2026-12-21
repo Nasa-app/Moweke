@@ -23,6 +23,7 @@ export default function Infraestructura() {
     { a: '/terreno/infra/energia', titulo: t('infra_ir_energia'), detalle: t('infra_ir_energia_det'), estado: estado('energia') },
     { a: '/terreno/sol-viento', titulo: t('sol_titulo'), detalle: t('sol_enlace'), estado: null },
     { a: '/terreno/infra/materiales', titulo: t('infra_ir_materiales'), detalle: t('infra_ir_materiales_det'), estado: estado('materiales') },
+    { a: '/terreno/infra/potreros', titulo: t('infra_ir_potreros'), detalle: t('infra_ir_potreros_det'), estado: estado('potreros') },
     { a: '/terreno/infra/caminos', titulo: t('infra_ir_caminos'), detalle: t('infra_ir_caminos_det'), estado: estado('caminos') },
     { a: '/terreno/infra/arboles', titulo: t('infra_ir_arboles'), detalle: t('infra_ir_arboles_det'), estado: estado('arboles') },
     { a: '/terreno/infra/subterranea', titulo: t('infra_ir_subterranea'), detalle: t('infra_ir_subterranea_det'), estado: estado('subterranea') },

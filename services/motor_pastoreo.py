@@ -6,9 +6,14 @@ equivalencias de unidad animal (UA), la curva NDVI -> pasto, el residuo, los seg
 techo de la v1. El consumo sale de la misma regla por peso vivo que usa la tarjeta de ganado (consumo_ms_bovino),
 aplicada al peso de una UA.
 
-  area de potrero = UA x consumo por UA x dias de ocupacion / pasto utilizable (disponible - residuo)
-  descanso        = (pasto de entrada - residuo) / tasa de crecimiento
-  n de potreros   = descanso / ocupacion + 1
+Pocos potreros permanentes, los que pide la primavera (el descanso mas corto), y franjas con cerco electrico dentro de
+cada uno cuando el descanso se alarga. Asi el cerco fijo no cambia con la estacion y el rebano nunca se queda en un
+mismo pedazo mas dias que la ocupacion maxima de su segmento: despues de eso se come el rebrote.
+
+  descanso            = (pasto de entrada - residuo) / tasa de crecimiento, dentro del rango de INIA para la estacion
+  n de potreros       = descanso de primavera / ocupacion maxima + 1
+  dias en cada uno    = descanso / (n de potreros - 1)
+  franjas por potrero = dias en cada uno / ocupacion maxima
 
 El pasto sale del NDVI con una curva lineal calibrable: el NDVI se satura en praderas densas, asi que sobre ~0,8
 subestima. La tasa de crecimiento es el cambio de pasto entre dos pasadas del satelite, llevada a los dias que
@@ -22,6 +27,11 @@ import math
 import numpy as np
 import pandas as pd
 
+ESTACIONES = ("primavera", "verano", "otono", "invierno")
+# Valores de partida si la base todavia no tiene la regla (database/migracion_pastoreo_estacional.sql).
+DESCANSO_POR_DEFECTO = {"primavera": [18, 21], "verano": [40, 40], "otono": [35, 35], "invierno": [50, 60]}
+POTREROS_MIN, POTREROS_MAX = 2, 8      # 8: el piso del rango de 8 a 12 del NRCS; las franjas hacen el resto
+USO_BAJO = 0.5                         # si el rebano come menos de esta parte del pasto, sobra para heno o ensilaje
 TIPOS_ANIMAL = ("vaca", "vaquilla_novillo", "ternero", "oveja")
 
 
@@ -148,61 +158,98 @@ def agua_bebida(ua: float, reglas: dict) -> dict:
             "con_tmax_c": por_100kg["tmax_umbral_c"]}
 
 
+def estacion(mes: int, lat: float) -> str:
+    """Estacion del ano del mes (1-12) en el hemisferio de `lat`."""
+    m = mes if lat < 0 else (mes + 5) % 12 + 1
+    return "verano" if m in (12, 1, 2) else "otono" if m <= 5 else "invierno" if m <= 8 else "primavera"
+
+
+def descanso_estacion(nombre: str, reglas: dict) -> list[int]:
+    """[minimo, maximo] de dias de descanso de la pradera en esa estacion."""
+    regla = reglas.get("pastoreo_descanso")
+    return (regla["valor"] if regla else DESCANSO_POR_DEFECTO)[nombre]
+
+
+def descanso_hoy(nombre: str, tasa: float | None, metodo: str, reglas: dict) -> tuple[int, str]:
+    """(dias, metodo). Con crecimiento medido por satelite manda la medicion, entre el minimo de primavera y el maximo de
+    invierno. Con el del modelo climatico, que no esta calibrado, no se sale del rango de la estacion. Sin tasa, el
+    punto medio de la estacion."""
+    lo, hi = descanso_estacion(nombre, reglas)
+    if not tasa or tasa <= 0:
+        return round((lo + hi) / 2), "estacion"
+    pasto = _r(reglas, "pastoreo_pasto")
+    if metodo == "satelite":
+        lo, hi = descanso_estacion("primavera", reglas)[0], descanso_estacion("invierno", reglas)[1]
+    dias = math.ceil((pasto["entrada_kg_ms_ha"] - pasto["residuo_kg_ms_ha"]) / tasa)
+    return int(min(max(dias, lo), hi)), "tasa"
+
+
+def n_potreros_permanentes(superficie_ha: float, ocupacion_max: int, reglas: dict) -> int:
+    """Cuantos potreros con cerco fijo: los que pide el descanso de primavera, sin bajar del potrero minimo."""
+    ideal = math.ceil(descanso_estacion("primavera", reglas)[1] / ocupacion_max) + 1
+    caben = math.floor(superficie_ha / _r(reglas, "pastoreo_limites")["potrero_min_ha"] + 0.25)   # 1,9 ha da 4 de 0,48
+    return max(POTREROS_MIN, min(ideal, POTREROS_MAX, caben))
+
+
+def turno(descanso: int, ocupacion_max: int, areas: list[float]) -> list[dict]:
+    """Dias del rebano en cada potrero, repartidos segun su area, y en cuantas franjas se divide para no pasar de
+    `ocupacion_max` dias en ninguna."""
+    ciclo = descanso * len(areas) / (len(areas) - 1)
+    salida = []
+    for a in areas:
+        dias = ciclo * a / sum(areas)
+        franjas = max(1, math.ceil(dias / ocupacion_max - 0.05))      # 7,2 dias no justifica otra franja
+        salida.append({"dias": round(dias, 1), "franjas": franjas, "dias_por_franja": round(dias / franjas, 1)})
+    return salida
+
+
 def plan_pastoreo(cabezas: dict, superficie_ha: float, pasto_kg_ms_ha: float | None, tasa: float | None,
-                  reglas: dict, ocupacion_dias: int | None = None) -> dict:
+                  reglas: dict, estacion_hoy: str, metodo_tasa: str = "modelo_clima",
+                  ocupacion_dias: int | None = None, n_potreros: int | None = None) -> dict:
     """El plan de rotacion de un rebano sobre `superficie_ha`. `pasto_kg_ms_ha`: lo que hay hoy (None: se usa la
-    entrada de referencia). `tasa`: crecimiento kg MS/ha/dia (None o <=0: descanso por defecto de la regla).
-    Nunca bloquea: lo que no cuadra sale en `avisos`."""
+    entrada de referencia). `tasa`: crecimiento kg MS/ha/dia y de donde salio. `ocupacion_dias`: maximo de dias en una
+    franja (None: el del segmento). `n_potreros`: los que ya estan dibujados. Nunca bloquea: lo que no cuadra sale en
+    `avisos`."""
     ua = unidades_animal(cabezas, reglas)
     if ua["ua"] <= 0:
         raise ValueError("el rebano no tiene animales")
     pasto, lim = _r(reglas, "pastoreo_pasto"), _r(reglas, "pastoreo_limites")
     seg = segmento(ua["ua"], reglas)
     lo, hi = seg["ocupacion_dias"]
-    ocup = int(ocupacion_dias) if ocupacion_dias else round((lo + hi) / 2)
+    ocup = int(ocupacion_dias or hi)
     avisos: list[dict] = []
-    if ocupacion_dias and not lo <= ocupacion_dias <= hi:
+    if not lo <= ocup <= hi:
         avisos.append({"tipo": "ocupacion_fuera_de_rango", "rango": [lo, hi]})
 
-    entrada, residuo = pasto["entrada_kg_ms_ha"], pasto["residuo_kg_ms_ha"]
-    disponible = entrada if pasto_kg_ms_ha is None else pasto_kg_ms_ha
+    residuo = pasto["residuo_kg_ms_ha"]
+    disponible = pasto["entrada_kg_ms_ha"] if pasto_kg_ms_ha is None else pasto_kg_ms_ha
     utilizable = disponible - residuo
     consumo = consumo_ua_kg(reglas)
     demanda_dia = {"min": round(ua["ua"] * consumo["min"], 1), "max": round(ua["ua"] * consumo["max"], 1)}
 
-    if tasa and tasa > 0:
-        descanso, metodo_descanso = math.ceil((entrada - residuo) / tasa), "tasa"
-    else:
-        descanso, metodo_descanso = pasto["descanso_defecto_dias"], "defecto"
-    descanso = int(min(max(descanso, pasto["descanso_min_dias"]), pasto["descanso_max_dias"]))
-    n_potreros = math.ceil(descanso / ocup) + 1
-
-    area = None
+    descanso, metodo_descanso = descanso_hoy(estacion_hoy, tasa, metodo_tasa, reglas)
+    n = max(POTREROS_MIN, n_potreros or n_potreros_permanentes(superficie_ha, ocup, reglas))
+    potrero = superficie_ha / n
+    t = turno(descanso, ocup, [potrero] * n)[0]
+    if potrero < 0.9 * lim["potrero_min_ha"]:
+        avisos.append({"tipo": "potrero_bajo_minimo", "minimo_ha": lim["potrero_min_ha"]})
     if utilizable <= 0:
         avisos.append({"tipo": "sin_pasto_utilizable", "pasto_kg_ms_ha": round(disponible), "residuo": residuo})
     else:
-        # Se dimensiona con el consumo alto: mejor que sobre pasto a que el rebano baje del residuo.
-        area = {"min": round(demanda_dia["min"] * ocup / utilizable, 2),
-                "max": round(demanda_dia["max"] * ocup / utilizable, 2)}
-        if area["max"] < lim["potrero_min_ha"]:
-            # Potrero minimo: el rebano chico se queda mas dias en cada uno, y hacen falta menos potreros.
-            ocup = max(1, math.floor(lim["potrero_min_ha"] * utilizable / demanda_dia["max"]))
-            n_potreros = math.ceil(descanso / ocup) + 1
-            area = {"min": lim["potrero_min_ha"], "max": lim["potrero_min_ha"]}
-            avisos.append({"tipo": "potrero_bajo_minimo", "minimo_ha": lim["potrero_min_ha"],
-                           "ocupacion_ajustada_dias": ocup})
-        necesaria = round(area["max"] * n_potreros, 2)
+        # Lo que el rebano come en una vuelta completa, con el consumo alto: mejor que sobre a que baje del residuo.
+        necesaria = demanda_dia["max"] * t["dias"] * n / utilizable
         if necesaria > superficie_ha:
-            # cuantas UA sostiene la superficie con este ciclo
-            ua_max = superficie_ha / n_potreros * utilizable / (consumo["max"] * ocup)
-            avisos.append({"tipo": "superficie_insuficiente", "necesaria_ha": necesaria,
-                           "ua_sostenibles": round(ua_max, 1)})
+            avisos.append({"tipo": "superficie_insuficiente", "necesaria_ha": round(necesaria, 2),
+                           "ua_sostenibles": round(ua["ua"] * superficie_ha / necesaria, 1)})
+        elif necesaria < USO_BAJO * superficie_ha:
+            avisos.append({"tipo": "sobra_pasto", "necesaria_ha": round(necesaria, 2)})
     if ua["ua"] > lim["ua_max"] or superficie_ha > lim["ha_max"]:
         avisos.append({"tipo": "dividir_rebano", "ua_max": lim["ua_max"], "ha_max": lim["ha_max"]})
 
-    return {"ua": ua, **seg, "ocupacion_elegida_dias": ocup, "consumo_ms_kg_ua_dia": consumo,
+    return {"ua": ua, **seg, "ocupacion_max_dias": ocup, "consumo_ms_kg_ua_dia": consumo,
             "demanda_ms_kg_dia": demanda_dia, "pasto_kg_ms_ha": round(disponible),
             "pasto_medido": pasto_kg_ms_ha is not None, "residuo_kg_ms_ha": residuo,
-            "tasa_crecimiento_kg_ms_ha_dia": tasa, "descanso_dias": descanso, "descanso_metodo": metodo_descanso,
-            "n_potreros": n_potreros, "area_potrero_ha": area, "superficie_ha": round(superficie_ha, 2),
-            "agua_bebida": agua_bebida(ua["ua"], reglas), "avisos": avisos}
+            "tasa_crecimiento_kg_ms_ha_dia": tasa, "estacion": estacion_hoy, "descanso_dias": descanso,
+            "descanso_metodo": metodo_descanso, "n_potreros": n, "potrero_ha": round(potrero, 2),
+            "dias_por_potrero": t["dias"], "franjas_por_potrero": t["franjas"], "dias_por_franja": t["dias_por_franja"],
+            "superficie_ha": round(superficie_ha, 2), "agua_bebida": agua_bebida(ua["ua"], reglas), "avisos": avisos}

@@ -54,26 +54,55 @@ def test_radar_rellena_solo_sin_optico():
     assert len(rellenos) == 1 and rellenos[0]["ndvi"] == pytest.approx(0.65, abs=0.01)
 
 
-def test_plan_autoconsumo():
-    p = mp.plan_pastoreo({"vaca": 3, "ternero": 2}, 4.0, 2500, 25.0, REGLAS)
-    assert p["ua"]["ua"] == 3.8 and p["segmento"] == "autoconsumo" and p["descanso_dias"] == 40
-    # 3,8 UA x 13,5 kg x 5 d / 1000 kg = 0,26 ha < 0,5: se usa 0,5 ha y se alarga la ocupacion
-    assert p["area_potrero_ha"] == {"min": 0.5, "max": 0.5}
-    assert p["ocupacion_elegida_dias"] == 9 and p["n_potreros"] == 6
-    assert [a["tipo"] for a in p["avisos"]] == ["potrero_bajo_minimo"]
-    assert p["agua_bebida"] == {"min_l_dia": 137, "max_l_dia": 291, "con_tmax_c": 32}   # 3,8 UA x 450 kg: 8 y 17 L por 100 kg
+def _tipos(p):
+    return {a["tipo"] for a in p["avisos"]}
+
+
+def test_estacion_por_hemisferio():
+    assert [mp.estacion(m, -42) for m in (1, 4, 7, 10, 12)] == ["verano", "otono", "invierno", "primavera", "verano"]
+    assert [mp.estacion(m, 45) for m in (1, 4, 7, 10)] == ["invierno", "primavera", "verano", "otono"]
+
+
+def test_rebano_chico_no_se_queda_a_comer_el_rebrote():
+    """10 ovejas en 2 ha: antes salian 2 potreros con 24 dias en cada uno."""
+    for est in mp.ESTACIONES:
+        p = mp.plan_pastoreo({"oveja": 10}, 2.0, None, None, REGLAS, est)
+        assert p["n_potreros"] == 4 and p["dias_por_franja"] <= 7.5
+        # las demas franjas y potreros suman el descanso pedido
+        assert p["dias_por_potrero"] * (p["n_potreros"] - 1) == pytest.approx(p["descanso_dias"], abs=0.2)
+    assert p["estacion"] == "invierno" and p["franjas_por_potrero"] == 3
+    assert "sobra_pasto" in _tipos(mp.plan_pastoreo({"oveja": 10}, 2.0, None, None, REGLAS, "primavera"))
+
+
+def test_descanso_por_estacion():
+    # el modelo climatico a 6 C da 6 kg/ha/dia: 167 dias. INIA: 50 a 60 en invierno
+    assert mp.descanso_hoy("invierno", 6.0, "modelo_clima", REGLAS) == (60, "tasa")
+    assert mp.descanso_hoy("primavera", 6.0, "modelo_clima", REGLAS) == (21, "tasa")
+    assert mp.descanso_hoy("primavera", 25.0, "satelite", REGLAS) == (40, "tasa")      # lo medido manda
+    assert mp.descanso_hoy("primavera", 500.0, "satelite", REGLAS) == (18, "tasa")
+    assert mp.descanso_hoy("invierno", None, "sin_dato", REGLAS) == (55, "estacion")
+
+
+def test_descanso_sin_la_regla_en_la_base_usa_los_mismos_valores():
+    sin = {k: v for k, v in REGLAS.items() if k != "pastoreo_descanso"}
+    assert REGLAS["pastoreo_descanso"]["valor"] == mp.DESCANSO_POR_DEFECTO
+    assert mp.descanso_estacion("otono", sin) == mp.descanso_estacion("otono", REGLAS)
+
+
+def test_turno_reparte_los_dias_por_area():
+    a, b, c = mp.turno(20, 7, [1.0, 1.0, 2.0])
+    assert a["dias"] == b["dias"] == 7.5 and c["dias"] == 15.0
+    assert (a["franjas"], c["franjas"]) == (2, 3)
 
 
 def test_plan_superficie_insuficiente_y_techo():
-    p = mp.plan_pastoreo({"vaca": 70}, 20.0, None, None, REGLAS)
-    tipos = {a["tipo"] for a in p["avisos"]}
-    assert p["segmento"] == "comercial" and p["descanso_metodo"] == "defecto"
-    assert {"superficie_insuficiente", "dividir_rebano"} <= tipos
+    p = mp.plan_pastoreo({"vaca": 70}, 20.0, None, None, REGLAS, "invierno")
+    assert p["segmento"] == "comercial" and p["n_potreros"] == mp.POTREROS_MAX
+    assert {"superficie_insuficiente", "dividir_rebano"} <= _tipos(p)
 
 
 def test_plan_sin_pasto_utilizable():
-    p = mp.plan_pastoreo({"vaca": 2}, 2.0, 1200, None, REGLAS)
-    assert p["area_potrero_ha"] is None and p["avisos"][0]["tipo"] == "sin_pasto_utilizable"
+    assert "sin_pasto_utilizable" in _tipos(mp.plan_pastoreo({"vaca": 2}, 2.0, 1200, None, REGLAS, "verano"))
 
 
 def test_agua_de_bebida_sale_de_la_misma_regla_que_ganado():

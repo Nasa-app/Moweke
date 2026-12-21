@@ -61,6 +61,7 @@ const MENSAJES_SERVIDOR: Record<string, string> = {
   'Esta especie todavía no tiene seguimiento por etapa: solo se evalúa si el sitio le sirve': 'servidor_sin_seguimiento',
   'Indicador no existe': 'servidor_indicador_no_existe',
   'Dibuja el perímetro del predio antes de trazar caminos': 'servidor_perimetro_caminos',
+  'Dibuja el perímetro del predio antes de dividirlo en potreros': 'servidor_perimetro_potreros',
   'Dibuja el perímetro del predio antes de planificar los árboles': 'servidor_perimetro_arboles',
   'El predio debe ser un solo polígono': 'servidor_un_poligono',
   'El punto de los animales debe estar dentro del predio': 'servidor_punto_animales',
@@ -1018,32 +1019,37 @@ export type TipoAnimal = 'vaca' | 'vaquilla_novillo' | 'ternero' | 'oveja'
 export type Rebano = Record<TipoAnimal, number> & { superficie_ha?: number; ocupacion_dias?: number }
 
 export interface AvisoPastoreo {
-  tipo: 'ocupacion_fuera_de_rango' | 'sin_pasto_utilizable' | 'potrero_bajo_minimo' | 'superficie_insuficiente' | 'dividir_rebano'
+  tipo: 'ocupacion_fuera_de_rango' | 'sin_pasto_utilizable' | 'potrero_bajo_minimo' | 'sobra_pasto' | 'superficie_insuficiente' | 'dividir_rebano'
   rango?: [number, number]
   pasto_kg_ms_ha?: number
   residuo?: number
   minimo_ha?: number
-  ocupacion_ajustada_dias?: number
   necesaria_ha?: number
   ua_sostenibles?: number
   ua_max?: number
   ha_max?: number
 }
 
+export type Estacion = 'primavera' | 'verano' | 'otono' | 'invierno'
+
 export interface PlanPastoreo {
   hoy: string
   ua: { ua: number; cabezas: number; por_tipo: Partial<Record<TipoAnimal, number>> }
   segmento: 'autoconsumo' | 'comercial'
   ocupacion_dias: [number, number]
-  ocupacion_elegida_dias: number
+  ocupacion_max_dias: number
+  estacion: Estacion
   demanda_ms_kg_dia: { min: number; max: number }
   pasto_kg_ms_ha: number
   pasto_medido: boolean
   residuo_kg_ms_ha: number
   descanso_dias: number
-  descanso_metodo: 'tasa' | 'defecto'
+  descanso_metodo: 'tasa' | 'estacion'
   n_potreros: number
-  area_potrero_ha: { min: number; max: number } | null
+  potrero_ha: number
+  dias_por_potrero: number
+  franjas_por_potrero: number
+  dias_por_franja: number
   superficie_ha: number
   agua_bebida: { min_l_dia: number; max_l_dia: number; con_tmax_c: number }
   crecimiento: { tasa: number | null; metodo: 'satelite' | 'modelo_clima' | 'sin_dato'; ks_proximo: number }
@@ -1481,9 +1487,40 @@ export interface PlanArboles {
   fuentes?: Record<string, string | null>
 }
 
-export type SubmoduloInfra = 'hidrica' | 'energia' | 'materiales' | 'caminos' | 'arboles'
-type EntradaDe = { hidrica: EntradaHidrica; energia: EntradaEnergia; materiales: EntradaMateriales; caminos: EntradaCaminos; arboles: EntradaArboles }
-type PlanDe = { hidrica: PlanHidrico; energia: PlanEnergia; materiales: PlanMateriales; caminos: PlanCaminos; arboles: PlanArboles }
+export interface EntradaPotreros {
+  cabezas: Partial<Record<TipoAnimal, number>>
+  n_potreros?: number | null
+  agua?: { lon: number; lat: number }[]
+  excluir?: number[][][]
+  separar_humedo?: boolean
+  separar_arboles?: boolean
+  // Los potreros corregidos a mano: el servidor los mide en vez de dividir de nuevo.
+  dibujo?: number[][][][] | null
+}
+export interface TurnoPotrero { dias: number; franjas: number; dias_por_franja: number; lineas: [number, number][][] }
+export interface PlanPotreros {
+  disponible: boolean
+  motivo?: 'sin_superficie' | 'potrero_cruzado' | 'potrero_muy_chico' | 'potreros_encimados' | string
+  potreros?: { numero: number; ha: number; geometria: Poligono }[]
+  pastoreo_ha?: number
+  sin_usar_ha?: number
+  apartado?: Record<'humedo' | 'arboles' | 'excluir', { ha: number; geometria: GeoJSON.Polygon | GeoJSON.MultiPolygon | null }>
+  estacion?: Estacion
+  estaciones?: Record<Estacion, { descanso_dias: number; potreros: TurnoPotrero[] }>
+  bebederos?: { punto: [number, number]; potreros: number[]; distancia_max_m: number; lejos: boolean }[]
+  manguera_m?: number | null
+  cerco_m?: number
+  corregido?: boolean
+  rebano?: Omit<PlanPastoreo, 'hoy' | 'crecimiento'>
+  avisos?: { tipo: 'predio_chico_para_relieve' | 'casi_todo_humedo' | 'potrero_alargado' | 'agua_lejos'; ha?: number; pct?: number; potreros?: number[]; m?: number }[]
+  confianza?: Confianza
+  verificar_en_terreno?: string[]
+  fuentes?: Record<string, string | string[] | null>
+}
+
+export type SubmoduloInfra = 'hidrica' | 'energia' | 'materiales' | 'caminos' | 'arboles' | 'potreros'
+type EntradaDe = { hidrica: EntradaHidrica; energia: EntradaEnergia; materiales: EntradaMateriales; caminos: EntradaCaminos; arboles: EntradaArboles; potreros: EntradaPotreros }
+type PlanDe = { hidrica: PlanHidrico; energia: PlanEnergia; materiales: PlanMateriales; caminos: PlanCaminos; arboles: PlanArboles; potreros: PlanPotreros }
 
 // null si el predio todavía no tiene ese plan.
 export function leerPlanInfra<S extends SubmoduloInfra>(idParcela: number, submodulo: S): Promise<PlanGuardado<EntradaDe[S], PlanDe[S]> | null> {
