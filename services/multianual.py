@@ -32,6 +32,7 @@ import numpy as np
 import pandas as pd
 
 from services import catalogo_especies as ce
+from services import cliente_cmip6
 
 HORIZONTE_PROYECCION = 2040
 ANIOS_RECIENTE = 15
@@ -67,6 +68,11 @@ def tendencia_clima(historia: dict[int, pd.DataFrame]) -> dict:
             "temp_c_por_anio": min(hi, max(lo, pend_t)), "lluvia_rel_por_anio": float(pend_ll)}
 
 
+def _nombre_escenario(calentamiento_c_por_decada: float | None, cmip6: dict | None) -> str:
+    """'cmip6' con el cambio de los modelos climaticos, 'supuesto' con un calentamiento fijo, si no 'observado'."""
+    return "cmip6" if cmip6 is not None else "supuesto" if calentamiento_c_por_decada is not None else "observado"
+
+
 def periodos(historia: dict[int, pd.DataFrame]) -> tuple[list[int], list[int]]:
     """(anos recientes, anos historicos): los ultimos ANIOS_RECIENTE anos completos y los anteriores."""
     anios = sorted(historia)
@@ -75,7 +81,10 @@ def periodos(historia: dict[int, pd.DataFrame]) -> tuple[list[int], list[int]]:
 
 def proyectar(df: pd.DataFrame, anio: int, tendencia: dict, horizonte: int = HORIZONTE_PROYECCION) -> pd.DataFrame:
     """El ano `anio` llevado al `horizonte`: la temperatura sube lo que la tendencia por los anos que faltan y la
-    lluvia se multiplica por el cambio relativo, acotado a LIMITE_FACTOR_LLUVIA."""
+    lluvia se multiplica por el cambio relativo, acotado a LIMITE_FACTOR_LLUVIA. Con `tendencia['cambio_mensual']`
+    (un escenario CMIP6, ver cliente_cmip6) se aplica en cambio el cambio mes a mes de los modelos."""
+    if tendencia.get("cambio_mensual") is not None:
+        return cliente_cmip6.aplicar(df, tendencia["cambio_mensual"], cliente_cmip6.fraccion_hasta(anio, horizonte))
     anios_hasta = max(horizonte - anio, 0)
     out = df.copy()
     delta = tendencia["temp_c_por_anio"] * anios_hasta
@@ -322,6 +331,7 @@ async def ranking_multianual(sitio: dict, repo, historia: dict[int, pd.DataFrame
                              lat: float | None, categorias: set[str] | None = None, riego: bool = False,
                              delta_temp: float = 0.0, simular_curadas: bool = True,
                              calentamiento_c_por_decada: float | None = None,
+                             cmip6: dict | None = None,
                              incluir_silvestres: bool = False,
                              unir_variedades: bool = True, solo: set[str] | None = None) -> tuple[list[dict], dict | None]:
     """El ranking de ranking_idoneidad() con el criterio multianual: cada especie se puntua en cada ano de la serie
@@ -342,6 +352,8 @@ async def ranking_multianual(sitio: dict, repo, historia: dict[int, pd.DataFrame
     tendencia = tendencia_clima(corregida)
     if calentamiento_c_por_decada is not None:
         tendencia["temp_c_por_anio"] = calentamiento_c_por_decada / 10
+    if cmip6 is not None:
+        tendencia["cambio_mensual"] = cmip6["mensual"]
     fijos = cat.factores_fijos(sitio)
 
     # las especies con seguimiento por etapa: su simulacion corre ano por ano sobre el mismo clima
@@ -364,6 +376,9 @@ async def ranking_multianual(sitio: dict, repo, historia: dict[int, pd.DataFrame
     # ~1 s de calculo: en un hilo aparte, para no frenar a los demas usuarios mientras corre
     est = await asyncio.to_thread(lambda: {nombre: estadisticos(puntajes_por_anio(cat, sitio, df, fijos, riego, ajustes))
                                            for nombre, df in series.items()})
+    # con un escenario CMIP6, lo que cambia en el ano de campo: heladas, calor, rachas secas y grados-dia
+    indicadores = None if cmip6 is None else await asyncio.to_thread(lambda: {
+        n: cliente_cmip6.indicadores(series[n]) for n in ("reciente", "proyectado")})
     for r in base:
         i = cat.indice.get(r.get("especie_ecocrop") or r["especie"])
         if i is None or r["puntaje"] is None:
@@ -385,7 +400,9 @@ async def ranking_multianual(sitio: dict, repo, historia: dict[int, pd.DataFrame
                                          "lluvia_pct_por_decada_observada")}
     resumen.update(periodo_historico=[historico[0], historico[-1]], periodo_reciente=[reciente[0], reciente[-1]],
                    horizonte=HORIZONTE_PROYECCION, temp_c_por_decada_usada=round(tendencia["temp_c_por_anio"] * 10, 2),
-                   decil=DECIL_DIFICIL, escenario="observado" if calentamiento_c_por_decada is None else "supuesto")
+                   decil=DECIL_DIFICIL, escenario=_nombre_escenario(calentamiento_c_por_decada, cmip6))
+    if cmip6 is not None:
+        resumen.update(cmip6=cmip6["resumen"], indicadores=indicadores)
     return base, resumen
 
 
@@ -424,7 +441,7 @@ def _simulador(preparada: dict, lat: float, sitio: dict, riego: bool):
 # ---------------------------------------------------------------- matrices por ano para el motor de rotacion
 async def perdidas_anuales(sitio: dict, repo, historia: dict[int, pd.DataFrame] | None, lat: float | None,
                            especies: list[str], riego: bool = False, delta_temp: float = 0.0,
-                           calentamiento_c_por_decada: float | None = None) -> dict | None:
+                           calentamiento_c_por_decada: float | None = None, cmip6: dict | None = None) -> dict | None:
     """El puntaje de cada especie pedida en cada ano, sin tocar el resultado de ranking_multianual(): lo mismo que
     el ranking calcula, pero la matriz entera para que el motor de rotacion pueda encadenar temporadas.
 
@@ -445,6 +462,8 @@ async def perdidas_anuales(sitio: dict, repo, historia: dict[int, pd.DataFrame] 
     tendencia = tendencia_clima(corregida)
     if calentamiento_c_por_decada is not None:
         tendencia["temp_c_por_anio"] = calentamiento_c_por_decada / 10
+    if cmip6 is not None:
+        tendencia["cambio_mensual"] = cmip6["mensual"]
     fijos = cat.factores_fijos(sitio)
 
     indice, ajustes = {}, {}
@@ -489,7 +508,9 @@ async def perdidas_anuales(sitio: dict, repo, historia: dict[int, pd.DataFrame] 
                                          "lluvia_pct_por_decada_observada")}
     resumen.update(periodo_reciente=[reciente[0], reciente[-1]], horizonte=HORIZONTE_PROYECCION,
                    temp_c_por_decada_usada=round(tendencia["temp_c_por_anio"] * 10, 2),
-                   escenario="observado" if calentamiento_c_por_decada is None else "supuesto")
+                   escenario=_nombre_escenario(calentamiento_c_por_decada, cmip6))
+    if cmip6 is not None:
+        resumen["cmip6"] = cmip6["resumen"]
     return {"anios": list(reciente), "especies": indice, "escenarios": escenarios, "resumen": resumen}
 
 

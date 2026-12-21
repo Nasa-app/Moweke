@@ -44,6 +44,7 @@ import services.cliente_appeears as cliente_appeears
 from services.zona_horaria import hoy_local
 import services.cliente_clsoilmaps as cliente_clsoilmaps
 import services.cliente_copernicus as cliente_copernicus
+import services.cliente_cmip6 as cliente_cmip6
 import services.cliente_cr2met as cliente_cr2met
 import services.cliente_dem as cliente_dem
 import services.escena_3d as escena_3d
@@ -236,7 +237,17 @@ _RENOVACIONES_POR_USUARIO = LimiteIntentos(10, 60 * 60)
 _REPORTES_POR_USUARIO = LimiteIntentos(60, 60 * 60)
 # El tiempo de una comuna se ve sin cuenta: se acota por IP aunque el resultado se guarda en memoria.
 _ZONAS_POR_IP = LimiteIntentos(120, 60 * 60)
-ESCENARIOS_CALENTAMIENTO = {"observado": None, "moderado": 0.3, "fuerte": 0.6}   # °C por decada hasta 2040
+# Como se lleva el clima a 2040: la tendencia del propio predio o el cambio de los modelos CMIP6 en emisiones
+# moderadas (SSP2-4.5) o altas (SSP5-8.5), ver services/cliente_cmip6.py.
+Escenario = Literal["observado", "ssp245", "ssp585"]
+
+
+def _cmip6_del_predio(parcela, escenario: str) -> dict | None:
+    """El cambio CMIP6 de la celda del predio; None con 'observado' o si el predio queda fuera de Chile (entonces se
+    usa la tendencia observada y la respuesta lo dice en `escenario`)."""
+    if escenario == "observado":
+        return None
+    return cliente_cmip6.cambio_en_punto(parcela["lat"], parcela["lon"], escenario)
 # El ranking de un predio tarda segundos y varias pantallas lo piden con los mismos datos: se calcula una vez y se
 # comparte unos minutos. La clave lleva todo lo que lo cambia (suelo declarado, clima, filtros), asi que un cambio
 # del agricultor o una ingesta nueva lo recalcula solo.
@@ -949,7 +960,7 @@ async def candidatas_siembra(id_parcela: int, tareas: BackgroundTasks,
                               especie: str | None = Query(None, max_length=300),
                               riego: bool = False,
                               clima_futuro: Literal["tradicional", "emergente", "en_riesgo"] | None = None,
-                              escenario: Literal["observado", "moderado", "fuerte"] = "observado",
+                              escenario: Escenario = "observado",
                               session: AsyncSession = Depends(obtener_sesion),
                               usuario: dict = Depends(usuario_actual)):
     """Flujo 1b: especies candidatas para el predio, de mas a menos idoneas, segun
@@ -968,8 +979,10 @@ async def candidatas_siembra(id_parcela: int, tareas: BackgroundTasks,
     compatibilidad tipica (la mediana) y `puntaje_ano_dificil` la del peor decil. `clima` trae los tres periodos
     (historico, reciente, proyectado a 2040 con la tendencia de la propia serie) y la categoria: tradicional,
     emergente o en_riesgo; `clima_futuro` filtra por ella e incluye las que aun no son aptas. `escenario`: como
-    sube la temperatura hasta 2040: la tendencia observada en el predio (por defecto) o un supuesto de +0,3 o +0,6 °C
-    por decada. Sin historia todavia se usa el ano de clima de antes."""
+    cambia el clima hasta 2040: la tendencia observada en el predio (por defecto) o el cambio mes a mes de cinco
+    modelos CMIP6 en SSP2-4.5 o SSP5-8.5 (entonces `serie_climatica` trae `cmip6` e `indicadores`). Fuera de Chile no
+    hay modelos y se usa la observada: la respuesta dice en `escenario` cual se uso. Sin historia todavia se usa el
+    ano de clima de antes."""
     parcela = await _parcela_autorizada(id_parcela, usuario, session)
     # Solo las fuentes de sitio: CR2MET vence cada mes y, si la tarea programada no
     # corrio, esta consulta lo deja refrescandose.
@@ -987,6 +1000,8 @@ async def candidatas_siembra(id_parcela: int, tareas: BackgroundTasks,
     filtro = {c.strip() for c in categorias.split(",") if c.strip()} if categorias else None
     pedidas = {e.strip() for e in especie.split(",") if e.strip()} if especie else None
     historia = await leer_historia(session, id_parcela)
+    cmip6 = _cmip6_del_predio(parcela, escenario)
+    escenario = escenario if cmip6 is not None else "observado"
     clave = (id_parcela, riego, escenario, frozenset(filtro) if filtro else None,
              frozenset(pedidas) if pedidas else None, tuple(sorted((parcela["suelo"] or {}).items())),
              sitio["periodo_clima"], len(historia or {}), sitio["ph"], sitio["awc_mm"], altitud)
@@ -997,7 +1012,7 @@ async def candidatas_siembra(id_parcela: int, tareas: BackgroundTasks,
             return await multianual.ranking_multianual(
                 datos_sitio, multianual.RepositorioCacheado(RepositorioPostgres(sesion_propia), _ALMACEN_CATALOGO),
                 historia, clima, parcela["lat"], categorias=filtro, riego=riego,
-                delta_temp=correccion, calentamiento_c_por_decada=ESCENARIOS_CALENTAMIENTO[escenario],
+                delta_temp=correccion, cmip6=cmip6,
                 incluir_silvestres=bool(especie),   # pedir una especie puntual la devuelve aunque sea maleza
                 unir_variedades=not especie,        # y se puede pedir una variedad puntual, no solo la que gana
                 solo=pedidas)                       # sin simular las demas especies del catalogo
@@ -1065,8 +1080,7 @@ async def vocaciones_predio(id_parcela: int, tareas: BackgroundTasks, session: A
             async with base_de_datos.SessionLocal() as sesion_propia:
                 return await multianual.ranking_multianual(
                     datos_sitio, multianual.RepositorioCacheado(RepositorioPostgres(sesion_propia), _ALMACEN_CATALOGO),
-                    historia, clima, parcela["lat"], categorias=filtro, riego=riego, delta_temp=correccion,
-                    calentamiento_c_por_decada=ESCENARIOS_CALENTAMIENTO["observado"])
+                    historia, clima, parcela["lat"], categorias=filtro, riego=riego, delta_temp=correccion)
         return (await _RANKINGS.obtener(clave, calcular))[0]
 
     sin_riego, con_riego = await ranking(False), await ranking(True)
@@ -1134,7 +1148,7 @@ _ROTACION_POR_USUARIO = LimiteIntentos(20, 60 * 60)   # cada consulta son unos s
 @app.get("/api/parcelas/{id_parcela}/rotacion/comparar")
 async def comparar_rotaciones(id_parcela: int,
                               riego: bool = False,
-                              escenario: Literal["observado", "moderado", "fuerte"] = "observado",
+                              escenario: Escenario = "observado",
                               largo_max: int = Query(5, ge=3, le=5),
                               limite: int = Query(5, ge=1, le=8),
                               session: AsyncSession = Depends(obtener_sesion),
@@ -1158,10 +1172,11 @@ async def comparar_rotaciones(id_parcela: int,
     """), {"p": id_parcela, "n": plan_rotacion.MAX_PREVIOS})).mappings().all()
     previos = [f["especie"] for f in reversed(filas)]          # del mas antiguo al mas reciente
     repo = multianual.RepositorioCacheado(RepositorioPostgres(session), _ALMACEN_CATALOGO)
+    cmip6 = _cmip6_del_predio(parcela, escenario)
+    escenario = escenario if cmip6 is not None else "observado"
     plan = await plan_rotacion.plan_rotacion(
         datos_sitio, repo, await leer_historia(session, id_parcela), parcela["lat"], previos, riego=riego,
-        delta_temp=correccion, calentamiento_c_por_decada=ESCENARIOS_CALENTAMIENTO[escenario],
-        largo_max=largo_max, limite=limite)
+        delta_temp=correccion, cmip6=cmip6, largo_max=largo_max, limite=limite)
     if plan["estado"] != "ok":
         raise HTTPException(status.HTTP_409_CONFLICT, {"mensaje": "Todavía no hay historia de clima suficiente "
                             "para evaluar rotaciones", "estado": plan["estado"], "vacios": plan["vacios"]})

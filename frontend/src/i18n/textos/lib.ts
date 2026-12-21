@@ -83,15 +83,23 @@ export const textos: Record<string, { es: string; en: string }> = {
 
   // clima a futuro
   fmt_escenario_observado: { es: 'Como hasta ahora', en: 'As it has been' },
-  fmt_escenario_moderado: { es: 'Más calor', en: 'Warmer' },
-  fmt_escenario_fuerte: { es: 'Mucho más calor', en: 'Much warmer' },
-  fmt_texto_escenario_moderado: {
-    es: 'Suponemos que la temperatura sube 0,3 °C por década hasta 2040. Es un supuesto, no un pronóstico.',
-    en: 'We assume the temperature rises 0.3 °C per decade until 2040. This is an assumption, not a forecast.',
+  fmt_escenario_ssp245: { es: 'Emisiones medias', en: 'Medium emissions' },
+  fmt_escenario_ssp585: { es: 'Emisiones altas', en: 'High emissions' },
+  fmt_texto_escenario_ssp245: {
+    es: 'Según {modelos} modelos del clima (NASA), si el mundo baja sus emisiones a medias: la temperatura de tu zona cambia {grados} °C hacia {horizonte} respecto de {base} (entre {desde} y {hasta} según el modelo) y la lluvia {lluvia} %. Es un escenario, no un pronóstico.',
+    en: 'According to {modelos} climate models (NASA), if the world cuts emissions halfway: the temperature in your area changes {grados} °C by {horizonte} compared with {base} (between {desde} and {hasta} depending on the model) and rain {lluvia} %. This is a scenario, not a forecast.',
   },
-  fmt_texto_escenario_fuerte: {
-    es: 'Suponemos que la temperatura sube 0,6 °C por década hasta 2040. Es un supuesto, no un pronóstico.',
-    en: 'We assume the temperature rises 0.6 °C per decade until 2040. This is an assumption, not a forecast.',
+  fmt_texto_escenario_ssp585: {
+    es: 'Según {modelos} modelos del clima (NASA), si las emisiones siguen subiendo: la temperatura de tu zona cambia {grados} °C hacia {horizonte} respecto de {base} (entre {desde} y {hasta} según el modelo) y la lluvia {lluvia} %. Es un escenario, no un pronóstico.',
+    en: 'According to {modelos} climate models (NASA), if emissions keep rising: the temperature in your area changes {grados} °C by {horizonte} compared with {base} (between {desde} and {hasta} depending on the model) and rain {lluvia} %. This is a scenario, not a forecast.',
+  },
+  fmt_texto_escenario_sin_modelos: {
+    es: 'No tenemos modelos del clima para tu zona: seguimos la tendencia que ha tenido tu predio.',
+    en: 'We have no climate models for your area: we follow the trend your plot has had.',
+  },
+  fmt_texto_indicadores_clima: {
+    es: 'Al año, hoy y hacia {horizonte}: heladas {helada} → {helada_futura} días, días de 25 °C o más {calor} → {calor_futuro}, la racha sin lluvia más larga {seca} → {seca_futura} días.',
+    en: 'Per year, now and by {horizonte}: frosts {helada} → {helada_futura} days, days of 25 °C or more {calor} → {calor_futuro}, longest spell without rain {seca} → {seca_futura} days.',
   },
   fmt_texto_escenario_tendencia: {
     es: 'Seguimos la tendencia que ha tenido el clima de tu predio.',

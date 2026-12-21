@@ -375,7 +375,7 @@ export interface SueloDeclarado {
 }
 
 export type CategoriaClima = 'tradicional' | 'emergente' | 'en_riesgo'
-export type Escenario = 'observado' | 'moderado' | 'fuerte'
+export type Escenario = 'observado' | 'ssp245' | 'ssp585'
 
 // Compatibilidad de una especie en un periodo: la de un año típico (la mediana) y la de un año difícil (el peor decil).
 export interface PeriodoClima {
@@ -401,7 +401,34 @@ export interface SerieClimatica {
   temp_c_por_decada_observada: number
   temp_c_por_decada_usada: number
   lluvia_pct_por_decada_observada: number
-  escenario: 'observado' | 'supuesto'
+  // 'cmip6' cuando el futuro sale de los modelos climáticos; si se pidió un escenario CMIP6 y el predio queda fuera
+  // de Chile, vuelve 'observado'.
+  escenario: 'observado' | 'supuesto' | 'cmip6'
+  cmip6?: CambioCmip6
+  indicadores?: { reciente: IndicadoresClima | null; proyectado: IndicadoresClima | null }
+}
+
+// Cuánto cambia el clima de la celda del predio hacia 2040 según cinco modelos CMIP6 (NEX-GDDP, NASA): la mediana y
+// el rango entre modelos.
+export interface CambioCmip6 {
+  fuente: string
+  escenario: 'ssp245' | 'ssp585'
+  modelos: string[]
+  periodo_base: string
+  periodo_futuro: string
+  temp_c: number
+  temp_c_rango: [number, number]
+  lluvia_pct: number
+  lluvia_pct_rango: [number, number]
+}
+
+// Promedio por año, calculado con xclim sobre los años recientes del predio o esos años llevados a 2040.
+export interface IndicadoresClima {
+  anios: number
+  dias_helada: number
+  dias_calor: number
+  racha_seca_max_dias: number
+  grados_dia: number
 }
 
 // Una variedad, subespecie o cultivar de la misma especie, tal como la distingue EcoCrop, con su compatibilidad.
@@ -706,11 +733,12 @@ export function reintentarIngesta(idParcela: number) {
 export const leerRiego = () => leer<boolean>('riego', false)
 export const guardarRiego = (riega: boolean) => guardar('riego', riega)
 
-// Cómo sube la temperatura hasta 2040 al evaluar el futuro: lo observado en el predio o un supuesto. Un supuesto
+// Cómo cambia el clima hasta 2040 al evaluar el futuro: lo observado en el predio o los modelos CMIP6 con emisiones
+// moderadas (SSP2-4.5) o altas (SSP5-8.5). Un escenario
 // NO se guarda en el dispositivo: cada pantalla arranca en 'observado' y, si se elige otro, lo pasa por la
 // dirección (?escenario=) a la pantalla que sigue. Guardado, cambiaba en silencio los resultados de Análisis,
 // Rotación y el registro inicial.
-export const ESCENARIOS: readonly Escenario[] = ['observado', 'moderado', 'fuerte']
+export const ESCENARIOS: readonly Escenario[] = ['observado', 'ssp245', 'ssp585']
 
 // Categorías de EcoCrop que el agricultor reconoce como comida.
 export const CATEGORIAS_COMIDA = ['vegetables', 'roots/tubers', 'pulses (grain legumes)', 'cereals & pseudocereals'] as const

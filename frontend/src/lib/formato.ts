@@ -123,24 +123,47 @@ export const NOMBRE_ESCENARIO: Record<Escenario, string> = {
   get observado() {
     return tr('fmt_escenario_observado')
   },
-  get moderado() {
-    return tr('fmt_escenario_moderado')
+  get ssp245() {
+    return tr('fmt_escenario_ssp245')
   },
-  get fuerte() {
-    return tr('fmt_escenario_fuerte')
+  get ssp585() {
+    return tr('fmt_escenario_ssp585')
   },
 }
 
 const grados = (v: number) => v.toLocaleString(localeVigente(), { minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: 'exceptZero' })
+const porcentaje = (v: number) => v.toLocaleString(localeVigente(), { maximumFractionDigits: 0, signDisplay: 'exceptZero' })
 
 // Qué clima a futuro se está suponiendo, dicho en simple.
 export function textoEscenario(escenario: Escenario, serie: SerieClimatica | null): string {
-  if (escenario === 'moderado') return tr('fmt_texto_escenario_moderado')
-  if (escenario === 'fuerte') return tr('fmt_texto_escenario_fuerte')
+  if (escenario !== 'observado') {
+    const c = serie?.cmip6
+    if (!c) return tr('fmt_texto_escenario_sin_modelos')
+    return tr(`fmt_texto_escenario_${escenario}`, {
+      modelos: c.modelos.length, horizonte: serie!.horizonte, base: c.periodo_base,
+      grados: grados(c.temp_c), desde: grados(c.temp_c_rango[0]), hasta: grados(c.temp_c_rango[1]),
+      lluvia: porcentaje(c.lluvia_pct),
+    })
+  }
   if (!serie) return tr('fmt_texto_escenario_tendencia')
   const observada = serie.temp_c_por_decada_observada
   const vars = { anios: serie.anios, grados: grados(observada), horizonte: serie.horizonte }
   return observada > 0 ? tr('fmt_texto_escenario_subio', vars) : tr('fmt_texto_escenario_no_subio', vars)
+}
+
+// Lo que cambia en el año de campo con el escenario elegido: heladas, calor y la racha seca más larga, ahora y hacia
+// el horizonte. null si la respuesta no trae indicadores.
+export function textoIndicadoresClima(serie: SerieClimatica | null): string | null {
+  const rec = serie?.indicadores?.reciente
+  const proy = serie?.indicadores?.proyectado
+  if (!rec || !proy) return null
+  const dias = (v: number) => numero(v)
+  return tr('fmt_texto_indicadores_clima', {
+    horizonte: serie!.horizonte,
+    helada: dias(rec.dias_helada), helada_futura: dias(proy.dias_helada),
+    calor: dias(rec.dias_calor), calor_futuro: dias(proy.dias_calor),
+    seca: dias(rec.racha_seca_max_dias), seca_futura: dias(proy.racha_seca_max_dias),
+  })
 }
 
 const textoCategoria = (categoria: CategoriaClima) => ({

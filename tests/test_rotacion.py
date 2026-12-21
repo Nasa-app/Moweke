@@ -401,7 +401,7 @@ def api(monkeypatch):
     estado = {"historia": HISTORIA, "sitio": sitio_leido()}
 
     async def parcela(id_parcela, usuario, session):
-        return {"id": id_parcela, "altitud_msnm": 100.0, "lat": -42.5, "suelo": dict(SUELO)}
+        return {"id": id_parcela, "altitud_msnm": 100.0, "lat": -42.5, "lon": -73.8, "suelo": dict(SUELO)}
 
     async def leer_sitio(session, id_parcela):
         return estado["sitio"]
@@ -480,18 +480,25 @@ def test_los_parametros_estan_acotados_en_el_contrato_de_la_api():
     p = {x["name"]: x["schema"] for x in ruta["parameters"]}
     assert (p["largo_max"]["minimum"], p["largo_max"]["maximum"]) == (3, 5)
     assert (p["limite"]["minimum"], p["limite"]["maximum"]) == (1, 8)
-    assert p["escenario"]["enum"] == ["observado", "moderado", "fuerte"] and p["riego"]["type"] == "boolean"
+    assert p["escenario"]["enum"] == ["observado", "ssp245", "ssp585"] and p["riego"]["type"] == "boolean"
     assert set(p) == {"id_parcela", "riego", "escenario", "largo_max", "limite"}      # ninguna entrada libre
     assert ruta.get("security"), "el endpoint exige sesion"
 
 
-def test_el_escenario_de_calentamiento_llega_al_plan(api, monkeypatch):
+def test_el_escenario_cmip6_llega_al_plan(api, monkeypatch):
     vistos = []
     original = main.plan_rotacion.plan_rotacion
+    cambio = {"mensual": None, "resumen": {"escenario": "ssp585"}}
+    monkeypatch.setattr(main.cliente_cmip6, "cambio_en_punto", lambda lat, lon, esc: cambio if esc == "ssp585" else None)
 
     async def espia(*a, **kw):
-        vistos.append(kw["calentamiento_c_por_decada"])
-        return await original(*a, **kw)
+        vistos.append(kw["cmip6"])
+        return await original(*a, **{**kw, "cmip6": None})
     monkeypatch.setattr(main.plan_rotacion, "plan_rotacion", espia)
-    comparar(escenario="fuerte")
-    assert vistos == [main.ESCENARIOS_CALENTAMIENTO["fuerte"]]
+    assert comparar(escenario="ssp585")[0]["escenario"] == "ssp585"
+    assert vistos == [cambio]
+
+
+def test_sin_modelos_para_el_punto_el_plan_usa_lo_observado(api, monkeypatch):
+    monkeypatch.setattr(main.cliente_cmip6, "cambio_en_punto", lambda lat, lon, esc: None)
+    assert comparar(escenario="ssp245")[0]["escenario"] == "observado"
