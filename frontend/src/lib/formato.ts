@@ -208,7 +208,7 @@ export function nombreEfecto(efecto: string): string {
   return EFECTOS.has(efecto) ? tr(`fmt_efecto_${efecto}`) : capitalizar(efecto)
 }
 
-const HORIZONTES = new Set(['observado', 'pronostico', 'estimado'])
+const HORIZONTES = new Set(['en_curso', 'observado', 'pronostico', 'estimado'])
 
 export function nombreHorizonte(horizonte: string | null | undefined): string {
   return horizonte ? (HORIZONTES.has(horizonte) ? tr(`fmt_horizonte_${horizonte}`) : horizonte) : '—'

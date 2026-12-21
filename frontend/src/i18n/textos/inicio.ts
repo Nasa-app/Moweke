@@ -246,6 +246,7 @@ export const textos: Record<string, { es: string; en: string }> = {
   clima_licencia_3: { es: 'Modificados: corregidos con el clima medido en tu predio.', en: 'Modified: corrected with the weather measured on your plot.' },
 
   // Alertas
+  alertas_horizonte_en_curso: { es: 'En curso', en: 'Happening now' },
   alertas_horizonte_pronostico: { es: 'Viene en el pronóstico', en: 'Coming in the forecast' },
   alertas_horizonte_observado: { es: 'Ya ocurrió', en: 'Already happened' },
   alertas_horizonte_estimado: { es: 'Si el año viene como el pasado', en: 'If the year goes like last year' },

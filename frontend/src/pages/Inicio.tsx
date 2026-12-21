@@ -13,7 +13,8 @@ import { TareasDelDia } from '../components/TareasDelDia'
 import { useGanado } from '../state/useGanado'
 import { IconoCalor, IconoCampana, IconoHelada, IconoIncendio, IconoInundacion, IconoLapiz, IconoLluvia, IconoAlerta, IconoOjo, IconoReportar, IconoSequia, IconoSol, IconoTelefono } from '../components/icons'
 import { useSeguimiento } from '../state/useSeguimiento'
-import { climaParcela, verParcela, type DiaClima, type DiaConFocos, type EventoDano } from '../lib/api'
+import { alertasClimaParcela, climaParcela, verParcela, type AlertaClima, type DiaClima, type DiaConFocos } from '../lib/api'
+import { peligrosVigentes } from '../lib/alertas'
 import { cieloDelDia } from '../lib/tiempo'
 import { aIso, diasEntre, fechaCorta, nombreClave, nombreEspecie, nombreFase, numero } from '../lib/formato'
 import { fasesLunares } from '../lib/luna'
@@ -28,6 +29,8 @@ import { Cuadro } from '../components/Cuadro'
 
 // Un foco de calor se avisa en la portada si es de los últimos días; más viejo queda en Alertas.
 const DIAS_FOCO_RECIENTE = 3
+// Alertas de clima que no son un peligro del cultivo: su nombre sale de los textos de clima.
+const CLIMA_SIN_DANO = new Set(['lluvia_fuerte', 'calentamiento_brusco', 'enfriamiento_brusco'])
 
 export default function Inicio() {
   const { t } = useI18n()
@@ -65,20 +68,35 @@ export default function Inicio() {
       vigente = false
     }
   }, [idParcela])
+
+  // Los cambios fuertes de clima que muestra Alertas; null mientras no se sabe.
+  const [alertasClima, setAlertasClima] = useState<AlertaClima[] | null>(null)
+  useEffect(() => {
+    if (!idParcela) return
+    let vigente = true
+    setAlertasClima(null)
+    alertasClimaParcela(idParcela)
+      .then((a) => vigente && a.hay_datos && setAlertasClima(a.alertas))
+      .catch(() => undefined)
+    return () => {
+      vigente = false
+    }
+  }, [idParcela])
   const focoReciente = [...focos].reverse().find((d) => diasEntre(d.fecha, hoy) <= DIAS_FOCO_RECIENTE)
-  // Lo que viene: daños que el pronóstico anuncia y todavía no terminan.
-  const porVenir: EventoDano[] = (fenologia?.fases ?? [])
-    .flatMap((f) => f.eventos)
-    .filter((e) => e.horizonte === 'pronostico' && e.ultimo_dia >= hoy)
-  // Avisos vigentes, cada uno con su ícono: un foco de calor reciente y los daños que anuncia el pronóstico.
+  // Avisos vigentes, cada uno con su ícono: un foco de calor reciente, los daños en curso o por venir y los cambios
+  // fuertes de clima.
   const ICONO_PELIGRO: Record<string, typeof IconoCampana> = {
     helada: IconoHelada, calor: IconoCalor, sequia: IconoSequia, anegamiento: IconoInundacion, tizon: IconoLluvia,
+    lluvia_fuerte: IconoLluvia, calentamiento_brusco: IconoCalor, enfriamiento_brusco: IconoHelada,
   }
   const alertas: { clave: string; nombre: string; Icono: typeof IconoCampana }[] = []
   if (focoReciente) alertas.push({ clave: 'incendio', nombre: t('inicio_foco_cerca'), Icono: IconoIncendio })
-  for (const e of porVenir) {
-    if (!alertas.some((a) => a.clave === e.peligro)) alertas.push({ clave: e.peligro, nombre: nombreClave(e.peligro), Icono: ICONO_PELIGRO[e.peligro] ?? IconoCampana })
+  for (const peligro of peligrosVigentes((fenologia?.fases ?? []).flatMap((f) => f.eventos), alertasClima ?? [], hoy)) {
+    const nombre = CLIMA_SIN_DANO.has(peligro) ? t(`alerta_clima_${peligro}`) : nombreClave(peligro)
+    alertas.push({ clave: peligro, nombre, Icono: ICONO_PELIGRO[peligro] ?? IconoCampana })
   }
+  // "Ninguna" solo si de verdad se revisó: sin datos de clima no se afirma que no hay alertas.
+  const alertasRevisadas = alertasClima !== null && !cargando
   const cielo = diaClima ? cieloDelDia(diaClima.codigo_tiempo, diaClima.lluvia_mm) : null
   const etapas = fenologia?.etapas ?? []
   const proxima = fenologia?.etapas.find((e) => e.fecha !== null && e.fecha > hoy)
@@ -274,7 +292,7 @@ export default function Inicio() {
             tono={alertas.length ? 'riesgo' : 'neutro'}
             destino="/alertas"
             icono={<IconoAlerta tamano={26} />}
-            esquina={alertas.length ? String(alertas.length) : t('hoy_alertas_ninguna')}
+            esquina={alertas.length ? String(alertas.length) : alertasRevisadas ? t('hoy_alertas_ninguna') : undefined}
             titulo={t('alertas_titulo')}
             detalle={t('hoy_alertas_det')}
           />

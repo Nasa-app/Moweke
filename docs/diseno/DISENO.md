@@ -110,6 +110,9 @@ Reusa antes de crear. Todos están en `frontend/src/components/`.
 | Qué revisar en terreno | `ListaVerificar claves={...}` | textos en `infra_verificar_<clave>` |
 | Tareas del día | `TareasDelDia` (Hoy, arriba de la escena del predio) | la más urgente va grande (`.ps-tarea-principal`): dibujo de 60, cifra a medir (mm) arriba a la derecha, plazo, qué hacer y `.ps-btn` con la acción exacta ("Ya regué hoy", "Ya cubrí las plantas"). Las demás van en `Cuadro` de a dos; tocar una la vuelve principal. Hecha: fondo favorable, ✓ y "Deshacer". Riego, fungicida y labores se anotan en el registro del cultivo; lo demás queda en el teléfono. La lista sale de `lib/tareas.ts` |
 | Anotar en Hoy | `.ps-grid-3` con `Cuadro` botón: Etapa, Labor, Señal | reemplaza el botón "Cuéntanos" |
+| Permiso de ubicación | `CasillaAcepto acepto falta onCambio` | antes de guardar un predio, en el registro y en Marca tu predio. El botón no se bloquea: al tocarlo sin permiso, el foco va a la casilla y sale un `Aviso tono="error"`. Nada fijo encima de la casilla |
+| Contador de Alertas en Hoy | `peligrosVigentes` de `lib/alertas.ts` | cuenta peligros en curso o en el pronóstico y cambios fuertes de clima, uno por tipo, más el foco de calor reciente. No cuenta lo terminado ni lo estimado con el año anterior. "Ninguna" solo si el clima se pudo revisar |
+| Momento de un daño | `momentoEvento` de `lib/alertas.ts` | En curso (riesgo), Pronóstico (precaución), Ya ocurrió y Estimado (neutro). "Ya ocurrió" solo si pasó su último día |
 | Barra 0–100 | `.ps-barra` | |
 | Índice de una pestaña | `IndiceSeccion titulo sub entradas` | título, frase y `Cuadro` botón de a dos. Usado por Mi campo, Planificar y Ayuda. Cada entrada puede llevar `esquina` y `tono`: en Planificar, el estado de cada obra (Calculado en favorable, Por calcular, Primero el estanque en precaución) sale de `useEstadoObras` |
 | Para qué sirve el terreno | `VocacionesPredio` (arriba de Mi campo) | 4 `Cuadro` de a dos (cultivos, frutales, bosque, ganado), ordenados de mejor a peor. Arriba a la derecha el nivel en palabra y en 4 rayas (`.ps-rayas`); abajo lo que más dice: "Alcanza para 8 vacas", "Con riego: Muy bueno" o "La frena: las heladas". Tocar uno abre debajo las especies, qué la frena, `DeDondeSale` y un botón a Qué sembrar o Ganado. La regla está en `services/vocaciones.py` |
@@ -122,7 +125,7 @@ Reusa antes de crear. Todos están en `frontend/src/components/`.
 | Dos series por mes | `SerieMensual comparar rotulos` | `comparar` dibuja una segunda barra al lado (lluvia contra lo que pide el cultivo); `rotulos` escribe bajo el mes lo que falta, en rojo |
 | Medidor de llenado | `VasoAgua fraccion ariaLabel` | `fraccion` 0–1 para cualquier cosa que se llena (estanque, agua en la tierra) |
 | Gráficos | `components/grafico/` (`SerieMensual`, `TiraDias`, `VasoAgua`, `ArcoSol`...) | SVG propio, sin librerías de gráficos |
-| Íconos | `icons.tsx` (`IconoSol`, `IconoLluvia`, `IconoAlerta`...) | no agregues librerías de íconos |
+| Íconos | `icons.tsx` (`IconoSol`, `IconoLluvia`, `IconoAlerta`...) | no agregues librerías de íconos. Heredan el color del texto; `stroke` lo cambia (blanco sobre un círculo verde). Contraste mínimo 3:1 con el fondo |
 
 ## 6. Patrón de pantalla "Planificar infraestructura"
 

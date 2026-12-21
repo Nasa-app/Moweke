@@ -200,6 +200,11 @@ export function MapaDibujo({
   // Aquí el mapa es la tarea: se mueve con un dedo para llegar al predio; solo la rueda necesita Ctrl o ⌘.
   const gesto = useGestosCooperativos(mapa, envoltura, false)
 
+  // Leaflet agrega sus propias clases a este elemento; si `className` cambiara, React las borraría todas.
+  useEffect(() => {
+    contenedor.current?.classList.toggle('ps-mapa-marcando', cerca)
+  }, [cerca])
+
   useEffect(() => {
     alCambiar.current = onCambio
   }, [onCambio])
@@ -209,7 +214,7 @@ export function MapaDibujo({
     // Con el doble toque para acercar, cada toque marcaba una esquina y el gesto dejaba dos. Se acerca con los botones o pellizcando.
     const nuevo = crearMapa(contenedor.current, { doubleClickZoom: false })
     capa.current = L.layerGroup().addTo(nuevo)
-    L.control.scale({ imperial: false, position: 'bottomleft' }).addTo(nuevo)
+    L.control.scale({ imperial: false, position: 'topleft' }).addTo(nuevo)
     nuevo.on('click', (evento: L.LeafletMouseEvent) => {
       if (nuevo.getZoom() < ZOOM_MINIMO_PARA_MARCAR) return
       alCambiar.current([...actuales.current, [evento.latlng.lat, evento.latlng.lng]])
@@ -266,7 +271,7 @@ export function MapaDibujo({
 
   return (
     <div ref={envoltura} style={{ position: 'relative', isolation: 'isolate' }}>
-      <div ref={contenedor} className={`ps-mapa ${cerca ? 'ps-mapa-marcando' : ''}`} role="application" aria-label={t('mapa_aria_dibujo')} />
+      <div ref={contenedor} className="ps-mapa" role="application" aria-label={t('mapa_aria_dibujo')} />
       <SelectorBase base={base} onCambio={cambiarBase} />
       <AvisoGesto gesto={gesto} />
       {cerca ? (

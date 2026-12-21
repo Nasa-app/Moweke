@@ -84,6 +84,7 @@ const base: Record<string, { es: string; en: string }> = {
   onb_marcar_parcela: { es: 'Marcar mi predio', en: 'Mark my plot' },
   onb_privacidad_titulo: { es: 'Privacidad', en: 'Privacy' },
   onb_acepto: { es: 'Acepto que se guarde dónde está mi predio', en: 'I agree to save where my plot is' },
+  onb_acepto_falta: { es: 'Marca la casilla para seguir. Sin tu permiso no podemos guardar el predio.', en: 'Tick the box to continue. We can\'t save the plot without your permission.' },
   onb_seguir_marcar: { es: 'Seguir y marcar mi predio', en: 'Continue and mark my plot' },
   onb_quedarme: { es: 'Quedarme con el predio que ya marqué', en: 'Keep the plot I already marked' },
   onb_priv_titulo: { es: 'Qué pasa con tus datos', en: 'What happens to your data' },
