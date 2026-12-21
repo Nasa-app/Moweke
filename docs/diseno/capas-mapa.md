@@ -5,7 +5,7 @@ Cómo se dibuja cada cosa sobre el mapa del predio (Leaflet, `frontend/src/compo
 
 ## Reglas comunes
 
-- Base: satélite Esri por defecto, con selector Satélite/Mapa arriba a la derecha (`SelectorBase`). La atribución siempre visible.
+- Base: satélite Mapbox por defecto (Esri solo en desarrollo, sin `VITE_MAPBOX_TOKEN`), con selector Satélite/Mapa arriba a la derecha (`SelectorBase`). La atribución siempre visible; sobre el satélite Mapbox lleva el logo de Mapbox (`.ps-mapa-logo`, alto `--mapa-logo-alto`) y el enlace "Mejora este mapa".
 - Borde del predio: línea de 3 px, **blanca sobre satélite** y `--mapa-linea-claro` (#2b2823) sobre el mapa claro (`colorLinea(base)`), sin relleno.
 - Leaflet dibuja con atributos SVG, que no entienden `var(--token)`: pasa el color con `colorDeToken('--token')` de `lib/escalas.ts`.
 - Todo punto es `circleMarker` con borde blanco de 3 px y relleno lleno. Radio 9 (importante), 7 (secundario) y 6 (auxiliar).

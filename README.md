@@ -20,12 +20,14 @@ El código es MIT (ver `LICENSE`). Los datos de terceros tienen sus propias cond
 | NASA HLS (Earthdata) | Verdor | Datos abiertos de NASA | El token vence el 2027-01-13 |
 | NASA FIRMS | Focos de calor | Datos abiertos de NASA | Requiere `FIRMS_MAP_KEY` |
 | Explorador Solar (Ministerio de Energía, Chile) | Radiación solar, Chile | Sin términos publicados: se consulta un endpoint que no es una API oficial | Confirmar el uso con el Ministerio antes de publicar |
-| Esri World Imagery | Imagen satelital del mapa | Uso gratuito solo para desarrollo y uso no comercial, con atribución visible | Pendiente: API key o licencia de Esri |
+| Mapbox Satellite (Raster Tiles API) | Imagen satelital del mapa | Uso comercial permitido: 750.000 teselas al mes gratis, después pago por uso. Exige logo de Mapbox y atribución (© Mapbox, © Maxar, © OpenStreetMap, "Improve this map") a la vista | Requiere `VITE_MAPBOX_TOKEN`. Sin ella el mapa cae a Esri World Imagery, que sirve solo para desarrollo y uso no comercial. Confirmar con Mapbox que el uso no cae en su licencia comercial aparte ("business intelligence or analytics") |
 | OpenStreetMap | Mapa de calles | ODbL: citar "© OpenStreetMap contributors". Sus servidores son de mejor esfuerzo | |
 | Nominatim (OpenStreetMap) | País y región del predio | Una consulta por segundo y un User-Agent con contacto (`GEOCODIFICACION_CONTACTO`) | |
 
-Qué sale del dispositivo: cada tesela del mapa se pide a Esri u OpenStreetMap por la zona que se mira, así que su ubicación aproximada llega a esos servicios. Las demás fuentes reciben la ubicación del predio desde el servidor.
+Qué sale del dispositivo: cada tesela del mapa se pide a Mapbox u OpenStreetMap por la zona que se mira, así que su ubicación aproximada llega a esos servicios. Las demás fuentes reciben la ubicación del predio desde el servidor.
 
 ## Variables de entorno
 
 `DATABASE_URL`, `JWT_SECRET_KEY`, `CORS_ORIGENES`, `FIRMS_MAP_KEY`, `COPERNICUS_CLIENT_ID`, `COPERNICUS_CLIENT_SECRET`, `EARTHDATA_TOKEN`, `GEOCODIFICACION_CONTACTO`, `CLSOILMAPS_CACHE_DIR` (por defecto `/tmp/clsoilmaps_cache`: en un despliegue sin volumen se vuelve a bajar 328 MB tras cada reinicio).
+
+Frontend (se leen al compilar, así que tienen que estar en el servicio del frontend antes del build): `VITE_API_URL`, `VITE_MAPBOX_TOKEN` (clave pública `pk.` de Mapbox; restríngela a los dominios de la app en la cuenta de Mapbox. Sin ella el satélite usa Esri, solo válido para desarrollo).
