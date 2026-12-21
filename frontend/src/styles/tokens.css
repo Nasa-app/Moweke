@@ -80,6 +80,7 @@
 
   /* Escala de texto: seis tamaños y uno solo para atribuciones. Nada de tamaños sueltos en los componentes. */
   --fs-xs: 13px;   /* solo atribuciones y fuentes */
+  --mapa-logo-alto: 18px; /* logo de Mapbox en la atribución del satélite (Mapbox lo exige a la vista) */
   --fs-sm: 16px;   /* apoyo: etiquetas, notas, datos secundarios */
   --fs-md: 18px;   /* lectura */
   --fs-lg: 20px;   /* nombres de elementos, botones */

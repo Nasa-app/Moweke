@@ -847,6 +847,13 @@ body {
   font-size: var(--fs-xs);
 }
 
+/* Logo de Mapbox dentro de la atribución del satélite: Mapbox lo pide visible junto al texto. */
+.ps-mapa .ps-mapa-logo {
+  height: var(--mapa-logo-alto);
+  width: auto;
+  vertical-align: middle;
+}
+
 /* Cruz en el centro del mapa del canal: es lo que marca el boton cuando el punto no se toca con el dedo. */
 .ps-mira { position: absolute; left: 50%; top: 50%; width: 28px; height: 28px; margin: -14px 0 0 -14px; pointer-events: none; z-index: 500; }
 .ps-mira::before, .ps-mira::after { content: ''; position: absolute; background: var(--mapa-punto-bajo); box-shadow: 0 0 0 1px var(--blanco); }

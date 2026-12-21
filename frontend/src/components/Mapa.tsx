@@ -11,18 +11,40 @@ import { colorDeToken } from '../lib/escalas'
 
 type Base = 'satelite' | 'mapa'
 
-// Satélite: Esri World Imagery. Uso gratuito solo para desarrollo y uso no comercial,
-// con atribución visible: antes de publicar la app hay que revisar la licencia.
+// Satélite: Mapbox Satellite (Raster Tiles API), con uso comercial en su nivel gratis y pago por uso después.
+// Pide la clave pública VITE_MAPBOX_TOKEN (pk...) al compilar; Mapbox exige su logo y la atribución con
+// "Improve this map" a la vista. Sin clave cae a Esri World Imagery, que sirve solo para desarrollo y uso no
+// comercial: no se publica sin la clave.
 // Mapa: OpenStreetMap. Sus servidores son de mejor esfuerzo y no admiten precargar zonas
 // ni uso sin conexión; la atribución tiene que verse siempre sobre el mapa.
 // Cada tesela se pide por la zona que se mira: la ubicación aproximada del predio sale
 // del dispositivo hacia ese servicio.
 // La atribución del satélite se lee al crear la capa para seguir el idioma vigente.
+const TOKEN_MAPBOX = import.meta.env.VITE_MAPBOX_TOKEN?.trim() || ''
+if (!TOKEN_MAPBOX) console.warn('VITE_MAPBOX_TOKEN no está definida: el satélite usa Esri, válido solo para desarrollo.')
+
+const enlace = (href: string, texto: string) => `<a href="${href}" target="_blank" rel="noopener noreferrer">${texto}</a>`
+const atribucionMapbox = () => [
+  enlace('https://www.mapbox.com/about/maps/', '<img class="ps-mapa-logo" src="/mapbox-logo.svg" alt="Mapbox">'),
+  enlace('https://www.mapbox.com/about/maps/', '© Mapbox'),
+  enlace('https://www.maxar.com/', '© Maxar'),
+  enlace('https://www.openstreetmap.org/copyright', '© OpenStreetMap'),
+  `<strong>${enlace('https://apps.mapbox.com/feedback/', tr('mapa_mejorar_mapbox'))}</strong>`,
+  tr('mapa_captura_variable'),
+].join(' ')
+
+const SATELITE: { url: string; opciones: () => L.TileLayerOptions } = TOKEN_MAPBOX
+  ? {
+      url: `https://api.mapbox.com/v4/mapbox.satellite/{z}/{x}/{y}@2x.jpg90?access_token=${encodeURIComponent(TOKEN_MAPBOX)}`,
+      opciones: () => ({ attribution: atribucionMapbox(), maxNativeZoom: 19, maxZoom: 20 }),
+    }
+  : {
+      url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+      opciones: () => ({ attribution: tr('mapa_atribucion_satelite_esri'), maxNativeZoom: 18, maxZoom: 20 }),
+    }
+
 const BASES: Record<Base, { url: string; opciones: () => L.TileLayerOptions }> = {
-  satelite: {
-    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-    opciones: () => ({ attribution: tr('mapa_atribucion_satelite'), maxNativeZoom: 18, maxZoom: 20 }),
-  },
+  satelite: SATELITE,
   mapa: {
     url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
     opciones: () => ({
