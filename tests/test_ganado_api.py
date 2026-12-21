@@ -210,8 +210,8 @@ def preparar_consulta(monkeypatch, serie, horas=2.0, trabajos=None):
 
 def test_la_consulta_de_hoy_evalua_cada_lote_con_el_clima_y_el_viento_guardado(monkeypatch):
     preparar_consulta(monkeypatch, clima_de_prueba())
-    viento = [{"capa": "openmeteo_viento_medio_kmh", "fecha": date(2026, 7, 12), "valor": 16.09344},
-              {"capa": "openmeteo_viento_medio_kmh", "fecha": date(2026, 7, 13), "valor": 16.09344}]
+    viento = [{"capa": "pronostico_viento_medio_kmh", "fecha": date(2026, 7, 12), "valor": 16.09344},
+              {"capa": "pronostico_viento_medio_kmh", "fecha": date(2026, 7, 13), "valor": 16.09344}]
     sesion = SesionFalsa([Resultado(filas=[fila_lote()]), Resultado(filas=viento)])
     r = correr(main.ganado_hoy(3, BackgroundTasks(), sesion, USUARIO))
     assert r["hay_datos"] is True and r["hoy"] == "2026-07-12" and len(r["lotes"]) == 1
@@ -261,8 +261,8 @@ def test_con_el_clima_vencido_se_espera_el_refresco_y_se_lee_de_nuevo(monkeypatc
         llamadas.append((id_parcela, jobs))
     monkeypatch.setattr(main.ingesta_predio, "ingerir_predio", ingerir)
     tareas = BackgroundTasks()
-    r = consultar(monkeypatch, [30.0, 0.1], trabajos={"open_meteo": 5}, tareas=tareas)
-    assert llamadas == [(3, {"open_meteo": 5})] and tareas.tasks == []     # se espero aqui, no quedo para despues
+    r = consultar(monkeypatch, [30.0, 0.1], trabajos={"pronostico": 5}, tareas=tareas)
+    assert llamadas == [(3, {"pronostico": 5})] and tareas.tasks == []     # se espero aqui, no quedo para despues
     assert r["datos_vencidos"] is False and r["sin_evaluar"] is False and r["datos_antiguedad_h"] == 0.1
 
 
@@ -270,7 +270,7 @@ def test_si_el_refresco_no_logra_actualizar_el_clima_no_se_hace_pasar_por_fresco
     async def ingerir(id_parcela, jobs):
         return None
     monkeypatch.setattr(main.ingesta_predio, "ingerir_predio", ingerir)
-    r = consultar(monkeypatch, [60.0, 60.0], trabajos={"open_meteo": 5})
+    r = consultar(monkeypatch, [60.0, 60.0], trabajos={"pronostico": 5})
     assert r["datos_vencidos"] is True and r["sin_evaluar"] is True and r["datos_antiguedad_h"] == 60.0
 
 
@@ -284,7 +284,7 @@ def test_un_refresco_lento_se_corta_a_los_segundos_y_sigue_en_segundo_plano(monk
     monkeypatch.setitem(REGLAS, "frescura_datos", {**REGLAS["frescura_datos"], "valor": {"vencido_horas": 24, "sin_evaluar_horas": 48, "espera_max_s": 0.05}})
 
     async def todo():
-        preparar_consulta(monkeypatch, clima_de_prueba(), horas=[30.0, 30.0], trabajos={"open_meteo": 5})
+        preparar_consulta(monkeypatch, clima_de_prueba(), horas=[30.0, 30.0], trabajos={"pronostico": 5})
         r = await main.ganado_hoy(3, BackgroundTasks(), SesionFalsa([Resultado(filas=[fila_lote()]), Resultado()]), USUARIO)
         antes = list(terminado)
         await asyncio.sleep(0.5)
@@ -300,7 +300,7 @@ def test_con_el_clima_fresco_el_refresco_va_en_segundo_plano(monkeypatch):
         llamadas.append(id_parcela)
     monkeypatch.setattr(main.ingesta_predio, "ingerir_predio", ingerir)
     tareas = BackgroundTasks()
-    consultar(monkeypatch, 5.0, trabajos={"open_meteo": 5}, tareas=tareas)
+    consultar(monkeypatch, 5.0, trabajos={"pronostico": 5}, tareas=tareas)
     assert llamadas == [] and len(tareas.tasks) == 1
 
 
@@ -311,7 +311,7 @@ def test_la_edad_del_clima_sale_de_la_capa_menos_reciente_de_las_que_se_leen():
     assert correr(main._horas_desde_actualizacion(sesion, 3, HOY)) is None
     sql, parametros = sesion.sentencias[0]
     assert "min(ultima)" in sql and "max(fecha_consulta)" in sql and "GROUP BY capa" in sql
-    assert {"openmeteo_tmin", "openmeteo_tmax", "openmeteo_lluvia", "openmeteo_thi_max"} <= set(parametros["capas"])
+    assert {"pronostico_tmin", "pronostico_tmax", "pronostico_lluvia", "pronostico_thi_max"} <= set(parametros["capas"])
 
 
 @pytest.mark.parametrize("horas,vencido,sin_evaluar", [(0.0, False, False), (24.0, False, False), (24.1, True, False),
@@ -323,7 +323,7 @@ def test_los_umbrales_de_frescura(horas, vencido, sin_evaluar):
 
 def test_la_consulta_dice_con_que_predio_y_con_que_clima_se_calculo(monkeypatch):
     preparar_consulta(monkeypatch, clima_de_prueba())
-    viento = [{"capa": "openmeteo_viento_medio_kmh", "fecha": date(2026, 7, 12), "valor": 16.09344}]
+    viento = [{"capa": "pronostico_viento_medio_kmh", "fecha": date(2026, 7, 12), "valor": 16.09344}]
     r = correr(main.ganado_hoy(3, BackgroundTasks(), SesionFalsa([Resultado(filas=[fila_lote()]), Resultado(filas=viento)]), USUARIO))
     assert r["predio"] == {"nombre": "Potrero norte", "hectareas": 12.5, "lat": -42.5, "lon": -73.8}
     assert [d["fecha"] for d in r["clima"]] == ["2026-07-12", "2026-07-13", "2026-07-14"]      # de hoy en adelante, no ayer

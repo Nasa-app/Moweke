@@ -482,7 +482,7 @@ async def listar_zonas():
 @app.get("/api/zonas/{nombre}/clima")
 async def clima_zona(nombre: str, request: Request):
     """El tiempo de ahora en una comuna y la primera helada pronosticada (minima de 0 °C o menos en 7 dias), sin
-    cuenta. Es pronostico de modelo (Open-Meteo), no medicion. Solo acepta comunas de la lista: no se consultan
+    cuenta. Es pronostico de modelo (MET Norway), no medicion. Solo acepta comunas de la lista: no se consultan
     puntos que mande el cliente."""
     if nombre not in zonas.COMUNAS:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Comuna no existe")
@@ -497,7 +497,7 @@ async def clima_zona(nombre: str, request: Request):
 async def clima_en_punto(request: Request, lat: float = Query(..., ge=-90, le=90), lon: float = Query(..., ge=-180, le=180)):
     """El tiempo de ahora y la primera helada pronosticada en el punto donde esta la persona, sin cuenta ni lista de
     comunas. Las coordenadas se redondean a 0,1 grado antes de consultar (ver services.zonas). Pronostico de modelo
-    (Open-Meteo), no medicion."""
+    (MET Norway), no medicion."""
     _frenar(_ZONAS_POR_IP, _ip_cliente(request))
     try:
         return await asyncio.to_thread(zonas.clima_en_punto, lat, lon)
@@ -1617,7 +1617,7 @@ async def admin_estado_indicador(id_indicador: int, datos: EstadoIndicador,
     return {"id": id_indicador, "activo": datos.activo}
 
 
-_FUENTES_CLIMA_DIARIO = ("power", "open_meteo")
+_FUENTES_CLIMA_DIARIO = ("power", "pronostico")
 
 
 @app.get("/api/parcelas/{id_parcela}/clima")
@@ -1644,10 +1644,10 @@ async def clima_parcela(id_parcela: int, tareas: BackgroundTasks,
         raise HTTPException(status.HTTP_409_CONFLICT, {
             "mensaje": "Todavía no hay clima diario para este predio", "estado_ingesta": estado})
     numero = lambda v: None if v is None or v != v else round(float(v), 1)
-    # Como estuvo o va a estar el cielo: el codigo de tiempo (WMO) que trae el modelo de Open-Meteo para el dia.
+    # Como estuvo o va a estar el cielo: el codigo de tiempo (WMO) que trae el pronostico (MET Norway) para el dia.
     codigos = {f["fecha"]: int(f["valor"]) for f in (await session.execute(text(
         "SELECT periodo_inicio AS fecha, valor FROM cache_consulta_grilla WHERE id_parcela = :id "
-        "AND capa = 'openmeteo_codigo_tiempo' AND valor IS NOT NULL AND periodo_inicio >= :desde"),
+        "AND capa = 'pronostico_codigo_tiempo' AND valor IS NOT NULL AND periodo_inicio >= :desde"),
         {"id": id_parcela, "desde": hoy - timedelta(days=dias_atras)})).mappings().all()}
     return {"id_parcela": id_parcela, "hoy": hoy.isoformat(),
             "dias": [{"fecha": fecha.date().isoformat(), "tmin": numero(d["tmin"]), "tmax": numero(d["tmax"]),
@@ -1685,7 +1685,7 @@ _TAREAS_REFRESCO: set[asyncio.Task] = set()      # la referencia evita que el re
 
 
 async def _horas_desde_actualizacion(session: AsyncSession, id_parcela: int, hoy: date) -> float | None:
-    """Horas desde que se descargo el clima con pronostico que usan las alertas: la capa de Open-Meteo menos reciente
+    """Horas desde que se descargo el clima con pronostico que usan las alertas: la capa del pronostico menos reciente
     de las que se leen (cada descarga reescribe `fecha_consulta`). None si no hay ninguna: no se puede dar fe de su edad."""
     fila = (await session.execute(text(
         "SELECT EXTRACT(EPOCH FROM (now() - min(ultima))) / 3600.0 AS horas FROM ("
@@ -1804,9 +1804,9 @@ async def quitar_lote(id_lote: int, session: AsyncSession = Depends(obtener_sesi
     return {"id": id_lote, "quitado": True}
 
 
-_CAPAS_GANADO = {"thi_max": "openmeteo_thi_max", "viento_medio_kmh": "openmeteo_viento_medio_kmh",
-                 "viento_max_kmh": "openmeteo_viento_max_kmh"}
-_CAPAS_FRESCURA = ("openmeteo_tmin", "openmeteo_tmax", "openmeteo_lluvia", *_CAPAS_GANADO.values())
+_CAPAS_GANADO = {"thi_max": "pronostico_thi_max", "viento_medio_kmh": "pronostico_viento_medio_kmh",
+                 "viento_max_kmh": "pronostico_viento_max_kmh"}
+_CAPAS_FRESCURA = ("pronostico_tmin", "pronostico_tmax", "pronostico_lluvia", *_CAPAS_GANADO.values())
 
 
 _COLUMNAS_CLIMA_LEIDO = ("tmin", "tmax", "lluvia", "thi_max", "viento_medio_kmh", "viento_max_kmh")
@@ -2009,7 +2009,7 @@ async def agua_temporada(id_cultivo: int, eficiencia: float = Query(0.75, gt=0, 
     lunes = hoy - timedelta(days=hoy.weekday())
     codigos = {f["fecha"]: int(f["valor"]) for f in (await session.execute(text(
         "SELECT periodo_inicio AS fecha, valor FROM cache_consulta_grilla WHERE id_parcela = :id "
-        "AND capa = 'openmeteo_codigo_tiempo' AND valor IS NOT NULL AND periodo_inicio >= :desde"),
+        "AND capa = 'pronostico_codigo_tiempo' AND valor IS NOT NULL AND periodo_inicio >= :desde"),
         {"id": id_parcela, "desde": lunes})).mappings().all()}
     redondo = lambda v: None if v is None or v != v else round(float(v), 1)
     resultado["dias"] = [{"fecha": f.date().isoformat(), "tmin": redondo(d["tmin"]), "tmax": redondo(d["tmax"]),

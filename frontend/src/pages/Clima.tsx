@@ -186,7 +186,7 @@ export default function Clima() {
             {t('clima_fuentes')}
           </Link>
           <p className="ps-pad ps-atribucion" style={{ margin: 0, padding: '0 20px 32px 20px' }}>
-            {t('clima_licencia_1')} <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a>, {t('clima_licencia_2')}{' '}
+            {t('clima_licencia_1')} <a href="https://www.met.no/en" target="_blank" rel="noopener noreferrer">MET Norway</a>, {t('clima_licencia_2')}{' '}
             <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. {t('clima_licencia_3')}
           </p>
         </>

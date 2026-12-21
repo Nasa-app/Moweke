@@ -1,5 +1,5 @@
 // Cómo se dice y se dibuja el estado del cielo de un día, a partir del código de tiempo (WMO) que entrega
-// Open-Meteo. Sin código (días viejos) solo se puede decir si llovió, por los milímetros del día.
+// el servidor (sacado del pronóstico de MET Norway). Sin código (días viejos) solo se puede decir si llovió, por los milímetros del día.
 import { tr } from '../i18n/dictionary'
 import type { ComponentType, SVGProps } from 'react'
 import {

@@ -72,6 +72,28 @@ def consultar_power(lat: float, lon: float, inicio: str, fin: str, timeout: int 
     return df.replace(VALOR_SIN_DATO, float("nan")).astype(float)
 
 
+# Lo que la historia de 35 anos del predio necesita: lo mismo que la serie diaria y, para la ET0 de Penman-Monteith
+# con que se calibra la de Hargreaves, el viento a 2 m y la presion en superficie. La radiacion de POWER empieza en
+# 1984 y la meteorologia (MERRA-2) en 1981: 1991 queda cubierto. Celda de 0,5 x 0,625 grados (~55 km).
+MAPEO_HISTORIA = {"T2M_MIN": "tmin", "T2M_MAX": "tmax", "PRECTOTCORR": "lluvia", "ALLSKY_SFC_SW_DWN": "radiacion",
+                  "RH2M": "rh", "WS2M": "viento2m", "PS": "presion"}
+
+
+def consultar_historia(lat: float, lon: float, inicio: str, fin: str, timeout: int = 120) -> pd.DataFrame:
+    """Clima diario de `inicio` a `fin` ('YYYY-MM-DD') en una sola consulta: tmin, tmax (C), lluvia (mm), radiacion
+    (MJ/m2/dia), rh (%), viento2m (m/s) y presion (kPa). Dias sin dato como NaN. Es reanalisis de celda grande: su
+    sesgo contra el CR2MET o el Daymet del predio se corrige despues (ingesta_predio._clima_historico). Datos abiertos
+    de NASA, sin restriccion de uso comercial."""
+    params = {"parameters": ",".join(MAPEO_HISTORIA), "community": "ag", "longitude": lon, "latitude": lat,
+              "start": inicio.replace("-", ""), "end": fin.replace("-", ""), "format": "JSON"}
+    r = requests.get(URL_BASE, params=params, timeout=timeout)
+    r.raise_for_status()
+    datos = r.json()["properties"]["parameter"]
+    df = pd.DataFrame({MAPEO_HISTORIA[col]: pd.Series(valores, dtype=float) for col, valores in datos.items()})
+    df.index = pd.to_datetime(df.index, format="%Y%m%d")
+    return df.replace(VALOR_SIN_DATO, float("nan")).astype(float)[list(MAPEO_HISTORIA.values())]
+
+
 URL_CLIMATOLOGIA = "https://power.larc.nasa.gov/api/temporal/climatology/point"
 
 # ADVERTENCIA REAL, no teorica: T2M_MAX/T2M_MIN en climatologia NO son el promedio de

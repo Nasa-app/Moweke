@@ -69,11 +69,11 @@ def test_las_filas_diarias_de_power_guardan_la_humedad_del_suelo():
     assert "power_humedad_suelo_superficie" not in capas          # el NaN se salta, como el resto
 
 
-def test_las_filas_diarias_de_open_meteo_no_exigen_columnas_que_no_trae():
+def test_las_filas_diarias_del_pronostico_no_exigen_columnas_que_no_trae():
     clima = pd.DataFrame({"tmin": [3.0], "tmax": [11.0], "lluvia": [0.0], "rh": [80.0], "radiacion": [20.0]},
                          index=pd.to_datetime(["2026-11-10"]))
-    capas = {f["capa"] for f in ingesta._filas_diarias(5, clima, "openmeteo", "celda_de_modelo", "open-meteo")}
-    assert capas == {f"openmeteo_{c}" for c in ("tmin", "tmax", "lluvia", "rh", "radiacion")}
+    capas = {f["capa"] for f in ingesta._filas_diarias(5, clima, "pronostico", "celda_de_modelo", "met-norway")}
+    assert capas == {f"pronostico_{c}" for c in ("tmin", "tmax", "lluvia", "rh", "radiacion")}
 
 
 class SesionFalsa:
@@ -259,3 +259,29 @@ def test_un_punto_en_el_antimeridiano_o_los_polos_se_rechaza_antes_de_tocar_la_b
     with pytest.raises(main.HTTPException) as e:
         correr(main.crear_parcela(nuevo, SimpleNamespace(), pedido, None, {"id": 1, "nombre": "x", "rol": "agricultor"}))
     assert e.value.status_code == 422
+
+
+def test_penman_monteith_reproduce_el_ejemplo_18_de_fao56():
+    # FAO-56, ejemplo 18: Bruselas, 6 de julio, 50,80 N, 100 msnm. Tmax 21,5, Tmin 12,3, HR 63-84 %, u2 2,078 m/s,
+    # Rs 22,07 MJ/m2/dia -> ET0 3,9 mm/dia.
+    from motor_estres import et0_penman_monteith
+    clima = pd.DataFrame({"tmin": [12.3], "tmax": [21.5], "rh": [73.5], "radiacion": [22.07], "viento2m": [2.078],
+                          "presion": [100.1]}, index=pd.to_datetime(["2026-07-06"]))
+    assert abs(float(et0_penman_monteith(clima, 50.8).iloc[0]) - 3.9) < 0.15
+
+
+def test_la_historia_de_power_pide_lo_que_necesita_la_penman_monteith(monkeypatch):
+    pedido = {}
+
+    class R:
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return {"properties": {"parameter": {k: {"19910101": 1.0, "19910102": -999.0} for k in cp.MAPEO_HISTORIA}}}
+
+    monkeypatch.setattr(cp.requests, "get", lambda url, params, timeout: pedido.update(params) or R())
+    df = cp.consultar_historia(-42.45, -73.78, "1991-01-01", "1991-01-02")
+    assert set(pedido["parameters"].split(",")) >= {"WS2M", "PS", "RH2M", "ALLSKY_SFC_SW_DWN"}
+    assert list(df.columns) == ["tmin", "tmax", "lluvia", "radiacion", "rh", "viento2m", "presion"]
+    assert df.iloc[1].isna().all()

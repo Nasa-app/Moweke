@@ -45,7 +45,7 @@ def test_los_activos_reciben_todas_las_fuentes_y_el_resto_solo_las_de_sitio(monk
 
     assert recibidas[1] == ingesta_predio.FUENTES_AUTOMATICAS
     assert recibidas[2] == ingesta_predio.FUENTES_DE_SITIO
-    assert "open_meteo" in recibidas[1] and "open_meteo" not in recibidas[2]
+    assert "pronostico" in recibidas[1] and "pronostico" not in recibidas[2]
 
 
 def test_si_no_puede_leer_los_predios_sale_con_codigo_2(monkeypatch):
@@ -96,10 +96,10 @@ def test_lo_que_copernicus_dejo_pendiente_por_su_tope_no_es_un_error_ni_se_reint
 
 
 def test_un_error_de_otra_fuente_se_reintenta_aunque_copernicus_este_limitando(monkeypatch):
-    llamadas = _cron_con(monkeypatch, ["sentinel2_celdas", "open_meteo"], bloqueo_s=3000)
+    llamadas = _cron_con(monkeypatch, ["sentinel2_celdas", "pronostico"], bloqueo_s=3000)
     resumen = asyncio.run(tarea.refrescar(intentos=3, espera_s=0, pausa_s=0))
 
-    assert resumen["con_error"] == {1: ["open_meteo"], 2: ["open_meteo"]}
+    assert resumen["con_error"] == {1: ["pronostico"], 2: ["pronostico"]}
     assert llamadas == [1, 2] * 3
 
 

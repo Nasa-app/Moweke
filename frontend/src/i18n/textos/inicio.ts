@@ -238,8 +238,8 @@ export const textos: Record<string, { es: string; en: string }> = {
   clima_dia_aria_helada: { es: ', helada', en: ', frost' },
   clima_sin_pronostico: { es: 'El pronóstico todavía no llega para este predio.', en: "The forecast isn't available for this plot yet." },
   clima_fuentes: {
-    es: 'Días pasados: CR2MET y NASA POWER (datos de estaciones y satélites). Próximos días: pronóstico de Open-Meteo, corregido con el clima de tu predio. El pronóstico suele quedarse corto con las heladas: si la noche se ve fría, protege tu cultivo.',
-    en: 'Past days: CR2MET and NASA POWER (station and satellite data). Coming days: Open-Meteo forecast, corrected with your plot\'s weather. The forecast tends to underestimate frosts: if the night looks cold, protect your crop.',
+    es: 'Días pasados: CR2MET y NASA POWER (datos de estaciones y satélites). Próximos días: pronóstico de MET Norway, corregido con el clima de tu predio. El pronóstico suele quedarse corto con las heladas: si la noche se ve fría, protege tu cultivo.',
+    en: 'Past days: CR2MET and NASA POWER (station and satellite data). Coming days: MET Norway forecast, corrected with your plot\'s weather. The forecast tends to underestimate frosts: if the night looks cold, protect your crop.',
   },
   clima_licencia_1: { es: 'Datos del pronóstico:', en: 'Forecast data:' },
   clima_licencia_2: { es: 'licencia', en: 'license' },
@@ -333,7 +333,7 @@ export const textos: Record<string, { es: string; en: string }> = {
     en: '{total} mm of rain fell in the {dias} days up to yesterday · the last rain was {cuando} ({mm} mm).',
   },
   riego_humedad_nasa: { es: 'Humedad del suelo {cuando}: {pct}% de lo que puede guardar', en: 'Soil moisture {cuando}: {pct}% of what it can hold' },
-  riego_fuente_lluvia: { es: 'Lluvia: CR2MET y Open-Meteo, en el cuadro de unos 5 km donde está tu predio.', en: 'Rain: CR2MET and Open-Meteo, in the 5 km square around your plot.' },
+  riego_fuente_lluvia: { es: 'Lluvia: CR2MET y MET Norway, en el cuadro de unos 5 km donde está tu predio.', en: 'Rain: CR2MET and MET Norway, in the 5 km square around your plot.' },
   riego_fuente_humedad: {
     es: ' Humedad: NASA POWER, celda de unos {km} km con {n} días de atraso; es de la región, no de tu predio, y no es el mismo porcentaje de arriba.',
     en: ' Moisture: NASA POWER, a cell of about {km} km with {n} days of delay; it is for the region, not your plot, and it is not the same percentage as above.',
