@@ -98,7 +98,7 @@ def _recorte_mensual(ruta: str, variable: str) -> tuple[np.ndarray, np.ndarray, 
         datos = nc[variable][:, ilat.min():ilat.max() + 1, ilon.min():ilon.max() + 1]
         datos = np.ma.filled(datos.astype("float64"), np.nan)
     datos = datos * 86400.0 if variable == "pr" else datos - 273.15
-    suma = np.stack([np.nansum(datos[meses == m], axis=0) for m in range(1, 13)])
+    suma = np.stack([np.sum(datos[meses == m], axis=0) for m in range(1, 13)])      # el mar queda NaN
     dias = np.array([(meses == m).sum() for m in range(1, 13)])
     return suma, dias, lat[ilat], lon_180[ilon]
 
@@ -180,6 +180,18 @@ def main() -> None:
                 razon = np.where(base["pr"][0] >= 0.1, fut["pr"] / base["pr"][0], 1.0)
             fila_pr.append(np.clip(razon, 0.0, 30.0))
         d_tmin.append(fila_tmin), d_tmax.append(fila_tmax), r_pr.append(fila_pr)
+
+    # NEX-GDDP solo trae tierra. Los primeros recortes se guardaron con nansum, que deja el mar en 0 y no en NaN: una
+    # maxima media de exactamente 0 C los doce meses no existe en tierra, asi que esa celda se marca como mar.
+    mar = np.zeros_like(d_tmin[0][0], dtype=bool)
+    for modelo in MODELOS:
+        mx = climatologia(hechos[(modelo, "historical", "tasmax")])[0]
+        mar |= np.isnan(mx) | (mx == -273.15) | (mx == 0.0)
+    mar = mar.all(axis=0)
+    for arr in (d_tmin, d_tmax, r_pr):
+        for fila in arr:
+            for a in fila:
+                a[:, mar] = np.nan
 
     dims = ("modelo", "escenario", "mes", "lat", "lon")
     coords = {"modelo": list(MODELOS), "escenario": list(ESCENARIOS), "mes": np.arange(1, 13), "lat": lat, "lon": lon}

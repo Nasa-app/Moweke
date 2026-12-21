@@ -98,3 +98,11 @@ def test_el_ranking_con_cmip6_usa_el_cambio_de_los_modelos_y_trae_indicadores(da
     assert mod["escenario"] == "cmip6" and mod["cmip6"]["escenario"] == "ssp585"
     rec, proy = mod["indicadores"]["reciente"], mod["indicadores"]["proyectado"]
     assert proy["grados_dia"] > rec["grados_dia"]                        # mas calor, mas grados-dia
+
+
+@pytest.mark.skipif(not os.path.exists(c6.ARCHIVO), reason="sin database/cmip6_chile.nc")
+def test_el_archivo_real_calienta_chiloe_y_mas_con_emisiones_altas():
+    c6._datos.cache_clear()
+    media, alta = (c6.cambio_en_punto(-42.48, -73.76, e)["resumen"] for e in ("ssp245", "ssp585"))
+    assert 0 < media["temp_c"] < alta["temp_c"] < 2 and len(media["modelos"]) == 5
+    assert media["periodo_base"] == "1995-2014" and media["periodo_futuro"] == "2031-2050"
