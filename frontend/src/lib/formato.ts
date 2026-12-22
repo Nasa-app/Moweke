@@ -18,7 +18,7 @@ const CLAVES_PALABRAS = new Set([
 const palabra = (clave: string): string | undefined => (CLAVES_PALABRAS.has(clave) ? tr(`fmt_palabra_${clave}`) : undefined)
 
 // 'a, b y c' / 'a, b and c'
-function unirLista(nombres: string[]): string {
+export function unirLista(nombres: string[]): string {
   return nombres.length > 1 ? tr('fmt_lista_y', { inicio: nombres.slice(0, -1).join(', '), ultimo: nombres[nombres.length - 1] }) : nombres[0]
 }
 

@@ -2,6 +2,7 @@ import { Navigate } from 'react-router-dom'
 import { Screen, BarraSuperior, Titulo } from '../components/Screen'
 import { TarjetaAguaTemporada } from '../components/TarjetaAguaTemporada'
 import { TarjetaDesague } from '../components/TarjetaDesague'
+import { TarjetaSistemaHidrico } from '../components/TarjetaSistemaHidrico'
 import { useSeguimiento } from '../state/useSeguimiento'
 import { useI18n } from '../i18n'
 
@@ -12,10 +13,11 @@ export default function AguaPredio() {
   if (!idParcela) return <Navigate to="/terreno/perimetro" replace />
   return (
     <Screen>
-      <BarraSuperior volverA="/campo" />
+      <BarraSuperior volverA="/planificar" />
       <Titulo sub={t('agua_predio_sub')}>{t('agua_predio_titulo')}</Titulo>
       {activo ? <TarjetaAguaTemporada idCultivo={activo.id} /> : <p className="ps-nota" style={{ margin: '14px 20px 0' }}>{t('agua_predio_sin_cultivo')}</p>}
       <TarjetaDesague idParcela={idParcela} />
+      <TarjetaSistemaHidrico key={idParcela} idParcela={idParcela} />
     </Screen>
   )
 }

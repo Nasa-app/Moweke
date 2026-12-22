@@ -2,10 +2,12 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Screen } from '../components/Screen'
 import { Chip } from '../components/Chip'
-import { IconoCheck } from '../components/icons'
+import { IconoCheck, IconoFruta, IconoLibro } from '../components/icons'
 import { BuscadorEspecies } from '../components/BuscadorEspecies'
 import { RegistroCultivo } from '../components/RegistroCultivo'
 import { ReportesCultivo } from '../components/ReportesCultivo'
+import { SueloPredio } from '../components/SueloPredio'
+import { Cuadro } from '../components/Cuadro'
 import { useSeguimiento } from '../state/useSeguimiento'
 import { nombreVariedad } from '../lib/nombres'
 import { aIso, aPorcentaje, diasEntre, fechaCorta, nombreClave, nombreEspecie, nombreFase, nombreHorizonte, numero } from '../lib/formato'
@@ -174,6 +176,16 @@ export default function Main() {
           </div>
         </>
       )}
+
+      {idParcela ? (
+        <>
+          <nav aria-label={t('cultivo_titulo')} className="ps-pad-16 ps-grid-2" style={{ marginTop: 'var(--space-4)' }}>
+            <Cuadro variante="boton" destino="/especies" icono={<IconoFruta tamano={26} />} titulo={t('especies_titulo')} detalle={t('campo_especies_det')} />
+            <Cuadro variante="boton" destino="/historial" icono={<IconoLibro tamano={26} />} titulo={t('historial_titulo')} detalle={t('campo_historial_det')} />
+          </nav>
+          <SueloPredio key={idParcela} idParcela={idParcela} />
+        </>
+      ) : null}
     </Screen>
   )
 }

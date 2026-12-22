@@ -995,3 +995,12 @@ button.ps-cuadro, a.ps-cuadro { cursor: pointer; }
   gap: var(--space-1);
   padding: 0 var(--space-3);
 }
+
+/* Enlace dentro de una línea de texto con zona de toque completa. */
+.ps-enlace-toque {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--toque-min);
+  color: var(--verde);
+  font-weight: 700;
+}

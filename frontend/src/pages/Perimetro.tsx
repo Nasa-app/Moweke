@@ -119,7 +119,7 @@ export default function Perimetro() {
 
   return (
     <Screen>
-      <BarraSuperior volverA={enOnboarding ? '/onboarding/predio' : idParcela ? '/terreno' : '/hoy'} />
+      <BarraSuperior volverA={enOnboarding ? '/onboarding/predio' : idParcela ? '/campo' : '/hoy'} />
       <Titulo sub={t('perimetro_sub')}>
         {t('perimetro_titulo')}
       </Titulo>

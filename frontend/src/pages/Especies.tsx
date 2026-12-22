@@ -213,7 +213,7 @@ export default function Especies() {
       ) : null}
 
       {ranking && textoSueloSinDeclarar(ranking.suelo_sin_declarar) ? (
-        <Link to="/terreno" className="ps-pad ps-nota" style={{ margin: '8px 0 0 0', textDecoration: 'none' }}>
+        <Link to="/cultivo#suelo" className="ps-pad ps-nota" style={{ margin: '8px 0 0 0', textDecoration: 'none' }}>
           {textoSueloSinDeclarar(ranking.suelo_sin_declarar)} <b style={{ color: 'var(--verde)' }}>{t('especies_responder')}</b>
         </Link>
       ) : null}
@@ -252,7 +252,7 @@ export default function Especies() {
       {ranking && aptas.length === 0 && vista === 'todas' && respuestasDeSuelo.length ? (
         <p className="ps-pad ps-cuerpo" style={{ margin: '8px 0 0 0' }}>
           {t('especies_vacio_suelo', { respuestas: respuestasDeSuelo.join(' · ') })}{' '}
-          <Link to="/terreno" style={{ fontWeight: 700 }}>
+          <Link to="/cultivo#suelo" style={{ fontWeight: 700 }}>
             {t('especies_vacio_suelo_cambiar')}
           </Link>
         </p>

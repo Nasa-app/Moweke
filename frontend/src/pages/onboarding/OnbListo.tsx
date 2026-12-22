@@ -47,10 +47,10 @@ export default function OnbListo() {
   const resumen = !idParcela
     ? { a: '/terreno/perimetro', titulo: t('onb_listo_falta_titulo'), detalle: t('onb_listo_falta_detalle') }
     : mejores
-      ? { a: '/terreno', titulo: mejores.length ? t('onb_listo_mejor_titulo') : t('onb_listo_ninguna_titulo'), detalle: mejores.join(' · ') || t('onb_listo_ninguna_detalle') }
+      ? { a: '/campo', titulo: mejores.length ? t('onb_listo_mejor_titulo') : t('onb_listo_ninguna_titulo'), detalle: mejores.join(' · ') || t('onb_listo_ninguna_detalle') }
       : reuniendo
         ? { a: '/terreno/preparando', titulo: t('onb_listo_reuniendo_titulo'), detalle: t('onb_listo_reuniendo_detalle') }
-        : { a: '/terreno', titulo: t('onb_listo_analizando_titulo'), detalle: t('onb_listo_analizando_detalle') }
+        : { a: '/campo', titulo: t('onb_listo_analizando_titulo'), detalle: t('onb_listo_analizando_detalle') }
 
   return (
     <Screen>
@@ -69,7 +69,7 @@ export default function OnbListo() {
         style={{ margin: '18px 16px 0 16px', textDecoration: 'none', color: 'var(--carbon)', display: 'flex', alignItems: 'center', gap: 10 }}
       >
         <span style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
-          <span className="ps-contexto">{t('terreno_titulo')}</span>
+          <span className="ps-contexto">{t('campo_titulo')}</span>
           <span style={{ fontSize: 'var(--fs-xl)', fontWeight: 800, lineHeight: 1.1 }}>{resumen.titulo}</span>
           <span style={{ fontSize: 'var(--fs-md)', fontWeight: 700, color: 'var(--verde)' }}>{resumen.detalle}</span>
         </span>

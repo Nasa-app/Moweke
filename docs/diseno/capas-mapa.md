@@ -35,7 +35,7 @@ Cómo se dibuja cada cosa sobre el mapa del predio (Leaflet, `frontend/src/compo
 | Área de restricción o prohibición DGA | Propuesta | polígono sin relleno, línea punteada 3 | #a9542f | `--semaforo-rojo` |
 | Celda más fría (Landsat térmico) | Propuesta | celda con borde 2 punteado, sin relleno | #7fd0ff | `--mapa-flecha` |
 
-## Capas de celdas (Mapa de tu predio)
+## Capas de celdas (`MapaPredio`, en Mi campo)
 
 Celdas de la grilla con relleno 0.78, borde 1 px (4 px la elegida). Celda sin dato: relleno `#33302c` a 0.35 y borde punteado `4 4`.
 
@@ -48,7 +48,7 @@ Celdas de la grilla con relleno 0.78, borde 1 px (4 px la elegida). Celda sin da
 
 Las escalas se escriben como nombres de token: `coloresDeTokens()` da los hex para `colorEnEscala` y `degradado()` arma la barra de la leyenda.
 
-Leyenda: barra de degradado de 14 px y radio 7, extremos rotulados y mínimo/mitad/máximo debajo (`referencias/mapa-pendiente-leyenda.png`).
+Leyenda: barra de degradado de 14 px y radio 7, extremos rotulados y debajo entre qué valores va el predio, o el valor del cuadro tocado.
 
 ## Sol, viento y energía (PR 11)
 

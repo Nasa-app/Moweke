@@ -26,11 +26,9 @@ const Etapas = lazy(() => import('./pages/Etapas'))
 const Campo = lazy(() => import('./pages/Campo'))
 const Planificar = lazy(() => import('./pages/Planificar'))
 const Ayuda = lazy(() => import('./pages/Ayuda'))
-const Terreno = lazy(() => import('./pages/Terreno'))
 const Perimetro = lazy(() => import('./pages/Perimetro'))
 const Parcelas = lazy(() => import('./pages/Parcelas'))
 const Preparando = lazy(() => import('./pages/Preparando'))
-const Zonas = lazy(() => import('./pages/Zonas'))
 const AguaPredio = lazy(() => import('./pages/AguaPredio'))
 const SolViento = lazy(() => import('./pages/SolViento'))
 const Especies = lazy(() => import('./pages/Especies'))
@@ -45,7 +43,6 @@ const Alertas = lazy(() => import('./pages/Alertas'))
 const Clima = lazy(() => import('./pages/Clima'))
 const Fuentes = lazy(() => import('./pages/Fuentes'))
 const Ganado = lazy(() => import('./pages/Ganado'))
-const Infraestructura = lazy(() => import('./pages/Infraestructura'))
 const InfraAgua = lazy(() => import('./pages/InfraAgua'))
 const InfraEnergia = lazy(() => import('./pages/InfraEnergia'))
 const InfraMateriales = lazy(() => import('./pages/InfraMateriales'))
@@ -88,13 +85,14 @@ function App() {
               <Route path="/planificar/etapas" element={<RutaPrivada><Etapas /></RutaPrivada>} />
               <Route path="/planificar/rotacion" element={<RutaPrivada><Rotacion /></RutaPrivada>} />
               <Route path="/ayuda" element={<RutaPrivada><Ayuda /></RutaPrivada>} />
-              <Route path="/terreno" element={<RutaPrivada><Terreno /></RutaPrivada>} />
+              {/* Direcciones de antes: Tu terreno y el mapa por zonas se unieron en Mi campo; el índice de obras, en Planificar. */}
+              <Route path="/terreno" element={<Navigate to="/campo" replace />} />
               <Route path="/terreno/parcelas" element={<RutaPrivada><Parcelas /></RutaPrivada>} />
               <Route path="/terreno/perimetro" element={<RutaPrivada><Perimetro /></RutaPrivada>} />
               <Route path="/terreno/preparando" element={<RutaPrivada><Preparando /></RutaPrivada>} />
-              <Route path="/terreno/zonas" element={<RutaPrivada><Zonas /></RutaPrivada>} />
+              <Route path="/terreno/zonas" element={<Navigate to="/campo" replace />} />
               <Route path="/terreno/agua" element={<RutaPrivada><AguaPredio /></RutaPrivada>} />
-              <Route path="/terreno/infra" element={<RutaPrivada><Infraestructura /></RutaPrivada>} />
+              <Route path="/terreno/infra" element={<Navigate to="/planificar" replace />} />
               <Route path="/terreno/infra/agua" element={<RutaPrivada><InfraAgua /></RutaPrivada>} />
               <Route path="/terreno/infra/energia" element={<RutaPrivada><InfraEnergia /></RutaPrivada>} />
               <Route path="/terreno/infra/materiales" element={<RutaPrivada><InfraMateriales /></RutaPrivada>} />
