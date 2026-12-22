@@ -11,6 +11,7 @@ import { textos as textosComun } from './textos/comun'
 import { textos as textosNavegacion } from './textos/navegacion'
 import { textos as textosVocaciones } from './textos/vocaciones'
 import { textos as textosEtapas } from './textos/etapas'
+import { textos as textosPotreros } from './textos/potreros'
 
 export type Idioma = 'es' | 'en'
 
@@ -262,6 +263,7 @@ export const diccionario: Record<string, { es: string; en: string }> = {
   ...textosNavegacion,
   ...textosVocaciones,
   ...textosEtapas,
+  ...textosPotreros,
 }
 
 // Idioma en uso para el código que no es un componente (lib/*.ts): lo fija el I18nProvider en cada

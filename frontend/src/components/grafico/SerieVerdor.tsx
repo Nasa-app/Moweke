@@ -8,8 +8,8 @@ const ALTO = 78
 const [ARRIBA, ABAJO] = [12, 48]   // la línea se dibuja entre estas alturas; queda sitio para las cifras
 
 // El verdor del predio en varias fechas. Cada fecha es un botón que lleva el mapa a esa foto; la línea punteada es el
-// mismo momento del año pasado. El eje va de 0 a 100 salvo que el cambio sea chico: entonces abarca 40 puntos.
-export function SerieVerdor({ pasadas, haceUnAno, elegida, onElegir }: { pasadas: PasadaVerdor[]; haceUnAno: number | null; elegida: string; onElegir: (fecha: string) => void }) {
+// mismo momento del año pasado. Sin `onElegir` las fechas solo se leen. El eje va de 0 a 100 salvo que el cambio sea chico: entonces abarca 40 puntos.
+export function SerieVerdor({ pasadas, haceUnAno, elegida, onElegir }: { pasadas: PasadaVerdor[]; haceUnAno: number | null; elegida: string; onElegir?: (fecha: string) => void }) {
   const { t } = useI18n()
   const valores = pasadas.map((p) => aCien(p.media))
   const todos = haceUnAno === null ? valores : [...valores, haceUnAno]
@@ -33,6 +33,7 @@ export function SerieVerdor({ pasadas, haceUnAno, elegida, onElegir }: { pasadas
       </svg>
       <div role="group" aria-label={t('verdor_fechas_aria')} className="ps-serie-fechas" style={{ ['--columnas' as string]: pasadas.length }}>
         {pasadas.map((p, i) => (
+          !onElegir ? <span key={p.fecha} className="ps-contexto" style={{ textAlign: 'center' }}>{fechaCorta(p.fecha)}</span> :
           <button key={p.fecha} type="button" aria-pressed={p.fecha === elegida} aria-label={t('verdor_fecha_aria', { fecha: fechaCorta(p.fecha), n: valores[i] })} className={`ps-pill ${p.fecha === elegida ? 'activo' : ''}`} onClick={() => onElegir(p.fecha)}>
             {fechaCorta(p.fecha)}
           </button>

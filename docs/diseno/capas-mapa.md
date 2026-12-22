@@ -50,6 +50,15 @@ Las escalas se escriben como nombres de token: `coloresDeTokens()` da los hex pa
 
 Leyenda: barra de degradado con los extremos en palabras (`.ps-escala`), en el panel bajo la conclusión, y debajo el valor del cuadro tocado. En Mi campo el mapa no lleva botones de zoom (se pellizca) y un solo botón, abajo a la derecha, cambia entre satélite y mapa.
 
+## Potreros (`MapaPotreros`, en Mi campo)
+
+| Elemento | Dibujo | Color |
+|---|---|---|
+| Potrero | polígono con borde de 3 px (5 el elegido), relleno 0.78 | borde `colorLinea(base)`; relleno, el verdor medio del potrero en la escala de verdor |
+| Potrero apagado o sin foto | relleno 0.45 | `--carbon` |
+| Borde del predio | línea de 2 px, punteado `6 8`, sin relleno | `colorLinea(base)` |
+| Rótulo | nombre y verdor sobre blanco (`.ps-rotulo-potrero`), en un punto dentro del potrero | no se dibuja si el potrero mide menos de 64 px de ancho en pantalla: su nombre está en la lista |
+
 ## Sol, viento y energía (PR 11)
 
 | Elemento | Estado | Dibujo | Color |

@@ -61,6 +61,7 @@ import services.zonas as zonas
 from services.riego import calendario_semanal, lluvia_reciente
 import services.agua_cosecha as agua_cosecha
 import services.motor_pastoreo as motor_pastoreo
+import services.potreros as potreros
 import services.vocaciones as vocaciones
 import services.surcos as surcos
 import services.desague as desague
@@ -390,6 +391,33 @@ class LoteNuevo(BaseModel):
         return self
 
 
+POTREROS_MAX_POR_PARCELA = 60
+_CANDADO_POTREROS = 7103
+
+
+class PotreroCambios(BaseModel):
+    """Lo que se puede cambiar de un potrero ya dibujado. Solo cambian los campos que vienen; null los borra."""
+    model_config = ConfigDict(extra="forbid")
+    nombre: str | None = Field(None, max_length=60)
+    id_cultivo: int | None = Field(None, ge=1, le=2_147_483_647)
+    id_lote: int | None = Field(None, ge=1, le=2_147_483_647)
+
+    @field_validator("nombre")
+    @classmethod
+    def _nombre_potrero(cls, valor: str | None) -> str | None:
+        return indicadores_locales.limpiar_texto(valor) if valor and valor.strip() else None
+
+    @model_validator(mode="after")
+    def _un_uso(self):
+        if self.id_cultivo is not None and self.id_lote is not None:
+            raise ValueError("un potrero tiene un cultivo o un lote de animales, no los dos")
+        return self
+
+
+class PotreroNuevo(PotreroCambios):
+    perimetro: dict
+
+
 # Las labores que el agricultor anota en un cultivo (manejo_predio.tipo_labor). Fungicida y pesticida atenuan el
 # dano que calcula el motor donde hay una regla de mitigacion (hoy, el tizon de la papa); fertilizacion y riego
 # se anotan y el riego ademas alimenta el balance de agua.
@@ -603,7 +631,7 @@ _CULTIVOS = f"SELECT id FROM predio_cultivos WHERE id_parcela IN ({_PREDIOS})"
 _BUSQUEDAS = f"SELECT id FROM alerta_busqueda_variedad WHERE id_parcela_solicitante IN ({_PREDIOS})"
 _TABLAS_DEL_PREDIO = (
     "clima_historico_parcela", "prioridades_agricultor", "job_extraccion", "cache_consulta_grilla", "cache_celda",
-    "calibracion_microclima_parcela", "notificacion_pendiente", "lote_ganado", "relieve_parcela", "parcela_agua",
+    "calibracion_microclima_parcela", "notificacion_pendiente", "potrero", "lote_ganado", "relieve_parcela", "parcela_agua",
     "plan_infraestructura", "vigilancia_aviso", "vigilancia_revision",
 )
 BORRADO_CUENTA = (
@@ -1830,6 +1858,102 @@ async def quitar_lote(id_lote: int, session: AsyncSession = Depends(obtener_sesi
                            {"id": id_lote, "p": parcela["id"]})
     await session.commit()
     return {"id": id_lote, "quitado": True}
+
+
+# ---------------------------------------------------------------- potreros: las partes del predio y lo que hay en cada una
+async def _ocupar_potrero(session: AsyncSession, id_parcela: int, datos: PotreroCambios) -> None:
+    """Comprueba que el cultivo o el lote sean de este predio y saca al lote del potrero en que estaba: los animales
+    estan en un solo lugar."""
+    for tabla, id_uso, que in (("predio_cultivos", datos.id_cultivo, "cultivo"), ("lote_ganado", datos.id_lote, "lote")):
+        if id_uso is None:
+            continue
+        suyo = (await session.execute(text(f"SELECT 1 FROM {tabla} WHERE id = :id AND id_parcela = :p"),
+                                       {"id": id_uso, "p": id_parcela})).first()
+        if not suyo:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, f"Ese {que} no es de este predio")
+    if datos.id_lote is not None:
+        await session.execute(text("UPDATE potrero SET id_lote = NULL WHERE id_lote = :id"), {"id": datos.id_lote})
+
+
+async def _candado_potreros(session: AsyncSession, id_parcela: int) -> None:
+    """Dos dibujos o dos traslados a la vez no se pisan ni pasan el tope."""
+    await session.execute(text("SELECT pg_advisory_xact_lock(:espacio, :id)"),
+                           {"espacio": _CANDADO_POTREROS, "id": id_parcela})
+
+
+async def _potrero_autorizado(id_potrero: int, usuario: dict, session: AsyncSession) -> int:
+    """El predio del potrero, solo si es del usuario. Uno ajeno responde 404 como uno inexistente."""
+    id_parcela = (await session.execute(text("SELECT id_parcela FROM potrero WHERE id = :id"), {"id": id_potrero})).scalar()
+    try:
+        if id_parcela is None:
+            raise HTTPException(status.HTTP_404_NOT_FOUND)
+        await _parcela_autorizada(id_parcela, usuario, session)
+    except HTTPException:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Potrero no existe") from None
+    return id_parcela
+
+
+@app.get("/api/parcelas/{id_parcela}/potreros")
+async def listar_potreros(id_parcela: int, session: AsyncSession = Depends(obtener_sesion),
+                           usuario: dict = Depends(usuario_actual)):
+    await _parcela_autorizada(id_parcela, usuario, session)
+    return await potreros.listar(session, id_parcela)
+
+
+@app.post("/api/parcelas/{id_parcela}/potreros", status_code=status.HTTP_201_CREATED)
+async def crear_potrero(id_parcela: int, datos: PotreroNuevo, session: AsyncSession = Depends(obtener_sesion),
+                         usuario: dict = Depends(usuario_actual)):
+    """El agricultor dibuja un potrero dentro de su predio y dice que hay en el -- ver services/potreros.py."""
+    await _parcela_autorizada(id_parcela, usuario, session)
+    dibujo = _validar_perimetro(datos.perimetro)
+    await _candado_potreros(session, id_parcela)
+    cantidad = (await session.execute(text("SELECT count(*) FROM potrero WHERE id_parcela = :p"),
+                                       {"p": id_parcela})).scalar_one()
+    if cantidad >= POTREROS_MAX_POR_PARCELA:
+        raise HTTPException(status.HTTP_409_CONFLICT,
+                             f"El predio ya tiene {POTREROS_MAX_POR_PARCELA} potreros, el máximo permitido")
+    try:
+        forma = await potreros.recortar(session, id_parcela, dibujo)
+    except potreros.DibujoInvalido as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from None
+    await _ocupar_potrero(session, id_parcela, datos)
+    id_potrero = (await session.execute(text("""
+        INSERT INTO potrero (id_parcela, nombre, geometria, id_cultivo, id_lote)
+        VALUES (:p, :nombre, ST_SetSRID(ST_GeomFromGeoJSON(:gj), 4326), :cultivo, :lote) RETURNING id
+    """), {"p": id_parcela, "nombre": datos.nombre, "gj": forma, "cultivo": datos.id_cultivo,
+           "lote": datos.id_lote})).scalar_one()
+    await session.commit()
+    return {"id": id_potrero}
+
+
+@app.put("/api/potreros/{id_potrero}")
+async def editar_potrero(id_potrero: int, datos: PotreroCambios, session: AsyncSession = Depends(obtener_sesion),
+                          usuario: dict = Depends(usuario_actual)):
+    """Cambia el nombre o lo que hay en el potrero. Poner un cultivo saca al lote, y al reves."""
+    id_parcela = await _potrero_autorizado(id_potrero, usuario, session)
+    cambios = {}
+    if "nombre" in datos.model_fields_set:
+        cambios["nombre"] = datos.nombre
+    if datos.model_fields_set & {"id_cultivo", "id_lote"}:
+        cambios |= {"id_cultivo": datos.id_cultivo, "id_lote": datos.id_lote}
+        await _candado_potreros(session, id_parcela)
+        await _ocupar_potrero(session, id_parcela, datos)
+    if cambios:
+        # Los nombres de columna salen de este codigo, nunca del cuerpo de la peticion.
+        await session.execute(text(f"UPDATE potrero SET {', '.join(f'{c} = :{c}' for c in cambios)} WHERE id = :id"),
+                               {**cambios, "id": id_potrero})
+        await session.commit()
+    return {"id": id_potrero}
+
+
+@app.post("/api/potreros/{id_potrero}/quitar")
+async def quitar_potrero(id_potrero: int, session: AsyncSession = Depends(obtener_sesion),
+                          usuario: dict = Depends(usuario_actual)):
+    """Borra el dibujo. El cultivo o el lote que estaba ahi sigue en el predio."""
+    await _potrero_autorizado(id_potrero, usuario, session)
+    await session.execute(text("DELETE FROM potrero WHERE id = :id"), {"id": id_potrero})
+    await session.commit()
+    return {"id": id_potrero, "quitado": True}
 
 
 _CAPAS_GANADO = {"thi_max": "pronostico_thi_max", "viento_medio_kmh": "pronostico_viento_medio_kmh",

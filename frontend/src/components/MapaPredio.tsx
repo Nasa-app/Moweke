@@ -53,12 +53,14 @@ const MARGENES = { arriba: 132, abajo: 60 }
 // La base de Mi campo: el mapa con una capa de color y, en el panel que sube sobre él, la conclusión de esa capa en
 // palabras, su cifra y, para el verdor, las fechas. Lo que sigue en el panel llega como `children`. Quien lo usa le pone
 // `key={idParcela}` para partir de cero al cambiar de predio.
-export function MapaPredio({ idParcela, perimetro, nombre, detalle, cauce, children }: {
+export function MapaPredio({ idParcela, perimetro, nombre, detalle, cauce, vista, children }: {
   idParcela: number
   perimetro: Poligono | null
   nombre: string
   detalle: ReactNode
   cauce?: CercaniaCauce | null
+  // El selector Todo el campo / Potreros, arriba del panel.
+  vista: ReactNode
   children: ReactNode
 }) {
   const { t } = useI18n()
@@ -190,6 +192,7 @@ export function MapaPredio({ idParcela, perimetro, nombre, detalle, cauce, child
       </section>
 
       <div className="ps-panel">
+        {vista}
         <div className="ps-pad-16" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
           {error ? <Aviso tono="error" style={{ margin: 0 }}>{error}</Aviso> : null}
           <div className="ps-conclusion">

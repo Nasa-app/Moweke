@@ -123,11 +123,16 @@ Reusa antes de crear. Todos están en `frontend/src/components/`.
 | Lista con acción | `Fila titulo detalle children` dentro de `<ul className="ps-filas">` | nombre en 600, detalle de una línea y un botón de 48 px con un verbo corto ("Regué", "Revisar", "Editar") |
 | Tareas del día | `TareasDelDia` (Hoy) | la más urgente va en `Principal` y el resto en `Fila`, bajo "Después"; lo hecho queda al final con ✓ y "Deshacer". Junta todos los cultivos y lotes del predio. Qué toca sale de `lib/tareas.ts`; cómo se dice, de `lib/textoTarea.ts`. `useHechas` marca igual en Hoy, Cultivos y Animales: riego y fungicida van al registro del cultivo, lo demás queda en el teléfono |
 | Elegir cultivo o lote | `Fichas` | fila que se desliza con "+ Agregar" fijo a la derecha. Agregar o editar ocupa la pantalla mientras se hace |
+| Todo el campo o por potrero | `SelectorVista` (Mi campo) | dos pestañas arriba del panel; Potreros es `/campo?vista=potreros`, para poder volver a ella |
+| Lista de potreros | `PotrerosCampo` con `.ps-fila-potrero` | cuadro con el color del mapa, nombre, cuánto cambió desde la foto anterior y el verdor (24). El de menos verdor va primero. La fila entera abre su ficha |
+| Ficha de un potrero | `pages/Potrero.tsx` | el mapa con los demás apagados, si el verdor sube, baja o se mantiene (menos de 5 puntos no es un cambio), la serie solo de lectura y un botón según lo que hay: "Anotar aquí", "Qué necesitan hoy" o "Elegir qué hay aquí" |
+| Dibujar un potrero | `pages/PotreroNuevo.tsx` | `MapaDibujo` con `fondo` (borde del predio y potreros hechos). "Guardar y otro" deja el mapa listo para el siguiente. El servidor recorta lo que se sale o se monta en otro |
+| Qué hay en un potrero | `UsoPotrero` | `.ps-pill` con los cultivos, los lotes y "Pradera o en descanso". Si los animales ya están en otro, dice de dónde se mueven |
 | Etapas del cultivo | `EtapasCultivo` | una barra por etapa, llena si ya pasó, con nombre y fecha. El título dice la que viene |
 | Un valor por día | `BarrasEnergia` (`grafico/`) | 7 días con la cifra sobre cada barra; un día en cero queda con una marca baja. Si todos son cero no se dibuja |
 | Anotar en Hoy | botón "Anotar algo" que abre `.ps-grid-3` con `Cuadro`: Etapa, Labor, Señal | |
 | Permiso de ubicación | `CasillaAcepto acepto falta onCambio` | antes de guardar un predio, en el registro y en Marca tu predio. El botón no se bloquea: al tocarlo sin permiso, el foco va a la casilla y sale un `Aviso tono="error"`. Nada fijo encima de la casilla |
-| Avisos en Hoy y Cultivos | `peligrosVigentes` de `lib/alertas.ts` | cuenta peligros en curso o en el pronóstico y cambios fuertes de clima, uno por tipo. No cuenta lo terminado ni lo estimado con el año anterior.. Va en una `Fila` con "Revisar"; sin avisos no hay fila. El foco de calor reciente sale aparte, en rojo, arriba de todo |
+| Avisos en Hoy y Cultivos | `peligrosVigentes` de `lib/alertas.ts` | cuenta peligros en curso o en el pronóstico y cambios fuertes de clima, uno por tipo. No cuenta lo terminado ni lo estimado con el año anterior. Va en una `Fila` con "Revisar"; sin avisos no hay fila. El foco de calor reciente sale aparte, en rojo, arriba de todo |
 | Momento de un daño | `momentoEvento` de `lib/alertas.ts` | En curso (riesgo), Pronóstico (precaución), Ya ocurrió y Estimado (neutro). "Ya ocurrió" solo si pasó su último día |
 | Barra 0–100 | `.ps-barra` | |
 | Índice de botones | `IndiceSeccion titulo sub entradas` | título, frase y `Cuadro` de a dos. Usado por Mejorar mi campo y Cuenta y ayuda; lleva `volverA`. Cada entrada puede llevar `estado` y `tono`: en Mejorar mi campo, el estado de cada obra (Calculado en favorable, Por calcular, Primero el estanque en precaución) sale de `useEstadoObras` |
@@ -199,6 +204,7 @@ Capturas de pantallas aprobadas. Úsalas para copiar el ritmo y la jerarquía, n
 |---|---|
 | `mi-campo.png` | **Estilo vigente (22-dic-2026)**: mapa como base, panel con la conclusión, fechas, `AnilloNivel` y menú nuevo. Predio y verdor de prueba, sin foto satelital. Las capturas de abajo son anteriores: valen por su estructura, no por su letra ni sus pestañas |
 | `hoy-cultivos-animales.png` | **Estilo vigente (22-dic-2026)**: las tres pestañas con `Principal`, `Fila`, etapas y barras por día. Datos de prueba |
+| `potreros.png` | **Estilo vigente (22-dic-2026)**: potreros en Mi campo, la ficha de uno y el dibujo. Datos de prueba, sin foto satelital |
 | `mapa-capas-pestanas.png` | Mapa del predio: pestañas Verdor/Altura/Pendiente/Cauce, satélite con cuadros, escala con mínimo/mitad/máximo y botón "Sistema hídrico" |
 | `mapa-pendiente-leyenda.png` | Detalle de la escala de color con extremos rotulados, chip "Dato fijo del terreno" y fuente al pie |
 | `muestra-sistema-hidrico.png` | Sistema hídrico: líneas de desagüe, puntos alto y bajo y leyenda en lista |
