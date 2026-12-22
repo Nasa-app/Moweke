@@ -291,8 +291,9 @@ export interface MapaPredio {
   fuente: string
   resolucion_de_la_fuente_m: number
   fecha_comun: string | null
-  pasadas: PasadaVerdor[]
-  hace_un_ano: { fecha: string; media: number } | null
+  // Faltan en un mapa guardado sin conexión por una versión anterior de la app.
+  pasadas?: PasadaVerdor[]
+  hace_un_ano?: { fecha: string; media: number } | null
   celdas: number
   celdas_con_dato: number
   resumen: { minimo: number; maximo: number; mediana: number } | null
