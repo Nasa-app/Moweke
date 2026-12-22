@@ -1,192 +1,196 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import { Screen, BarraSuperior } from '../components/Screen'
-import { Chip } from '../components/Chip'
-import { IconoCheck } from '../components/icons'
+import { Link, useLocation } from 'react-router-dom'
+import { Screen, CabeceraPestana } from '../components/Screen'
+import { Fila, Principal } from '../components/Accion'
+import { Aviso } from '../components/Aviso'
 import { BuscadorEspecies } from '../components/BuscadorEspecies'
+import { Chip } from '../components/Chip'
+import { Dato } from '../components/Cuadro'
+import { DetalleRiego } from '../components/DetalleRiego'
+import { EtapasCultivo } from '../components/EtapasCultivo'
+import { Fichas } from '../components/Fichas'
 import { RegistroCultivo } from '../components/RegistroCultivo'
 import { ReportesCultivo } from '../components/ReportesCultivo'
 import { SueloPredio } from '../components/SueloPredio'
-import { Cuadro } from '../components/Cuadro'
+import { Desplegable } from '../components/TablaDatos'
+import { AnilloValor } from '../components/grafico/AnilloValor'
+import { useHechas } from '../state/useHechas'
 import { useSeguimiento } from '../state/useSeguimiento'
-import { nombreVariedad } from '../lib/nombres'
-import { aIso, aPorcentaje, diasEntre, fechaCorta, nombreClave, nombreEspecie, nombreFase, nombreHorizonte, numero } from '../lib/formato'
+import { peligrosVigentes } from '../lib/alertas'
+import type { Cultivo, Fenologia } from '../lib/api'
+import { claveRiego } from '../lib/tareas'
+import { aPorcentaje, diasEntre, fechaCorta, nombreClave, nombreEspecie, nombreFase, numero } from '../lib/formato'
 import { useI18n } from '../i18n'
 
+// Cultivos: cómo va lo que se sembró y qué necesita. Arriba el riego del cultivo elegido con su botón, después lo que hay
+// que revisar o decidir y sus etapas. Agregar un cultivo ocupa la pantalla mientras se hace.
 export default function Main() {
   const { t } = useI18n()
-  const { idParcela, cultivos, activo, fenologia, aviso, cargando, setCultivoActivo, recargar } = useSeguimiento()
+  const { hash } = useLocation()
+  const { idParcela, cultivos, errorCultivos, activo, fenologia, aviso, cargando, setCultivoActivo, recargar } = useSeguimiento()
+  const [agregando, setAgregando] = useState(hash === '#buscador-especies')
+  const buscando = agregando || cultivos?.length === 0
+  const repetida = (c: Cultivo) => (cultivos ?? []).filter((o) => o.especie === c.especie).length > 1
 
-  const [hoy] = useState(() => aIso(new Date()))
-  const etapas = fenologia ? [{ etapa: 'siembra', fecha: fenologia.siembra, horizonte: null }, ...fenologia.etapas] : []
-  const proxima = fenologia?.etapas.find((e) => e.fecha !== null && e.fecha > hoy)
-  const faseActual = fenologia?.fases.find((f) => f.estado === 'en_curso')
-  const perdida = fenologia ? (fenologia.perdida_proyectada ?? fenologia.perdida_con_pronostico) : null
-  const diasDesdeSiembra = activo ? diasEntre(activo.fecha_siembra, hoy) : 0
-  const eventos = fenologia?.fases.flatMap((f) => f.eventos).length ?? 0
+  if (!idParcela) {
+    return (
+      <Screen>
+        <CabeceraPestana>{t('cultivo_titulo')}</CabeceraPestana>
+        <Principal titulo={t('inicio_sin_parcela_titulo')} detalle={t('hoy_sin_predio')}>
+          <Link to="/terreno/perimetro" className="ps-btn">{t('inicio_sin_parcela_link')}</Link>
+        </Principal>
+      </Screen>
+    )
+  }
 
   return (
     <Screen>
-      <BarraSuperior />
-      <div className="ps-pad-16" style={{ marginTop: 'var(--space-3)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--space-3)' }}>
-        <h1 className="ps-h1" style={{ margin: 0 }}>{t('cultivo_titulo')}</h1>
-        <Link to="/especies" className="ps-btn-texto" style={{ color: 'var(--verde)' }}>
-          {t('main_agregar')}
-        </Link>
-      </div>
-
-      {cultivos && cultivos.length > 0 ? (
-        <div role="group" aria-label={t('inicio_cultivo_aria')} className="ps-pad-16" style={{ marginTop: 'var(--space-3)', display: 'flex', gap: 'var(--space-2)', overflowX: 'auto' }}>
-          {cultivos.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              aria-pressed={activo?.id === c.id}
-              onClick={() => setCultivoActivo(c.id, c.especie)}
-              className={`ps-pill ${activo?.id === c.id ? 'activo' : ''}`}
-              style={{ padding: '0 16px', minHeight: 44, flexShrink: 0 }}
-            >
-              {nombreEspecie(c.especie)} · {fechaCorta(c.fecha_siembra)}
-            </button>
-          ))}
+      <CabeceraPestana>{t('cultivo_titulo')}</CabeceraPestana>
+      {errorCultivos && !cultivos ? (
+        <div className="ps-pad-16" style={{ marginTop: 'var(--space-4)', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
+          <Aviso tono="error" style={{ margin: 0 }}>{t('cultivos_error')}</Aviso>
+          <button type="button" className="ps-btn-secundario" onClick={recargar}>{t('reintentar')}</button>
         </div>
       ) : null}
 
-      {idParcela ? <BuscadorEspecies idParcela={idParcela} onAgregada={setCultivoActivo} /> : null}
-
-      {!activo ? (
-        <p className="ps-pad ps-cuerpo" style={{ margin: 'var(--space-4) 0 0' }}>
-          {cargando ? (
-            t('cargando')
-          ) : !idParcela ? (
-            <>
-              {t('inicio_sin_parcela_titulo')}. <Link to="/terreno/perimetro">{t('inicio_sin_parcela_link')}</Link>.
-            </>
-          ) : (
-            <>
-              {t('inicio_sin_cultivos_titulo')}. <a href="#buscador-especies">{t('inicio_agrega_sembraste')}</a>.
-            </>
-          )}
-        </p>
-      ) : (
-        <>
-          <div className="ps-pad-16" style={{ marginTop: 'var(--sep-seccion)', display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
-            <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-titulo)' }}>{nombreEspecie(activo.especie)}</span>
-            {activo.variedad_local ? <span style={{ fontSize: 'var(--fs-sm)', color: 'var(--texto-tenue)' }}>{nombreVariedad(activo.especie, activo.variedad_local)}</span> : null}
-            {fenologia?.fase_actual ? <Chip tono="acento">{nombreFase(fenologia.fase_actual)}</Chip> : null}
-            {fenologia?.estado === 'perdido' ? <Chip tono="riesgo">{t('main_perdido')}</Chip> : null}
-          </div>
-
-          {aviso ? (
-            <p className="ps-pad ps-cuerpo" role="status" style={{ margin: 'var(--space-3) 0 0' }}>
-              {aviso}
-            </p>
-          ) : null}
-          {cargando ? <p className="ps-pad ps-nota" style={{ margin: 'var(--space-3) 0 0' }}>{t('cargando')}</p> : null}
-          {fenologia?.calendario_aproximado ? <p className="ps-pad ps-lectura" role="note" style={{ margin: 'var(--space-3) 0 0' }}>{t('main_calendario_aproximado')}</p> : null}
-
-          {fenologia ? (
-            <>
-              <ol aria-label={t('cultivo_fases')} className="ps-pad-16" style={{ margin: 'var(--space-4) 0 0', listStyle: 'none', display: 'grid', gridTemplateColumns: `repeat(${etapas.length}, minmax(0, 1fr))`, gap: 4 }}>
-                {etapas.map((etapa, i) => {
-                  const alcanzada = etapa.fecha !== null && etapa.fecha <= hoy
-                  const siguiente = etapa === proxima
-                  return (
-                    <li key={etapa.etapa} aria-current={siguiente ? 'step' : undefined} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, textAlign: 'center' }}>
-                      <span
-                        aria-hidden="true"
-                        style={{
-                          width: 48,
-                          height: 48,
-                          borderRadius: 24,
-                          boxSizing: 'border-box',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          background: alcanzada ? 'var(--verde)' : siguiente ? 'var(--blanco)' : 'var(--hundido)',
-                          boxShadow: siguiente ? '0 0 0 3px var(--verde)' : undefined,
-                          border: !alcanzada && !siguiente ? '2px dashed var(--borde-control)' : 'none',
-                        }}
-                      >
-                        {alcanzada ? <IconoCheck tamano={22} stroke="#fff" /> : null}
-                      </span>
-                      <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)', lineHeight: 1.1, color: alcanzada || siguiente ? 'var(--verde)' : undefined }}>{`${i + 1} · ${nombreClave(etapa.etapa)}`}</span>
-                      <span className="ps-nota" style={{ lineHeight: 1.1 }}>{etapa.fecha ? fechaCorta(etapa.fecha) : t('main_sin_fecha')}</span>
-                      {etapa.confirmada ? <span className="ps-nota" style={{ lineHeight: 1.1, fontWeight: 'var(--fw-fuerte)', color: 'var(--verde)' }}>{t('main_etapa_reportada')}</span> : null}
-                    </li>
-                  )
-                })}
-              </ol>
-              <p className="ps-pad ps-lectura" style={{ margin: 'var(--space-2) 0 0' }}>
-                {t('main_horizontes', { obs: fechaCorta(fenologia.horizontes.observado_hasta), pron: fechaCorta(fenologia.horizontes.pronostico_hasta) })}
-              </p>
-
-              <div className="ps-pad-16" style={{ marginTop: 'var(--space-3)', display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
-                <div className="ps-card" style={{ textAlign: 'center', padding: 12 }}>
-                  <span style={{ display: 'block', fontSize: 'var(--fs-2xl)', fontWeight: 'var(--fw-titulo)' }}>{proxima?.fecha ? fechaCorta(proxima.fecha) : '—'}</span>
-                  <span className="ps-nota">{proxima ? `${nombreClave(proxima.etapa)} · ${nombreHorizonte(proxima.horizonte).toLowerCase()}` : t('main_ciclo_completo')}</span>
-                </div>
-                <div className="ps-card" style={{ textAlign: 'center', padding: 12 }}>
-                  <span style={{ display: 'block', fontSize: 'var(--fs-2xl)', fontWeight: 'var(--fw-titulo)' }}>{diasDesdeSiembra >= 0 ? diasDesdeSiembra : t('main_en_dias', { n: -diasDesdeSiembra })}</span>
-                  <span className="ps-nota">{diasDesdeSiembra >= 0 ? t('main_dias_desde_siembra') : t('main_dias_para_sembrar')}</span>
-                </div>
-                <Link to="/alertas" className="ps-card" style={{ textAlign: 'center', padding: 12, textDecoration: 'none', color: 'var(--carbon)' }}>
-                  <span style={{ display: 'block', fontSize: 'var(--fs-2xl)', fontWeight: 'var(--fw-titulo)' }}>{perdida !== null ? `${aPorcentaje(perdida)}%` : '—'}</span>
-                  <span className="ps-nota">{eventos ? t(eventos === 1 ? 'main_perdida_avisos_uno' : 'main_perdida_avisos_otros', { n: eventos }) : t('main_perdida_estimada')}</span>
-                </Link>
-              </div>
-
-              {faseActual?.condiciones ? (
-                <section aria-labelledby="condiciones" className="ps-pad-16" style={{ marginTop: 'var(--sep-seccion)' }}>
-                  <div className="ps-card-plana" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                    <h2 id="condiciones" className="ps-h2">
-                      {t('main_en_esta_etapa', { fecha: fechaCorta(faseActual.inicio) })}
-                    </h2>
-                    <dl style={{ margin: 0, display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
-                      {(
-                        [
-                          [t('main_noche_fria'), `${numero(faseActual.condiciones.tmin_mas_baja, 1)}°`],
-                          [t('main_dia_calido'), `${numero(faseActual.condiciones.tmax_mas_alta, 1)}°`],
-                          [t('main_lluvia'), `${numero(faseActual.condiciones.lluvia_mm)} mm`],
-                          [t('main_humedad_aire'), faseActual.condiciones.humedad_relativa_media !== null ? `${numero(faseActual.condiciones.humedad_relativa_media)}%` : '—'],
-                        ] as const
-                      ).map(([etiqueta, valor]) => (
-                        <div key={etiqueta} style={{ display: 'flex', flexDirection: 'column-reverse' }}>
-                          <dt className="ps-nota">{etiqueta}</dt>
-                          <dd style={{ margin: 0, fontSize: 'var(--fs-2xl)', fontWeight: 'var(--fw-titulo)' }}>{valor}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                    <span className="ps-nota">{t('main_incluye_dias')}</span>
-                  </div>
-                </section>
-              ) : null}
-            </>
-          ) : null}
-
-          <RegistroCultivo key={activo.id} idCultivo={activo.id} onCambio={recargar} />
-          <ReportesCultivo key={`r${activo.id}`} idCultivo={activo.id} calendarioAproximado={fenologia?.calendario_aproximado} />
-
-          <div className="ps-pad-16" style={{ marginTop: 'var(--space-4)', display: 'flex', gap: 8 }}>
-            <Link to="/reportar" className="ps-btn" style={{ flex: 1 }}>
-              {t('cultivo_reportar')}
-            </Link>
-            <Link to="/fuentes" aria-label={t('cultivo_fuentes')} className="ps-btn-secundario" style={{ width: 56, minHeight: 56, padding: 0, flex: '0 0 auto', textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              i
-            </Link>
-          </div>
-        </>
-      )}
-
-      {idParcela ? (
-        <>
-          <nav aria-label={t('cultivo_titulo')} className="ps-pad-16 ps-grid-2" style={{ marginTop: 'var(--sep-seccion)' }}>
-            <Cuadro destino="/especies" titulo={t('especies_titulo')} detalle={t('campo_especies_det')} />
-            <Cuadro destino="/historial" titulo={t('historial_titulo')} detalle={t('campo_historial_det')} />
-          </nav>
-          <SueloPredio key={idParcela} idParcela={idParcela} />
-        </>
+      {cultivos?.length && !buscando ? (
+        <Fichas
+          etiqueta={t('inicio_cultivo_aria')}
+          opciones={cultivos.map((c) => ({ id: c.id, texto: `${nombreEspecie(c.especie)}${repetida(c) ? ` · ${fechaCorta(c.fecha_siembra)}` : ''}` }))}
+          elegida={activo?.id ?? null}
+          onElegir={(id) => setCultivoActivo(id, cultivos.find((c) => c.id === id)?.especie)}
+          onAgregar={() => setAgregando(true)}
+        />
       ) : null}
+
+      {buscando ? (
+        <>
+          <BuscadorEspecies idParcela={idParcela} onAgregada={(id, especie) => { setCultivoActivo(id, especie); setAgregando(false); recargar() }} />
+          <ul className="ps-filas ps-pad-16" style={{ marginTop: 'var(--space-4)' }}>
+            <Fila titulo={t('cultivo_no_se')} detalle={t('campo_especies_det')}>
+              <Link to="/especies" className="ps-btn-secundario">{t('tareas_ver')}</Link>
+            </Fila>
+          </ul>
+          {cultivos?.length ? (
+            <div className="ps-pad-16" style={{ marginTop: 'var(--space-4)' }}>
+              <button type="button" className="ps-btn-secundario" style={{ width: '100%' }} onClick={() => setAgregando(false)}>{t('buscador_cancelar')}</button>
+            </div>
+          ) : null}
+        </>
+      ) : activo ? (
+        <CultivoElegido key={activo.id} cultivo={activo} fenologia={fenologia} aviso={aviso} cargando={cargando} recargar={recargar} />
+      ) : cargando ? (
+        <p className="ps-pad ps-detalle" role="status" style={{ margin: 'var(--space-4) 0 0' }}>{t('cargando')}</p>
+      ) : null}
+
+      <SueloPredio key={`suelo-${idParcela}`} idParcela={idParcela} />
     </Screen>
+  )
+}
+
+function CultivoElegido({ cultivo, fenologia, aviso, cargando, recargar }: { cultivo: Cultivo; fenologia: Fenologia | null; aviso: string | null; cargando: boolean; recargar: () => void }) {
+  const { t } = useI18n()
+  const { hash } = useLocation()
+  const [labor, setLabor] = useState(hash === '#labor')
+  if (cargando && !fenologia) return <p className="ps-pad ps-detalle" role="status" style={{ margin: 'var(--space-4) 0 0' }}>{t('cargando')}</p>
+
+  const alternarLabor = () => setLabor(!labor)
+  const hoy = fenologia?.hoy
+  const eventos = fenologia?.fases.flatMap((f) => f.eventos) ?? []
+  const vigentes = hoy ? peligrosVigentes(eventos, [], hoy) : []
+  const perdida = fenologia ? (fenologia.perdida_proyectada ?? fenologia.perdida_con_pronostico) : 0
+  const fase = fenologia?.fases.find((f) => f.estado === 'en_curso')?.condiciones
+
+  return (
+    <>
+      {fenologia?.estado === 'perdido' ? <p className="ps-pad" style={{ margin: 'var(--space-3) 0 0' }}><Chip tono="riesgo">{t('main_perdido')}</Chip></p> : null}
+      <RiegoOEstado cultivo={cultivo} fenologia={fenologia} aviso={aviso} recargar={recargar} labor={labor} alternarLabor={alternarLabor} />
+      {labor ? <RegistroCultivo idCultivo={cultivo.id} onCambio={recargar} /> : null}
+
+      <ul className="ps-filas ps-pad-16" style={{ marginTop: 'var(--space-5)' }}>
+        {vigentes.length || perdida > 0 ? (
+          <Fila
+            titulo={vigentes.length ? t(vigentes.length === 1 ? 'hoy_avisos_uno' : 'hoy_avisos', { n: vigentes.length }) : t('main_perdida_estimada')}
+            detalle={perdida > 0 ? t(vigentes.length ? 'cultivo_podrias_perder' : 'cultivo_perdida', { pct: aPorcentaje(perdida) }) : vigentes.map(nombreClave).join(', ')}
+          >
+            <Link to="/alertas" className="ps-btn-secundario">{t('hoy_revisar')}</Link>
+          </Fila>
+        ) : null}
+        <Fila titulo={t('cultivo_va_distinto')} detalle={t('cultivo_va_distinto_det')}>
+          <Link to="/reportar" className="ps-btn-secundario">{t('cultivo_contar')}</Link>
+        </Fila>
+        <Fila titulo={t('cultivo_despues')} detalle={t('cultivo_despues_det')}>
+          <Link to="/planificar/rotacion" className="ps-btn-secundario">{t('cultivo_elegir')}</Link>
+        </Fila>
+      </ul>
+
+      {fenologia ? <EtapasCultivo fenologia={fenologia} /> : null}
+
+      <div className="ps-pad-16" style={{ marginTop: 'var(--space-5)' }}>
+        <Desplegable boton titulo={t('cultivo_mas')} abierto={hash === '#riego'}>
+          {fenologia ? <DetalleRiego riego={fenologia.riego} hoy={fenologia.hoy} /> : null}
+          {fase ? (
+            <>
+              <h3 className="ps-h2">{t('cultivo_clima_etapa')}</h3>
+              <dl className="ps-grid-2" style={{ margin: 0 }}>
+                <Dato rotulo={t('main_noche_fria')} valor={`${numero(fase.tmin_mas_baja, 1)}°`} />
+                <Dato rotulo={t('main_dia_calido')} valor={`${numero(fase.tmax_mas_alta, 1)}°`} />
+                <Dato rotulo={t('main_lluvia')} valor={`${numero(fase.lluvia_mm)} mm`} />
+                <Dato rotulo={t('main_humedad_aire')} valor={fase.humedad_relativa_media !== null ? `${numero(fase.humedad_relativa_media)}%` : '—'} />
+              </dl>
+              <span className="ps-lectura">{t('main_incluye_dias')}</span>
+            </>
+          ) : null}
+          <ReportesCultivo idCultivo={cultivo.id} calendarioAproximado={fenologia?.calendario_aproximado} />
+          <Link to="/terreno/agua" className="ps-enlace" style={{ alignSelf: 'flex-start' }}>{t('agua_ver_detalle')}</Link>
+          <Link to="/historial" className="ps-enlace" style={{ alignSelf: 'flex-start' }}>{t('historial_titulo')}</Link>
+        </Desplegable>
+      </div>
+    </>
+  )
+}
+
+// Lo que pide el cultivo hoy: regar, si el cálculo lo sabe; si no, en qué etapa va.
+function RiegoOEstado({ cultivo, fenologia, aviso, recargar, labor, alternarLabor }: { cultivo: Cultivo; fenologia: Fenologia | null; aviso: string | null; recargar: () => void; labor: boolean; alternarLabor: () => void }) {
+  const { t } = useI18n()
+  const hoy = fenologia?.hoy ?? ''
+  const { hechas, cambiar, enviando, error } = useHechas(hoy, recargar)
+  const r = fenologia?.riego
+  const botonLabor = (texto: string) => (
+    <button type="button" className="ps-btn-secundario" aria-expanded={labor} onClick={alternarLabor}>{texto}</button>
+  )
+
+  if (!r || !r.disponible || !('agua_pct' in r)) {
+    const dias = hoy ? diasEntre(hoy, cultivo.fecha_siembra) : 0
+    return (
+      <Principal
+        titulo={dias > 0 ? t('cultivo_siembra_en', { n: dias }) : fenologia?.fase_actual ? nombreFase(fenologia.fase_actual) : fenologia ? t('main_ciclo_completo') : nombreEspecie(cultivo.especie)}
+        detalle={aviso ?? t(dias > 0 ? 'inicio_siembra_planeada' : 'registro_sembrado', { fecha: fechaCorta(cultivo.fecha_siembra) })}
+      >
+        {botonLabor(t('registro_anotar'))}
+      </Principal>
+    )
+  }
+
+  const tarea = { clave: claveRiego(cultivo.id, hoy), anotacion: { tipo: 'labor', labor: 'riego' } as const, idCultivo: cultivo.id }
+  const rego = r.ultimo_riego === hoy || tarea.clave in hechas
+  const conviene = r.estado !== 'sin_necesidad'
+  const titulo = rego ? t('cultivo_regaste') : r.estado === 'regar_ya' ? t('riego_conviene_hoy') : r.estado === 'proximos_dias' ? t('riego_antes_del', { fecha: fechaCorta(r.fecha_limite) }) : t('riego_no_hace_falta')
+  const detalle = conviene && !rego && r.lamina_mm !== null
+    ? `${t('riego_detalle_ya', { mm: numero(r.lamina_mm) })}${r.ks_hoy < 1 ? t('riego_detalle_ya_estres') : ''}`
+    : r.dias_revisados > 0 && !conviene ? t('cultivo_aguanta', { n: r.dias_revisados }) : undefined
+
+  return (
+    <>
+      <Principal cifra={<AnilloValor valor={`${numero(r.agua_pct)}%`} rotulo={t('tareas_cifra_agua')} fraccion={r.agua_pct / 100} tono="agua" />} titulo={titulo} detalle={detalle}>
+        {rego ? (
+          <button type="button" className="ps-btn-secundario" disabled={enviando !== null} onClick={() => cambiar(tarea, false)}>{t('deshacer')}</button>
+        ) : conviene ? (
+          <button type="button" className="ps-btn" disabled={enviando !== null} onClick={() => cambiar(tarea, true)}>{enviando ? t('cargando') : t('riego_ya_regue')}</button>
+        ) : null}
+        {botonLabor(t(conviene || rego ? 'cultivo_otra_labor' : 'registro_anotar'))}
+      </Principal>
+      {error ? <Aviso tono="error" style={{ margin: 'var(--space-3) var(--space-4) 0' }}>{error}</Aviso> : null}
+    </>
   )
 }

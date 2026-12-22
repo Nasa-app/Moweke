@@ -30,7 +30,7 @@ export function BotonCuenta() {
   )
 }
 
-// Sin `volverA` es una pestaña principal y lleva el botón de la cuenta.
+// Sin `volverA` no hay a dónde volver (Mi campo sin predio) y lleva el botón de la cuenta.
 export function BarraSuperior({
   volverA,
   derecha,
@@ -67,6 +67,16 @@ export function BarraSuperior({
       {volverA ? null : <BotonCuenta />}
       {derecha ? <div className="ps-topbar-der">{derecha}</div> : null}
     </div>
+  )
+}
+
+// Cabecera de las pestañas principales: el título y la cuenta en una sola línea.
+export function CabeceraPestana({ children }: { children: ReactNode }) {
+  return (
+    <header className="ps-cabecera">
+      <h1 className="ps-h1">{children}</h1>
+      <BotonCuenta />
+    </header>
   )
 }
 

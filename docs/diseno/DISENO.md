@@ -53,7 +53,7 @@ Regla del relleno: el verde lleno es para la acción principal (`.ps-btn`) y par
 
 ### Navegación
 
-Cuatro pestañas, una por pregunta: **Hoy** (qué hago hoy), **Cultivos** (cómo va lo que sembré), **Animales** (qué necesitan) y **Mi campo** (cómo está el predio y qué puede dar). Lo que se decide una vez (rotación, agua, obras) se abre con **Mejorar mi campo**, la acción principal de Mi campo (`/planificar`). El idioma, el uso de la app, los datos y las fuentes están en **Cuenta y ayuda**, el botón de la persona arriba a la derecha (`BotonCuenta`) de cada pestaña. **Mi campo abre con el predio completo, no con un menú**: el mapa es la base y el panel que sube sobre él dice qué muestra, cómo cambió en la temporada, para qué sirve y su clima.
+Cuatro pestañas, una por pregunta: **Hoy** (qué hago hoy), **Cultivos** (cómo va lo que sembré), **Animales** (qué necesitan) y **Mi campo** (cómo está el predio y qué puede dar). Lo que se decide una vez (rotación, agua, obras) se abre con **Mejorar mi campo**, la acción principal de Mi campo (`/planificar`). El idioma, el uso de la app, los datos y las fuentes están en **Cuenta y ayuda**, el botón de la persona arriba a la derecha (`BotonCuenta`) de cada pestaña. En Hoy va lo que se hace; el resto está donde corresponde: el riego y las etapas en Cultivos, el verdor en Mi campo, las señales de la zona y la luna en Clima, y cómo funciona mogen en Cuenta y ayuda. **Mi campo abre con el predio completo, no con un menú**: el mapa es la base y el panel que sube sobre él dice qué muestra, cómo cambió en la temporada, para qué sirve y su clima.
 
 El orden y la pantalla de entrada dependen de cómo usa mogen la persona (`lib/perfilUso.ts`), que se pregunta al registrar el predio y se cambia en Cuenta y ayuda: quien **ya produce** abre en Hoy; quien **está empezando** abre en Mi campo y esa pestaña va primero. Sin respuesta, se comporta como "ya produce".
 
@@ -96,6 +96,7 @@ Reusa antes de crear. Todos están en `frontend/src/components/`.
 | Necesito | Uso | Notas |
 |---|---|---|
 | Pantalla | `Screen` + `BarraSuperior volverA="..."` | `derecha` para un dato de contexto (`.ps-contexto`, p. ej. "7,91 ha") |
+| Cabecera de una pestaña | `CabeceraPestana` (`Screen.tsx`) | título de 20 y botón de la cuenta en una línea, sin la marca. Hoy lleva el día: "Martes 22" |
 | Título de pantalla | `.ps-h1` | uno por pantalla |
 | Tarjeta | `.ps-card` (blanca con sombra) o `.ps-card-plana` (hundida, para leyendas) | padding 16; 24 si es la tarjeta principal |
 | Pestañas de capa | `.ps-grupo-pestanas` (`role="group"`) con `.ps-pill` dentro, un solo marco y la elegida en verde lleno; `--columnas` fija cuántas por fila | máximo 4 por fila. `Opciones` de `Infra.tsx` lo arma para elecciones excluyentes (sí/no, opción 1/2/3) |
@@ -117,10 +118,16 @@ Reusa antes de crear. Todos están en `frontend/src/components/`.
 | Cifra principal | `CifraInfra` de `Infra.tsx`: rótulo, cifra 48 con unidad 22 y frase de lectura | `agua` la pinta azul (estanque, desagüe) |
 | Barra y título de una pantalla del módulo | `EncabezadoInfra` de `Infra.tsx` | volver al índice y hectáreas a la derecha |
 | Qué revisar en terreno | `ListaVerificar claves={...}` | textos en `infra_verificar_<clave>` |
-| Tareas del día | `TareasDelDia` (Hoy, arriba de la escena del predio) | la más urgente va grande (`.ps-tarea-principal`): cifra a medir (mm) y plazo arriba, qué hacer y `.ps-btn` con la acción exacta ("Ya regué hoy", "Ya cubrí las plantas"). Las demás van en `Cuadro` de a dos; tocar una la vuelve principal. Hecha: fondo favorable, ✓ y "Deshacer". Riego, fungicida y labores se anotan en el registro del cultivo; lo demás queda en el teléfono. La lista sale de `lib/tareas.ts` |
-| Anotar en Hoy | `.ps-grid-3` con `Cuadro` botón: Etapa, Labor, Señal | reemplaza el botón "Cuéntanos" |
+| Lo principal de una pestaña | `Principal cifra titulo detalle children` (`Accion.tsx`) | uno por pantalla en Hoy, Cultivos y Animales. A la izquierda `AnilloValor` (116 px) con la cifra de 32 y su rótulo; a la derecha qué hacer (24) y por qué o hasta cuándo (16). Pegados abajo, el `.ps-btn` ("Ya regué") y un `.ps-btn-secundario` ("Ver cómo", "Otra labor"). Sin nada que hacer no hay botón lleno |
+| Cifra de la tarea | `AnilloValor valor rotulo fraccion tono` (`grafico/`) | el anillo se llena solo si la cifra es parte de un todo (% de agua, % más de comida, % de pérdida). Con mm o grados va sin `fraccion`: círculo hundido liso |
+| Lista con acción | `Fila titulo detalle children` dentro de `<ul className="ps-filas">` | nombre en 600, detalle de una línea y un botón de 48 px con un verbo corto ("Regué", "Revisar", "Editar") |
+| Tareas del día | `TareasDelDia` (Hoy) | la más urgente va en `Principal` y el resto en `Fila`, bajo "Después"; lo hecho queda al final con ✓ y "Deshacer". Junta todos los cultivos y lotes del predio. Qué toca sale de `lib/tareas.ts`; cómo se dice, de `lib/textoTarea.ts`. `useHechas` marca igual en Hoy, Cultivos y Animales: riego y fungicida van al registro del cultivo, lo demás queda en el teléfono |
+| Elegir cultivo o lote | `Fichas` | fila que se desliza con "+ Agregar" fijo a la derecha. Agregar o editar ocupa la pantalla mientras se hace |
+| Etapas del cultivo | `EtapasCultivo` | una barra por etapa, llena si ya pasó, con nombre y fecha. El título dice la que viene |
+| Un valor por día | `BarrasEnergia` (`grafico/`) | 7 días con la cifra sobre cada barra; un día en cero queda con una marca baja. Si todos son cero no se dibuja |
+| Anotar en Hoy | botón "Anotar algo" que abre `.ps-grid-3` con `Cuadro`: Etapa, Labor, Señal | |
 | Permiso de ubicación | `CasillaAcepto acepto falta onCambio` | antes de guardar un predio, en el registro y en Marca tu predio. El botón no se bloquea: al tocarlo sin permiso, el foco va a la casilla y sale un `Aviso tono="error"`. Nada fijo encima de la casilla |
-| Contador de Alertas en Hoy | `peligrosVigentes` de `lib/alertas.ts` | cuenta peligros en curso o en el pronóstico y cambios fuertes de clima, uno por tipo, más el foco de calor reciente. No cuenta lo terminado ni lo estimado con el año anterior. "Ninguna" solo si el clima se pudo revisar |
+| Avisos en Hoy y Cultivos | `peligrosVigentes` de `lib/alertas.ts` | cuenta peligros en curso o en el pronóstico y cambios fuertes de clima, uno por tipo. No cuenta lo terminado ni lo estimado con el año anterior.. Va en una `Fila` con "Revisar"; sin avisos no hay fila. El foco de calor reciente sale aparte, en rojo, arriba de todo |
 | Momento de un daño | `momentoEvento` de `lib/alertas.ts` | En curso (riesgo), Pronóstico (precaución), Ya ocurrió y Estimado (neutro). "Ya ocurrió" solo si pasó su último día |
 | Barra 0–100 | `.ps-barra` | |
 | Índice de botones | `IndiceSeccion titulo sub entradas` | título, frase y `Cuadro` de a dos. Usado por Mejorar mi campo y Cuenta y ayuda; lleva `volverA`. Cada entrada puede llevar `estado` y `tono`: en Mejorar mi campo, el estado de cada obra (Calculado en favorable, Por calcular, Primero el estanque en precaución) sale de `useEstadoObras` |
@@ -191,6 +198,7 @@ Capturas de pantallas aprobadas. Úsalas para copiar el ritmo y la jerarquía, n
 | Archivo | Qué muestra |
 |---|---|
 | `mi-campo.png` | **Estilo vigente (22-dic-2026)**: mapa como base, panel con la conclusión, fechas, `AnilloNivel` y menú nuevo. Predio y verdor de prueba, sin foto satelital. Las capturas de abajo son anteriores: valen por su estructura, no por su letra ni sus pestañas |
+| `hoy-cultivos-animales.png` | **Estilo vigente (22-dic-2026)**: las tres pestañas con `Principal`, `Fila`, etapas y barras por día. Datos de prueba |
 | `mapa-capas-pestanas.png` | Mapa del predio: pestañas Verdor/Altura/Pendiente/Cauce, satélite con cuadros, escala con mínimo/mitad/máximo y botón "Sistema hídrico" |
 | `mapa-pendiente-leyenda.png` | Detalle de la escala de color con extremos rotulados, chip "Dato fijo del terreno" y fuente al pie |
 | `muestra-sistema-hidrico.png` | Sistema hídrico: líneas de desagüe, puntos alto y bajo y leyenda en lista |

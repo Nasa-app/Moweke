@@ -104,6 +104,11 @@ export function diaSemana(iso: string): string {
   return tr(`fmt_dia_${aFecha(iso).getDay()}`)
 }
 
+// 'martes', con todas sus letras.
+export function diaSemanaLargo(iso: string): string {
+  return aFecha(iso).toLocaleDateString(localeVigente(), { weekday: 'long' })
+}
+
 export function nombreMes(indice: number): string {
   return mes((((indice % 12) + 12) % 12) + 1)
 }

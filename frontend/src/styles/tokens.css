@@ -116,6 +116,7 @@
   --mapa-predio-alto: clamp(360px, 56svh, 470px); /* el mapa es la base de Mi campo; abajo asoma la conclusión */
   --panel-radio: 24px;         /* esquinas del panel que sube sobre el mapa, y cuánto lo tapa */
   --anillo: 48px;              /* anillo de nivel (AnilloNivel) */
+  --anillo-valor: 116px;       /* anillo con la cifra de la tarea principal (AnilloValor) */
   --etapa-num: 48px;           /* número de cada etapa del plan */
   --etapa-borde: 3px;
   --etapa-linea: 4px;          /* línea que une las etapas */

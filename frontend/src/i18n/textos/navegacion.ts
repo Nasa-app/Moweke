@@ -39,7 +39,6 @@ export const textos: Record<string, { es: string; en: string }> = {
   campo_sol: { es: 'Sol y viento', en: 'Sun and wind' },
   campo_sol_det: { es: 'Sombras y abrigo', en: 'Shade and shelter' },
   campo_especies_det: { es: 'Lo que mejor se da aquí', en: 'What grows best here' },
-  campo_historial_det: { es: 'Años anteriores', en: 'Past years' },
 
   planificar_sub: { es: 'Lo que decides una vez y haces después.', en: 'What you decide once and do later.' },
   planificar_rotacion: { es: 'Qué sembrar después', en: 'What to plant next' },

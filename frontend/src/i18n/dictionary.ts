@@ -48,7 +48,6 @@ const base: Record<string, { es: string; en: string }> = {
 
   // portada / sesión
   // portada: galería tutorial
-  hoy_siguiente_paso: { es: 'Tu siguiente paso', en: 'Your next step' },
   tutorial_aria: { es: 'Cómo funciona mogen', en: 'How mogen works' },
   tutorial_ir: { es: 'Ir a la pantalla', en: 'Go to screen' },
   tutorial_1_titulo: { es: 'Marca tu predio', en: 'Mark your plot' },
@@ -123,11 +122,8 @@ const base: Record<string, { es: string; en: string }> = {
 
   // cultivo
   cultivo_titulo: { es: 'Cultivos', en: 'Crops' },
-  cultivo_reportar: { es: 'Reportar', en: 'Report' },
-  cultivo_fases: { es: 'Etapas', en: 'Stages' },
   cultivo_tizon: { es: 'Tizón', en: 'Blight' },
   cultivo_dias: { es: 'Días', en: 'Days' },
-  cultivo_fuentes: { es: '¿De dónde salen estos datos?', en: 'Where does this data come from?' },
 
   // reportar / observación
   reportar_titulo: { es: '¿Cómo está tu papa?', en: 'How is your potato doing?' },
@@ -151,9 +147,7 @@ const base: Record<string, { es: string; en: string }> = {
   riego_agua: { es: 'Agua en la zona de raíces', en: 'Water in the root zone' },
   riego_umbral: { es: 'se riega bajo', en: 'irrigate below' },
   riego_ultimo: { es: 'último riego', en: 'last irrigation' },
-  riego_ya_regue: { es: 'Ya regué hoy', en: 'I irrigated today' },
-  riego_anotado: { es: 'Riego de hoy anotado', en: "Today's irrigation recorded" },
-  riego_deshacer: { es: 'Deshacer', en: 'Undo' },
+  riego_ya_regue: { es: 'Ya regué', en: 'I watered' },
   senales_zona_titulo: { es: 'Señales de tu zona', en: 'Signs in your area' },
   senales_zona_origen: { es: 'Conocimiento local · no es un pronóstico', en: 'Local knowledge · not a forecast' },
   senales_zona_vio_uno: { es: 'agricultor lo vio', en: 'farmer saw it' },

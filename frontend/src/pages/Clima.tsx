@@ -8,6 +8,8 @@ import { usePredio } from '../state/PredioContext'
 import { useI18n } from '../i18n'
 import { tr } from '../i18n/dictionary'
 import { Aviso } from '../components/Aviso'
+import { MoonStrip } from '../components/MoonStrip'
+import { SenalesLocales } from '../components/SenalesLocales'
 
 const PESTANAS = ['Calor', 'Lluvia', 'Heladas'] as const
 type Pestana = (typeof PESTANAS)[number]
@@ -181,6 +183,9 @@ export default function Clima() {
               <p className="ps-cuerpo" style={{ margin: 0 }}>{t('clima_sin_pronostico')}</p>
             )}
           </section>
+
+          <SenalesLocales idParcela={idParcela} />
+          <MoonStrip />
 
           <Link to="/fuentes" className="ps-pad ps-atribucion" style={{ margin: 'auto 0 0', padding: '16px 20px 8px 20px', textDecoration: 'none' }}>
             {t('clima_fuentes')}

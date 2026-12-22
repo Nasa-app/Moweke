@@ -971,6 +971,7 @@ export interface AlertaGanado {
   primer_dia: string
   ultimo_dia: string
   valor: number | null
+  valores?: (number | null)[]   // uno por día del tramo; no viene en lo guardado por versiones anteriores
   horizonte: string
   datos: Record<string, number | string | boolean | string[] | null>
   regla: string
@@ -1045,6 +1046,10 @@ export async function ganadoHoy(idParcela: number): Promise<GanadoHoy> {
 
 export function crearLote(idParcela: number, lote: LoteNuevo) {
   return peticion<Lote>(`/api/parcelas/${idParcela}/lotes`, { method: 'POST', body: lote })
+}
+
+export function editarLote(idLote: number, lote: LoteNuevo) {
+  return peticion<Lote>(`/api/lotes/${idLote}`, { method: 'PUT', body: lote })
 }
 
 export function quitarLote(idLote: number) {

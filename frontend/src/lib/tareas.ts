@@ -7,7 +7,7 @@ import { ORDEN_SEVERIDAD } from './ganado'
 export const DIAS_DANO = 7
 export const DIAS_DESAGUE = 3
 export const DIAS_GANADO = 3
-export const DIAS_RIEGO_PROXIMO = 2
+export const DIAS_RIEGO_PROXIMO = 7
 
 // Qué se anota en el registro del cultivo al tocar "Hecho". Lo demás queda marcado solo en el teléfono.
 export type Anotacion = { tipo: 'labor'; labor: TipoLabor } | null
@@ -19,18 +19,27 @@ interface Base {
   urgente: boolean       // empieza hoy o ya empezó
   anotacion: Anotacion
 }
+interface DelCultivo {
+  idCultivo: number
+  especie: string
+}
 export type Tarea =
-  | (Base & { tipo: 'riego'; mm: number | null; regoHoy: boolean })
-  | (Base & { tipo: 'dano'; peligro: string; efecto: string; fase: string })
+  | (Base & DelCultivo & { tipo: 'riego'; mm: number | null; aguaPct: number; regoHoy: boolean })
+  | (Base & DelCultivo & { tipo: 'dano'; peligro: string; efecto: string; valor: number; fase: string })
   | (Base & { tipo: 'desague'; mm: number; horas: number | null })
-  | (Base & { tipo: 'ganado'; idLote: number; nombre: string | null; especie: string; alerta: AlertaGanado['tipo']; severidad: SeveridadGanado })
+  | (Base & { tipo: 'ganado'; idLote: number; nombre: string | null; especie: string; alerta: AlertaGanado['tipo']; severidad: SeveridadGanado; valor: number | null })
+
+export interface CultivoDelDia {
+  id: number
+  especie: string
+  riego: Riego | null
+  eventos: EventoDano[]
+}
 
 export interface Entradas {
   hoy: string
   idParcela: number | null
-  idCultivo: number | null
-  riego: Riego | null
-  eventos: EventoDano[]
+  cultivos: CultivoDelDia[]
   excesos: { fecha: string; exceso_mm: number; horas: number | null }[]
   lotes: LoteEvaluado[]
 }
@@ -48,30 +57,34 @@ const ANOTACION_DANO: Record<string, Anotacion> = {
   tizon: { tipo: 'labor', labor: 'fungicida' },
 }
 
+export const claveRiego = (idCultivo: number, hoy: string) => `riego-${idCultivo}-${hoy}`
+
 export function armarTareas(e: Entradas): Tarea[] {
   const { hoy } = e
   const tareas: Tarea[] = []
 
-  // Riego: el balance de agua del cultivo activo. "Ya regué" va al registro y el cálculo parte de ahí.
-  const r = e.riego
-  let hayRiego = false
-  if (e.idCultivo !== null && r && r.disponible && 'agua_pct' in r) {
-    const pronto = r.estado === 'proximos_dias' && r.dias_para_riego !== null && r.dias_para_riego <= DIAS_RIEGO_PROXIMO
-    if (r.estado === 'regar_ya' || pronto) {
-      hayRiego = true
-      const limite = r.estado === 'regar_ya' ? hoy : (r.fecha_limite ?? hoy)
-      tareas.push({
-        tipo: 'riego', clave: `riego-${e.idCultivo}-${hoy}`, desde: hoy, hasta: limite, urgente: r.estado === 'regar_ya',
-        anotacion: { tipo: 'labor', labor: 'riego' }, mm: r.lamina_mm, regoHoy: r.ultimo_riego === hoy,
-      })
-    }
-  }
+  for (const c of e.cultivos) {
+    const delCultivo = { idCultivo: c.id, especie: c.especie }
 
-  // Daños que anuncia el pronóstico en la próxima semana, uno por peligro (el más próximo).
-  if (e.idCultivo !== null) {
+    // Riego: el balance de agua del cultivo. "Ya regué" va al registro y el cálculo parte de ahí.
+    const r = c.riego
+    let hayRiego = false
+    if (r && r.disponible && 'agua_pct' in r) {
+      const pronto = r.estado === 'proximos_dias' && r.dias_para_riego !== null && r.dias_para_riego <= DIAS_RIEGO_PROXIMO
+      if (r.estado === 'regar_ya' || pronto) {
+        hayRiego = true
+        const limite = r.estado === 'regar_ya' ? hoy : (r.fecha_limite ?? hoy)
+        tareas.push({
+          ...delCultivo, tipo: 'riego', clave: claveRiego(c.id, hoy), desde: limite, hasta: limite, urgente: r.estado === 'regar_ya',
+          anotacion: { tipo: 'labor', labor: 'riego' }, mm: r.lamina_mm, aguaPct: r.agua_pct, regoHoy: r.ultimo_riego === hoy,
+        })
+      }
+    }
+
+    // Daños que anuncia el pronóstico en la próxima semana, uno por peligro (el más próximo).
     const tope = sumarDias(hoy, DIAS_DANO)
     const vistos = new Set<string>()
-    const proximos = e.eventos
+    const proximos = c.eventos
       .filter((ev) => ev.horizonte === 'pronostico' && ev.ultimo_dia >= hoy && ev.primer_dia <= tope)
       .sort((a, b) => a.primer_dia.localeCompare(b.primer_dia))
     for (const ev of proximos) {
@@ -80,8 +93,8 @@ export function armarTareas(e: Entradas): Tarea[] {
       if (ev.peligro === 'sequia' && hayRiego) continue   // ya está la tarea de regar
       const desde = ev.primer_dia < hoy ? hoy : ev.primer_dia
       tareas.push({
-        tipo: 'dano', clave: `dano-${e.idCultivo}-${ev.peligro}-${ev.primer_dia}`, desde, hasta: ev.ultimo_dia,
-        urgente: desde === hoy, anotacion: ANOTACION_DANO[ev.peligro] ?? null, peligro: ev.peligro, efecto: ev.efecto, fase: ev.fase,
+        ...delCultivo, tipo: 'dano', clave: `dano-${c.id}-${ev.peligro}-${ev.primer_dia}`, desde, hasta: ev.ultimo_dia,
+        urgente: desde === hoy, anotacion: ANOTACION_DANO[ev.peligro] ?? null, peligro: ev.peligro, efecto: ev.efecto, valor: ev.valor, fase: ev.fase,
       })
     }
   }
@@ -111,7 +124,7 @@ export function armarTareas(e: Entradas): Tarea[] {
       const desde = a.primer_dia < hoy ? hoy : a.primer_dia
       tareas.push({
         tipo: 'ganado', clave: `ganado-${lote.id}-${a.tipo}-${a.primer_dia}`, desde, hasta: a.ultimo_dia, urgente: desde === hoy,
-        anotacion: null, idLote: lote.id, nombre: lote.nombre ?? null, especie: lote.especie, alerta: a.tipo, severidad: a.severidad,
+        anotacion: null, idLote: lote.id, nombre: lote.nombre ?? null, especie: lote.especie, alerta: a.tipo, severidad: a.severidad, valor: a.valor,
       })
     }
   }

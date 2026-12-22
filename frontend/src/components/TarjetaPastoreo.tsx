@@ -61,7 +61,7 @@ export function TarjetaPastoreo({ idParcela }: { idParcela: number }) {
         {t('pastoreo_superficie')}
         <input type="number" inputMode="decimal" min={0.1} step="any" value={rebano.superficie_ha ?? ''} onChange={(ev) => cambiar('superficie_ha', ev.target.value)} style={CAMPO} />
       </label>
-      <button type="button" className="ps-btn" disabled={!hayAnimales || cargando} onClick={calcular}>
+      <button type="button" className="ps-btn-secundario" disabled={!hayAnimales || cargando} onClick={calcular}>
         {cargando ? t('pastoreo_calculando') : t('pastoreo_calcular')}
       </button>
       {error ? <Aviso tono="error" style={{ margin: 0 }}>{error}</Aviso> : null}
