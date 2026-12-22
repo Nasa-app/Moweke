@@ -37,19 +37,19 @@ export function TarjetaGanado({ datos }: { datos: GanadoHoy | null }) {
   const resumenTira = diasConAviso.length ? t('ganado_tira_con_avisos', { dias: diasConAviso.join(', ') }) : t('ganado_tira_sin_avisos')
 
   return (
-    <Link to="/ganado" className="ps-card" style={{ margin: '14px 16px 0 16px', display: 'block', textDecoration: 'none', color: 'var(--carbon)' }}>
+    <Link to="/ganado" className="ps-card" style={{ margin: 'var(--sep-seccion) var(--space-4) 0', display: 'block', textDecoration: 'none', color: 'var(--carbon)' }}>
       <strong style={{ fontSize: 'var(--fs-xl)' }}>{t('ganado_tarjeta_titulo')}</strong>
-      <p style={{ margin: '4px 0 0 0' }}>{resumen}</p>
+      <p style={{ margin: 'var(--space-1) 0 0' }}>{resumen}</p>
       {dias.length ? (
-        <div style={{ marginTop: 10 }}>
+        <div style={{ marginTop: 'var(--space-3)' }}>
           <TiraDias dias={dias} filas={[{ clave: 'semana', etiqueta: t('ganado_tarjeta_semana', { n: dias.length }), resumen: resumenTira, celdas }]} />
         </div>
       ) : null}
       {datos.datos_vencidos && !datos.sin_evaluar ? (
-        <p className="ps-detalle" style={{ margin: '4px 0 0 0', color: 'var(--riesgo-texto)' }}>{t('ganado_clima_vencido')}</p>
+        <p className="ps-detalle" style={{ margin: 'var(--space-1) 0 0', color: 'var(--riesgo-texto)' }}>{t('ganado_clima_vencido')}</p>
       ) : null}
       {mayor ? (
-        <p className="ps-detalle" style={{ margin: '4px 0 0 0' }}>
+        <p className="ps-detalle" style={{ margin: 'var(--space-1) 0 0' }}>
           {t('ganado_sev_' + mayor.severidad)} · {t('ganado_alerta_' + mayor.tipo)} · {fechaCorta(mayor.primer_dia)}
         </p>
       ) : null}

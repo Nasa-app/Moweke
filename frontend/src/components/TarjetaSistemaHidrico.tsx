@@ -37,7 +37,7 @@ export function TarjetaSistemaHidrico({ idParcela }: { idParcela: number }) {
   }
 
   return (
-    <section className="ps-card" style={{ margin: 'var(--space-4) var(--space-4) 0', padding: 'var(--space-5)', display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+    <section className="ps-card" style={{ margin: 'var(--sep-seccion) var(--space-4) 0', padding: 'var(--space-5)', display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
       <button type="button" aria-pressed={abierto} className={abierto ? 'ps-btn' : 'ps-btn-secundario'} onClick={alternar} style={{ minHeight: 48 }}>
         {t('hidrico_boton')}
       </button>

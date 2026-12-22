@@ -135,11 +135,11 @@ export default function Preparando() {
       >
         {cargando ? t('preparando_titulo_cargando') : t('preparando_titulo_listo')}
       </Titulo>
-      <p className="ps-pad ps-cuerpo" style={{ margin: '8px 0 0 0' }}>
+      <p className="ps-pad ps-cuerpo" style={{ margin: 'var(--space-2) 0 0' }}>
         {t('preparando_intro')}
       </p>
 
-      <ul aria-live="polite" className="ps-pad-16" style={{ margin: '14px 0 0 0', listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <ul aria-live="polite" className="ps-pad-16" style={{ margin: 'var(--space-3) 0 0', listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 8 }}>
         {GRUPOS.map((grupo, i) => {
           const avance = avances[i] ?? 'cargando'
           return (
@@ -147,8 +147,8 @@ export default function Preparando() {
               <span style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
                 <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-fuerte)', lineHeight: 1.15 }}>{t(`preparando_${grupo.clave}_titulo`)}</span>
                 <span className="ps-detalle">{t(`preparando_${grupo.clave}_detalle`)}</span>
-                <span className="ps-atribucion" style={{ marginTop: 4 }}>{t('preparando_fuente', { fuente: t(`preparando_${grupo.clave}_fuente`) })}</span>
-                <span style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 4 }}>
+                <span className="ps-atribucion" style={{ marginTop: 'var(--space-1)' }}>{t('preparando_fuente', { fuente: t(`preparando_${grupo.clave}_fuente`) })}</span>
+                <span style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 'var(--space-1)' }}>
                   {grupo.origenes.map((o) => (
                     <span key={o} className={`ps-chip ${CLASE_ORIGEN[o]}`}>{t(CLAVE_ORIGEN[o as Origen])}</span>
                   ))}
@@ -161,12 +161,12 @@ export default function Preparando() {
       </ul>
 
       {climaSinCobertura ? (
-        <p className="ps-pad ps-lectura" role={climaConDaymet ? undefined : 'alert'} style={{ margin: '12px 0 0 0', color: climaConDaymet ? undefined : 'var(--riesgo-texto)' }}>
+        <p className="ps-pad ps-lectura" role={climaConDaymet ? undefined : 'alert'} style={{ margin: 'var(--space-3) 0 0', color: climaConDaymet ? undefined : 'var(--riesgo-texto)' }}>
           {t(climaConDaymet ? 'preparando_clima_daymet' : 'preparando_clima_global')}
         </p>
       ) : null}
       {hayFallos ? (
-        <div className="ps-pad-16" style={{ marginTop: 12, display: 'flex', alignItems: 'center', gap: 12 }}>
+        <div className="ps-pad-16" style={{ marginTop: 'var(--space-3)', display: 'flex', alignItems: 'center', gap: 12 }}>
           <span className="ps-atribucion" style={{ flex: 1 }}>
             {puedeReintentar ? t('preparando_fallos_reintentar') : t('preparando_fallos_espera')}
           </span>
@@ -176,12 +176,12 @@ export default function Preparando() {
         </div>
       ) : null}
       {error ? (
-        <div className="ps-pad" style={{ margin: '12px 0 0 0' }}>
+        <div className="ps-pad" style={{ margin: 'var(--space-3) 0 0' }}>
 <Aviso tono="error">{error}</Aviso>
 </div>
       ) : null}
 
-      <div style={{ position: 'sticky', bottom: 'calc(84px + env(safe-area-inset-bottom, 0px))', marginTop: 'auto', padding: '14px 16px 28px 16px', background: 'var(--arena)', display: 'flex', flexDirection: 'column', gap: 6 }}>
+      <div style={{ position: 'sticky', bottom: 'calc(84px + env(safe-area-inset-bottom, 0px))', marginTop: 'auto', padding: '14px 16px 28px 16px', background: 'var(--arena)', display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
         {climaListo || !sinClima ? (
           <Link to={enOnboarding ? '/onboarding/meta' : '/campo'} className="ps-btn">
             {enOnboarding ? t(climaListo ? 'preparando_seguir_registro' : 'preparando_seguir_mientras') : t('preparando_ir_terreno')}
@@ -191,7 +191,7 @@ export default function Preparando() {
             {climaLlegando ? t('preparando_reuniendo_clima') : t('preparando_sin_datos_lugar')}
           </button>
         )}
-        <p className="ps-atribucion" style={{ margin: '0 0 8px 0', textAlign: 'center' }}>
+        <p className="ps-atribucion" style={{ margin: '0 0 var(--space-2)', textAlign: 'center' }}>
           {climaListo ? (enOnboarding ? t('preparando_nota_onboarding') : t('preparando_nota_terreno')) : sinClima ? t('preparando_nota_espera') : t('preparando_nota_mientras')}
         </p>
         {enOnboarding ? (

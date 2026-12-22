@@ -68,8 +68,8 @@ export default function Explorar() {
   return (
     <Screen>
       {clima ? (
-        <section aria-labelledby="zona" style={{ padding: '48px 16px 16px 16px', borderRadius: '0 0 32px 32px', background: 'var(--verde)', color: 'var(--blanco)', display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+        <section aria-labelledby="zona" style={{ padding: '48px 16px 16px 16px', borderRadius: '0 0 32px 32px', background: 'var(--verde)', color: 'var(--blanco)', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--space-3)' }}>
             <span style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)' }}>{t('explorar_tu_ubicacion')}</span>
             <span style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)', opacity: 0.9 }}>{clima ? t('explorar_hoy_fecha', { fecha: fechaCorta(clima.hoy) }) : ''}</span>
           </div>
@@ -102,7 +102,7 @@ export default function Explorar() {
           ) : null}
         </section>
       ) : (
-        <section aria-labelledby="zona" className="ps-card" style={{ margin: '56px 16px 0 16px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <section aria-labelledby="zona" className="ps-card" style={{ margin: '56px var(--space-4) 0', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
           <h1 id="zona" className="ps-h2" style={{ margin: 0 }}>{t('explorar_tu_ubicacion')}</h1>
           <p className="ps-cuerpo" style={{ margin: 0 }} role="status">
             {sinUbicacion ? t('explorar_sin_ubicacion') : falla ? t('explorar_sin_datos') : t('explorar_cargando')}
@@ -115,10 +115,10 @@ export default function Explorar() {
         </section>
       )}
 
-      <h2 className="ps-h2" style={{ margin: '20px 20px 0 20px' }}>
+      <h2 className="ps-h2" style={{ margin: 'var(--space-4) var(--space-4) 0' }}>
         {t('lo_nuevo_zona')}
       </h2>
-      <div className="ps-grid-2 ps-pad-16" style={{ marginTop: 10 }}>
+      <div className="ps-grid-2 ps-pad-16" style={{ marginTop: 'var(--space-3)' }}>
         {clima ? (
           <Link to="/fuentes" className="ps-card" style={{ textDecoration: 'none', color: 'var(--carbon)', display: 'flex', flexDirection: 'column', gap: 8 }}>
             <span className="ps-chip ps-chip-clima" style={{ alignSelf: 'flex-start' }}>
@@ -133,19 +133,19 @@ export default function Explorar() {
       </div>
 
       {idParcela && autenticado ? (
-        <section aria-labelledby="alertas-parcela" style={{ marginTop: 20 }}>
-          <div style={{ margin: '0 20px', display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
+        <section aria-labelledby="alertas-parcela" style={{ marginTop: 'var(--sep-seccion)' }}>
+          <div style={{ margin: '0 var(--space-4)', display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
             <h2 id="alertas-parcela" className="ps-h2" style={{ margin: 0 }}>
               {t('explorar_alertas_titulo')}
             </h2>
             <Link to="/alertas" className="ps-enlace">{t('explorar_alertas_ver')}</Link>
           </div>
-          <div className="ps-pad-16" style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div className="ps-pad-16" style={{ marginTop: 'var(--space-3)', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
             {alertas?.alertas.map((a) => {
               const { titulo, cifra } = textoAlertaClima(a)
               return (
-                <Link key={`${a.tipo}-${a.primer_dia}`} to="/alertas" className="ps-card" style={{ textDecoration: 'none', color: 'var(--carbon)', display: 'flex', flexDirection: 'column', gap: 6 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
+                <Link key={`${a.tipo}-${a.primer_dia}`} to="/alertas" className="ps-card" style={{ textDecoration: 'none', color: 'var(--carbon)', display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 'var(--space-2)' }}>
                     <b style={{ fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-fuerte)' }}>{titulo}</b>
                     <Chip tono={a.fuerte ? 'riesgo' : 'precaucion'}>{a.primer_dia === a.ultimo_dia ? fechaCorta(a.primer_dia) : `${fechaCorta(a.primer_dia)} – ${fechaCorta(a.ultimo_dia)}`}</Chip>
                   </div>
@@ -164,12 +164,12 @@ export default function Explorar() {
       ) : null}
 
       {clima ? (
-        <p className="ps-lectura" style={{ margin: '10px 20px 0 20px' }}>
+        <p className="ps-lectura" style={{ margin: 'var(--space-3) var(--space-4) 0' }}>
           {t('explorar_fuente_1')} <a href="https://www.met.no/en" target="_blank" rel="noopener noreferrer">MET Norway</a> (CC BY 4.0)
         </p>
       ) : null}
 
-      <section aria-labelledby="cta-predio" className="ps-pad-16" style={{ margin: '16px 16px 0 16px', padding: 14, borderRadius: 24, background: 'var(--menta)', display: 'flex', alignItems: 'center', gap: 12 }}>
+      <section aria-labelledby="cta-predio" className="ps-pad-16" style={{ margin: 'var(--sep-seccion) var(--space-4) 0', padding: 14, borderRadius: 24, background: 'var(--menta)', display: 'flex', alignItems: 'center', gap: 12 }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
           <h2 id="cta-predio" className="ps-h2">
             {t('datos_predio')}
@@ -178,7 +178,7 @@ export default function Explorar() {
         </div>
       </section>
 
-      <div style={{ marginTop: 'auto', padding: '18px 16px 32px 16px', display: 'flex', flexDirection: 'column', gap: 6 }}>
+      <div style={{ marginTop: 'auto', padding: '18px 16px 32px 16px', display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
         <Link to={autenticado ? '/onboarding/predio' : '/sesion'} className="ps-btn">
           {t('agregar_predio')}
         </Link>

@@ -14,7 +14,7 @@ export function RutaPrivada({ children }: { children: ReactNode }) {
     return (
       <Screen>
         <Titulo sub={t('ruta_privada_sub')}>{t('ruta_privada_titulo')}</Titulo>
-        <div className="ps-pad-16" style={{ marginTop: 16 }}>
+        <div className="ps-pad-16" style={{ marginTop: 'var(--space-4)' }}>
           <button type="button" className="ps-btn" onClick={reintentarSesion}>
             {t('reintentar')}
           </button>

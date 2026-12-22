@@ -158,7 +158,7 @@ export function VistaSolViento({ escena, inicial, agua }: { escena: Escena; inic
 
       <details className="ps-detalle">
         <summary style={{ cursor: 'pointer', fontWeight: 'var(--fw-fuerte)' }}>{t('sol_limites_titulo')}</summary>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18 }}>
+        <ul style={{ margin: 'var(--space-2) 0 0', paddingLeft: 18 }}>
           <li>{t('sol_limite_relieve')}</li>
           <li>{t('sol_limite_arboles')}</li>
           <li>{t('sol_limite_viento')}</li>

@@ -46,7 +46,7 @@ export default function Reportar() {
       <BarraSuperior volverA="/cultivo" />
       <Titulo sub={t('reportar_leyenda')}>{t('reportar_titulo_especie', { especie: nombreEspecie(especieActiva).toLowerCase() })}</Titulo>
 
-      <fieldset className="ps-pad-16" style={{ marginTop: 16, border: 'none', paddingBlock: 0 }}>
+      <fieldset className="ps-pad-16" style={{ marginTop: 'var(--space-4)', border: 'none', paddingBlock: 0 }}>
         <legend className="visually-hidden">{t('reportar_grupo')}</legend>
         <div className="ps-grid-2">
           {FASES_REPORTE.map((f) => (

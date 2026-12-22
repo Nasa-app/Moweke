@@ -33,8 +33,8 @@ export function SelectorParcelas() {
   }
 
   return (
-    <div className="ps-pad-16" style={{ marginTop: 12, display: 'flex', alignItems: 'flex-start', gap: 8 }}>
-    <div role="radiogroup" aria-label={t('selector_parcela_aria')} style={{ flex: 1, minWidth: 0, display: 'flex', gap: 6, overflowX: 'auto', paddingBottom: 4 }}>
+    <div className="ps-pad-16" style={{ marginTop: 'var(--space-3)', display: 'flex', alignItems: 'flex-start', gap: 8 }}>
+    <div role="radiogroup" aria-label={t('selector_parcela_aria')} style={{ flex: 1, minWidth: 0, display: 'flex', gap: 'var(--space-2)', overflowX: 'auto', paddingBottom: 4 }}>
       {parcelas.map((p, i) => {
         const activa = p.id === idParcela
         return (
@@ -56,7 +56,7 @@ export function SelectorParcelas() {
         to="/terreno/perimetro"
         aria-label={t('selector_parcela_agregar_aria')}
         className="ps-pill"
-        style={{ flex: 'none', minHeight: 44, padding: '0 14px', gap: 6, textDecoration: 'none', background: 'transparent', border: '2px dashed var(--borde-control)', boxSizing: 'border-box', color: 'var(--verde)', fontWeight: 'var(--fw-fuerte)' }}
+        style={{ flex: 'none', minHeight: 44, padding: '0 14px', gap: 'var(--space-2)', textDecoration: 'none', background: 'transparent', border: '2px dashed var(--borde-control)', boxSizing: 'border-box', color: 'var(--verde)', fontWeight: 'var(--fw-fuerte)' }}
       >
         <IconoMas tamano={18} />
         {t('selector_parcela_agregar')}

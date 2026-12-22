@@ -21,10 +21,10 @@ export default function Fuentes() {
       <BarraSuperior volverA="/ayuda" />
       <Titulo>{t('fuentes_titulo')}</Titulo>
 
-      <div className="ps-pad-16" style={{ marginTop: 18, display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <div className="ps-pad-16" style={{ marginTop: 'var(--space-4)', display: 'flex', flexDirection: 'column', gap: 12 }}>
         {FUENTES.map((f) => (
           <article key={f.titulo} className="ps-card" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-            <span style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+            <span style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
               {f.origenes.map((o) => (
                 <span key={o} className={`ps-chip ${CLASE_ORIGEN[o]}`}>{t(CLAVE_ORIGEN[o])}</span>
               ))}
@@ -43,7 +43,7 @@ export default function Fuentes() {
 
       {/* Sin predio, los datos son de la zona y no del lugar exacto: marcarlo es lo que los afina. */}
       {idParcela ? null : (
-        <Link to="/terreno/perimetro" className="ps-pad-16 ps-btn-secundario" style={{ margin: '16px 16px 32px 16px', gap: 8, textDecoration: 'none' }}>
+        <Link to="/terreno/perimetro" className="ps-pad-16 ps-btn-secundario" style={{ margin: 'var(--space-4) var(--space-4) var(--space-6)', gap: 8, textDecoration: 'none' }}>
           <IconoUbicacion />
           {t('fuentes_mas_precision')}
         </Link>

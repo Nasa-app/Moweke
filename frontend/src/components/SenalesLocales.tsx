@@ -26,13 +26,13 @@ export function SenalesLocales({ idParcela }: { idParcela: number }) {
   const enObservacion = datos.indicadores.some((i) => i.estado === 'en_observacion')
 
   return (
-    <section className="ps-card" aria-labelledby="senales-zona" style={{ margin: '14px 16px 0 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+    <section className="ps-card" aria-labelledby="senales-zona" style={{ margin: 'var(--sep-seccion) var(--space-4) 0', display: 'flex', flexDirection: 'column', gap: 8 }}>
       <span className="ps-contexto">{t('senales_zona_origen')}</span>
       <h2 id="senales-zona" style={{ margin: 0, fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-fuerte)', lineHeight: 1.15 }}>
         {t('senales_zona_titulo')}
       </h2>
       {confirmadas.length ? (
-        <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
           {confirmadas.map((i) => (
             <li key={i.id} style={{ display: 'flex', flexDirection: 'column' }}>
               <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-fuerte)', lineHeight: 1.15 }}>{nombreSignificado(i.significado)}</span>

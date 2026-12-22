@@ -49,9 +49,9 @@ export function AlertaGanado({ alerta, comparar = false, alimentacion = null }: 
       {comparar && alerta.tipo !== 'calor' && alerta.valor !== null && alerta.valor > 0 ? (
         <ComparaEnergia pctDeMas={alerta.valor} clave={alerta.tipo === 'frio' ? 'ganado_energia_frio' : 'ganado_energia_esquila'} />
       ) : null}
-      <p style={{ margin: '6px 0 0 0' }}>{detalle}</p>
-      <p className="ps-nota" style={{ margin: '4px 0 0 0' }}>{datos}</p>
-      <p className="ps-nota" style={{ margin: '2px 0 0 0' }}>
+      <p style={{ margin: 'var(--space-2) 0 0' }}>{detalle}</p>
+      <p className="ps-nota" style={{ margin: 'var(--space-1) 0 0' }}>{datos}</p>
+      <p className="ps-nota" style={{ margin: '2px 0 0' }}>
         {t(`ganado_conf_${alerta.confianza}`)} · {t('ganado_fuente')}: {alerta.fuente}
       </p>
     </li>

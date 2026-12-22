@@ -128,7 +128,7 @@ export function MapaPredio({ idParcela, perimetro }: { idParcela: number; perime
               : t('zonas_sin_datos_mapa')
 
   return (
-    <section aria-label={t('zonas_titulo')} className="ps-mapa-ancho" style={{ marginTop: 'var(--space-3)', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
+    <section aria-label={t('zonas_titulo')} className="ps-mapa-ancho" style={{ marginTop: 'var(--space-2)', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
       {perimetro ? (
         <MapaCeldas
           perimetro={perimetro}
@@ -154,7 +154,7 @@ export function MapaPredio({ idParcela, perimetro }: { idParcela: number; perime
       {aviso && !error ? <p className="ps-cuerpo" role="status" style={{ margin: '0 var(--space-2)' }}>{aviso}</p> : null}
 
       {actual?.resumen && dominio ? (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
           <div className="ps-escala">
             <span>{extremo(0)}</span>
             <div aria-hidden="true" className="ps-escala-barra" style={{ background: degradado(config.colores) }} />
@@ -176,7 +176,7 @@ export function MapaPredio({ idParcela, perimetro }: { idParcela: number; perime
               </span>
             ) : (
               <span className="ps-detalle">
-                {t('zonas_en_tu_predio', { min: config.formato(actual.resumen.minimo), max: config.formato(actual.resumen.maximo) })} {t('zonas_toca_cuadro')}
+                {capa === 'altitud' ? '' : `${t('zonas_en_tu_predio', { min: config.formato(actual.resumen.minimo), max: config.formato(actual.resumen.maximo) })} `}{t('zonas_toca_cuadro')}
               </span>
             )}
           </div>

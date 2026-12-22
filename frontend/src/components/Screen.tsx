@@ -41,7 +41,7 @@ export function BarraSuperior({
     }
   }
   return (
-    <div className="ps-topbar">
+    <div className={volverA ? 'ps-topbar' : 'ps-topbar ps-topbar-suelta'}>
       <div className="ps-topbar-izq">
         {volverA ? (
           <Link to={volverA} onClick={volver} className="ps-back">
@@ -63,7 +63,7 @@ export function Titulo({ children, sub }: { children: ReactNode; sub?: ReactNode
   return (
     <>
       <h1 className="ps-h1">{children}</h1>
-      {sub ? <p className="ps-pad-16 ps-detalle" style={{ margin: 'var(--space-1) 0 0 0' }}>{sub}</p> : null}
+      {sub ? <p className="ps-pad-16 ps-detalle" style={{ margin: 'var(--space-1) 0 0' }}>{sub}</p> : null}
     </>
   )
 }

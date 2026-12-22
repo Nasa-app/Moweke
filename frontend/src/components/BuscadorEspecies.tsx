@@ -63,9 +63,9 @@ export function BuscadorEspecies({ idParcela, onAgregada }: { idParcela: number;
   }
 
   return (
-    <section aria-labelledby="buscador-especies" className="ps-pad-16" style={{ marginTop: 14 }}>
-      <h2 id="buscador-especies" className="ps-h2" style={{ margin: '0 4px' }}>{t('buscador_titulo')}</h2>
-      <div className="ps-card" style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 10 }}>
+    <section aria-labelledby="buscador-especies" className="ps-pad-16" style={{ marginTop: 'var(--sep-seccion)' }}>
+      <h2 id="buscador-especies" className="ps-h2" style={{ margin: 0 }}>{t('buscador_titulo')}</h2>
+      <div className="ps-card" style={{ marginTop: 'var(--space-3)', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
         <input
           type="search"
           role="combobox"
@@ -88,7 +88,7 @@ export function BuscadorEspecies({ idParcela, onAgregada }: { idParcela: number;
         {lista && lista.length === 0 ? <span className="ps-nota" role="status">{t('buscador_sin_resultados', { q: texto })}</span> : null}
 
         {lista && lista.length > 0 && !elegida ? (
-          <ul role="listbox" aria-label={t('buscador_titulo')} style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <ul role="listbox" aria-label={t('buscador_titulo')} style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
             {lista.map((e) => (
               <li key={e.especie} role="option" aria-selected={false}>
                 <button type="button" onClick={() => { setElegida(e); setError(null) }} className="ps-card-plana" style={{ width: '100%', boxSizing: 'border-box', border: 'none', cursor: 'pointer', textAlign: 'left', minHeight: 52, display: 'flex', alignItems: 'center', gap: 8, color: 'var(--carbon)' }}>
@@ -104,7 +104,7 @@ export function BuscadorEspecies({ idParcela, onAgregada }: { idParcela: number;
         ) : null}
 
         {elegida ? (
-          <div role="group" aria-label={nombreEspecie(elegida.especie, elegida)} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div role="group" aria-label={nombreEspecie(elegida.especie, elegida)} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
             <div style={{ display: 'flex', flexDirection: 'column' }}>
               <b style={{ fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-fuerte)' }}>{nombreEspecie(elegida.especie, elegida)}</b>
               {elegida.nombre_cientifico ? <span className="ps-nota" style={{ fontStyle: 'italic' }}>{elegida.nombre_cientifico}</span> : null}

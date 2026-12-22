@@ -79,10 +79,7 @@ label:has(> input.visually-hidden:focus-visible) {
 :root[data-aviso-conexion] .ps-screen.ps-screen-sin-menu {
   padding-bottom: calc(var(--space-4) + 56px + env(safe-area-inset-bottom, 0px));
 }
-.ps-pad {
-  padding-left: var(--space-5);
-  padding-right: var(--space-5);
-}
+.ps-pad,
 .ps-pad-16 {
   padding-left: var(--space-4);
   padding-right: var(--space-4);
@@ -149,6 +146,29 @@ label:has(> input.visually-hidden:focus-visible) {
 .ps-back:hover {
   background: var(--menta);
   color: var(--verde-oscuro);
+}
+
+/* En las pestañas principales la barra se va con el contenido: solo lleva la marca. Con "Volver" queda a la vista. */
+.ps-topbar-suelta {
+  position: relative;
+}
+
+/* ---- ritmo entre secciones ----
+   Separación: --sep-seccion entre secciones, --space-3 dentro de una. Las tarjetas seguidas son un mismo grupo. */
+.ps-screen > .ps-card + .ps-card {
+  margin-top: var(--space-3) !important;
+}
+/* El título de la sección que se está leyendo queda arriba al deslizar, hasta que llega la siguiente. La sombra blanca
+   tapa lo que pasa por detrás sin mover nada. Con la barra "Volver" fija no se usa: serían dos franjas. */
+.ps-screen:not(:has(.ps-back)) > section > .ps-h2:first-child {
+  position: sticky;
+  top: calc(var(--space-2) + env(safe-area-inset-top, 0px));
+  z-index: 5;
+  background: var(--arena);
+  box-shadow: 0 0 0 var(--space-2) var(--arena);
+}
+html {
+  scroll-padding-top: 72px;
 }
 
 /* ---- tipografía ---- */
@@ -908,8 +928,8 @@ a.ps-cuadro:hover { color: var(--carbon); }
 .ps-detalle-boton > summary { min-height: 52px; box-sizing: border-box; border: 2px solid var(--verde); border-radius: var(--radius-boton); padding: var(--space-3) !important; color: var(--verde); }
 .ps-detalle-boton[open] > summary { margin-bottom: var(--space-3); }
 
-/* Mapa a todo el ancho de la pantalla. */
-.ps-mapa-ancho .ps-mapa { border-radius: 0; box-shadow: none; }
+/* Mapa a todo el ancho de la pantalla, sin llenar la primera vista: abajo asoma la sección que sigue. */
+.ps-mapa-ancho .ps-mapa { border-radius: 0; box-shadow: none; height: clamp(300px, 42vh, 380px); }
 
 /* Escala de la capa del mapa: extremos a los lados y la barra entre ellos. */
 .ps-escala { display: flex; align-items: center; gap: var(--space-2); font-size: var(--fs-sm); color: var(--texto-tenue); }
@@ -919,7 +939,7 @@ a.ps-cuadro:hover { color: var(--carbon); }
 .ps-cifra-media { font-size: var(--fs-cifra-media); font-weight: var(--fw-fuerte); line-height: 1; white-space: nowrap; }
 
 /* ¿De dónde sale?: la fuente de un dato, a un toque, nunca en letra chica. */
-.ps-de-donde-boton { min-height: var(--toque-min); padding: 0 var(--space-2); background: none; border: 0; color: var(--verde); font: inherit; font-size: var(--fs-md); font-weight: var(--fw-fuerte); text-decoration: underline; cursor: pointer; }
+.ps-de-donde-boton { min-height: var(--toque-min); padding: 0; background: none; border: 0; color: var(--verde); font: inherit; font-size: var(--fs-md); font-weight: var(--fw-fuerte); text-decoration: underline; cursor: pointer; }
 
 /* Un punto por año: verde si fue bueno, rosado si fue malo. */
 .ps-puntos-anios ul { display: grid; gap: var(--space-1); list-style: none; margin: 0; padding: 0; }

@@ -97,21 +97,21 @@ export default function Clima() {
       <Titulo>{t('clima_titulo')}</Titulo>
 
       {sinClima ? (
-        <Link to="/terreno/preparando" className="ps-card-plana" style={{ margin: '12px 16px 0 16px', textDecoration: 'none', color: 'var(--carbon)', display: 'flex', alignItems: 'center', gap: 12 }}>
+        <Link to="/terreno/preparando" className="ps-card-plana" style={{ margin: 'var(--space-3) var(--space-4) 0', textDecoration: 'none', color: 'var(--carbon)', display: 'flex', alignItems: 'center', gap: 12 }}>
           <span style={{ flex: 1, fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)' }}>{t('inicio_reuniendo_clima')}</span>
           <span style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)', color: 'var(--verde)' }}>{t('inicio_ver_avance')}</span>
         </Link>
       ) : null}
       {error ? (
-        <div className="ps-pad" style={{ margin: '12px 0 0 0' }}>
+        <div className="ps-pad" style={{ margin: 'var(--space-3) 0 0' }}>
 <Aviso tono="error">{error}</Aviso>
 </div>
       ) : null}
-      {!clima && !sinClima && !error ? <p className="ps-pad ps-atribucion" style={{ margin: '12px 0 0 0' }}>{t('cargando')}</p> : null}
+      {!clima && !sinClima && !error ? <p className="ps-pad ps-atribucion" style={{ margin: 'var(--space-3) 0 0' }}>{t('cargando')}</p> : null}
 
       {clima ? (
         <>
-          <div className="ps-pad-16" style={{ marginTop: 14 }}>
+          <div className="ps-pad-16" style={{ marginTop: 'var(--space-3)' }}>
             <div role="group" aria-label={t('clima_dato_aria')} className="ps-grupo-pestanas" style={{ ['--columnas' as string]: PESTANAS.length }}>
               {PESTANAS.map((p) => (
                 <button
@@ -127,7 +127,7 @@ export default function Clima() {
             </div>
           </div>
 
-          <div className="ps-pad-16" style={{ marginTop: 12 }}>
+          <div className="ps-pad-16" style={{ marginTop: 'var(--space-3)' }}>
             <div style={{ background: 'var(--cielo)', borderRadius: 22, padding: '14px 12px', display: 'flex', flexDirection: 'column', gap: 8 }}>
               <span style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)' }}>{t(`clima_leyenda_${pestana.toLowerCase()}`)}</span>
               <Grafico dias={dias} pestana={pestana} hoy={hoy} />
@@ -139,7 +139,7 @@ export default function Clima() {
             </div>
           </div>
 
-          <div className="ps-pad-16" style={{ marginTop: 12, display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
+          <div className="ps-pad-16" style={{ marginTop: 'var(--space-3)', display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
             <div className="ps-card" style={{ textAlign: 'center', padding: 12 }}>
               <span style={{ display: 'block', fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-titulo)' }}>{maximas.length ? `${numero(Math.max(...maximas), 1)}°` : '—'}</span>
               <span className="ps-nota">{t('clima_dia_calido')}</span>
@@ -153,12 +153,12 @@ export default function Clima() {
               <span className="ps-nota">{t(heladas === 1 ? 'clima_helada_uno' : 'clima_helada_otros')}</span>
             </div>
           </div>
-          <p className="ps-pad ps-atribucion" style={{ margin: '6px 0 0 0' }}>
+          <p className="ps-pad ps-atribucion" style={{ margin: 'var(--space-2) 0 0' }}>
             {t('clima_ultimos_dias', { n: pasados.length })}
           </p>
 
-          <section className="ps-pad-16" style={{ marginTop: 16 }}>
-            <h2 className="ps-h2" style={{ margin: '0 4px 8px 4px' }}>
+          <section className="ps-pad-16" style={{ marginTop: 'var(--sep-seccion)' }}>
+            <h2 className="ps-h2" style={{ margin: '0 0 var(--space-2)' }}>
               {t('clima_proximos_dias')}
             </h2>
             {proximos.length ? (
@@ -178,14 +178,14 @@ export default function Clima() {
                 })}
               </ol>
             ) : (
-              <p className="ps-cuerpo" style={{ margin: '0 4px' }}>{t('clima_sin_pronostico')}</p>
+              <p className="ps-cuerpo" style={{ margin: 0 }}>{t('clima_sin_pronostico')}</p>
             )}
           </section>
 
-          <Link to="/fuentes" className="ps-pad ps-atribucion" style={{ margin: 'auto 0 0 0', padding: '16px 20px 8px 20px', textDecoration: 'none' }}>
+          <Link to="/fuentes" className="ps-pad ps-atribucion" style={{ margin: 'auto 0 0', padding: '16px 20px 8px 20px', textDecoration: 'none' }}>
             {t('clima_fuentes')}
           </Link>
-          <p className="ps-pad ps-atribucion" style={{ margin: 0, padding: '0 20px 32px 20px' }}>
+          <p className="ps-pad ps-atribucion" style={{ margin: 0, padding: '0 16px 32px 16px' }}>
             {t('clima_licencia_1')} <a href="https://www.met.no/en" target="_blank" rel="noopener noreferrer">MET Norway</a>, {t('clima_licencia_2')}{' '}
             <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. {t('clima_licencia_3')}
           </p>

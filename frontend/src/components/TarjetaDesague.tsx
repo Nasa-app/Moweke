@@ -109,7 +109,7 @@ export function TarjetaDesague({ idParcela, resumen = false, incrustada = false 
             <>
               <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
                 <span style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)', opacity: 0.9 }}>{t('desague_proxima', { dia: diaSemana(proximo.fecha), fecha: fechaCorta(proximo.fecha) })}</span>
-                <span style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
+                <span style={{ display: 'flex', alignItems: 'baseline', gap: 'var(--space-2)' }}>
                   <span style={{ fontSize: 'var(--fs-3xl)', fontWeight: 300, lineHeight: 1 }}>{numero(proximo.exceso_mm)}</span>
                   <span style={{ fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-fuerte)' }}>mm</span>
                 </span>
@@ -227,13 +227,13 @@ export function TarjetaDesague({ idParcela, resumen = false, incrustada = false 
       {banda}
 
       {s && ll?.disponible ? (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 'var(--space-3)' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 'var(--space-2)' }}>
           {[
             { cifra: largo ? `${numero(largo)} m` : '—', nota: t('desague_tile_largo') },
             { cifra: `${numero(s.profundidad_m * 100)} cm`, nota: t('desague_profundidad') },
             { cifra: `${numero(s.ancho_superior_m * 100)} cm`, nota: t('desague_boca') },
           ].map((x) => (
-            <div key={x.nota} className="ps-card" style={{ textAlign: 'center', padding: 'var(--space-4) var(--space-2)' }}>
+            <div key={x.nota} className="ps-card" style={{ textAlign: 'center', padding: 'var(--space-3) var(--space-1)' }}>
               <span style={{ display: 'block', fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-titulo)' }}>{x.cifra}</span>
               <span className="ps-nota">{x.nota}</span>
             </div>

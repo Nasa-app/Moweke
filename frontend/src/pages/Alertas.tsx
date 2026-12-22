@@ -16,8 +16,8 @@ function TarjetaEvento({ evento, momento }: { evento: EventoDano; momento: Momen
   const { t } = useI18n()
   const unDia = evento.primer_dia === evento.ultimo_dia
   return (
-    <article className="ps-card" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
+    <article className="ps-card" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 'var(--space-2)' }}>
         <h3 style={{ margin: 0, fontWeight: 'var(--fw-fuerte)', fontSize: 'var(--fs-xl)' }}>{nombreClave(evento.peligro)}</h3>
         <Chip tono={TONO[momento]}>{nombreHorizonte(momento)}</Chip>
       </div>
@@ -82,12 +82,12 @@ export default function Alertas() {
       <BarraSuperior volverA="/hoy" />
       <Titulo>{t('alertas_titulo')}</Titulo>
 
-      <h2 style={{ margin: '18px 20px 0 20px', fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-fuerte)' }}>{t('alertas_emergencias')}</h2>
-      <div className="ps-pad-16" style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <h2 className="ps-h2" style={{ margin: 'var(--space-4) var(--space-4) 0' }}>{t('alertas_emergencias')}</h2>
+      <div className="ps-pad-16" style={{ marginTop: 'var(--space-3)', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
         {focos.length ? (
           focos.slice(0, 5).map((dia) => (
             <article key={dia.fecha} className="ps-card" style={{ boxShadow: '0 0 0 3px var(--riesgo-texto), var(--sombra-1)', display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 'var(--space-2)' }}>
                 <h3 style={{ margin: 0, fontWeight: 'var(--fw-fuerte)', fontSize: 'var(--fs-xl)' }}>{t('alertas_foco_titulo')}</h3>
                 <Chip tono="riesgo">{fechaCorta(dia.fecha)}</Chip>
               </div>
@@ -117,11 +117,11 @@ export default function Alertas() {
         )}
       </div>
 
-      <h2 style={{ margin: '22px 20px 0 20px', fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-fuerte)' }}>{t('alertas_clima_titulo')}</h2>
-      <div className="ps-pad-16" style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <h2 className="ps-h2" style={{ margin: 'var(--sep-seccion) var(--space-4) 0' }}>{t('alertas_clima_titulo')}</h2>
+      <div className="ps-pad-16" style={{ marginTop: 'var(--space-3)', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
         {!idParcela ? <p className="ps-nota" style={{ margin: 0 }}>{t('alertas_marca_parcela')}</p> : null}
         {filasTira.length ? (
-          <div className="ps-card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div className="ps-card" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
             <span className="ps-contexto">{t('alertas_tira_titulo')}</span>
             <TiraDias dias={diasTira} filas={filasTira} />
             <span className="ps-nota">{t('alertas_tira_leyenda')}</span>
@@ -130,8 +130,8 @@ export default function Alertas() {
         {clima?.alertas.map((a) => {
           const { titulo, cifra } = textoAlertaClima(a)
           return (
-            <article key={`${a.tipo}-${a.primer_dia}`} className="ps-card" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
+            <article key={`${a.tipo}-${a.primer_dia}`} className="ps-card" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 'var(--space-2)' }}>
                 <h3 style={{ margin: 0, fontWeight: 'var(--fw-fuerte)', fontSize: 'var(--fs-xl)' }}>{titulo}</h3>
                 <Chip tono={a.fuerte ? 'riesgo' : 'precaucion'}>{nombreHorizonte(a.horizonte)}</Chip>
               </div>
@@ -157,11 +157,11 @@ export default function Alertas() {
         {idParcela && !clima && !climaFalla ? <p className="ps-nota" style={{ margin: 0 }}>{t('cargando')}</p> : null}
       </div>
 
-      <h2 style={{ margin: '22px 20px 0 20px', fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-fuerte)' }}>
+      <h2 className="ps-h2" style={{ margin: 'var(--sep-seccion) var(--space-4) 0' }}>
         {t('alertas_cultivo')}
         {activo ? ` · ${nombreEspecie(activo.especie)}` : ''}
       </h2>
-      <div className="ps-pad-16" style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div className="ps-pad-16" style={{ marginTop: 'var(--space-3)', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
         {cargando ? <p className="ps-nota" style={{ margin: 0 }}>{t('cargando')}</p> : null}
         {!activo && !cargando ? (
           <p className="ps-cuerpo" style={{ margin: 0 }}>
@@ -178,8 +178,8 @@ export default function Alertas() {
           const delMomento = eventos.filter((e) => momentoEvento(e, fenologia!.hoy) === momento)
           if (!delMomento.length) return null
           return (
-            <section key={momento} aria-label={t(`alertas_horizonte_${momento}`)} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <h3 className="ps-contexto" style={{ margin: '4px 4px 0 4px' }}>{t(`alertas_horizonte_${momento}`)}</h3>
+            <section key={momento} aria-label={t(`alertas_horizonte_${momento}`)} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
+              <h3 className="ps-contexto" style={{ margin: 'var(--space-1) 0 0' }}>{t(`alertas_horizonte_${momento}`)}</h3>
               {delMomento.map((evento) => (
                 <TarjetaEvento key={`${evento.fase}-${evento.peligro}-${evento.efecto}-${evento.primer_dia}`} evento={evento} momento={momento} />
               ))}
@@ -188,7 +188,7 @@ export default function Alertas() {
         })}
       </div>
 
-      <p className="ps-pad ps-nota" style={{ margin: 'auto 0 0 0', padding: '20px 20px 32px 20px' }}>
+      <p className="ps-pad ps-nota" style={{ margin: 'auto 0 0', padding: '16px 16px 32px 16px' }}>
         {t('alertas_nota_final')}
       </p>
     </Screen>

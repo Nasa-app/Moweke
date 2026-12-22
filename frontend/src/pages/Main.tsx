@@ -35,7 +35,7 @@ export default function Main() {
       </div>
 
       {cultivos && cultivos.length > 0 ? (
-        <div role="group" aria-label={t('inicio_cultivo_aria')} className="ps-pad-16" style={{ marginTop: 12, display: 'flex', gap: 6, overflowX: 'auto' }}>
+        <div role="group" aria-label={t('inicio_cultivo_aria')} className="ps-pad-16" style={{ marginTop: 'var(--space-3)', display: 'flex', gap: 'var(--space-2)', overflowX: 'auto' }}>
           {cultivos.map((c) => (
             <button
               key={c.id}
@@ -54,7 +54,7 @@ export default function Main() {
       {idParcela ? <BuscadorEspecies idParcela={idParcela} onAgregada={setCultivoActivo} /> : null}
 
       {!activo ? (
-        <p className="ps-pad ps-cuerpo" style={{ margin: '16px 0 0 0' }}>
+        <p className="ps-pad ps-cuerpo" style={{ margin: 'var(--space-4) 0 0' }}>
           {cargando ? (
             t('cargando')
           ) : !idParcela ? (
@@ -69,7 +69,7 @@ export default function Main() {
         </p>
       ) : (
         <>
-          <div className="ps-pad-16" style={{ marginTop: 14, display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
+          <div className="ps-pad-16" style={{ marginTop: 'var(--sep-seccion)', display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
             <span style={{ fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-titulo)' }}>{nombreEspecie(activo.especie)}</span>
             {activo.variedad_local ? <span style={{ fontSize: 'var(--fs-md)', color: 'var(--texto-tenue)' }}>{nombreVariedad(activo.especie, activo.variedad_local)}</span> : null}
             {fenologia?.fase_actual ? <Chip tono="acento">{nombreFase(fenologia.fase_actual)}</Chip> : null}
@@ -77,16 +77,16 @@ export default function Main() {
           </div>
 
           {aviso ? (
-            <p className="ps-pad ps-cuerpo" role="status" style={{ margin: '10px 0 0 0' }}>
+            <p className="ps-pad ps-cuerpo" role="status" style={{ margin: 'var(--space-3) 0 0' }}>
               {aviso}
             </p>
           ) : null}
-          {cargando ? <p className="ps-pad ps-nota" style={{ margin: '10px 0 0 0' }}>{t('cargando')}</p> : null}
-          {fenologia?.calendario_aproximado ? <p className="ps-pad ps-lectura" role="note" style={{ margin: '10px 0 0 0' }}>{t('main_calendario_aproximado')}</p> : null}
+          {cargando ? <p className="ps-pad ps-nota" style={{ margin: 'var(--space-3) 0 0' }}>{t('cargando')}</p> : null}
+          {fenologia?.calendario_aproximado ? <p className="ps-pad ps-lectura" role="note" style={{ margin: 'var(--space-3) 0 0' }}>{t('main_calendario_aproximado')}</p> : null}
 
           {fenologia ? (
             <>
-              <ol aria-label={t('cultivo_fases')} className="ps-pad-16" style={{ margin: '16px 0 0 0', listStyle: 'none', display: 'grid', gridTemplateColumns: `repeat(${etapas.length}, minmax(0, 1fr))`, gap: 4 }}>
+              <ol aria-label={t('cultivo_fases')} className="ps-pad-16" style={{ margin: 'var(--space-4) 0 0', listStyle: 'none', display: 'grid', gridTemplateColumns: `repeat(${etapas.length}, minmax(0, 1fr))`, gap: 4 }}>
                 {etapas.map((etapa, i) => {
                   const alcanzada = etapa.fecha !== null && etapa.fecha <= hoy
                   const siguiente = etapa === proxima
@@ -116,11 +116,11 @@ export default function Main() {
                   )
                 })}
               </ol>
-              <p className="ps-pad ps-lectura" style={{ margin: '8px 0 0 0' }}>
+              <p className="ps-pad ps-lectura" style={{ margin: 'var(--space-2) 0 0' }}>
                 {t('main_horizontes', { obs: fechaCorta(fenologia.horizontes.observado_hasta), pron: fechaCorta(fenologia.horizontes.pronostico_hasta) })}
               </p>
 
-              <div className="ps-pad-16" style={{ marginTop: 14, display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
+              <div className="ps-pad-16" style={{ marginTop: 'var(--space-3)', display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
                 <div className="ps-card" style={{ textAlign: 'center', padding: 12 }}>
                   <span style={{ display: 'block', fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-titulo)' }}>{proxima?.fecha ? fechaCorta(proxima.fecha) : '—'}</span>
                   <span className="ps-nota">{proxima ? `${nombreClave(proxima.etapa)} · ${nombreHorizonte(proxima.horizonte).toLowerCase()}` : t('main_ciclo_completo')}</span>
@@ -136,7 +136,7 @@ export default function Main() {
               </div>
 
               {faseActual?.condiciones ? (
-                <section aria-labelledby="condiciones" className="ps-pad-16" style={{ marginTop: 14 }}>
+                <section aria-labelledby="condiciones" className="ps-pad-16" style={{ marginTop: 'var(--sep-seccion)' }}>
                   <div className="ps-card-plana" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                     <h2 id="condiciones" className="ps-h2">
                       {t('main_en_esta_etapa', { fecha: fechaCorta(faseActual.inicio) })}
@@ -166,7 +166,7 @@ export default function Main() {
           <RegistroCultivo key={activo.id} idCultivo={activo.id} onCambio={recargar} />
           <ReportesCultivo key={`r${activo.id}`} idCultivo={activo.id} calendarioAproximado={fenologia?.calendario_aproximado} />
 
-          <div className="ps-pad-16" style={{ marginTop: 16, display: 'flex', gap: 8 }}>
+          <div className="ps-pad-16" style={{ marginTop: 'var(--space-4)', display: 'flex', gap: 8 }}>
             <Link to="/reportar" className="ps-btn" style={{ flex: 1 }}>
               {t('cultivo_reportar')}
             </Link>
@@ -179,7 +179,7 @@ export default function Main() {
 
       {idParcela ? (
         <>
-          <nav aria-label={t('cultivo_titulo')} className="ps-pad-16 ps-grid-2" style={{ marginTop: 'var(--space-4)' }}>
+          <nav aria-label={t('cultivo_titulo')} className="ps-pad-16 ps-grid-2" style={{ marginTop: 'var(--sep-seccion)' }}>
             <Cuadro destino="/especies" titulo={t('especies_titulo')} detalle={t('campo_especies_det')} />
             <Cuadro destino="/historial" titulo={t('historial_titulo')} detalle={t('campo_historial_det')} />
           </nav>

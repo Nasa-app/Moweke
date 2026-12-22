@@ -22,7 +22,7 @@ export default function Ayuda() {
             valor={perfil}
             onCambio={guardarPerfilUso}
           />
-          <p className="ps-contexto" style={{ margin: 'var(--space-1) 0 0 0' }}>{t(perfil === 'empieza' ? 'perfil_uso_empieza_det' : 'perfil_uso_produce_det')}</p>
+          <p className="ps-contexto" style={{ margin: 'var(--space-1) 0 0' }}>{t(perfil === 'empieza' ? 'perfil_uso_empieza_det' : 'perfil_uso_produce_det')}</p>
         </div>
       }
       entradas={[

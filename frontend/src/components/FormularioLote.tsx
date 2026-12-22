@@ -20,7 +20,7 @@ function Opciones<T extends string>({ nombre, leyenda, valor, opciones, onCambio
   return (
     <fieldset style={{ border: 'none', padding: 0, margin: 0, minWidth: 0 }}>
       <legend style={LEYENDA}>{leyenda}</legend>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
         {opciones.map((o) => (
           <label key={o.valor} className={`ps-pill ${valor === o.valor ? 'activo' : ''}`} style={{ flex: '1 1 auto', padding: '4px 14px', textAlign: 'center', minHeight: 44 }}>
             <input type="radio" name={nombre} checked={valor === o.valor} onChange={() => onCambio(o.valor)} className="visually-hidden" />
@@ -92,7 +92,7 @@ export function FormularioLote({ idParcela, onAgregado, onCancelar }: {
   }
 
   return (
-    <form ref={raiz} onSubmit={enviar} className="ps-card" style={{ margin: '14px 16px 0 16px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+    <form ref={raiz} onSubmit={enviar} className="ps-card" style={{ margin: 'var(--sep-seccion) var(--space-4) 0', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
         <h2 style={{ margin: 0, fontSize: 'var(--fs-xl)' }}>{t('ganado_form_titulo')}</h2>
         <button type="button" className="ps-btn-texto" onClick={onCancelar}>{t('ganado_cancelar')}</button>
@@ -107,7 +107,7 @@ export function FormularioLote({ idParcela, onAgregado, onCancelar }: {
       <Opciones nombre="alimentacion" leyenda={t('ganado_alim')} valor={alimentacion} onCambio={setAlimentacion}
         opciones={ALIMENTACIONES_GANADO.map((a) => ({ valor: a, etiqueta: t(`ganado_alim_${a}`) }))} />
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 10 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 'var(--space-3)' }}>
         <label style={ETIQUETA}>
           {t('ganado_n')}
           <input ref={campoN} type="number" inputMode="numeric" min={1} max={5000} step={1} required value={n} onChange={(ev) => setN(ev.target.value)} style={CAMPO} />

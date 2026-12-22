@@ -15,8 +15,8 @@ export function PreguntaSuelo({
   return (
     <fieldset style={{ border: 'none', margin: 0, padding: 0 }}>
       <legend style={{ fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-fuerte)', padding: 0 }}>{pregunta}</legend>
-      {ayuda ? <p className="ps-nota" style={{ margin: '4px 0 0 0' }}>{ayuda}</p> : null}
-      <div role="radiogroup" aria-label={pregunta} style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 8 }}>
+      {ayuda ? <p className="ps-nota" style={{ margin: 'var(--space-1) 0 0' }}>{ayuda}</p> : null}
+      <div role="radiogroup" aria-label={pregunta} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', marginTop: 'var(--space-2)' }}>
         {opciones.map((o) => (
           <button
             key={o.valor}

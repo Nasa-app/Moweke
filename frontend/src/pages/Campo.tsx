@@ -29,7 +29,7 @@ export default function Campo() {
       <Screen>
         <BarraSuperior />
         <Titulo>{t('campo_titulo')}</Titulo>
-        <p className="ps-pad ps-cuerpo" style={{ margin: 'var(--space-3) 0 0 0' }}>{t('inicio_sin_parcela_titulo')}.</p>
+        <p className="ps-pad ps-cuerpo" style={{ margin: 'var(--space-3) 0 0' }}>{t('inicio_sin_parcela_titulo')}.</p>
         <div className="ps-pad-16" style={{ marginTop: 'var(--space-4)' }}>
           <Link to="/terreno/perimetro" className="ps-btn" style={{ gap: 8 }}>
             <IconoUbicacion stroke="var(--blanco)" />
@@ -95,7 +95,7 @@ function PredioALaVista({ idParcela }: { idParcela: number }) {
       <MapaPredio idParcela={idParcela} perimetro={parcela?.perimetro ?? null} />
       {error ? <Aviso tono="error" style={{ margin: 'var(--space-3) var(--space-4) 0' }}>{error}</Aviso> : null}
 
-      <section aria-labelledby="clima-titulo" className="ps-pad-16" style={{ marginTop: 'var(--space-5)', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
+      <section aria-labelledby="clima-titulo" className="ps-pad-16" style={{ marginTop: 'var(--sep-seccion)', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
         <h2 id="clima-titulo" className="ps-h2">{t('campo_clima_agua')}</h2>
         {sinClima ? (
           <Link to="/terreno/preparando" className="ps-btn-secundario" style={{ textDecoration: 'none', padding: '0 var(--space-3)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--space-3)' }}>
@@ -140,11 +140,13 @@ function PredioALaVista({ idParcela }: { idParcela: number }) {
 
       <VocacionesPredio idParcela={idParcela} />
 
-      <h2 className="ps-h2 ps-pad-16" style={{ margin: 'var(--space-5) 0 0 0' }}>{t('campo_lo_que_hay')}</h2>
-      <nav aria-label={t('campo_lo_que_hay')} className="ps-pad-16 ps-grid-2" style={{ marginTop: 'var(--space-3)' }}>
-        <Cuadro destino="/cultivo" valor={especies?.length ? numero(especies.length) : undefined} titulo={t('cultivo_titulo')} detalle={especies === null ? t('campo_cultivos_det') : especies.length ? unirLista(especies.map((e) => nombreEspecie(e))) : t('campo_cultivos_vacio')} />
-        <Cuadro destino="/ganado" valor={animales ? numero(animales) : undefined} titulo={animales ? t(animales === 1 ? 'campo_animales_uno' : 'campo_animales') : t('ganado_titulo')} detalle={animales === null ? t('campo_ganado_det') : animales ? unirLista(tiposGanado.map((e) => t(`ganado_especie_${e}`))) : t('campo_ganado_vacio')} />
-      </nav>
+      <section aria-labelledby="hay-titulo" className="ps-pad-16" style={{ marginTop: 'var(--sep-seccion)' }}>
+        <h2 id="hay-titulo" className="ps-h2">{t('campo_lo_que_hay')}</h2>
+        <nav aria-label={t('campo_lo_que_hay')} className="ps-grid-2" style={{ marginTop: 'var(--space-3)' }}>
+          <Cuadro destino="/cultivo" valor={especies?.length ? numero(especies.length) : undefined} titulo={t('cultivo_titulo')} detalle={especies === null ? t('campo_cultivos_det') : especies.length ? unirLista(especies.map((e) => nombreEspecie(e))) : t('campo_cultivos_vacio')} />
+          <Cuadro destino="/ganado" valor={animales ? numero(animales) : undefined} titulo={animales ? t(animales === 1 ? 'campo_animales_uno' : 'campo_animales') : t('ganado_titulo')} detalle={animales === null ? t('campo_ganado_det') : animales ? unirLista(tiposGanado.map((e) => t(`ganado_especie_${e}`))) : t('campo_ganado_vacio')} />
+        </nav>
+      </section>
     </Screen>
   )
 }

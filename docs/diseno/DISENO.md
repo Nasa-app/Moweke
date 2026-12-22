@@ -81,8 +81,11 @@ Cifras con unidad: `numero()` de `lib/formato.ts` (coma decimal, punto de miles)
 
 ## 4. Espaciado, radios y sombras
 
-- Espaciado: `--space-1..6` = 4, 8, 12, 16, 24, 32 px. Margen lateral de pantalla: `.ps-pad` (24) para texto, `.ps-pad-16` (16) para tarjetas y mapa.
-- Separación entre bloques de una pantalla: 12 px (`marginTop: 12`). Dentro de una tarjeta: `gap: var(--space-4)`.
+- Espaciado: `--space-1..6` = 4, 8, 12, 16, 24, 32 px. Usa el token, no el número.
+- Margen lateral: uno solo, 16 px, para títulos, texto, tarjetas y botones (`.ps-pad-16`). Solo el mapa de Mi campo llega al borde.
+- Ritmo: 32 px entre secciones (`--sep-seccion`), 12 px dentro de una sección (del título al contenido y entre tarjetas), 16 px entre el título de la pantalla y lo primero. Las `.ps-card` seguidas forman un grupo y van a 12 px.
+- Al deslizar: en las pantallas sin "Volver", el título de la sección (`section > .ps-h2`, primero de su sección) queda fijo arriba hasta que llega la siguiente, y la barra con la marca se va con el contenido. Con "Volver", la barra queda fija y los títulos no.
+- El texto va a la izquierda. Las fuentes largas van en `DeDondeSale`, no entre dos secciones.
 - Radios: chip 8 · control 14 · botón 16 · tarjeta 20 · píldora 22. El grupo de pestañas usa el de control.
 - Sombras: `--sombra-1` para tarjetas y mapa; `--sombra-2` para el menú inferior; `--sombra-cta` solo en el botón principal.
 

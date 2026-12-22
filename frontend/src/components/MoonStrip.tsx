@@ -28,7 +28,7 @@ export function MoonStrip() {
   const { fases, actual } = fasesLunares()
   const nota = NOTA_FASE[fases[actual].tipo]
   return (
-    <section aria-labelledby="luna" className="ps-card-plana" style={{ marginTop: 16, marginLeft: 16, marginRight: 16 }}>
+    <section aria-labelledby="luna" className="ps-card-plana" style={{ marginTop: 'var(--sep-seccion)', marginLeft: 16, marginRight: 16 }}>
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', padding: '0 4px' }}>
         <h2 id="luna" className="ps-h2">
           {t('hoy_fases_luna')}
@@ -37,7 +37,7 @@ export function MoonStrip() {
           {t('hoy_saber_williche')}
         </Link>
       </div>
-      <ol style={{ margin: '8px 0 0', padding: 0, listStyle: 'none', display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 4, textAlign: 'center' }}>
+      <ol style={{ margin: 'var(--space-2) 0 0', padding: 0, listStyle: 'none', display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 4, textAlign: 'center' }}>
         {fases.map((fase, i) => (
           <li
             key={fase.nombre}
@@ -63,9 +63,9 @@ export function MoonStrip() {
         ))}
       </ol>
       {nota ? (
-        <p style={{ margin: '6px 4px 0', fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)', color: 'var(--verde-oscuro)', lineHeight: 1.3 }}>{nota}</p>
+        <p style={{ margin: 'var(--space-2) 0 0', fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)', color: 'var(--verde-oscuro)', lineHeight: 1.3 }}>{nota}</p>
       ) : null}
-      <p className="ps-atribucion" style={{ margin: '6px 4px 0' }}>{t('moonstrip_aproximadas')}</p>
+      <p className="ps-atribucion" style={{ margin: 'var(--space-2) 0 0' }}>{t('moonstrip_aproximadas')}</p>
     </section>
   )
 }

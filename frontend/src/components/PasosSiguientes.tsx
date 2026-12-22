@@ -14,9 +14,9 @@ export function PasosSiguientes({ tieneParcela, tieneCultivos }: { tieneParcela:
       : { clave: 'tutorial_4', a: '/planificar/rotacion', Dibujo: DibujoRotacion }
   const { Dibujo } = paso
   return (
-    <section aria-labelledby="siguiente-paso" className="ps-pad-16" style={{ marginTop: 16 }}>
-      <h2 id="siguiente-paso" className="ps-h2" style={{ margin: '0 4px' }}>{t('hoy_siguiente_paso')}</h2>
-      <Link to={paso.a} className="ps-card" style={{ marginTop: 10, padding: 0, overflow: 'hidden', textDecoration: 'none', color: 'var(--carbon)', display: 'flex', alignItems: 'stretch' }}>
+    <section aria-labelledby="siguiente-paso" className="ps-pad-16" style={{ marginTop: 'var(--sep-seccion)' }}>
+      <h2 id="siguiente-paso" className="ps-h2" style={{ margin: 0 }}>{t('hoy_siguiente_paso')}</h2>
+      <Link to={paso.a} className="ps-card" style={{ marginTop: 'var(--space-3)', padding: 0, overflow: 'hidden', textDecoration: 'none', color: 'var(--carbon)', display: 'flex', alignItems: 'stretch' }}>
         <span aria-hidden="true" style={{ flex: '0 0 38%', minHeight: 112, display: 'block' }}>
           <Dibujo />
         </span>

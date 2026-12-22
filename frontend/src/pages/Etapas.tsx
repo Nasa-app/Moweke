@@ -80,7 +80,7 @@ export default function Etapas() {
         })}
       </ol>
 
-      <section className="ps-pad-16" style={{ margin: 'var(--space-2) 0 var(--space-6) 0' }}>
+      <section className="ps-pad-16" style={{ margin: 'var(--space-2) 0 var(--space-6)' }}>
         <div className="ps-card-plana">
           <span className="ps-etiqueta">{t('etapas_no_incluye')}</span>
           <p className="ps-cuerpo" style={{ margin: 0 }}>{t('etapas_no_incluye_det')}</p>

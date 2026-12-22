@@ -56,7 +56,7 @@ export default function OnbListo() {
     <Screen>
       <BarraSuperior volverA="/onboarding/meta" derecha={<StepDots paso={3} total={3} />} />
 
-      <div style={{ margin: '24px 20px 0 20px', display: 'flex', alignItems: 'center', gap: 12 }}>
+      <div style={{ margin: 'var(--space-5) var(--space-4) 0', display: 'flex', alignItems: 'center', gap: 12 }}>
         <span aria-hidden="true" style={{ width: 52, height: 52, borderRadius: 26, background: 'var(--verde)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
           <IconoCheck tamano={28} stroke="#fff" />
         </span>
@@ -66,7 +66,7 @@ export default function OnbListo() {
       <Link
         to={resumen.a}
         className="ps-card"
-        style={{ margin: '18px 16px 0 16px', textDecoration: 'none', color: 'var(--carbon)', display: 'flex', alignItems: 'center', gap: 10 }}
+        style={{ margin: 'var(--space-4) var(--space-4) 0', textDecoration: 'none', color: 'var(--carbon)', display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}
       >
         <span style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
           <span className="ps-contexto">{t('campo_titulo')}</span>
@@ -77,9 +77,9 @@ export default function OnbListo() {
       </Link>
 
       {cultivos.length ? (
-        <section aria-labelledby="cultivos-registrados" className="ps-pad-16" style={{ margin: '14px 16px 0 16px' }}>
-          <h2 id="cultivos-registrados" className="ps-h2" style={{ margin: '0 4px' }}>{t('onb_listo_cultivos')}</h2>
-          <Link to="/cultivo" className="ps-card" style={{ marginTop: 8, textDecoration: 'none', color: 'var(--carbon)', display: 'flex', alignItems: 'center', gap: 10 }}>
+        <section aria-labelledby="cultivos-registrados" className="ps-pad-16" style={{ marginTop: 'var(--sep-seccion)' }}>
+          <h2 id="cultivos-registrados" className="ps-h2" style={{ margin: 0 }}>{t('onb_listo_cultivos')}</h2>
+          <Link to="/cultivo" className="ps-card" style={{ marginTop: 'var(--space-2)', textDecoration: 'none', color: 'var(--carbon)', display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
             <span style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
               {cultivos.map((c) => (
                 <span key={c.id} style={{ fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-fuerte)' }}>
@@ -93,7 +93,7 @@ export default function OnbListo() {
         </section>
       ) : null}
 
-      <div style={{ marginTop: 'auto', padding: '20px 16px 32px 16px', display: 'flex', flexDirection: 'column', gap: 6 }}>
+      <div style={{ marginTop: 'auto', padding: '16px 16px 32px 16px', display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
         <Link to="/especies" className="ps-btn">
           {t('onb_ver_que_sembrar')}
         </Link>

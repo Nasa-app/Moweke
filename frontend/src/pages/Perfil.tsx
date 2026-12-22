@@ -49,7 +49,7 @@ export default function Perfil() {
   return (
     <Screen>
       <BarraSuperior volverA="/ayuda" />
-      <div style={{ margin: '16px 20px 0 20px', display: 'flex', alignItems: 'center', gap: 14 }}>
+      <div style={{ margin: 'var(--space-4) var(--space-4) 0', display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
         <span aria-hidden="true" style={{ width: 64, height: 64, borderRadius: 32, background: 'var(--menta)', color: 'var(--verde)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'var(--fs-2xl)', fontWeight: 'var(--fw-titulo)' }}>
           {(usuario?.nombre ?? 'A')[0]?.toUpperCase()}
         </span>
@@ -59,7 +59,7 @@ export default function Perfil() {
         </div>
       </div>
 
-      <div className="ps-grid-2 ps-pad-16" style={{ marginTop: 20 }}>
+      <div className="ps-grid-2 ps-pad-16" style={{ marginTop: 'var(--space-4)' }}>
         {mosaicos.map(({ a, icono: Icono, titulo, chip, tonoChip }) => (
           <Link key={titulo} to={a} className="ps-card" style={{ textDecoration: 'none', color: 'var(--carbon)', display: 'flex', flexDirection: 'column', gap: 8, minHeight: 128 }}>
             <span style={{ width: 48, height: 48, borderRadius: 24, background: 'var(--hundido)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>

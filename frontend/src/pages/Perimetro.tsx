@@ -125,7 +125,7 @@ export default function Perimetro() {
       </Titulo>
 
       {elegida ? null : (
-        <div className="ps-pad-16" style={{ marginTop: 14 }}>
+        <div className="ps-pad-16" style={{ marginTop: 'var(--space-3)' }}>
           <button type="button" onClick={pedirUbicacion} disabled={buscando} className="ps-btn" style={{ gap: 8 }}>
             <IconoUbicacion stroke="#fff" />
             {buscando ? t('cargando') : t('perimetro_usar_ubicacion')}
@@ -133,7 +133,7 @@ export default function Perimetro() {
         </div>
       )}
       {errorGps ? (
-        <div className="ps-pad-16" style={{ margin: '8px 0 0 0' }}>
+        <div className="ps-pad-16" style={{ margin: 'var(--space-2) 0 0' }}>
 <Aviso tono="error">{errorGps}</Aviso>
 </div>
       ) : null}
@@ -142,7 +142,7 @@ export default function Perimetro() {
         <MapaDibujo centro={vista.centro} zoom={vista.zoom} esquinas={esquinas} onCambio={setEsquinas} />
       </div>
 
-      <div className="ps-pad-16" style={{ marginTop: 12, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+      <div className="ps-pad-16" style={{ marginTop: 'var(--space-3)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
         <div style={{ display: 'flex', flexDirection: 'column' }}>
           <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)', color: 'var(--texto-tenue)' }}>
             {esquinas.length === 1 ? t('perimetro_esquina_una') : t('perimetro_esquinas', { n: esquinas.length })}
@@ -162,17 +162,17 @@ export default function Perimetro() {
       </div>
 
       {esquinas.length >= 3 && !medidaValida ? (
-        <p className="ps-pad-16 ps-lectura" role="status" style={{ margin: '8px 0 0 0' }}>
+        <p className="ps-pad-16 ps-lectura" role="status" style={{ margin: 'var(--space-2) 0 0' }}>
           {t('perimetro_medida', { min: numero(HECTAREAS_MIN, 2), max: numero(HECTAREAS_MAX) })}
         </p>
       ) : null}
       {error ? (
-        <div className="ps-pad-16" style={{ margin: '8px 0 0 0' }}>
+        <div className="ps-pad-16" style={{ margin: 'var(--space-2) 0 0' }}>
 <Aviso tono="error">{error}</Aviso>
 </div>
       ) : null}
 
-      <label className="ps-pad-16" style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 12 }}>
+      <label className="ps-pad-16" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', marginTop: 'var(--space-3)' }}>
         <span style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)', padding: '0 4px' }}>{t('perimetro_nombre')}</span>
         <input
           type="text"
@@ -185,7 +185,7 @@ export default function Perimetro() {
       </label>
 
       {pedirPermiso ? (
-        <div className="ps-pad-16" style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
+        <div className="ps-pad-16" style={{ marginTop: 'var(--space-3)', display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
           <p className="ps-lectura" style={{ margin: 0 }}>{t('onb_priv_uso')}</p>
           <CasillaAcepto acepto={acepto} falta={faltaPermiso} onCambio={(valor) => { setAcepto(valor); setFaltaPermiso(false) }} />
         </div>

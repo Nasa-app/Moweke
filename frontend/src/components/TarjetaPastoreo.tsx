@@ -46,10 +46,10 @@ export function TarjetaPastoreo({ idParcela }: { idParcela: number }) {
     setRebano((r) => ({ ...r, [k]: valor === '' ? (k === 'superficie_ha' ? undefined : 0) : Number(valor) }))
 
   return (
-    <section className="ps-card" aria-labelledby="pastoreo-titulo" style={{ margin: '14px 16px 0 16px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+    <section className="ps-card" aria-labelledby="pastoreo-titulo" style={{ margin: 'var(--sep-seccion) var(--space-4) 0', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
       <h2 id="pastoreo-titulo" style={{ margin: 0, fontSize: 'var(--fs-xl)' }}>{t('pastoreo_titulo')}</h2>
       <p className="ps-detalle" style={{ margin: 0 }}>{t('pastoreo_sub')}</p>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-3)' }}>
         {TIPOS.map((k) => (
           <label key={k} style={ETIQUETA}>
             {t(`pastoreo_${k}`)}
@@ -67,7 +67,7 @@ export function TarjetaPastoreo({ idParcela }: { idParcela: number }) {
       {error ? <Aviso tono="error" style={{ margin: 0 }}>{error}</Aviso> : null}
 
       {plan ? (
-        <div role="status" style={{ display: 'flex', flexDirection: 'column', gap: 6, borderTop: '1px solid var(--linea)', paddingTop: 10 }}>
+        <div role="status" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', borderTop: '1px solid var(--linea)', paddingTop: 10 }}>
           {plan.area_potrero_ha ? (
             <span style={{ fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-titulo)' }}>{t('pastoreo_resumen', { n: plan.n_potreros, ha: numero(plan.area_potrero_ha.max, 1) })}</span>
           ) : null}

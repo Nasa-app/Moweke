@@ -42,7 +42,7 @@ export function VocacionesPredio({ idParcela }: { idParcela: number }) {
   const nota = actual?.datos?.vocaciones.find((n) => n.vocacion === abierta) ?? null
 
   return (
-    <section aria-labelledby="voc-titulo" className="ps-pad-16" style={{ marginTop: 'var(--space-5)', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
+    <section aria-labelledby="voc-titulo" className="ps-pad-16" style={{ marginTop: 'var(--sep-seccion)', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
       <h2 id="voc-titulo" className="ps-h2">{t('voc_titulo')}</h2>
       {!actual ? <Cargando texto={t('cargando')} /> : null}
       {actual?.fallo === 'clima' ? (

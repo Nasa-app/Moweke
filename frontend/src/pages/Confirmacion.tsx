@@ -34,12 +34,12 @@ export default function Confirmacion() {
           </span>
         </div>
 
-        <h1 style={{ margin: '24px 24px 0 24px', fontFamily: 'var(--font-display)', fontWeight: 'var(--fw-titulo)', fontSize: 'var(--fs-2xl)', lineHeight: 1.1, textAlign: 'center' }}>
+        <h1 style={{ margin: 'var(--space-5) var(--space-5) 0', fontFamily: 'var(--font-display)', fontWeight: 'var(--fw-titulo)', fontSize: 'var(--fs-2xl)', lineHeight: 1.1, textAlign: 'center' }}>
           {t('confirmacion_gracias')}
         </h1>
-        <p style={{ margin: '8px 24px 0 24px', fontSize: 'var(--fs-lg)', lineHeight: 1.35, textAlign: 'center' }}>{t(senal ? 'confirmacion_senal' : enviado ? 'confirmacion_actualizado' : 'confirmacion_en_telefono')}</p>
+        <p style={{ margin: 'var(--space-2) var(--space-5) 0', fontSize: 'var(--fs-lg)', lineHeight: 1.35, textAlign: 'center' }}>{t(senal ? 'confirmacion_senal' : enviado ? 'confirmacion_actualizado' : 'confirmacion_en_telefono')}</p>
 
-        <div style={{ marginTop: 24, padding: '0 24px', alignSelf: 'stretch', display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
+        <div style={{ marginTop: 'var(--space-5)', padding: '0 24px', alignSelf: 'stretch', display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
           <div className="ps-card" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
             <span style={{ fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-titulo)' }}>{t(enviado ? 'confirmacion_enviado' : 'confirmacion_guardado')}</span>
             <span className="ps-nota">{t(senal ? 'confirmacion_senal_detalle' : enviado ? 'confirmacion_enviado_detalle' : 'confirmacion_en_cola')}</span>

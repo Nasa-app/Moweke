@@ -14,7 +14,7 @@ export function IndiceSeccion({ titulo, sub, entradas, arriba, tituloEntradas }:
       <BarraSuperior />
       <Titulo sub={sub}>{titulo}</Titulo>
       {arriba}
-      {tituloEntradas ? <h2 className="ps-h2 ps-pad" style={{ margin: 'var(--space-5) 0 0 0' }}>{tituloEntradas}</h2> : null}
+      {tituloEntradas ? <h2 className="ps-h2 ps-pad" style={{ margin: 'var(--space-5) 0 0' }}>{tituloEntradas}</h2> : null}
       <nav aria-label={titulo} className="ps-pad-16 ps-grid-2" style={{ marginTop: 'var(--space-4)' }}>
         {entradas.map(({ a, clave, detalle, estado, tono }) => (
           <Cuadro

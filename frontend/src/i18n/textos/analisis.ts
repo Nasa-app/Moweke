@@ -180,7 +180,7 @@ export const textos: Record<string, { es: string; en: string }> = {
   zonas_sin_dato: { es: 'Sin dato', en: 'No data' },
   zonas_fraccion_dentro: { es: '{n}% del cuadro dentro de tu predio', en: '{n}% of the square is inside your plot' },
   zonas_en_tu_predio: { es: 'En tu predio va de {min} a {max}.', en: 'On your plot it ranges from {min} to {max}.' },
-  zonas_toca_cuadro: { es: 'Toca un cuadro del mapa para ver su valor.', en: 'Tap a square on the map to see its value.' },
+  zonas_toca_cuadro: { es: 'Toca un cuadro para ver su valor.', en: 'Tap a square to see its value.' },
 
   // fuentes de los datos
   fuentes_tus_parcelas: { es: 'Tus predios y cultivos', en: 'Your plots and crops' },

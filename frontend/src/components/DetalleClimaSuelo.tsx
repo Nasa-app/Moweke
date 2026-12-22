@@ -19,7 +19,7 @@ export function DetalleClimaSuelo({ sitio, pasadas }: { sitio: DatosSitio; pasad
 
   return (
     <>
-      <div className="ps-card-plana" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+      <div className="ps-card-plana" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
         <span className="ps-contexto">{t('terreno_temperatura')}</span>
         <span style={{ fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-titulo)', lineHeight: 1.05 }}>
           {masFrio && masCalido ? t('terreno_periodo', { desde: `${numero(masFrio.valor, 1)}°`, hasta: `${numero(masCalido.valor, 1)}°` }) : '—'}
@@ -38,7 +38,7 @@ export function DetalleClimaSuelo({ sitio, pasadas }: { sitio: DatosSitio; pasad
         ) : null}
         <SourceLink>{fuente}</SourceLink>
       </div>
-      <div className="ps-card-plana" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+      <div className="ps-card-plana" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
         <span className="ps-contexto">{t('terreno_lluvia_anio')}</span>
         <span style={{ fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-titulo)', lineHeight: 1.05 }}>{sitio.lluvia_anual_mm != null ? `${numero(sitio.lluvia_anual_mm)} mm` : '—'}</span>
         <span style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)' }}>
@@ -55,11 +55,11 @@ export function DetalleClimaSuelo({ sitio, pasadas }: { sitio: DatosSitio; pasad
         ) : null}
         <SourceLink>{fuente}</SourceLink>
       </div>
-      <div className="ps-card-plana" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+      <div className="ps-card-plana" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
         <span className="ps-contexto">{t('terreno_suelo')}</span>
         <span style={{ fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-titulo)' }}>{sitio.ph != null ? t('terreno_ph', { n: numero(sitio.ph, 1), tipo: t(sitio.ph < 6.5 ? 'terreno_ph_acido' : sitio.ph <= 7.5 ? 'terreno_ph_neutro' : 'terreno_ph_alcalino') }) : '—'}</span>
         {sitio.ph != null ? <ReglaPH ph={sitio.ph} /> : null}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 6 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 'var(--space-2)' }}>
           {sitio.agua_disponible_suelo_mm != null ? <VasoAgua mm={sitio.agua_disponible_suelo_mm} /> : null}
           <span style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)' }}>
             {sitio.agua_disponible_suelo_mm != null
@@ -69,7 +69,7 @@ export function DetalleClimaSuelo({ sitio, pasadas }: { sitio: DatosSitio; pasad
         </div>
         <SourceLink>SoilGrids · CLSoilMaps</SourceLink>
       </div>
-      <div className="ps-card-plana" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+      <div className="ps-card-plana" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
         <span className="ps-contexto">{t('terreno_sol_dia')}</span>
         <span style={{ fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-titulo)' }}>{solMedio !== null ? t('terreno_sol_horas', { n: numero(solMedio, 1) }) : '—'}</span>
         <span style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)' }}>

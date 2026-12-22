@@ -142,7 +142,7 @@ export function TareasDelDia({ hoy, idParcela, idCultivo, especie, riego, evento
   const resto = tareas.filter((x) => x !== principal)
 
   return (
-    <section aria-labelledby="tareas-titulo" className="ps-card" style={{ margin: '14px 16px 0 16px', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
+    <section aria-labelledby="tareas-titulo" className="ps-card" style={{ margin: 'var(--space-4) var(--space-4) 0', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
         <h2 id="tareas-titulo" className="ps-h2" style={{ margin: 0 }}>{t('tareas_titulo')}</h2>
         {tareas.length ? <span className="ps-contexto">{t(pendientes === 1 ? 'tareas_pendiente_uno' : 'tareas_pendientes', { n: pendientes })}</span> : null}

@@ -51,10 +51,10 @@ export function RegistroCultivo({ idCultivo, onCambio }: { idCultivo: number; on
   const desde = cultivo?.fecha_siembra ?? undefined
 
   return (
-    <section aria-labelledby="registro-cultivo" className="ps-pad-16" style={{ marginTop: 18 }}>
-      <h2 id="registro-cultivo" className="ps-h2" style={{ margin: '0 4px' }}>{t('registro_titulo')}</h2>
+    <section aria-labelledby="registro-cultivo" className="ps-pad-16" style={{ marginTop: 'var(--sep-seccion)' }}>
+      <h2 id="registro-cultivo" className="ps-h2" style={{ margin: 0 }}>{t('registro_titulo')}</h2>
 
-      <div className="ps-card" style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <div className="ps-card" style={{ marginTop: 'var(--space-3)', display: 'flex', flexDirection: 'column', gap: 12 }}>
         {cultivo ? (
           <div style={{ display: 'flex', flexDirection: 'column' }}>
             <b style={{ fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-fuerte)' }}>
@@ -65,7 +65,7 @@ export function RegistroCultivo({ idCultivo, onCambio }: { idCultivo: number; on
           </div>
         ) : null}
 
-        <div role="radiogroup" aria-label={t('registro_anotar')} style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+        <div role="radiogroup" aria-label={t('registro_anotar')} style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
           {TIPOS_LABOR.map((l) => (
             <button key={l} type="button" role="radio" aria-checked={tipo === l} onClick={() => setTipo(l)} className={`ps-pill ${tipo === l ? 'activo' : ''}`} style={{ padding: '0 14px', minHeight: 44 }}>
               {t(`labor_${l}`)}
@@ -93,7 +93,7 @@ export function RegistroCultivo({ idCultivo, onCambio }: { idCultivo: number; on
 
         {registro && registro.labores.length === 0 ? <span className="ps-nota">{t('registro_vacio')}</span> : null}
         {registro && registro.labores.length ? (
-          <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
             {registro.labores.map((l) => (
               <li key={`${l.tipo}-${l.fecha}`} style={{ display: 'flex', alignItems: 'center', gap: 8, minHeight: 44 }}>
                 <span style={{ flex: 1, fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)' }}>{t(`labor_${l.tipo}`)}</span>

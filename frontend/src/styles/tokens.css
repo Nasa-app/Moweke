@@ -102,6 +102,7 @@
   --space-4: 16px;
   --space-5: 24px;
   --space-6: 32px;
+  --sep-seccion: 32px;         /* entre una sección y la siguiente; dentro de una sección, --space-3 */
 
   /* Radios */
   --radius-chip: 8px;

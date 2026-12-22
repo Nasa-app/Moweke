@@ -91,7 +91,7 @@ export default function Analisis() {
         derecha={candidata ? <Chip tono={candidata.apta ? 'favorable' : candidata.marginal ? 'precaucion' : 'riesgo'}>{candidata.apta ? t('analisis_chip_apta') : candidata.marginal ? t('analisis_chip_marginal') : t('analisis_chip_no_apta')}</Chip> : undefined}
       />
 
-      <section aria-labelledby="especie" className="ps-pad-16" style={{ marginTop: 14 }}>
+      <section aria-labelledby="especie" className="ps-pad-16" style={{ marginTop: 'var(--sep-seccion)' }}>
         <div className="ps-card" style={{ borderRadius: 24, display: 'flex', flexDirection: 'column', gap: 2 }}>
           <h1 id="especie" style={{ margin: 0, fontSize: 'var(--fs-2xl)', fontWeight: 'var(--fw-titulo)', lineHeight: 1.05 }}>{nombre}</h1>
           {candidata?.nombre_cientifico ? <span className="ps-contexto" style={{ fontStyle: 'italic' }}>{candidata.nombre_cientifico}</span> : null}
@@ -103,7 +103,7 @@ export default function Analisis() {
           {candidata === undefined && !error ? <Cargando texto={t('analisis_evaluando')} detalle={t('especies_buscando_detalle')} /> : null}
           {candidata === null ? <span className="ps-cuerpo">{t('analisis_no_esta')}</span> : null}
           {candidata ? (
-            <div style={{ marginTop: 10, padding: '10px 12px', borderRadius: 18, background: 'var(--hundido)', display: 'flex', alignItems: 'center', gap: 12 }}>
+            <div style={{ marginTop: 'var(--space-3)', padding: '10px 12px', borderRadius: 18, background: 'var(--hundido)', display: 'flex', alignItems: 'center', gap: 12 }}>
               <span style={{ flexShrink: 0 }}>
                 <CompatRing porcentaje={compat} tamano={72} />
               </span>
@@ -123,15 +123,15 @@ export default function Analisis() {
 
       {candidata?.variedades?.length ? (
         <section aria-labelledby="variedades">
-          <h2 id="variedades" className="ps-h2" style={{ margin: '18px 20px 0 20px' }}>
+          <h2 id="variedades" className="ps-h2" style={{ margin: 'var(--space-4) var(--space-4) 0' }}>
             {t('analisis_variedad_titulo')}
           </h2>
-          <p className="ps-pad ps-cuerpo" style={{ margin: '6px 0 0 0' }}>
+          <p className="ps-pad ps-cuerpo" style={{ margin: 'var(--space-2) 0 0' }}>
             {candidata.variedad_recomendada
               ? t('analisis_variedad_recomendada', { variedad: textoVariedad(candidata.variedad_recomendada) })
               : t('analisis_variedad_sin')}
           </p>
-          <ul aria-label={t('analisis_variedades_aria')} className="ps-pad-16" style={{ margin: '10px 0 0 0', listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <ul aria-label={t('analisis_variedades_aria')} className="ps-pad-16" style={{ margin: 'var(--space-3) 0 0', listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 8 }}>
             {candidata.variedades.map((v) => (
               <li key={v.nombre_cientifico}>
                 <Link
@@ -152,7 +152,7 @@ export default function Analisis() {
               </li>
             ))}
           </ul>
-          <p className="ps-pad ps-lectura" style={{ margin: '8px 0 0 0' }}>
+          <p className="ps-pad ps-lectura" style={{ margin: 'var(--space-2) 0 0' }}>
             {t('analisis_variedad_nota')}
           </p>
         </section>
@@ -160,14 +160,14 @@ export default function Analisis() {
 
       {candidata ? (
         <>
-          <h2 className="ps-h2" style={{ margin: '18px 20px 0 20px' }}>
+          <h2 className="ps-h2" style={{ margin: 'var(--space-4) var(--space-4) 0' }}>
             {t('analisis_sirve_titulo')}
           </h2>
-          <ul className="ps-pad-16" style={{ margin: '10px 0 0 0', listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <ul className="ps-pad-16" style={{ margin: 'var(--space-3) 0 0', listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 8 }}>
             {factores.map((factor) => {
               const valor = candidata.factores[factor] ?? 0
               return (
-                <li key={factor} className="ps-card-plana" style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '12px 14px' }}>
+                <li key={factor} className="ps-card-plana" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', padding: '12px 14px' }}>
                   <span style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
                     <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-fuerte)' }}>{nombreClave(factor)}</span>
                     <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-fuerte)' }}>{aPorcentaje(valor)}%</span>
@@ -181,42 +181,42 @@ export default function Analisis() {
             })}
           </ul>
           {candidata.clima && serie ? (
-            <p className="ps-pad ps-lectura" style={{ margin: '8px 0 0 0' }}>
+            <p className="ps-pad ps-lectura" style={{ margin: 'var(--space-2) 0 0' }}>
               {t('analisis_nota_barras', { desde: serie.periodo_reciente[0], hasta: serie.periodo_reciente[1] })}
             </p>
           ) : null}
           {candidata.clima && serie ? <ClimaEnElTiempo clima={candidata.clima} serie={serie} apta={!!candidata.apta} /> : null}
           {candidata.metodo === 'simulacion_por_fase' ? (
-            <p className="ps-pad ps-lectura" style={{ margin: '8px 0 0 0' }}>
+            <p className="ps-pad ps-lectura" style={{ margin: 'var(--space-2) 0 0' }}>
               {t('analisis_nota_menor')}
             </p>
           ) : null}
           {candidata.correcciones?.some((c) => c.tipo === 'encalado') ? (
-            <p className="ps-pad ps-lectura" style={{ margin: '8px 0 0 0' }}>
+            <p className="ps-pad ps-lectura" style={{ margin: 'var(--space-2) 0 0' }}>
               {t('analisis_nota_encalado')}
             </p>
           ) : null}
           {candidata.correcciones?.some((c) => c.tipo === 'fertilizacion') ? (
-            <p className="ps-pad ps-lectura" style={{ margin: '8px 0 0 0' }}>
+            <p className="ps-pad ps-lectura" style={{ margin: 'var(--space-2) 0 0' }}>
               {t('analisis_nota_fertilidad')}
             </p>
           ) : null}
           {textoDatosFaltantes(faltantes) ? (
-            <p className="ps-pad ps-nota" role="status" style={{ margin: '8px 0 0 0', color: 'var(--precaucion-texto)' }}>
+            <p className="ps-pad ps-nota" role="status" style={{ margin: 'var(--space-2) 0 0', color: 'var(--precaucion-texto)' }}>
               {textoDatosFaltantes(faltantes)}
             </p>
           ) : null}
           {candidata.fuera_de_rangos_ecocrop ? (
-            <p className="ps-pad ps-lectura" style={{ margin: '8px 0 0 0' }}>
+            <p className="ps-pad ps-lectura" style={{ margin: 'var(--space-2) 0 0' }}>
               {t('analisis_nota_fuera_rango')}
             </p>
           ) : null}
 
-          <h2 className="ps-h2" style={{ margin: '18px 20px 0 20px' }}>
+          <h2 className="ps-h2" style={{ margin: 'var(--space-4) var(--space-4) 0' }}>
             {t('analisis_cuando')}
           </h2>
-          <div className="ps-pad-16" style={{ marginTop: 10 }}>
-            <div className="ps-card" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <div className="ps-pad-16" style={{ marginTop: 'var(--space-3)' }}>
+            <div className="ps-card" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
               {candidata.mes_inicio_temporada && candidata.duracion_temporada_meses ? (
                 <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-fuerte)', lineHeight: 1.2 }}>
                   {t(candidata.duracion_temporada_meses === 1 ? 'analisis_temporada_uno' : 'analisis_temporada_otros', { mes: nombreMes(candidata.mes_inicio_temporada - 1), n: candidata.duracion_temporada_meses })}
@@ -235,10 +235,10 @@ export default function Analisis() {
             </div>
           </div>
 
-          <h2 className="ps-h2" style={{ margin: '18px 20px 0 20px' }}>
+          <h2 className="ps-h2" style={{ margin: 'var(--space-4) var(--space-4) 0' }}>
             {t('analisis_sembraste_titulo')}
           </h2>
-          <div className="ps-pad-16" style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div className="ps-pad-16" style={{ marginTop: 'var(--space-3)', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
             <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
               <span style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)' }}>{t('analisis_fecha_siembra')}</span>
               <input type="date" value={fechaSiembra} onChange={(e) => setFechaSiembra(e.target.value)} required style={campoEstilo} />
@@ -258,7 +258,7 @@ export default function Analisis() {
       ) : null}
 
       {error ? (
-        <div className="ps-pad" style={{ margin: '10px 0 0 0' }}>
+        <div className="ps-pad" style={{ margin: 'var(--space-3) 0 0' }}>
 <Aviso tono="error">{error}</Aviso>
 </div>
       ) : null}
@@ -292,21 +292,21 @@ function ClimaEnElTiempo({ clima, serie, apta }: { clima: NonNullable<Candidata[
   const categoria = clima.categoria ? TEXTO_CATEGORIA_CLIMA[clima.categoria] : null
   return (
     <>
-      <h2 className="ps-h2" style={{ margin: '18px 20px 0 20px' }}>
+      <h2 className="ps-h2" style={{ margin: 'var(--space-4) var(--space-4) 0' }}>
         {t('analisis_clima_titulo')}
       </h2>
       {categoria ? (
-        <p className="ps-pad ps-cuerpo" style={{ margin: '8px 0 0 0' }}>
+        <p className="ps-pad ps-cuerpo" style={{ margin: 'var(--space-2) 0 0' }}>
           <b>{categoria.chip}.</b> {categoria.detalle}
           {!apta && clima.categoria === 'emergente' ? ` ${t('analisis_clima_todavia_no')}` : ''}
         </p>
       ) : null}
-      <ul className="ps-pad-16" style={{ margin: '10px 0 0 0', listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <ul className="ps-pad-16" style={{ margin: 'var(--space-3) 0 0', listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 8 }}>
         <FilaPeriodo nombre={t('analisis_rango_anios', { desde: serie.periodo_historico[0], hasta: serie.periodo_historico[1] })} periodo={clima.historico} />
         <FilaPeriodo nombre={t('analisis_rango_anios', { desde: serie.periodo_reciente[0], hasta: serie.periodo_reciente[1] })} periodo={clima.reciente} />
         <FilaPeriodo nombre={t('analisis_hacia', { horizonte: serie.horizonte })} periodo={clima.proyectado} />
       </ul>
-      <p className="ps-pad ps-lectura" style={{ margin: '8px 0 0 0' }}>
+      <p className="ps-pad ps-lectura" style={{ margin: 'var(--space-2) 0 0' }}>
         {t('analisis_clima_nota', { horizonte: serie.horizonte })}
       </p>
     </>

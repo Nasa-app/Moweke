@@ -45,7 +45,7 @@ function EstadoEstanque({ datos }: { datos: AguaTemporada }) {
   if (!datos.estanque || !h.disponible) return null
   const horas = datos.pozo?.horas_dia ?? 8
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, background: 'var(--cielo)', borderRadius: 18, padding: '12px 14px' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', background: 'var(--cielo)', borderRadius: 18, padding: '12px 14px' }}>
       <span style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)' }}>{t('agua_estanque_capacidad', { m3: numero(datos.estanque.capacidad_m3) })}</span>
       {([['normal', h.normal], ['seco', h.seco]] as const).map(([k, c]) => {
         const falta = c.falta_m3 ?? 0
@@ -138,7 +138,7 @@ function ProximoRiego({ datos, riegos, unidad }: { datos: AguaTemporada; riegos:
     <div style={{ background: AZUL, color: 'var(--blanco)', borderRadius: 22, padding: 'var(--space-5)', display: 'flex', alignItems: 'center', gap: 12 }}>
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
         <span style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)', opacity: 0.9 }}>{t('agua_proximo_riego', { dia: diaSemana(fecha), fecha: fechaCorta(fecha) })}</span>
-        <span style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
+        <span style={{ display: 'flex', alignItems: 'baseline', gap: 'var(--space-2)' }}>
           <span style={{ fontSize: 'var(--fs-3xl)', fontWeight: 300, lineHeight: 1 }}>{numero(total, unidad === 'h' ? 1 : 0)}</span>
           <span style={{ fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-fuerte)' }}>{unidad}</span>
         </span>
@@ -202,7 +202,7 @@ function SemanaTiempoRiego({ semana, dias, riegos, unidad }: { semana: string; d
 
 function ChipsSemanas({ semanas, elegida, onElegir, total }: { semanas: Semana[]; elegida: string | null; onElegir: (s: string) => void; total: (s: string) => string }) {
   return (
-    <div role="tablist" style={{ display: 'flex', gap: 6, overflowX: 'auto' }}>
+    <div role="tablist" style={{ display: 'flex', gap: 'var(--space-2)', overflowX: 'auto' }}>
       {semanas.map((s) => {
         const activa = s.semana === elegida
         return (
@@ -352,7 +352,7 @@ export function TarjetaAguaTemporada({ idCultivo, resumen = false, incrustada = 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
           {!acumula && datos?.surcos ? <ResumenSurcos s={datos.surcos} /> : null}
           {acumula ? (
-            <div role="radiogroup" style={{ display: 'flex', gap: 6 }}>
+            <div role="radiogroup" style={{ display: 'flex', gap: 'var(--space-2)' }}>
               {(['rect', 'circ'] as const).map((f) => (
                 <button key={f} type="button" role="radio" aria-checked={op.forma === f} className={op.forma === f ? 'ps-btn' : 'ps-btn-secundario'} style={{ flex: 1, minHeight: 40 }}
                   onClick={() => setOp((o) => ({ ...o, forma: f }))}>{t(`agua_forma_${f}`)}</button>
@@ -371,7 +371,7 @@ export function TarjetaAguaTemporada({ idCultivo, resumen = false, incrustada = 
               </label>
             ))}
           </div>
-          <label style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-fuerte)', minHeight: 44 }}>
+          <label style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-fuerte)', minHeight: 44 }}>
             <input type="checkbox" checked={!!op.con_pozo} onChange={(ev) => setOp((o) => ({ ...o, con_pozo: ev.target.checked }))} style={{ width: 22, height: 22 }} />
             {t('agua_compensar_pozo')}
           </label>
@@ -394,7 +394,7 @@ export function TarjetaAguaTemporada({ idCultivo, resumen = false, incrustada = 
       {error ? <Aviso tono="error" style={{ margin: 0 }}>{error}</Aviso> : null}
 
       {datos && mes.length ? (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
           <ProximoRiego datos={datos} riegos={riegos} unidad={unidad} />
           <ChipsSemanas semanas={mes} elegida={semanaActiva} onElegir={setElegida}
             total={(x) => { const v = mes.find((m) => m.semana === x)?.valor ?? 0; return v ? `${numero(v, unidad === 'h' ? 1 : 0)} ${unidad}` : t('agua_semana_sin') }} />
