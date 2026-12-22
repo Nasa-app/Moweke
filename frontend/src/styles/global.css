@@ -977,11 +977,6 @@ a.ps-cuadro:hover { color: var(--carbon); }
 .ps-conteo-dibujos { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 
 /* Tarea principal de Hoy: la más urgente, grande, con su cifra y la acción exacta. */
-.ps-cuadro-favorable.ps-tarea-principal { background: var(--favorable-fondo); }
-.ps-cuadro-precaucion.ps-tarea-principal { background: var(--precaucion-fondo); }
-.ps-cuadro-riesgo.ps-tarea-principal { background: var(--riesgo-fondo); }
-.ps-tarea-principal { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); border-radius: var(--radius-tarjeta); }
-.ps-tarea-principal.ps-cuadro-neutro { background: var(--hundido); }
 
 /* ---- plan por etapas: línea de tiempo con un número por etapa ---- */
 .ps-etapa-partir {
@@ -1080,3 +1075,53 @@ a.ps-cuadro:hover { color: var(--carbon); }
   color: var(--verde);
   font-weight: var(--fw-fuerte);
 }
+
+/* ---- Hoy, Cultivos y Animales ----
+   Cabecera en una línea, la tarea principal con su cifra y sus botones pegados, y una lista con un botón por fila. */
+.ps-cabecera { display: flex; align-items: center; justify-content: space-between; padding: calc(var(--space-3) + env(safe-area-inset-top, 0px)) var(--space-2) 0 var(--space-4); }
+.ps-cabecera .ps-h1 { margin: 0; }
+
+.ps-principal { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-4) var(--space-4) 0; }
+.ps-principal h2 { margin: 0; font-size: var(--fs-2xl); font-weight: var(--fw-titulo); line-height: 1.2; text-wrap: balance; }
+.ps-principal p { margin: var(--space-1) 0 0; }
+.ps-principal-dato { display: grid; grid-template-columns: var(--anillo-valor) minmax(0, 1fr); gap: var(--space-4); align-items: center; }
+.ps-acciones { display: flex; gap: var(--space-2); }
+.ps-acciones > * { flex: 2 1 0; min-width: 0; padding: var(--space-1) var(--space-2); line-height: 1.15; text-align: center; }
+.ps-acciones > .ps-btn { flex-grow: 3; }
+
+.ps-anillo-valor { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; width: var(--anillo-valor); height: var(--anillo-valor); border-radius: 50%; font-size: var(--fs-sm); line-height: 1.2; color: var(--texto-tenue); }
+.ps-anillo-valor:not(:has(svg)) { background: var(--hundido); }
+.ps-anillo-valor svg { position: absolute; inset: 0; }
+.ps-anillo-valor b { font-size: var(--fs-3xl); font-weight: var(--fw-titulo); line-height: 1; color: var(--carbon); white-space: nowrap; }
+
+.ps-filas { margin: 0; padding-top: 0; padding-bottom: 0; list-style: none; }
+.ps-filas:not(.ps-pad-16) { padding: 0; }
+.ps-fila { display: flex; align-items: center; gap: var(--space-3); min-height: 80px; padding: var(--space-2) 0; box-sizing: border-box; }
+.ps-fila + .ps-fila { border-top: 1px solid var(--linea); }
+.ps-fila > div { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ps-fila b { font-size: var(--fs-sm); font-weight: var(--fw-fuerte); line-height: 1.35; }
+.ps-fila b a { color: inherit; text-decoration: none; }
+.ps-fila > .ps-btn-secundario { flex: none; min-width: 104px; min-height: 48px; padding: 0 var(--space-3); }
+.ps-hecho { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--verde); font-weight: var(--fw-fuerte); }
+
+.ps-fichas { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-4) 0; }
+.ps-fichas > div { flex: 1; min-width: 0; display: flex; gap: var(--space-1); overflow-x: auto; scrollbar-width: none; }
+.ps-fichas .ps-pill { flex: none; padding: 0 var(--space-4); background: transparent; white-space: nowrap; }
+.ps-fichas .ps-pill.activo { background: var(--blanco); }
+.ps-fichas-agregar { flex: none; min-height: var(--toque-min); padding: 0 0 0 var(--space-2); border: 0; background: none; color: var(--verde); font: var(--fw-fuerte) var(--fs-sm) var(--font-texto); cursor: pointer; }
+
+.ps-titulo-enlace { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-1); }
+
+/* Etapas del cultivo: una barra por etapa, llena si ya pasó, con su nombre y su fecha. */
+.ps-etapas-linea { display: grid; grid-template-columns: repeat(var(--columnas), minmax(0, 1fr)); gap: var(--space-3) 6px; margin: var(--space-3) 0 0; padding: 0; list-style: none; }
+.ps-etapas-linea li { display: flex; flex-direction: column; line-height: 1.25; hyphens: auto; }
+.ps-etapas-linea li::before { content: ''; height: 12px; margin-bottom: var(--space-2); border-radius: 6px; background: var(--borde-cuadro); }
+.ps-etapas-linea .pasada::before { background: var(--verde); }
+.ps-etapas-linea b { font-weight: var(--fw-fuerte); }
+
+/* Una barra por día, con su cifra arriba y el día abajo. */
+.ps-barras-dia { display: grid; grid-template-columns: repeat(var(--columnas), minmax(0, 1fr)); align-items: end; gap: 6px; margin: var(--space-2) 0 0; padding: 0; list-style: none; text-align: center; color: var(--texto-tenue); }
+.ps-barras-dia li { display: flex; flex-direction: column; gap: var(--space-1); }
+.ps-barras-dia i { height: calc(8px + 72px * var(--parte)); border-radius: 6px; background: var(--borde-cuadro); }
+.ps-barras-dia .con-valor { color: var(--carbon); font-weight: var(--fw-fuerte); }
+.ps-barras-dia .con-valor i { background: var(--semaforo-amarillo); }

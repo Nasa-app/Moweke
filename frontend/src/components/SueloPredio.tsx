@@ -51,8 +51,8 @@ export function SueloPredio({ idParcela }: { idParcela: number }) {
   if (!suelo) return error ? <Aviso tono="error" style={{ margin: 'var(--space-4) var(--space-4) 0' }}>{error}</Aviso> : null
   const respondidas = PREGUNTAS_SUELO.filter((p) => suelo[p.campo] !== null).length
   return (
-    <section ref={seccion} id="suelo" className="ps-card" style={{ margin: 'var(--sep-seccion) var(--space-4) 0', padding: '0 var(--space-4)' }}>
-      <Desplegable titulo={t('terreno_suelo_titulo')} resumen={t('terreno_suelo_respondidas', { n: respondidas, total: PREGUNTAS_SUELO.length })} abierto={hash === '#suelo'}>
+    <section ref={seccion} id="suelo" className="ps-pad-16" style={{ marginTop: 'var(--space-2)' }}>
+      <Desplegable boton titulo={t('terreno_suelo_titulo')} resumen={t('terreno_suelo_respondidas', { n: respondidas, total: PREGUNTAS_SUELO.length })} abierto={hash === '#suelo'}>
         <p className="ps-cuerpo" style={{ margin: 0 }}>{t('terreno_suelo_intro')}</p>
         {PREGUNTAS_SUELO.map((p) => (
           <PreguntaSuelo key={p.campo} pregunta={p.pregunta} ayuda={p.ayuda} opciones={p.opciones} valor={suelo[p.campo]} onElegir={(v) => elegir(p.campo, v)} />

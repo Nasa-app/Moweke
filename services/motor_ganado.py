@@ -104,7 +104,7 @@ def agua_l_dia(lote: dict, tmax_c: float | None, reglas: dict) -> dict | None:
 
 def _agrupar(dias: list[dict], tipo: str, regla: dict, clave: str) -> list[dict]:
     """Junta los dias seguidos con el mismo tipo y severidad en una alerta: {tipo, severidad, primer_dia, ultimo_dia,
-    valor (el extremo del tramo), horizonte del primer dia, datos del dia extremo, regla, confianza, fuente}."""
+    valor (el extremo del tramo), valores (uno por dia, en orden), horizonte del primer dia, datos del dia extremo, regla, confianza, fuente}."""
     alertas: list[dict] = []
     grupo: list[dict] = []
 
@@ -115,7 +115,8 @@ def _agrupar(dias: list[dict], tipo: str, regla: dict, clave: str) -> list[dict]
         alertas.append({"tipo": tipo, "severidad": grupo[0]["severidad"],
                         "primer_dia": grupo[0]["fecha"].date().isoformat(),
                         "ultimo_dia": grupo[-1]["fecha"].date().isoformat(),
-                        "valor": extremo["valor"], "horizonte": grupo[0]["horizonte"],
+                        "valor": extremo["valor"], "valores": [d["valor"] for d in grupo],
+                        "horizonte": grupo[0]["horizonte"],
                         "datos": extremo["datos"], **_citar(regla, clave)})
 
     for d in sorted(dias, key=lambda d: d["fecha"]):

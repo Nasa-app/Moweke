@@ -13,9 +13,9 @@ export function ReportesCultivo({ idCultivo, calendarioAproximado = false }: { i
   ].sort((a, b) => b.fecha.localeCompare(a.fecha) || Number(b.porEnviar) - Number(a.porEnviar))
 
   return (
-    <section aria-labelledby="reportes-cultivo" className="ps-pad-16" style={{ marginTop: 'var(--sep-seccion)' }}>
-      <h2 id="reportes-cultivo" className="ps-h2" style={{ margin: 0 }}>{t('reportes_titulo')}</h2>
-      <div className="ps-card" style={{ marginTop: 'var(--space-3)', display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
+    <section aria-labelledby="reportes-cultivo">
+      <h3 id="reportes-cultivo" className="ps-h2" style={{ margin: 0 }}>{t('reportes_titulo')}</h3>
+      <div style={{ marginTop: 'var(--space-2)', display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
         {cargando ? <span className="ps-nota">{t('cargando')}</span> : null}
         {falla && !filas.length ? <span className="ps-nota">{t('reportes_error')}</span> : null}
         {!cargando && !falla && !filas.length ? <span className="ps-nota">{t('reportes_vacio')}</span> : null}

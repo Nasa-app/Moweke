@@ -83,7 +83,7 @@ export function RegistroCultivo({ idCultivo, onCambio }: { idCultivo: number; on
             onChange={(e) => setFecha(e.target.value)}
             style={{ flex: '1 1 150px', minWidth: 0, boxSizing: 'border-box', minHeight: 48, padding: '0 12px', borderRadius: 14, border: '2px solid var(--borde-control)', background: 'var(--blanco)', color: 'var(--carbon)', font: "var(--fw-fuerte) var(--fs-sm) var(--font-texto)" }}
           />
-          <button type="button" className="ps-btn" onClick={anotar} disabled={enviando || !fecha} style={{ flex: '1 1 110px', width: 'auto', minWidth: 0, boxSizing: 'border-box', padding: '0 16px' }}>
+          <button type="button" className="ps-btn-secundario" onClick={anotar} disabled={enviando || !fecha} style={{ flex: '1 1 110px', width: 'auto', minWidth: 0, boxSizing: 'border-box', padding: '0 16px' }}>
             {t('registro_guardar')}
           </button>
         </div>

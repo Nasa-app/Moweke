@@ -136,6 +136,15 @@ def test_frio_con_lluvia_pide_mas_energia_y_hereda_la_confianza_mas_baja():
     assert a["datos"]["temperatura_media_c"] == 5.5
 
 
+def test_un_tramo_de_frio_trae_el_valor_de_cada_dia_y_no_solo_el_peor():
+    dias = clima([{"tmin": 0, "tmax": 6, "lluvia": 10.0, "viento_medio_kmh": 20.0},
+                  {"tmin": 1, "tmax": 7, "lluvia": 10.0, "viento_medio_kmh": 20.0}])
+    a = [x for x in mg.evaluar_lote(lote(), dias, HOY, LAT_SUR, REGLAS)["alertas"] if x["tipo"] == "frio"]
+    valores = [v for x in a for v in x["valores"]]
+    assert len(valores) == 2 and valores[0] > valores[1]
+    assert all(x["valor"] == max(x["valores"]) for x in a)
+
+
 def test_sin_frio_no_hay_alerta():
     c = clima([{"tmin": 3, "tmax": 8, "lluvia": 0, "viento_medio_kmh": 0}])
     assert mg.evaluar_lote(lote(), c, HOY, LAT_SUR, REGLAS)["alertas"] == []

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { ALIMENTACIONES_GANADO, CATEGORIAS_GANADO, crearLote, mensajeDeError, type AlimentacionGanado, type CategoriaGanado, type EspecieGanado } from '../lib/api'
+import { ALIMENTACIONES_GANADO, CATEGORIAS_GANADO, crearLote, editarLote, mensajeDeError, quitarLote, type AlimentacionGanado, type CategoriaGanado, type EspecieGanado, type Lote } from '../lib/api'
 import { aIso } from '../lib/formato'
 import { useI18n } from '../i18n'
 import { Aviso } from './Aviso'
@@ -13,7 +13,7 @@ const LEYENDA = { fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)', paddi
 function Opciones<T extends string>({ nombre, leyenda, valor, opciones, onCambio }: {
   nombre: string
   leyenda: string
-  valor: T
+  valor: T | null
   opciones: readonly { valor: T; etiqueta: string }[]
   onCambio: (v: T) => void
 }) {
@@ -32,24 +32,27 @@ function Opciones<T extends string>({ nombre, leyenda, valor, opciones, onCambio
   )
 }
 
-// Alta de un lote: lo mínimo para estimar consumo, agua y alertas del clima. Con "Guardar y agregar otro" el formulario
+// Alta o edición de un lote (`lote`): lo mínimo para estimar consumo, agua y alertas del clima. Con "Guardar y agregar otro" el formulario
 // sigue abierto con la especie, la categoría y la alimentación puestas, para cargar varios lotes seguidos.
-export function FormularioLote({ idParcela, onAgregado, onCancelar }: {
+export function FormularioLote({ idParcela, lote, onGuardado, onQuitado, onCancelar }: {
   idParcela: number
-  onAgregado: (seguir: boolean) => void
+  lote: Lote | null
+  onGuardado: (seguir: boolean) => void
+  onQuitado: () => void
   onCancelar: () => void
 }) {
   const { t } = useI18n()
   const [hoy] = useState(() => aIso(new Date()))
-  const [especie, setEspecie] = useState<EspecieGanado>('bovino')
-  const [categoria, setCategoria] = useState<CategoriaGanado>('seca_o_toro')
-  const [n, setN] = useState('')
-  const [peso, setPeso] = useState('')
-  const [nombre, setNombre] = useState('')
-  const [esquila, setEsquila] = useState('')
-  const [alimentacion, setAlimentacion] = useState<AlimentacionGanado>('pradera')
+  const [especie, setEspecie] = useState<EspecieGanado>(lote?.especie ?? 'bovino')
+  const [categoria, setCategoria] = useState<CategoriaGanado>(lote?.categoria ?? 'seca_o_toro')
+  const [n, setN] = useState(lote ? String(lote.n_animales) : '')
+  const [peso, setPeso] = useState(lote ? String(lote.peso_prom_kg) : '')
+  const [nombre, setNombre] = useState(lote?.nombre ?? '')
+  const [esquila, setEsquila] = useState(lote?.fecha_esquila ?? '')
+  const [alimentacion, setAlimentacion] = useState<AlimentacionGanado | null>(lote ? lote.alimentacion : 'pradera')
   const [error, setError] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
+  const [seguro, setSeguro] = useState(false)
   const raiz = useRef<HTMLFormElement>(null)
   const campoN = useRef<HTMLInputElement>(null)
   const seguir = useRef(false)
@@ -57,8 +60,8 @@ export function FormularioLote({ idParcela, onAgregado, onCancelar }: {
   // Al abrirlo, el formulario queda a la vista y listo para escribir, aunque lo abra un botón de más abajo.
   useEffect(() => {
     raiz.current?.scrollIntoView({ block: 'nearest' })
-    campoN.current?.focus({ preventScroll: true })
-  }, [])
+    if (!lote) campoN.current?.focus({ preventScroll: true })
+  }, [lote])
 
   function elegirEspecie(e: EspecieGanado) {
     setEspecie(e)
@@ -72,11 +75,12 @@ export function FormularioLote({ idParcela, onAgregado, onCancelar }: {
     setEnviando(true)
     setError(null)
     try {
-      await crearLote(idParcela, {
+      const datos = {
         nombre: nombre.trim() || null, especie, categoria, n_animales: Number(n), peso_prom_kg: Number(peso),
         fecha_esquila: especie === 'ovino' && esquila ? esquila : null, alimentacion,
-      })
-      onAgregado(otro)
+      }
+      await (lote ? editarLote(lote.id, datos) : crearLote(idParcela, datos))
+      onGuardado(otro)
       if (otro) {
         setN('')
         setPeso('')
@@ -91,10 +95,28 @@ export function FormularioLote({ idParcela, onAgregado, onCancelar }: {
     }
   }
 
+  async function quitar() {
+    if (!lote) return
+    if (!seguro) {
+      setSeguro(true)
+      return
+    }
+    setEnviando(true)
+    setError(null)
+    try {
+      await quitarLote(lote.id)
+      onQuitado()
+    } catch (err) {
+      setError(mensajeDeError(err, t('ganado_error_quitar')))
+      setSeguro(false)
+      setEnviando(false)
+    }
+  }
+
   return (
     <form ref={raiz} onSubmit={enviar} className="ps-card" style={{ margin: 'var(--sep-seccion) var(--space-4) 0', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-        <h2 style={{ margin: 0, fontSize: 'var(--fs-lg)' }}>{t('ganado_form_titulo')}</h2>
+        <h2 style={{ margin: 0, fontSize: 'var(--fs-lg)' }}>{t(lote ? 'ganado_editar_titulo' : 'ganado_form_titulo')}</h2>
         <button type="button" className="ps-btn-texto" onClick={onCancelar}>{t('ganado_cancelar')}</button>
       </div>
 
@@ -135,8 +157,12 @@ export function FormularioLote({ idParcela, onAgregado, onCancelar }: {
 
       {error ? <Aviso tono="error" style={{ margin: 0 }}>{error}</Aviso> : null}
       <div style={{ display: 'flex', gap: 8 }}>
-        <button type="submit" className="ps-btn ps-btn-secundario" disabled={enviando} onClick={() => { seguir.current = true }} style={{ flex: 1, minHeight: 52, fontSize: 'var(--fs-sm)' }}>{t('ganado_guardar_otro')}</button>
-        <button type="submit" className="ps-btn" disabled={enviando} onClick={() => { seguir.current = false }} style={{ flex: 1, minHeight: 52 }}>{t('ganado_guardar')}</button>
+        {lote ? (
+          <button type="button" className="ps-btn-secundario" disabled={enviando} onClick={quitar} style={{ flex: 1 }}>{t(seguro ? 'ganado_quitar_seguro' : 'ganado_quitar')}</button>
+        ) : (
+          <button type="submit" className="ps-btn-secundario" disabled={enviando} onClick={() => { seguir.current = true }} style={{ flex: 1 }}>{t('ganado_guardar_otro')}</button>
+        )}
+        <button type="submit" className="ps-btn" disabled={enviando} onClick={() => { seguir.current = false }} style={{ flex: 1 }}>{t('ganado_guardar')}</button>
       </div>
     </form>
   )

@@ -1,5 +1,4 @@
 import { Chip } from './Chip'
-import { ComparaEnergia } from './grafico/ComparaEnergia'
 import { IlustracionAlerta } from './grafico/IlustracionAlerta'
 import type { AlertaGanado as Alerta, AlimentacionGanado } from '../lib/api'
 import { TONO_SEVERIDAD } from '../lib/ganado'
@@ -8,9 +7,8 @@ import { useI18n } from '../i18n'
 
 const texto = (v: unknown) => (typeof v === 'number' ? numero(v, Number.isInteger(v) ? 0 : 1) : String(v ?? '—'))
 
-// Una alerta del clima para un lote: qué pasa, cuándo, qué hacer, con qué datos y cuánto respaldo tiene la regla. La
-// comparación de energía en pilas va solo en una alerta por lote (la más fuerte): en todas, la pantalla se haría eterna.
-export function AlertaGanado({ alerta, comparar = false, alimentacion = null }: { alerta: Alerta; comparar?: boolean; alimentacion?: AlimentacionGanado | null }) {
+// Una alerta del clima para un lote: qué pasa, cuándo, qué hacer, con qué datos y cuánto respaldo tiene la regla.
+export function AlertaGanado({ alerta, alimentacion = null }: { alerta: Alerta; alimentacion?: AlimentacionGanado | null }) {
   const { t } = useI18n()
   const d = alerta.datos
   const cuando =
@@ -46,9 +44,6 @@ export function AlertaGanado({ alerta, comparar = false, alimentacion = null }: 
           <span className="ps-detalle">{cuando}</span>
         </div>
       </div>
-      {comparar && alerta.tipo !== 'calor' && alerta.valor !== null && alerta.valor > 0 ? (
-        <ComparaEnergia pctDeMas={alerta.valor} clave={alerta.tipo === 'frio' ? 'ganado_energia_frio' : 'ganado_energia_esquila'} />
-      ) : null}
       <p style={{ margin: 'var(--space-2) 0 0' }}>{detalle}</p>
       <p className="ps-nota" style={{ margin: 'var(--space-1) 0 0' }}>{datos}</p>
       <p className="ps-nota" style={{ margin: '2px 0 0' }}>

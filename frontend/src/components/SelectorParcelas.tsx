@@ -1,14 +1,11 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { IconoMas } from './icons'
 import { listarParcelas, type ParcelaResumen } from '../lib/api'
 import { numero } from '../lib/formato'
 import { usePredio } from '../state/PredioContext'
 import { useI18n } from '../i18n'
 
-// Elige con qué predio se trabaja y deja marcar otro. Los predios van en una fila que se desliza; "Agregar" queda
-// fijo a su derecha, siempre a la vista aunque haya muchos predios. El predio activo es el que miran Hoy, Cultivos,
-// Mi campo y Qué sembrar.
+// Elige con qué predio se trabaja; con uno solo no hay nada que elegir. Marcar otro está en Mis predios (Mi campo). El
+// predio activo es el que miran Hoy, Cultivos, Animales, Mi campo y Qué sembrar.
 export function SelectorParcelas() {
   const { t } = useI18n()
   const { idParcela, setParcelaActiva, setCultivoActivo } = usePredio()
@@ -24,7 +21,7 @@ export function SelectorParcelas() {
     }
   }, [])
 
-  if (parcelas.length === 0) return null   // cargando, o sin predios (Mi campo ya lleva a marcar la primera)
+  if (parcelas.length < 2) return null
 
   function elegir(id: number) {
     if (id === idParcela) return
@@ -33,8 +30,7 @@ export function SelectorParcelas() {
   }
 
   return (
-    <div className="ps-pad-16" style={{ marginTop: 'var(--space-3)', display: 'flex', alignItems: 'flex-start', gap: 8 }}>
-    <div role="radiogroup" aria-label={t('selector_parcela_aria')} style={{ flex: 1, minWidth: 0, display: 'flex', gap: 'var(--space-2)', overflowX: 'auto', paddingBottom: 4 }}>
+    <div role="radiogroup" aria-label={t('selector_parcela_aria')} className="ps-pad-16" style={{ marginTop: 'var(--space-2)', display: 'flex', gap: 'var(--space-2)', overflowX: 'auto' }}>
       {parcelas.map((p, i) => {
         const activa = p.id === idParcela
         return (
@@ -51,16 +47,6 @@ export function SelectorParcelas() {
           </button>
         )
       })}
-    </div>
-      <Link
-        to="/terreno/perimetro"
-        aria-label={t('selector_parcela_agregar_aria')}
-        className="ps-pill"
-        style={{ flex: 'none', minHeight: 44, padding: '0 14px', gap: 'var(--space-2)', textDecoration: 'none', background: 'transparent', border: '2px dashed var(--borde-control)', boxSizing: 'border-box', color: 'var(--verde)', fontWeight: 'var(--fw-fuerte)' }}
-      >
-        <IconoMas tamano={18} />
-        {t('selector_parcela_agregar')}
-      </Link>
     </div>
   )
 }

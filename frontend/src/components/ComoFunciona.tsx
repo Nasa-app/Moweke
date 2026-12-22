@@ -1,7 +1,7 @@
 import { GaleriaTutorial } from './GaleriaTutorial'
 import { useI18n } from '../i18n'
 
-// El tutorial de la portada (que se ve una sola vez), plegado al pie de Hoy para volver a verlo cuando se quiera.
+// El tutorial de la portada (que se ve una sola vez), plegado en Cuenta y ayuda para volver a verlo cuando se quiera.
 export function ComoFunciona() {
   const { t } = useI18n()
   return (

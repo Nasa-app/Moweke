@@ -53,7 +53,7 @@ export function MoonStrip() {
               gap: 3,
             }}
           >
-            <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 'var(--fw-medio)', color: 'var(--verde)', lineHeight: 1, height: 12 }}>
+            <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)', color: 'var(--verde)', lineHeight: 1, height: 16 }}>
               {i === actual ? t('moonstrip_ahora') : ''}
             </span>
             <IconoFase tipo={fase.tipo} />

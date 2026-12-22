@@ -11,15 +11,17 @@ const eventos = [
 ] as never
 
 describe('TareasDelDia', () => {
-  it('la primera tarea va grande con su cifra y su acción; las demás en cuadros', () => {
+  it('la primera tarea va grande con su cifra y su botón; las demás en filas con el suyo', () => {
     const html = renderToString(
       <MemoryRouter><I18nProvider>
-        <TareasDelDia hoy={hoy} idParcela={1} idCultivo={1} especie="papa" riego={riego} eventos={eventos} lotes={[]} onCambio={() => {}} />
+        <TareasDelDia hoy={hoy} idParcela={1} cultivos={[{ id: 1, especie: 'papa', riego, eventos }]} lotes={[]} onCambio={() => {}} onCultivo={() => {}} />
       </I18nProvider></MemoryRouter>,
     )
-    expect(html).toContain('ps-tarea-principal')
-    expect(html).toContain('12 mm')
-    expect(html).toContain('Ya regué hoy')
-    expect(html.match(/class="ps-cuadro /g)?.length).toBe(1)
+    expect(html).toContain('Riega tu papa')
+    expect(html).toContain('30%')
+    expect(html).toContain('Ya regué')
+    expect(html.match(/class="ps-btn"/g)?.length).toBe(1)
+    expect(html.match(/class="ps-fila"/g)?.length).toBe(1)
+    expect(html).toContain('Protege tu papa de la helada')
   })
 })

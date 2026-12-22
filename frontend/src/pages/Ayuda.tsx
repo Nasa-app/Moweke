@@ -1,4 +1,5 @@
 import { IndiceSeccion } from '../components/IndiceSeccion'
+import { ComoFunciona } from '../components/ComoFunciona'
 import { LangSwitch } from '../components/LangSwitch'
 import { Opciones } from '../components/Infra'
 import { guardarPerfilUso, usePerfilUso, type PerfilUso } from '../lib/perfilUso'
@@ -31,6 +32,7 @@ export default function Ayuda() {
           <p className="ps-contexto" style={{ margin: 'var(--space-1) 0 0' }}>{t(perfil === 'empieza' ? 'perfil_uso_empieza_det' : 'perfil_uso_produce_det')}</p>
         </div>
       }
+      abajo={<ComoFunciona />}
       entradas={[
         { a: '/perfil', clave: 'ayuda_perfil', detalle: 'ayuda_perfil_det' },
         { a: '/fuentes', clave: 'ayuda_fuentes', detalle: 'ayuda_fuentes_det' },

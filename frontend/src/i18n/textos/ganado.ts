@@ -1,8 +1,7 @@
-// Textos de la pantalla Ganado y de su tarjeta en Hoy. Las alertas llegan del servidor como código (tipo, severidad,
+// Textos de la pantalla Animales. Las alertas llegan del servidor como código (tipo, severidad,
 // datos); aquí está lo que se le dice al agricultor. Todo es una estimación, no una instrucción veterinaria.
 export const textos: Record<string, { es: string; en: string }> = {
   ganado_titulo: { es: 'Ganado', en: 'Livestock' },
-  ganado_sub: { es: 'Lo que el clima le pide hoy a tus animales', en: 'What the weather asks of your animals today' },
   ganado_aviso: {
     es: 'Son estimaciones con el clima de tu predio para decidir el manejo del día. No son instrucciones veterinarias: ante un animal enfermo o una duda de salud, consulta a un veterinario.',
     en: 'These are estimates from your plot’s weather to help plan the day. They are not veterinary instructions: for a sick animal or any health doubt, ask a veterinarian.',
@@ -18,9 +17,6 @@ export const textos: Record<string, { es: string; en: string }> = {
   ganado_graf_temp_aria: { es: 'Temperatura diaria del {desde} al {hasta}, de {min} a {max} °C', en: 'Daily temperature from {desde} to {hasta}, from {min} to {max} °C' },
   ganado_graf_lluvia_aria: { es: 'Lluvia diaria del {desde} al {hasta}, hasta {max} mm', en: 'Daily rain from {desde} to {hasta}, up to {max} mm' },
   ganado_graf_thi_aria: { es: 'THI diario del {desde} al {hasta}, de {min} a {max}', en: 'Daily THI from {desde} to {hasta}, from {min} to {max}' },
-  ganado_tarjeta_semana: { es: 'Próximos {n} días', en: 'Next {n} days' },
-  ganado_tira_sin_avisos: { es: 'sin avisos', en: 'no alerts' },
-  ganado_tira_con_avisos: { es: 'avisos el {dias}', en: 'alerts on {dias}' },
   ganado_datos_predio: { es: 'Predio: {nombre} · {ha} ha · punto {lat}, {lon}', en: 'Plot: {nombre} · {ha} ha · point {lat}, {lon}' },
   ganado_datos_fuente: {
     es: 'Pronóstico de MET Norway para ese punto, de {desde} a {hasta}. Es el mismo clima para todos los lotes del predio.',
@@ -36,10 +32,6 @@ export const textos: Record<string, { es: string; en: string }> = {
   ganado_datos_lluvia: { es: 'Lluvia mm', en: 'Rain mm' },
   ganado_datos_viento: { es: 'Viento km/h', en: 'Wind km/h' },
   ganado_datos_thi: { es: 'THI', en: 'THI' },
-  ganado_lote_resumen_uno: { es: '1 animal · {peso} kg', en: '1 animal · {peso} kg' },
-  ganado_escena_aria: { es: 'Hoy en tu predio: mínima {tmin} °C, máxima {tmax} °C, lluvia {lluvia} mm', en: 'Today on your plot: low {tmin} °C, high {tmax} °C, rain {lluvia} mm' },
-  ganado_hoy_temp: { es: '°C hoy', en: '°C today' },
-  ganado_hoy_lluvia: { es: 'mm de lluvia hoy', en: 'mm of rain today' },
   ganado_come: { es: 'Come', en: 'Eats' },
   ganado_bebe: { es: 'Bebe', en: 'Drinks' },
   ganado_unidad_ms: { es: 'kg de pasto seco al día', en: 'kg of dry feed a day' },
@@ -47,11 +39,6 @@ export const textos: Record<string, { es: string; en: string }> = {
   ganado_escala: { es: 'Cada bloque = {n} {unidad}. Estimación.', en: 'Each block = {n} {unidad}. Estimate.' },
   ganado_escala_kg: { es: 'kg', en: 'kg' },
   ganado_escala_l: { es: 'litros', en: 'litres' },
-  ganado_energia_normal: { es: 'Ración normal', en: 'Normal ration' },
-  ganado_energia_frio: { es: 'Con este frío', en: 'With this cold' },
-  ganado_energia_esquila: { es: 'Con la esquila reciente', en: 'With the recent shearing' },
-  ganado_energia_unidad: { es: '% de la ración', en: '% of the ration' },
-  ganado_energia_escala: { es: 'Cada bloque = 10 % de la ración normal. En rojo, la energía de más.', en: 'Each block = 10 % of the normal ration. In red, the extra energy.' },
   ganado_sin_predio: { es: 'Primero marca tu predio para registrar animales.', en: 'Mark your plot first to add animals.' },
   ganado_cargando: { es: 'Cargando tus lotes…', en: 'Loading your groups…' },
   ganado_error_leer: { es: 'No pudimos leer tus lotes.', en: 'We could not load your groups.' },
@@ -64,7 +51,6 @@ export const textos: Record<string, { es: string; en: string }> = {
   ganado_clima_desconocido: { es: 'No sabemos cuándo se actualizó el clima de tu predio.', en: 'We do not know when your plot’s weather was last updated.' },
   ganado_clima_vencido: { es: 'El clima está desactualizado: las alertas pueden no reflejar lo que viene. Vuelve a revisar en unos minutos.', en: 'The weather is out of date: alerts may not reflect what is coming. Check again in a few minutes.' },
   ganado_sin_evaluar: { es: 'El clima de tu predio es demasiado antiguo para evaluar a tus animales, así que no mostramos alertas ni estimaciones. Que no haya alertas aquí no significa que no haya riesgo. Vuelve en unos minutos.', en: 'The weather for your plot is too old to assess your animals, so no alerts or estimates are shown. No alerts here does not mean there is no risk. Check back in a few minutes.' },
-  ganado_tarjeta_sin_evaluar: { es: 'Clima desactualizado: sin alertas por ahora.', en: 'Weather out of date: no alerts for now.' },
   ganado_sin_clima: { es: 'Todavía no hay clima para este predio. Vuelve en unos minutos.', en: 'There is no weather for this plot yet. Check back in a few minutes.' },
 
   // formulario
@@ -107,19 +93,13 @@ export const textos: Record<string, { es: string; en: string }> = {
   ganado_poner_nombre: { es: 'Ponerle un nombre (opcional)', en: 'Give it a name (optional)' },
   ganado_cancelar: { es: 'Cancelar', en: 'Cancel' },
   ganado_quitar: { es: 'Quitar lote', en: 'Remove group' },
-  ganado_avisos_uno: { es: '1 aviso', en: '1 alert' },
-  ganado_avisos_otros: { es: '{n} avisos', en: '{n} alerts' },
-  ganado_ver_mas_avisos: { es: 'Ver {n} más', en: 'Show {n} more' },
-  ganado_ver_menos_avisos: { es: 'Ver menos', en: 'Show fewer' },
   ganado_quitar_seguro: { es: '¿Seguro? Quitar', en: 'Sure? Remove' },
 
   // lote
   ganado_lote_agregado: { es: 'Lote agregado', en: 'Group added' },
   ganado_lote_quitado: { es: 'Lote quitado', en: 'Group removed' },
   ganado_lote_sin_nombre: { es: 'Lote de {especie}', en: '{especie} group' },
-  ganado_lote_resumen: { es: '{n} animales · {peso} kg en promedio', en: '{n} animals · {peso} kg on average' },
   ganado_estimacion: { es: 'estimación', en: 'estimate' },
-  ganado_sin_alertas: { es: 'Sin alertas del clima para este lote en los próximos días.', en: 'No weather alerts for this group in the coming days.' },
   ganado_fuente: { es: 'Fuente', en: 'Source' },
 
   // alertas
@@ -170,12 +150,4 @@ export const textos: Record<string, { es: string; en: string }> = {
   ganado_sp_agua_ovino_lactancia: { es: 'Agua de ovejas lactando', en: 'Water for lactating ewes' },
   ganado_sp_agua_ovino_cordero_engorde: { es: 'Agua de corderos de engorde', en: 'Water for fattening lambs' },
   ganado_sp_frio_ovino: { es: 'Frío en ovinos, fuera de la esquila reciente', en: 'Cold in sheep, outside recent shearing' },
-
-  // tarjeta en Hoy
-  ganado_tarjeta_titulo: { es: 'Tus animales', en: 'Your animals' },
-  ganado_tarjeta_vacio: { es: '¿Tienes animales? Registra un lote y ve qué le pide el clima.', en: 'Do you have animals? Add a group and see what the weather asks of it.' },
-  ganado_tarjeta_sin_alertas: { es: 'Sin alertas del clima para tus lotes.', en: 'No weather alerts for your groups.' },
-  ganado_tarjeta_uno: { es: '1 alerta del clima en tus lotes', en: '1 weather alert across your groups' },
-  ganado_tarjeta_varias: { es: '{n} alertas del clima en tus lotes', en: '{n} weather alerts across your groups' },
-  ganado_tarjeta_ver: { es: 'Ver', en: 'View' },
 }
