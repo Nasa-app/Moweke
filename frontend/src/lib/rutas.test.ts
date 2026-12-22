@@ -12,7 +12,7 @@ describe('seccionDe', () => {
     expect(seccionDe('/terreno/parcelas')).toBe('campo')
     expect(seccionDe('/terreno/infra/agua')).toBe('campo')
     expect(seccionDe('/planificar/rotacion')).toBe('campo')
-    expect(seccionDe('/perfil')).toBeNull()
+    expect(seccionDe('/configurar')).toBeNull()
     expect(seccionDe('/fuentes')).toBeNull()
     expect(seccionDe('/sesion')).toBeNull()
   })

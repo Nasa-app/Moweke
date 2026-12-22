@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Screen, CabeceraPestana } from '../components/Screen'
 import { Fila, Principal } from '../components/Accion'
 import { AnotarAlgo } from '../components/AnotarAlgo'
+import { ParaCompletar } from '../components/ParaCompletar'
 import { Aviso } from '../components/Aviso'
 import { Dato } from '../components/Cuadro'
 import { SelectorParcelas } from '../components/SelectorParcelas'
@@ -151,6 +152,7 @@ function HoyDelPredio({ idParcela, hoy }: { idParcela: number; hoy: string }) {
         </dl>
       </section>
 
+      {cargando || error || sinNada ? null : <ParaCompletar idParcela={idParcela} />}
       <AnotarAlgo cultivos={cultivos?.length ?? 0} />
     </>
   )

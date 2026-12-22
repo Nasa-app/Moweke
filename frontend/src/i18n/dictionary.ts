@@ -81,7 +81,7 @@ const base: Record<string, { es: string; en: string }> = {
   onb_priv_corta: { es: 'Guardamos dónde está tu campo solo para calcular su clima y qué conviene. Enviamos su ubicación aproximada a servicios de clima y mapas.', en: 'We save where your farm is only to work out its weather and what suits it. We send its approximate location to weather and map services.' },
   onb_priv_titulo: { es: 'Qué pasa con tus datos', en: 'What happens to your data' },
   onb_priv_uso: { es: 'Guardamos dónde está tu predio solo para mostrarte su clima y qué conviene sembrar. No lo vendemos. Para traerte esos datos, pedimos clima, suelo y mapas a servicios externos (NASA, Copernicus, MET Norway, Mapbox, OpenStreetMap) con la ubicación aproximada de tu predio.', en: 'We save where your plot is only to show you its weather and what to plant. We never sell it. To bring you that data, we ask outside services for weather, soil and maps (NASA, Copernicus, MET Norway, Mapbox, OpenStreetMap) using the approximate location of your plot.' },
-  onb_priv_borrar: { es: 'Cuando quieras, borras todo desde tu perfil.', en: 'Whenever you want, you can delete everything from your profile.' },
+  onb_priv_borrar: { es: 'Cuando quieras, borras todo desde Configurar.', en: 'Whenever you want, you can delete everything from Set up.' },
   onb_antes_titulo: { es: '¿Qué sembraste antes?', en: 'What did you plant before?' },
   onb_antes_sub: { es: 'Es opcional. Queda en este teléfono y sirve para avisarte si repites la misma especie.', en: "It's optional. It stays on this phone and lets us warn you if you repeat the same crop." },
   onb_antes_opcional: { es: 'Contar qué sembré antes', en: 'Add what I planted before' },
@@ -89,9 +89,7 @@ const base: Record<string, { es: string; en: string }> = {
 
   // perfil
   perfil_mi_parcela: { es: 'Mi predio', en: 'My plot' },
-  perfil_idioma: { es: 'Idioma', en: 'Language' },
   perfil_borrar_datos: { es: 'Borrar mis datos', en: 'Delete my data' },
-  perfil_privacidad: { es: 'Privacidad', en: 'Privacy' },
   perfil_cerrar_sesion: { es: 'Cerrar sesión', en: 'Log out' },
 
   // hoy / inicio

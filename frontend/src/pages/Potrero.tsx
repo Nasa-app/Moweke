@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Screen, BotonCuenta } from '../components/Screen'
+import { Screen, BotonConfigurar } from '../components/Screen'
 import { Fila } from '../components/Accion'
 import { Aviso } from '../components/Aviso'
 import { DeDondeSale } from '../components/DeDondeSale'
@@ -48,7 +48,7 @@ export default function Potrero() {
           <div className="ps-mapa-cabecera" style={{ paddingLeft: 0 }}>
             <Link to={VISTA} className="ps-cuenta" aria-label={t('volver')}><IconoVolver tamano={24} /></Link>
             <h1 className="ps-h1" style={{ flex: 1, padding: 0 }}>{potrero ? nombrePotrero(potrero, potreros!) : t('campo_vista_potreros')}</h1>
-            <BotonCuenta />
+            <BotonConfigurar />
           </div>
         </div>
       </section>
