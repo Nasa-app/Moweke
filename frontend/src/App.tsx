@@ -18,14 +18,13 @@ const Explorar = lazy(() => import('./pages/Explorar'))
 const OnbPotencial = lazy(() => import('./pages/onboarding/OnbPotencial'))
 const OnbTengo = lazy(() => import('./pages/onboarding/OnbTengo'))
 const OnbAntes = lazy(() => import('./pages/onboarding/OnbAntes'))
-const Perfil = lazy(() => import('./pages/Perfil'))
+const Configurar = lazy(() => import('./pages/Configurar'))
 const Rotacion = lazy(() => import('./pages/Rotacion'))
 const Etapas = lazy(() => import('./pages/Etapas'))
 const Campo = lazy(() => import('./pages/Campo'))
 const Potrero = lazy(() => import('./pages/Potrero'))
 const PotreroNuevo = lazy(() => import('./pages/PotreroNuevo'))
 const Planificar = lazy(() => import('./pages/Planificar'))
-const Ayuda = lazy(() => import('./pages/Ayuda'))
 const Perimetro = lazy(() => import('./pages/Perimetro'))
 const Parcelas = lazy(() => import('./pages/Parcelas'))
 const Preparando = lazy(() => import('./pages/Preparando'))
@@ -80,7 +79,10 @@ function App() {
               <Route path="/onboarding/cultivos" element={<Navigate to="/onboarding/tengo" replace />} />
               <Route path="/onboarding/listo" element={<Navigate to="/hoy" replace />} />
 
-              <Route path="/perfil" element={<RutaPrivada><Perfil /></RutaPrivada>} />
+              <Route path="/configurar" element={<RutaPrivada><Configurar /></RutaPrivada>} />
+              {/* Direcciones de antes: Cuenta y ayuda y el perfil se unieron en Configurar. */}
+              <Route path="/perfil" element={<Navigate to="/configurar" replace />} />
+              <Route path="/ayuda" element={<Navigate to="/configurar" replace />} />
 
               <Route path="/campo" element={<RutaPrivada><Campo /></RutaPrivada>} />
               <Route path="/campo/potrero/nuevo" element={<RutaPrivada><PotreroNuevo /></RutaPrivada>} />
@@ -88,7 +90,6 @@ function App() {
               <Route path="/planificar" element={<RutaPrivada><Planificar /></RutaPrivada>} />
               <Route path="/planificar/etapas" element={<RutaPrivada><Etapas /></RutaPrivada>} />
               <Route path="/planificar/rotacion" element={<RutaPrivada><Rotacion /></RutaPrivada>} />
-              <Route path="/ayuda" element={<RutaPrivada><Ayuda /></RutaPrivada>} />
               {/* Direcciones de antes: Tu terreno y el mapa por zonas se unieron en Mi campo; el índice de obras, en Planificar. */}
               <Route path="/terreno" element={<Navigate to="/campo" replace />} />
               <Route path="/terreno/parcelas" element={<RutaPrivada><Parcelas /></RutaPrivada>} />

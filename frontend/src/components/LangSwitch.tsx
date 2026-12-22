@@ -2,7 +2,7 @@ import { useLocation } from 'react-router-dom'
 import { rutaSinMenu } from '../lib/rutas'
 import { useI18n } from '../i18n'
 
-// Antes de entrar a la app el idioma se elige arriba; adentro vive en Cuenta y ayuda, y deja la esquina a la cuenta.
+// Antes de entrar a la app el idioma se elige arriba; adentro vive en Configurar.
 export function IdiomaArriba() {
   const { pathname } = useLocation()
   if (!rutaSinMenu(pathname)) return null

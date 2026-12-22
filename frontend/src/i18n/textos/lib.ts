@@ -370,5 +370,4 @@ export const textos: Record<string, { es: string; en: string }> = {
   servidor_indicador_no_existe: { es: 'Indicador no existe', en: 'Indicator does not exist' },
   cultivos_error: { es: 'No pudimos cargar tus cultivos. Revisa tu conexión e inténtalo de nuevo.', en: "We couldn't load your crops. Check your connection and try again." },
   seguimiento_error: { es: 'No pudimos cargar el seguimiento. Revisa tu conexión e inténtalo de nuevo.', en: "We couldn't load the tracking. Check your connection and try again." },
-  perfil_anonimo: { es: 'Anónimo', en: 'Anonymous' },
 }

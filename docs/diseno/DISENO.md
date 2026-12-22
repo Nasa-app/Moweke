@@ -53,7 +53,7 @@ Regla del relleno: el verde lleno es para la acción principal (`.ps-btn`) y par
 
 ### Navegación
 
-Cuatro pestañas, una por pregunta: **Hoy** (qué hago hoy), **Cultivos** (cómo va lo que sembré), **Animales** (qué necesitan) y **Mi campo** (cómo está el predio y qué puede dar). Lo que se decide una vez (rotación, agua, obras) se abre con **Mejorar mi campo**, la acción principal de Mi campo (`/planificar`). El idioma, los datos y las fuentes están en **Cuenta y ayuda**, el botón de la persona arriba a la derecha (`BotonCuenta`) de cada pestaña. En Hoy va lo que se hace; el resto está donde corresponde: el riego y las etapas en Cultivos, el verdor en Mi campo, las señales de la zona y la luna en Clima, y cómo funciona mogen en Cuenta y ayuda. **Mi campo abre con el predio completo, no con un menú**: el mapa es la base y el panel que sube sobre él dice qué muestra, cómo cambió en la temporada, para qué sirve y su clima.
+Cuatro pestañas, una por pregunta: **Hoy** (qué hago hoy), **Cultivos** (cómo va lo que sembré), **Animales** (qué necesitan) y **Mi campo** (cómo está el predio y qué puede dar). Lo que se decide una vez (rotación, agua, obras) se abre con **Mejorar mi campo**, la acción principal de Mi campo (`/planificar`). Lo que se deja listo una vez (predio, cultivos, animales, potreros, suelo, agua de riego, idioma y cuenta) está en **Configurar** (`/configurar`), el texto verde arriba a la derecha (`BotonConfigurar`) de cada pestaña; cada fila dice qué hay o qué falta. Hoy muestra hasta dos pendientes en "Para completar tu campo" (`ParaCompletar`), después de las tareas, y desaparece cuando no falta nada. En Hoy va lo que se hace; el resto está donde corresponde: el riego y las etapas en Cultivos, el verdor en Mi campo, las señales de la zona y la luna en Clima, y cómo funciona mogen en Configurar. **Mi campo abre con el predio completo, no con un menú**: el mapa es la base y el panel que sube sobre él dice qué muestra, cómo cambió en la temporada, para qué sirve y su clima.
 
 El orden de las pestañas es fijo y la app abre siempre en Hoy.
 
@@ -98,7 +98,7 @@ Reusa antes de crear. Todos están en `frontend/src/components/`.
 | Necesito | Uso | Notas |
 |---|---|---|
 | Pantalla | `Screen` + `BarraSuperior volverA="..."` | `derecha` para un dato de contexto (`.ps-contexto`, p. ej. "7,91 ha") |
-| Cabecera de una pestaña | `CabeceraPestana` (`Screen.tsx`) | título de 20 y botón de la cuenta en una línea, sin la marca. Hoy lleva el día: "Martes 22" |
+| Cabecera de una pestaña | `CabeceraPestana` (`Screen.tsx`) | título de 20 y Configurar en una línea, sin la marca. Hoy lleva el día: "Martes 22" |
 | Título de pantalla | `.ps-h1` | uno por pantalla |
 | Tarjeta | `.ps-card` (blanca con sombra) o `.ps-card-plana` (hundida, para leyendas) | padding 16; 24 si es la tarjeta principal |
 | Pestañas de capa | `.ps-grupo-pestanas` (`role="group"`) con `.ps-pill` dentro, un solo marco y la elegida en verde lleno; `--columnas` fija cuántas por fila | máximo 4 por fila. `Opciones` de `Infra.tsx` lo arma para elecciones excluyentes (sí/no, opción 1/2/3) |
@@ -139,7 +139,7 @@ Reusa antes de crear. Todos están en `frontend/src/components/`.
 | Avisos en Hoy y Cultivos | `peligrosVigentes` de `lib/alertas.ts` | cuenta peligros en curso o en el pronóstico y cambios fuertes de clima, uno por tipo. No cuenta lo terminado ni lo estimado con el año anterior. Va en una `Fila` con "Revisar"; sin avisos no hay fila. El foco de calor reciente sale aparte, en rojo, arriba de todo |
 | Momento de un daño | `momentoEvento` de `lib/alertas.ts` | En curso (riesgo), Pronóstico (precaución), Ya ocurrió y Estimado (neutro). "Ya ocurrió" solo si pasó su último día |
 | Barra 0–100 | `.ps-barra` | |
-| Índice de botones | `IndiceSeccion titulo sub entradas` | título, frase y `Cuadro` de a dos. Usado por Mejorar mi campo y Cuenta y ayuda; lleva `volverA`. Cada entrada puede llevar `estado` y `tono`: en Mejorar mi campo, el estado de cada obra (Calculado en favorable, Por calcular, Primero el estanque en precaución) sale de `useEstadoObras` |
+| Índice de botones | `IndiceSeccion titulo sub entradas` | título, frase y `Cuadro` de a dos. Usado por los grupos de Mejorar mi campo; lleva `volverA`. Cada entrada puede llevar `estado` y `tono`: en Mejorar mi campo, el estado de cada obra (Calculado en favorable, Por calcular, Primero el estanque en precaución) sale de `useEstadoObras` |
 | Para qué sirve el terreno | `VocacionesPredio` (en Mi campo) | 4 niveles en una fila (`.ps-niveles`), del mejor al peor: `AnilloNivel` de 48 px con el nivel de 1 a 4 y el nombre. Tocar uno abre debajo el nivel en palabras, las especies que lo sostienen, qué lo frena y a dónde seguir |
 | Clima hacia 2040 | Qué sembrar → "Probar otro clima" | 3 `.ps-pill` en radiogroup: Como hasta ahora, Emisiones medias, Emisiones altas (modelos CMIP6). Debajo, en `.ps-lectura`, qué supone el escenario con el rango entre modelos y una segunda línea con heladas, días de 25 °C y racha sin lluvia, hoy → hacia 2040 (`textoIndicadoresClima`) |
 | Opciones de rotación | `Cuadro` de a dos con el puntaje en grande | la recomendada sigue grande arriba; tocar otra muestra debajo su secuencia y avisos. Las que no respetan la rotación lo dicen en el detalle |
@@ -158,7 +158,7 @@ Reusa antes de crear. Todos están en `frontend/src/components/`.
 
 Todas las pantallas del módulo (sistema hídrico, energía, caminería, materiales, vigilancia del entorno, agua subterránea, árboles del predio, sol y viento) siguen el mismo orden. El modelo es `TarjetaSistemaHidrico.tsx` (en Agua) y `PanelSolViento.tsx` (PR 11).
 
-El índice del módulo es Mejorar mi campo (`/planificar`), con el estado de cada obra arriba en su cuadro. Vigentes: Sol, viento y sombras (`/terreno/sol-viento`), Estanque y riego (`InfraAgua.tsx`), Energía (`InfraEnergia.tsx`), Materiales y permisos (`InfraMateriales.tsx`), Caminos (`InfraCaminos.tsx`) y Árboles del predio (`InfraArboles.tsx`).
+El índice del módulo es Mejorar mi campo (`/planificar`): primero el plan por etapas y después tres grupos, Agua, Siembra y árboles, y Obras (`?grupo=agua`, `siembra` u `obras`), con el estado de cada obra arriba en su cuadro. Vigentes: Sol, viento y sombras (`/terreno/sol-viento`), Estanque y riego (`InfraAgua.tsx`), Energía (`InfraEnergia.tsx`), Materiales y permisos (`InfraMateriales.tsx`), Caminos (`InfraCaminos.tsx`) y Árboles del predio (`InfraArboles.tsx`).
 
 Pantallas con mapa (caminos, árboles): reusan `MapaSolViento`; para marcar puntos se le pasa `onTocar` y `textoMarcar` (muestra la mira y el botón "Marcar el centro del mapa"). La leyenda va con `LeyendaMapa` de `Infra.tsx`, arriba de la `TablaDatos`.
 
@@ -209,6 +209,7 @@ Capturas de pantallas aprobadas. Úsalas para copiar el ritmo y la jerarquía, n
 | `mi-campo.png` | **Estilo vigente (22-dic-2026)**: mapa como base, panel con la conclusión, fechas, `AnilloNivel` y menú nuevo. Predio y verdor de prueba, sin foto satelital. Las capturas de abajo son anteriores: valen por su estructura, no por su letra ni sus pestañas |
 | `hoy-cultivos-animales.png` | **Estilo vigente (22-dic-2026)**: las tres pestañas con `Principal`, `Fila`, etapas y barras por día. Datos de prueba |
 | `entrada.png` | **Estilo vigente (22-dic-2026)**: la entrada completa, de la portada a Hoy. Datos de prueba, sin foto satelital |
+| `configurar.png` | **Estilo vigente (22-dic-2026)**: Configurar, lo que falta en Hoy y Mejorar mi campo en tres grupos. Datos de prueba |
 | `potreros.png` | **Estilo vigente (22-dic-2026)**: potreros en Mi campo, la ficha de uno y el dibujo. Datos de prueba, sin foto satelital |
 | `traslados.png` | **Estilo vigente (22-dic-2026)**: días de descanso en la lista, la fecha al mover animales y el traslado en el Historial. Datos de prueba |
 | `historial.png` | **Estilo vigente (22-dic-2026)**: Historial de todo el predio, de un cultivo y el acceso desde la ficha de un potrero. Datos de prueba |

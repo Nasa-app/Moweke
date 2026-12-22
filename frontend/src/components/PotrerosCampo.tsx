@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Aviso } from './Aviso'
 import { DeDondeSale } from './DeDondeSale'
 import { MapaPotreros } from './Mapa'
-import { BotonCuenta, Screen } from './Screen'
+import { BotonConfigurar, Screen } from './Screen'
 import { SelectorVista } from './SelectorVista'
 import { IconoSiguiente } from './icons'
 import { aIso, fechaCorta } from '../lib/formato'
@@ -47,7 +47,7 @@ export function PotrerosCampo({ idParcela }: { idParcela: number }) {
         <div className="ps-mapa-encima">
           <div className="ps-mapa-cabecera">
             <h1 className="ps-h1">{nombrePredio ?? t('campo_titulo')}</h1>
-            <BotonCuenta />
+            <BotonConfigurar />
           </div>
           {fechas.length > 1 ? (
             <div role="group" aria-label={t('verdor_fechas_aria')} className="ps-grupo-pestanas" style={{ ['--columnas' as string]: fechas.length }}>

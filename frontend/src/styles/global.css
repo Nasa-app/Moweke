@@ -148,6 +148,7 @@ label:has(> input.visually-hidden:focus-visible) {
   color: var(--verde-oscuro);
 }
 
+.ps-configurar { grid-column: 3; justify-self: end; flex: none; min-height: var(--toque-min); padding: 0 var(--space-2); display: flex; align-items: center; color: var(--verde); font-size: var(--fs-sm); font-weight: var(--fw-fuerte); text-decoration: none; }
 .ps-cuenta {
   grid-column: 3;
   justify-self: end;
@@ -1116,6 +1117,7 @@ a.ps-cuadro:hover { color: var(--carbon); }
 .ps-fila b { font-size: var(--fs-sm); font-weight: var(--fw-fuerte); line-height: 1.35; }
 .ps-fila b a { color: inherit; text-decoration: none; }
 .ps-fila > .ps-btn-secundario { flex: none; min-width: 104px; min-height: 48px; padding: 0 var(--space-3); }
+.ps-fila > .ps-lang { flex: none; flex-direction: row; }
 .ps-hecho { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--verde); font-weight: var(--fw-fuerte); }
 
 /* Historial: una línea de tiempo. Punto vacío, por hacer; lleno, hecho u observado; ocre, un aviso. */

@@ -238,17 +238,11 @@ export const textos: Record<string, { es: string; en: string }> = {
   },
 
   // Perfil
-  perfil_marcada: { es: 'Marcado', en: 'Marked' },
-  perfil_sin_marcar: { es: 'Sin marcar', en: 'Not marked' },
-  perfil_agricultor: { es: 'Agricultor', en: 'Farmer' },
-  perfil_parcela_n: { es: 'Predio {n}', en: 'Plot {n}' },
-  perfil_sin_parcela: { es: 'Sin predio marcado', en: 'No plot marked' },
   perfil_confirmar_cerrar: { es: 'Si cierras sesión en este teléfono ya no podrás volver a ver tus predios ni tus cultivos. ¿Quieres cerrar sesión?', en: 'If you sign out on this phone you will no longer be able to see your plots or crops. Do you want to sign out?' },
   perfil_confirmar_borrado: {
     es: 'Se borran tu cuenta, tus predios, cultivos, animales y reportes, en este teléfono y en el servidor. No se puede deshacer. ¿Borrar todo?',
     en: 'Your account, plots, crops, livestock and reports will be deleted, on this phone and on the server. This cannot be undone. Delete everything?',
   },
-  perfil_borrando: { es: 'Borrando…', en: 'Deleting…' },
   perfil_error_borrado: {
     es: 'No se pudo borrar. Tus datos siguen guardados. Revisa tu conexión e inténtalo de nuevo.',
     en: 'Could not delete. Your data is still saved. Check your connection and try again.',

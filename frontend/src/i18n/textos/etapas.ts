@@ -48,6 +48,5 @@ export const textos: Record<string, { es: string; en: string }> = {
   etapas_no_incluye: { es: 'Lo que este plan no incluye', en: 'What this plan leaves out' },
   etapas_no_incluye_det: { es: 'Costos y cercos: la app todavía no los calcula. Pide un presupuesto con las medidas de cada obra.', en: 'Costs and fences: the app does not calculate them yet. Ask for a quote with the size of each work.' },
 
-  planificar_etapas: { es: 'Tu plan por etapas', en: 'Step-by-step plan' },
   planificar_etapas_det: { es: 'Qué hacer primero y cuándo', en: 'What to do first and when' },
 }

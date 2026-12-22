@@ -1,6 +1,6 @@
 import type { MouseEvent, ReactNode } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { IconoPerfil, IconoVolver } from './icons'
+import { IconoVolver } from './icons'
 import { rutaSinMenu } from '../lib/rutas'
 import { useI18n } from '../i18n'
 
@@ -21,16 +21,14 @@ export function Screen({ children, sinMenu }: { children: ReactNode; sinMenu?: b
 // "Volver" lleva a la pantalla de la que se vino, no a una fija: casi todas se alcanzan desde varios lados. `volverA` es
 // el respaldo cuando no hay historial dentro de la app (un enlace directo, la app instalada). `fijo` fuerza `volverA`
 // donde volver atrás repetiría algo que ya se hizo (marcar el predio otra vez).
-export function BotonCuenta() {
+export function BotonConfigurar() {
   const { t } = useI18n()
   return (
-    <Link to="/ayuda" className="ps-cuenta" aria-label={t('nav_cuenta')}>
-      <IconoPerfil />
-    </Link>
+    <Link to="/configurar" className="ps-configurar">{t('configurar_titulo')}</Link>
   )
 }
 
-// Sin `volverA` no hay a dónde volver (Mi campo sin predio) y lleva el botón de la cuenta.
+// Sin `volverA` no hay a dónde volver (Mi campo sin predio) y lleva el botón de Configurar.
 export function BarraSuperior({
   volverA,
   derecha,
@@ -64,18 +62,18 @@ export function BarraSuperior({
         <img src="/logo.webp" width={26} height={26} alt="" />
         mogen
       </span>
-      {volverA ? null : <BotonCuenta />}
+      {volverA ? null : <BotonConfigurar />}
       {derecha ? <div className="ps-topbar-der">{derecha}</div> : null}
     </div>
   )
 }
 
-// Cabecera de las pestañas principales: el título y la cuenta en una sola línea.
+// Cabecera de las pestañas principales: el título y Configurar en una sola línea.
 export function CabeceraPestana({ children }: { children: ReactNode }) {
   return (
     <header className="ps-cabecera">
       <h1 className="ps-h1">{children}</h1>
-      <BotonCuenta />
+      <BotonConfigurar />
     </header>
   )
 }

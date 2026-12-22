@@ -98,15 +98,6 @@ export function IconoTerreno(props: Props) {
   )
 }
 
-export function IconoPerfil(props: Props) {
-  return (
-    <svg stroke="currentColor" {...base(props)} strokeWidth={2} strokeLinecap="round">
-      <circle cx="12" cy="8" r="4" />
-      <path d="M4 21c1-4 4-6 8-6s7 2 8 6" />
-    </svg>
-  )
-}
-
 export function IconoHelada(props: Props) {
   return (
     <svg stroke="currentColor" {...base(props)} strokeWidth={2} strokeLinecap="round">
@@ -155,15 +146,6 @@ export function IconoInfo(props: Props) {
     <svg stroke="currentColor" {...base(props)} strokeWidth={2} strokeLinecap="round">
       <circle cx="12" cy="12" r="9" />
       <path d="M12 11v6M12 7.5v.5" />
-    </svg>
-  )
-}
-
-export function IconoCandado(props: Props) {
-  return (
-    <svg stroke="currentColor" {...base(props)} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-      <rect x="5" y="11" width="14" height="10" rx="2" />
-      <path d="M8 11V8a4 4 0 0 1 8 0v3" />
     </svg>
   )
 }
@@ -226,15 +208,6 @@ export function IconoUbicacion(props: Props) {
     <svg stroke="currentColor" {...base(props)} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
       <path d="M12 21c-4-5-7-8.5-7-12a7 7 0 0 1 14 0c0 3.5-3 7-7 12z" />
       <circle cx="12" cy="9" r="2.5" />
-    </svg>
-  )
-}
-
-export function IconoReloj(props: Props) {
-  return (
-    <svg stroke="currentColor" {...base(props)} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-      <path d="M4 12a8 8 0 1 0 2.3-5.6" />
-      <path d="M4 4v4h4M12 8v4l3 2" />
     </svg>
   )
 }

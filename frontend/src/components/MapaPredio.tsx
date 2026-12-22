@@ -3,7 +3,7 @@ import { MapaCeldas } from './Mapa'
 import { SerieVerdor } from './grafico/SerieVerdor'
 import { DeDondeSale } from './DeDondeSale'
 import { Aviso } from './Aviso'
-import { BotonCuenta } from './Screen'
+import { BotonConfigurar } from './Screen'
 import { mapaParcela, mensajeDeError, type CapaMapa, type CapaServida, type CeldaMapa, type CercaniaCauce, type MapaPredio as Mapa, type Poligono } from '../lib/api'
 import { COLORES_NDVI, DOMINIO_NDVI, colorDeToken, colorEnEscala, coloresDeTokens, degradado } from '../lib/escalas'
 import { fechaCorta, numero } from '../lib/formato'
@@ -179,7 +179,7 @@ export function MapaPredio({ idParcela, perimetro, nombre, detalle, cauce, vista
         <div className="ps-mapa-encima">
           <div className="ps-mapa-cabecera">
             <h1 className="ps-h1">{nombre}</h1>
-            <BotonCuenta />
+            <BotonConfigurar />
           </div>
           <div role="group" aria-label={t('zonas_capa_aria')} className="ps-grupo-pestanas">
             {ORDEN.map((clave) => (

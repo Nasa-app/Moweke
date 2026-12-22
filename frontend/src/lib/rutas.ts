@@ -2,7 +2,7 @@
 
 export type Seccion = 'hoy' | 'cultivos' | 'animales' | 'campo'
 
-// Una pantalla pertenece a la pestaña desde la que se llega a ella. Las que no aparecen (la cuenta, la ayuda y las
+// Una pantalla pertenece a la pestaña desde la que se llega a ella. Las que no aparecen (Configurar y las
 // fuentes, que se abren desde cualquier pestaña) no marcan ninguna.
 const SECCIONES: ReadonlyArray<readonly [Seccion, readonly string[]]> = [
   ['hoy', ['/hoy', '/alertas', '/clima']],
