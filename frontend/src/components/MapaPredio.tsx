@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Chip } from './Chip'
 import { MapaCeldas } from './Mapa'
-import { SourceLink } from './SourceLink'
+import { DeDondeSale } from './DeDondeSale'
 import { Aviso } from './Aviso'
 import { mapaParcela, mensajeDeError, type CapaMapa, type CeldaMapa, type MapaPredio as Mapa, type Poligono } from '../lib/api'
 import { COLORES_NDVI, DOMINIO_NDVI, colorDeToken, colorEnEscala, coloresDeTokens, degradado } from '../lib/escalas'
@@ -106,6 +106,8 @@ export function MapaPredio({ idParcela, perimetro }: { idParcela: number; perime
     setError(null)
   }
 
+  // La altura se lee en metros; las demás escalas, en palabras: un 0,2 de verdor no le dice nada a nadie.
+  const extremo = (i: 0 | 1) => (capa === 'altitud' && dominio ? config.formato(dominio[i]) : t(`zonas_${i ? 'alto' : 'bajo'}_${capa}`))
   const sinDatos = actual !== null && actual.celdas_con_dato === 0
   const fechaImagen = actual && !CAPAS_FIJAS.has(capa) && !sinDatos ? fechaDelMapa(actual) : null
   const diasImagen = fechaImagen ? diasDesdeFecha(fechaImagen) : null
@@ -126,7 +128,7 @@ export function MapaPredio({ idParcela, perimetro }: { idParcela: number; perime
               : t('zonas_sin_datos_mapa')
 
   return (
-    <section aria-label={t('zonas_titulo')} className="ps-pad-16" style={{ marginTop: 'var(--space-4)', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
+    <section aria-label={t('zonas_titulo')} className="ps-mapa-ancho" style={{ marginTop: 'var(--space-3)', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
       {perimetro ? (
         <MapaCeldas
           perimetro={perimetro}
@@ -139,6 +141,7 @@ export function MapaPredio({ idParcela, perimetro }: { idParcela: number; perime
         <div className="ps-mapa" aria-hidden="true" />
       )}
 
+      <div className="ps-pad-16" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
       <div role="group" aria-label={t('zonas_capa_aria')} className="ps-grupo-pestanas">
         {ORDEN.map((clave) => (
           <button key={clave} type="button" aria-pressed={capa === clave} onClick={() => cambiarCapa(clave)} className={`ps-pill ${capa === clave ? 'activo' : ''}`}>
@@ -151,18 +154,18 @@ export function MapaPredio({ idParcela, perimetro }: { idParcela: number; perime
       {aviso && !error ? <p className="ps-cuerpo" role="status" style={{ margin: '0 var(--space-2)' }}>{aviso}</p> : null}
 
       {actual?.resumen && dominio ? (
-        <div className="ps-card-plana" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
-          <div aria-hidden="true" style={{ height: 14, borderRadius: 7, background: degradado(config.colores) }} />
-          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--space-3)', fontSize: 'var(--fs-sm)', fontWeight: 700 }}>
-            <span>{t(`zonas_bajo_${capa}`)} · {config.formato(dominio[0])}</span>
-            <span style={{ textAlign: 'right' }}>{t(`zonas_alto_${capa}`)} · {config.formato(dominio[1])}</span>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
+          <div className="ps-escala">
+            <span>{extremo(0)}</span>
+            <div aria-hidden="true" className="ps-escala-barra" style={{ background: degradado(config.colores) }} />
+            <span style={{ textAlign: 'right' }}>{extremo(1)}</span>
           </div>
           <div aria-live="polite">
             {elegida ? (
               <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
-                <span aria-hidden="true" style={{ width: 36, height: 36, borderRadius: 10, flexShrink: 0, border: '2px solid var(--linea)', background: elegida.properties.valor === null ? 'var(--hundido)' : colorDe(elegida.properties.valor) }} />
+                <span aria-hidden="true" style={{ width: 36, height: 36, borderRadius: 'var(--radius-chip)', flexShrink: 0, border: '2px solid var(--linea)', background: elegida.properties.valor === null ? 'var(--hundido)' : colorDe(elegida.properties.valor) }} />
                 <span style={{ display: 'flex', flexDirection: 'column' }}>
-                  <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 700, lineHeight: 1.1 }}>
+                  <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-fuerte)', lineHeight: 1.1 }}>
                     {elegida.properties.valor === null ? t('zonas_sin_dato') : `${t(`zonas_capa_${capa}`)}: ${config.formato(elegida.properties.valor)}`}
                   </span>
                   <span className="ps-detalle">
@@ -185,15 +188,16 @@ export function MapaPredio({ idParcela, perimetro }: { idParcela: number; perime
             </span>
           ) : null}
           {estadoImagen === 'vieja' ? <span className="ps-atribucion">{t('zonas_imagen_vieja_aviso')}</span> : null}
-          <SourceLink>
+          <DeDondeSale>
             {t('zonas_fuente_detalle', { fuente: actual.fuente, m: actual.resolucion_de_la_fuente_m })}
             {capa === 'ndvi'
               ? actual.fecha_comun ? '' : ` · ${t('zonas_cada_cuadro')}`
               : ` · ${t(capa === 'hand' ? 'zonas_altura_cauce' : 'zonas_incluye_arboles')}`}
             {actual.celdas_con_dato < actual.celdas ? ` · ${t('zonas_cuadros_con_dato', { n: actual.celdas_con_dato, total: actual.celdas })}` : ''}
-          </SourceLink>
+          </DeDondeSale>
         </div>
       ) : null}
+      </div>
     </section>
   )
 }

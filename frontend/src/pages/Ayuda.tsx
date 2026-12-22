@@ -1,5 +1,4 @@
 import { IndiceSeccion } from '../components/IndiceSeccion'
-import { IconoAyuda, IconoLibro } from '../components/icons'
 import { Opciones } from '../components/Infra'
 import { guardarPerfilUso, usePerfilUso, type PerfilUso } from '../lib/perfilUso'
 import { useI18n } from '../i18n'
@@ -27,8 +26,8 @@ export default function Ayuda() {
         </div>
       }
       entradas={[
-        { a: '/perfil', clave: 'ayuda_perfil', Icono: IconoAyuda, detalle: 'ayuda_perfil_det' },
-        { a: '/fuentes', clave: 'ayuda_fuentes', Icono: IconoLibro, detalle: 'ayuda_fuentes_det' },
+        { a: '/perfil', clave: 'ayuda_perfil', detalle: 'ayuda_perfil_det' },
+        { a: '/fuentes', clave: 'ayuda_fuentes', detalle: 'ayuda_fuentes_det' },
       ]}
     />
   )

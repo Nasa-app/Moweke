@@ -90,7 +90,7 @@ function TarjetaVerdor({ parcela, numeroDeParcela, alResolver }: { parcela: Parc
   return (
     <article className="ps-card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
-        <h3 style={{ margin: 0, fontWeight: 700, fontSize: 'var(--fs-lg)' }}>{t('selector_parcela_n', { n: numeroDeParcela, ha: numero(parcela.hectareas, 2) })}</h3>
+        <h3 style={{ margin: 0, fontWeight: 'var(--fw-fuerte)', fontSize: 'var(--fs-lg)' }}>{t('selector_parcela_n', { n: numeroDeParcela, ha: numero(parcela.hectareas, 2) })}</h3>
       </div>
       {fechaImagen && diasImagen !== null && estadoImagen ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>

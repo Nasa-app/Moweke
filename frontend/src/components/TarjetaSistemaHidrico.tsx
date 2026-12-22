@@ -46,13 +46,13 @@ export function TarjetaSistemaHidrico({ idParcela }: { idParcela: number }) {
           : !hidrico ? <span className="ps-nota">{t('cargando')}</span>
           : !hidrico.disponible ? (
             hidrico.motivo === 'perimetro_aproximado' ? (
-              <Aviso tono="advertencia" rol="ninguno" style={{ margin: 0 }}>{t('hidrico_motivo_perimetro_aproximado')}{' '}<Link to="/terreno/perimetro" style={{ color: 'var(--verde)', fontWeight: 800 }}>{t('desague_dibujar')}</Link></Aviso>
+              <Aviso tono="advertencia" rol="ninguno" style={{ margin: 0 }}>{t('hidrico_motivo_perimetro_aproximado')}{' '}<Link to="/terreno/perimetro" style={{ color: 'var(--verde)', fontWeight: 'var(--fw-titulo)' }}>{t('desague_dibujar')}</Link></Aviso>
             ) : <span className="ps-nota">{t('desague_motivo_sin_dem')}</span>
           )
           : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
               {perimetro ? <MapaCeldas perimetro={perimetro} celdas={SIN_CELDAS} colorDe={SIN_COLOR} elegida={null} onElegir={SIN_ELEGIR} hidrico={hidrico} /> : <div className="ps-mapa" aria-hidden="true" />}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, auto)', justifyContent: 'start', gap: 'var(--space-2) var(--space-5)', fontSize: 'var(--fs-md)', fontWeight: 800 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, auto)', justifyContent: 'start', gap: 'var(--space-2) var(--space-5)', fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-fuerte)' }}>
                 <span style={LEYENDA}><span aria-hidden="true" style={{ width: 22, height: 5, borderRadius: 3, background: 'var(--mapa-canal)' }} />{t('hidrico_ley_desague')}</span>
                 <span style={LEYENDA}><span aria-hidden="true" style={{ ...PUNTO, background: 'var(--mapa-punto-alto)' }} />{t('hidrico_alto_corto')}</span>
                 <span style={LEYENDA}><span aria-hidden="true" style={{ ...PUNTO, background: 'var(--mapa-canal)' }} />{t('hidrico_bajo_corto')}</span>

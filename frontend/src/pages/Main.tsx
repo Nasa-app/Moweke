@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Screen } from '../components/Screen'
 import { Chip } from '../components/Chip'
-import { IconoCheck, IconoFruta, IconoLibro } from '../components/icons'
+import { IconoCheck } from '../components/icons'
 import { BuscadorEspecies } from '../components/BuscadorEspecies'
 import { RegistroCultivo } from '../components/RegistroCultivo'
 import { ReportesCultivo } from '../components/ReportesCultivo'
@@ -28,8 +28,8 @@ export default function Main() {
   return (
     <Screen>
       <div style={{ padding: '48px 16px 0 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-        <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: 'var(--fs-2xl)', lineHeight: 1 }}>{t('cultivo_titulo')}</h1>
-        <Link to="/especies" className="ps-btn-texto" style={{ fontSize: 'var(--fs-md)', fontWeight: 700, color: 'var(--verde)' }}>
+        <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 'var(--fw-titulo)', fontSize: 'var(--fs-2xl)', lineHeight: 1 }}>{t('cultivo_titulo')}</h1>
+        <Link to="/especies" className="ps-btn-texto" style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)', color: 'var(--verde)' }}>
           {t('main_agregar')}
         </Link>
       </div>
@@ -70,7 +70,7 @@ export default function Main() {
       ) : (
         <>
           <div className="ps-pad-16" style={{ marginTop: 14, display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
-            <span style={{ fontSize: 'var(--fs-xl)', fontWeight: 800 }}>{nombreEspecie(activo.especie)}</span>
+            <span style={{ fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-titulo)' }}>{nombreEspecie(activo.especie)}</span>
             {activo.variedad_local ? <span style={{ fontSize: 'var(--fs-md)', color: 'var(--texto-tenue)' }}>{nombreVariedad(activo.especie, activo.variedad_local)}</span> : null}
             {fenologia?.fase_actual ? <Chip tono="acento">{nombreFase(fenologia.fase_actual)}</Chip> : null}
             {fenologia?.estado === 'perdido' ? <Chip tono="riesgo">{t('main_perdido')}</Chip> : null}
@@ -109,9 +109,9 @@ export default function Main() {
                       >
                         {alcanzada ? <IconoCheck tamano={22} stroke="#fff" /> : null}
                       </span>
-                      <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, lineHeight: 1.1, color: alcanzada || siguiente ? 'var(--verde)' : undefined }}>{`${i + 1} · ${nombreClave(etapa.etapa)}`}</span>
+                      <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)', lineHeight: 1.1, color: alcanzada || siguiente ? 'var(--verde)' : undefined }}>{`${i + 1} · ${nombreClave(etapa.etapa)}`}</span>
                       <span className="ps-nota" style={{ lineHeight: 1.1 }}>{etapa.fecha ? fechaCorta(etapa.fecha) : t('main_sin_fecha')}</span>
-                      {etapa.confirmada ? <span className="ps-nota" style={{ lineHeight: 1.1, fontWeight: 700, color: 'var(--verde)' }}>{t('main_etapa_reportada')}</span> : null}
+                      {etapa.confirmada ? <span className="ps-nota" style={{ lineHeight: 1.1, fontWeight: 'var(--fw-fuerte)', color: 'var(--verde)' }}>{t('main_etapa_reportada')}</span> : null}
                     </li>
                   )
                 })}
@@ -122,15 +122,15 @@ export default function Main() {
 
               <div className="ps-pad-16" style={{ marginTop: 14, display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
                 <div className="ps-card" style={{ textAlign: 'center', padding: 12 }}>
-                  <span style={{ display: 'block', fontSize: 'var(--fs-xl)', fontWeight: 800 }}>{proxima?.fecha ? fechaCorta(proxima.fecha) : '—'}</span>
+                  <span style={{ display: 'block', fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-titulo)' }}>{proxima?.fecha ? fechaCorta(proxima.fecha) : '—'}</span>
                   <span className="ps-nota">{proxima ? `${nombreClave(proxima.etapa)} · ${nombreHorizonte(proxima.horizonte).toLowerCase()}` : t('main_ciclo_completo')}</span>
                 </div>
                 <div className="ps-card" style={{ textAlign: 'center', padding: 12 }}>
-                  <span style={{ display: 'block', fontSize: 'var(--fs-xl)', fontWeight: 800 }}>{diasDesdeSiembra >= 0 ? diasDesdeSiembra : t('main_en_dias', { n: -diasDesdeSiembra })}</span>
+                  <span style={{ display: 'block', fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-titulo)' }}>{diasDesdeSiembra >= 0 ? diasDesdeSiembra : t('main_en_dias', { n: -diasDesdeSiembra })}</span>
                   <span className="ps-nota">{diasDesdeSiembra >= 0 ? t('main_dias_desde_siembra') : t('main_dias_para_sembrar')}</span>
                 </div>
                 <Link to="/alertas" className="ps-card" style={{ textAlign: 'center', padding: 12, textDecoration: 'none', color: 'var(--carbon)' }}>
-                  <span style={{ display: 'block', fontSize: 'var(--fs-xl)', fontWeight: 800 }}>{perdida !== null ? `${aPorcentaje(perdida)}%` : '—'}</span>
+                  <span style={{ display: 'block', fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-titulo)' }}>{perdida !== null ? `${aPorcentaje(perdida)}%` : '—'}</span>
                   <span className="ps-nota">{eventos ? t(eventos === 1 ? 'main_perdida_avisos_uno' : 'main_perdida_avisos_otros', { n: eventos }) : t('main_perdida_estimada')}</span>
                 </Link>
               </div>
@@ -152,7 +152,7 @@ export default function Main() {
                       ).map(([etiqueta, valor]) => (
                         <div key={etiqueta} style={{ display: 'flex', flexDirection: 'column-reverse' }}>
                           <dt className="ps-nota">{etiqueta}</dt>
-                          <dd style={{ margin: 0, fontSize: 'var(--fs-xl)', fontWeight: 800 }}>{valor}</dd>
+                          <dd style={{ margin: 0, fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-titulo)' }}>{valor}</dd>
                         </div>
                       ))}
                     </dl>
@@ -180,8 +180,8 @@ export default function Main() {
       {idParcela ? (
         <>
           <nav aria-label={t('cultivo_titulo')} className="ps-pad-16 ps-grid-2" style={{ marginTop: 'var(--space-4)' }}>
-            <Cuadro variante="boton" destino="/especies" icono={<IconoFruta tamano={26} />} titulo={t('especies_titulo')} detalle={t('campo_especies_det')} />
-            <Cuadro variante="boton" destino="/historial" icono={<IconoLibro tamano={26} />} titulo={t('historial_titulo')} detalle={t('campo_historial_det')} />
+            <Cuadro destino="/especies" titulo={t('especies_titulo')} detalle={t('campo_especies_det')} />
+            <Cuadro destino="/historial" titulo={t('historial_titulo')} detalle={t('campo_historial_det')} />
           </nav>
           <SueloPredio key={idParcela} idParcela={idParcela} />
         </>

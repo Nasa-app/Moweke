@@ -1,16 +1,11 @@
-import type { ComponentType } from 'react'
 import { Screen, BarraSuperior, Titulo } from '../components/Screen'
 import { Cuadro, type TonoCuadro } from '../components/Cuadro'
-import { IconoArbol, IconoCamino, IconoCheck, IconoCubo, IconoEstanque, IconoOjo, IconoOlas, IconoPanel, IconoPasto } from '../components/icons'
+import { IconoCheck } from '../components/icons'
 import { useI18n } from '../i18n'
 import { usePredio } from '../state/PredioContext'
 import { usePlanEtapas } from '../state/usePlanEtapas'
 import { etapaActual, type EstadoEtapa, type EstadoItem, type ObraEtapa } from '../lib/etapas'
 
-const ICONO: Record<ObraEtapa, ComponentType<{ tamano?: number }>> = {
-  vocacion: IconoPasto, subterranea: IconoOlas, vigilancia: IconoOjo, hidrica: IconoEstanque, materiales: IconoCubo,
-  caminos: IconoCamino, arboles: IconoArbol, producir: IconoPasto, energia: IconoPanel,
-}
 const TONO_ITEM: Record<EstadoItem, TonoCuadro> = { visto: 'favorable', hecha: 'favorable', por_hacer: 'precaucion', sin_plan: 'neutro', requiere: 'neutro' }
 const CHIP: Record<EstadoEtapa, string> = { hecha: 'ps-chip-favorable', ahora: 'ps-chip-precaucion', despues: 'ps-chip-neutro' }
 
@@ -55,21 +50,16 @@ export default function Etapas() {
                 </div>
                 <p className="ps-contexto" style={{ margin: 0 }}>{t(`etapa_${e.clave}_porque`)}</p>
                 <div className="ps-grid-2">
-                  {e.items.map((x) => {
-                    const Icono = ICONO[x.obra]
-                    return (
-                      <Cuadro
-                        key={x.obra}
-                        variante="boton"
-                        destino={x.destino}
-                        icono={<Icono tamano={26} />}
-                        esquina={t(`etapas_item_${x.estado}`)}
-                        tono={TONO_ITEM[x.estado]}
-                        titulo={t(`etapas_obra_${x.obra}`)}
-                        detalle={cifra(x.obra, x.cifra)}
-                      />
-                    )
-                  })}
+                  {e.items.map((x) => (
+                    <Cuadro
+                      key={x.obra}
+                      destino={x.destino}
+                      estado={t(`etapas_item_${x.estado}`)}
+                      tono={TONO_ITEM[x.estado]}
+                      titulo={t(`etapas_obra_${x.obra}`)}
+                      detalle={cifra(x.obra, x.cifra)}
+                    />
+                  ))}
                 </div>
                 {marcables.length ? (
                   <div role="group" aria-label={t('etapas_marcar_titulo')} className="ps-etapa-marcas">

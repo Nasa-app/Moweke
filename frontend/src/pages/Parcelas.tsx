@@ -80,7 +80,7 @@ export default function Parcelas() {
                   <MiniPerimetro perimetro={p.perimetro} tamano={64} />
                 </span>
                 <span style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
-                  <span style={{ fontSize: 'var(--fs-xl)', fontWeight: 800, lineHeight: 1.1 }}>{p.nombre ?? t('parcelas_parcela_n', { n: i + 1 })}</span>
+                  <span style={{ fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-titulo)', lineHeight: 1.1 }}>{p.nombre ?? t('parcelas_parcela_n', { n: i + 1 })}</span>
                   <span className="ps-detalle">
                     {numero(p.hectareas, 2)} ha{p.altitud_msnm !== null ? ` · ${numero(p.altitud_msnm)} ${t('parcelas_msnm')}` : ''}
                   </span>

@@ -9,7 +9,7 @@ function Opcion({ a, perfil, titulo, sub }: { a: string; perfil: PerfilUso; titu
   return (
     <Link to={a} onClick={() => guardarPerfilUso(perfil)} className="ps-card" style={{ textDecoration: 'none', color: 'var(--carbon)', display: 'flex', alignItems: 'center', gap: 10, padding: 16 }}>
       <span style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
-        <span style={{ fontSize: 'var(--fs-xl)', fontWeight: 800, lineHeight: 1.1 }}>{titulo}</span>
+        <span style={{ fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-titulo)', lineHeight: 1.1 }}>{titulo}</span>
         <span className="ps-contexto">{sub}</span>
       </span>
       <span aria-hidden="true" style={{ width: 44, height: 44, borderRadius: 22, background: 'var(--verde)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
@@ -35,7 +35,7 @@ export default function OnbMeta() {
         {t('onb_antes_opcional')}
       </Link>
 
-      <p style={{ margin: 'auto 20px 36px 20px', paddingTop: 16, textAlign: 'center', fontSize: 'var(--fs-md)', fontWeight: 700, color: 'var(--texto-tenue)' }}>
+      <p style={{ margin: 'auto 20px 36px 20px', paddingTop: 16, textAlign: 'center', fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)', color: 'var(--texto-tenue)' }}>
         {t('onb_cambiar_despues')}
       </p>
     </Screen>

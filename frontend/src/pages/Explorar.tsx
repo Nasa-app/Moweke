@@ -70,29 +70,29 @@ export default function Explorar() {
       {clima ? (
         <section aria-labelledby="zona" style={{ padding: '48px 16px 16px 16px', borderRadius: '0 0 32px 32px', background: 'var(--verde)', color: 'var(--blanco)', display: 'flex', flexDirection: 'column', gap: 14 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-            <span style={{ fontSize: 'var(--fs-md)', fontWeight: 700 }}>{t('explorar_tu_ubicacion')}</span>
-            <span style={{ fontSize: 'var(--fs-md)', fontWeight: 700, opacity: 0.9 }}>{clima ? t('explorar_hoy_fecha', { fecha: fechaCorta(clima.hoy) }) : ''}</span>
+            <span style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)' }}>{t('explorar_tu_ubicacion')}</span>
+            <span style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)', opacity: 0.9 }}>{clima ? t('explorar_hoy_fecha', { fecha: fechaCorta(clima.hoy) }) : ''}</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-              <h1 id="zona" style={{ margin: 0, fontSize: 'var(--fs-3xl)', fontWeight: 800, lineHeight: 1 }}>
+              <h1 id="zona" style={{ margin: 0, fontSize: 'var(--fs-3xl)', fontWeight: 'var(--fw-titulo)', lineHeight: 1 }}>
                 {clima ? `${numero(clima.temperatura_c)}°` : '—'}
               </h1>
-              <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 700 }}>{cielo?.texto ?? (sinUbicacion ? t('explorar_sin_ubicacion') : falla ? t('explorar_sin_datos') : '')}</span>
+              <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-fuerte)' }}>{cielo?.texto ?? (sinUbicacion ? t('explorar_sin_ubicacion') : falla ? t('explorar_sin_datos') : '')}</span>
             </div>
           </div>
           <dl style={{ margin: 0, padding: '10px 6px', borderRadius: 20, background: 'rgba(255,255,255,.12)', display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', textAlign: 'center' }}>
             <div style={{ display: 'flex', flexDirection: 'column-reverse', gap: 2 }}>
-              <dt style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, opacity: 0.9 }}>{t('explorar_humedad')}</dt>
-              <dd style={{ margin: 0, fontSize: 'var(--fs-xl)', fontWeight: 800 }}>{clima ? `${numero(clima.humedad_relativa)}%` : '—'}</dd>
+              <dt style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)', opacity: 0.9 }}>{t('explorar_humedad')}</dt>
+              <dd style={{ margin: 0, fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-titulo)' }}>{clima ? `${numero(clima.humedad_relativa)}%` : '—'}</dd>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column-reverse', gap: 2, borderLeft: '1px solid rgba(255,255,255,.25)', borderRight: '1px solid rgba(255,255,255,.25)' }}>
-              <dt style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, opacity: 0.9 }}>{t('explorar_lluvia')}</dt>
-              <dd style={{ margin: 0, fontSize: 'var(--fs-xl)', fontWeight: 800 }}>{clima ? `${numero(clima.lluvia_hoy_mm, 1)} mm` : '—'}</dd>
+              <dt style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)', opacity: 0.9 }}>{t('explorar_lluvia')}</dt>
+              <dd style={{ margin: 0, fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-titulo)' }}>{clima ? `${numero(clima.lluvia_hoy_mm, 1)} mm` : '—'}</dd>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column-reverse', gap: 2 }}>
-              <dt style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, opacity: 0.9 }}>{t('explorar_viento')}</dt>
-              <dd style={{ margin: 0, fontSize: 'var(--fs-xl)', fontWeight: 800 }}>{clima ? `${numero(clima.viento_kmh)} km/h` : '—'}</dd>
+              <dt style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)', opacity: 0.9 }}>{t('explorar_viento')}</dt>
+              <dd style={{ margin: 0, fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-titulo)' }}>{clima ? `${numero(clima.viento_kmh)} km/h` : '—'}</dd>
             </div>
           </dl>
           {sinUbicacion ? (
@@ -125,7 +125,7 @@ export default function Explorar() {
               {t('explorar_pronostico')}
             </span>
             <span className="ps-detalle">{t('explorar_nov_heladas')}</span>
-            <b style={{ fontSize: 'var(--fs-xl)', fontWeight: 800, lineHeight: 1 }}>
+            <b style={{ fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-titulo)', lineHeight: 1 }}>
               {clima.primera_helada ? t('explorar_helada_dia', { dia: diaSemana(clima.primera_helada) }) : t('explorar_helada_ninguna')}
             </b>
           </Link>
@@ -146,7 +146,7 @@ export default function Explorar() {
               return (
                 <Link key={`${a.tipo}-${a.primer_dia}`} to="/alertas" className="ps-card" style={{ textDecoration: 'none', color: 'var(--carbon)', display: 'flex', flexDirection: 'column', gap: 6 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
-                    <b style={{ fontSize: 'var(--fs-lg)', fontWeight: 700 }}>{titulo}</b>
+                    <b style={{ fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-fuerte)' }}>{titulo}</b>
                     <Chip tono={a.fuerte ? 'riesgo' : 'precaucion'}>{a.primer_dia === a.ultimo_dia ? fechaCorta(a.primer_dia) : `${fechaCorta(a.primer_dia)} – ${fechaCorta(a.ultimo_dia)}`}</Chip>
                   </div>
                   <span className="ps-detalle">{cifra}</span>
@@ -154,7 +154,7 @@ export default function Explorar() {
               )
             })}
             {alertas && alertas.hay_datos && alertas.alertas.length === 0 ? (
-              <div className="ps-card-plana" style={{ fontSize: 'var(--fs-md)', fontWeight: 700 }}>{t('explorar_alertas_ninguna', { fecha: fechaCorta(alertas.hasta ?? alertas.hoy) })}</div>
+              <div className="ps-card-plana" style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)' }}>{t('explorar_alertas_ninguna', { fecha: fechaCorta(alertas.hasta ?? alertas.hoy) })}</div>
             ) : null}
             {alertas && !alertas.hay_datos ? <p className="ps-nota" style={{ margin: 0 }}>{t('explorar_alertas_sin_datos')}</p> : null}
             {alertasFallan ? <p className="ps-nota" style={{ margin: 0 }}>{t('explorar_alertas_fallo')}</p> : null}

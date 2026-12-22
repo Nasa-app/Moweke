@@ -145,7 +145,7 @@ export default function Preparando() {
           return (
             <li key={grupo.clave} className="ps-card" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px' }}>
               <span style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-                <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 700, lineHeight: 1.15 }}>{t(`preparando_${grupo.clave}_titulo`)}</span>
+                <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-fuerte)', lineHeight: 1.15 }}>{t(`preparando_${grupo.clave}_titulo`)}</span>
                 <span className="ps-detalle">{t(`preparando_${grupo.clave}_detalle`)}</span>
                 <span className="ps-atribucion" style={{ marginTop: 4 }}>{t('preparando_fuente', { fuente: t(`preparando_${grupo.clave}_fuente`) })}</span>
                 <span style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 4 }}>

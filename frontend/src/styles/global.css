@@ -45,6 +45,7 @@ label:has(> input.visually-hidden:focus-visible) {
 
 /* ---- lienzo de pantalla: 390px, fondo blanco, columna ---- */
 .ps-app {
+  overflow-wrap: break-word;
   display: flex;
   justify-content: center;
   background: var(--hundido);
@@ -142,7 +143,7 @@ label:has(> input.visually-hidden:focus-visible) {
   align-items: center;
   gap: 2px;
   font-size: var(--fs-md);
-  font-weight: 700;
+  font-weight: var(--fw-fuerte);
   cursor: pointer;
 }
 .ps-back:hover {
@@ -152,9 +153,9 @@ label:has(> input.visually-hidden:focus-visible) {
 
 /* ---- tipografía ---- */
 .ps-h1 {
-  margin: var(--space-4) var(--space-5) 0 var(--space-5);
+  margin: var(--space-4) var(--space-4) 0 var(--space-4);
   font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: var(--fw-titulo);
   font-size: var(--fs-2xl);
   line-height: 1.1;
 }
@@ -167,7 +168,7 @@ label:has(> input.visually-hidden:focus-visible) {
 }
 .ps-cifra {
   font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: var(--fw-titulo);
   font-size: var(--fs-3xl);
   line-height: 1;
 }
@@ -192,13 +193,13 @@ label:has(> input.visually-hidden:focus-visible) {
   color: var(--texto-tenue);
 }
 .ps-atribucion {
-  font-size: var(--fs-xs);
+  font-size: var(--fs-sm);
   line-height: 1.4;
   color: var(--texto-tenue);
 }
 .ps-contexto {
   font-size: var(--fs-md);
-  font-weight: 700;
+  font-weight: var(--fw-medio);
   color: var(--texto-tenue);
 }
 
@@ -244,7 +245,7 @@ label:has(> input.visually-hidden:focus-visible) {
   align-items: center;
   justify-content: center;
   font-size: var(--fs-lg);
-  font-weight: 700;
+  font-weight: var(--fw-fuerte);
   cursor: pointer;
   text-decoration: none;
 }
@@ -334,7 +335,7 @@ label:has(> input.visually-hidden:focus-visible) {
   justify-content: center;
   gap: 2px;
   font-size: var(--fs-sm);
-  font-weight: 700;
+  font-weight: var(--fw-medio);
 }
 .ps-nav-item.activo {
   background: var(--menta);
@@ -374,7 +375,7 @@ label:has(> input.visually-hidden:focus-visible) {
   color: var(--carbon);
   font-family: var(--font-texto);
   font-size: var(--fs-md);
-  font-weight: 700;
+  font-weight: var(--fw-medio);
   cursor: pointer;
 }
 .ps-lang button.activo {
@@ -426,7 +427,7 @@ label:has(> input.visually-hidden:focus-visible) {
   border-radius: var(--radius-control);
   background: var(--hundido);
   color: var(--carbon);
-  font-weight: 700;
+  font-weight: var(--fw-medio);
   font-size: var(--fs-md);
   display: flex;
   align-items: center;
@@ -442,18 +443,35 @@ label:has(> input.visually-hidden:focus-visible) {
   font-weight: var(--fw-fuerte);
 }
 
-/* Grupo de pestañas: hasta 4 por fila, fondo hundido. Dentro van .ps-pill con radio del grupo. */
+/* Grupo de pestañas: hasta 4 por fila, un solo marco y la elegida en verde lleno. Las líneas entre opciones son el
+   fondo del grupo, que se ve por el espacio de 1 px. */
 .ps-grupo-pestanas {
   display: grid;
   grid-template-columns: repeat(var(--columnas, 4), minmax(0, 1fr));
-  gap: var(--space-1);
-  padding: var(--space-1);
-  border-radius: var(--radius-grupo);
-  background: var(--hundido);
+  gap: 1px;
+  border: 2px solid var(--borde-control);
+  border-radius: var(--radius-control);
+  background: var(--borde-control);
+  overflow: hidden;
 }
 .ps-grupo-pestanas .ps-pill {
-  border-radius: var(--radius-grupo-pill);
-  min-height: 48px;
+  border-radius: 0;
+  min-height: 52px;
+  padding: var(--space-1);
+  background: var(--blanco);
+  font-size: var(--fs-sm);
+  line-height: 1.2;
+}
+.ps-grupo-pestanas .ps-pill.activo {
+  background: var(--verde);
+  color: var(--sobre-verde);
+  box-shadow: none;
+}
+.ps-grupo-pestanas .ps-pill:focus-visible {
+  outline-offset: -5px;
+}
+.ps-grupo-pestanas .ps-pill.activo:focus-visible {
+  outline-color: var(--sobre-verde);
 }
 
 /* Campo de texto o número de los formularios en tarjeta. */
@@ -466,7 +484,7 @@ label:has(> input.visually-hidden:focus-visible) {
   border: 2px solid var(--borde-control);
   background: var(--blanco);
   color: var(--carbon);
-  font: var(--fw-fuerte) var(--fs-lg) var(--font-texto);
+  font: var(--fw-medio) var(--fs-lg) var(--font-texto);
 }
 .ps-etiqueta {
   display: flex;
@@ -705,7 +723,7 @@ a.ps-btn-secundario:hover { color: var(--carbon); }
   background: var(--carbon);
   color: #fff;
   font-size: var(--fs-sm);
-  font-weight: 700;
+  font-weight: var(--fw-medio);
   line-height: 1.25;
   text-align: center;
   box-shadow: var(--sombra-2);
@@ -725,7 +743,7 @@ a.ps-btn-secundario:hover { color: var(--carbon); }
   border-radius: var(--radius-control);
   border: 1px solid transparent;
   font-size: var(--fs-md);
-  font-weight: 700;
+  font-weight: var(--fw-medio);
   line-height: 1.3;
 }
 .ps-aviso-icono {
@@ -861,27 +879,43 @@ body {
 .ps-mira::before { left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px; }
 .ps-mira::after { top: 50%; left: 0; right: 0; height: 2px; margin-top: -1px; }
 
-/* Cuadro de 4 esquinas: dibujo arriba a la izquierda, estado arriba a la derecha,
-   nombre o cifra abajo a la izquierda, flecha o ✓ abajo a la derecha. */
-.ps-cuadro { display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-2); min-height: var(--cuadro-alto-min); padding: var(--space-3); border-radius: var(--radius-tarjeta); background: var(--blanco); box-shadow: var(--sombra-1); color: var(--carbon); text-decoration: none; text-align: left; border: 0; font: inherit; width: 100%; }
+/* Cuadro: lo que se toca. Marco, flecha arriba a la derecha y, arriba a la izquierda, el dato (cifra o anillo) o el
+   estado. Sin dato va el nombre: nunca un ícono de adorno. */
+.ps-cuadro { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-3); border: 2px solid var(--borde-control); border-radius: var(--radius-boton); background: var(--blanco); color: var(--carbon); text-decoration: none; text-align: left; font: inherit; width: 100%; min-width: 0; }
 button.ps-cuadro, a.ps-cuadro { cursor: pointer; }
-.ps-cuadro:focus-visible { outline: 3px solid var(--verde); outline-offset: 2px; }
-.ps-cuadro-favorable { background: var(--favorable-fondo); }
-.ps-cuadro-precaucion { background: var(--precaucion-fondo); }
-.ps-cuadro-riesgo { background: var(--riesgo-fondo); }
-.ps-cuadro-clima { background: var(--cielo); }
-.ps-cuadro-fila { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-2); }
-.ps-cuadro-abajo { align-items: flex-end; }
-.ps-cuadro-icono { display: inline-flex; align-items: center; justify-content: center; width: var(--cuadro-icono); height: var(--cuadro-icono); border-radius: 50%; background: var(--blanco); color: var(--verde); flex: none; }
-.ps-cuadro-boton { border: 2px solid var(--linea); }
-.ps-cuadro-boton .ps-cuadro-icono { background: var(--menta); }
-.ps-cuadro-boton:not(.ps-cuadro-neutro) .ps-cuadro-icono { background: var(--blanco); }
-.ps-cuadro-esquina { font-size: var(--fs-sm); font-weight: var(--fw-fuerte); text-align: right; }
-.ps-cuadro-texto { display: flex; flex-direction: column; min-width: 0; }
-.ps-cuadro-valor { font-size: var(--fs-xl); font-weight: var(--fw-fuerte); line-height: 1.1; }
-.ps-cuadro-titulo { font-size: var(--fs-lg); font-weight: var(--fw-fuerte); line-height: 1.2; }
-.ps-cuadro-detalle { font-size: var(--fs-md); line-height: 1.3; }
-.ps-cuadro-flecha { flex: none; }
+a.ps-cuadro:hover { color: var(--carbon); }
+.ps-cuadro-elegido { border-color: var(--verde); background: var(--menta); }
+.ps-cuadro-fila { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-1); }
+.ps-cuadro-valor { font-size: var(--fs-cifra-media); font-weight: var(--fw-fuerte); line-height: 1; white-space: nowrap; }
+.ps-cuadro-riesgo .ps-cuadro-valor { color: var(--riesgo-texto); }
+.ps-cuadro-titulo { font-size: var(--fs-lg); font-weight: var(--fw-fuerte); line-height: 1.2; min-width: 0; overflow-wrap: break-word; }
+.ps-cuadro-detalle { font-size: var(--fs-sm); line-height: 1.35; color: var(--texto-tenue); }
+.ps-cuadro-flecha { flex: none; color: var(--verde); }
+.ps-grid-3 .ps-cuadro-titulo { font-size: var(--fs-md); }
+@media (max-width: 359px) { .ps-grid-3 .ps-cuadro-flecha { display: none; } }
+
+/* Dato: lo que se lee y no se toca. Fondo hundido, sin marco ni flecha. */
+.ps-dato { display: flex; flex-direction: column; justify-content: space-between; padding: var(--space-3); border-radius: var(--radius-control); background: var(--hundido); min-width: 0; }
+.ps-dato dt { font-size: var(--fs-sm); line-height: 1.35; color: var(--texto-tenue); }
+.ps-dato dd { margin: 0; font-size: var(--fs-2xl); font-weight: var(--fw-fuerte); line-height: 1.2; display: flex; align-items: center; gap: 6px; }
+.ps-dato dd small { font-size: var(--fs-md); }
+.ps-dato dd.ps-dato-palabra { font-size: var(--fs-xl); line-height: 1.5; }
+.ps-dato-favorable dd { color: var(--favorable-texto); }
+.ps-dato-precaucion dd { color: var(--precaucion-texto); }
+.ps-dato-riesgo dd { color: var(--riesgo-texto); }
+
+/* Desplegable con forma de botón, para el detalle de toda una sección. */
+.ps-detalle-boton > summary { min-height: 52px; box-sizing: border-box; border: 2px solid var(--verde); border-radius: var(--radius-boton); padding: var(--space-3) !important; color: var(--verde); }
+.ps-detalle-boton[open] > summary { margin-bottom: var(--space-3); }
+
+/* Mapa a todo el ancho de la pantalla. */
+.ps-mapa-ancho .ps-mapa { border-radius: 0; box-shadow: none; }
+
+/* Escala de la capa del mapa: extremos a los lados y la barra entre ellos. */
+.ps-escala { display: flex; align-items: center; gap: var(--space-2); font-size: var(--fs-sm); color: var(--texto-tenue); }
+.ps-escala-barra { flex: 1; min-width: 72px; height: 16px; border: 1px solid var(--borde-control); border-radius: 4px; }
+.ps-escala span { max-width: 34%; line-height: 1.2; }
+
 .ps-cifra-media { font-size: var(--fs-cifra-media); font-weight: var(--fw-fuerte); line-height: 1; white-space: nowrap; }
 
 /* ¿De dónde sale?: la fuente de un dato, a un toque, nunca en letra chica. */
@@ -901,15 +935,12 @@ button.ps-cuadro, a.ps-cuadro { cursor: pointer; }
 .ps-conteo-fila { display: flex; flex-direction: column; gap: var(--space-1); }
 .ps-conteo-dibujos { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 
-/* Tarea principal de Hoy: la más urgente, grande, con su dibujo, su cifra y la acción exacta. */
+/* Tarea principal de Hoy: la más urgente, grande, con su cifra y la acción exacta. */
+.ps-cuadro-favorable.ps-tarea-principal { background: var(--favorable-fondo); }
+.ps-cuadro-precaucion.ps-tarea-principal { background: var(--precaucion-fondo); }
+.ps-cuadro-riesgo.ps-tarea-principal { background: var(--riesgo-fondo); }
 .ps-tarea-principal { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); border-radius: var(--radius-tarjeta); }
 .ps-tarea-principal.ps-cuadro-neutro { background: var(--hundido); }
-.ps-tarea-icono { width: var(--tarea-icono); height: var(--tarea-icono); }
-
-/* Nivel de una vocación en cuatro rayas, junto a la palabra: se ve sin leer. */
-.ps-rayas { display: flex; gap: 3px; justify-content: flex-end; margin-top: var(--space-1); }
-.ps-rayas i { width: var(--raya-ancho); height: var(--raya-alto); border-radius: 3px; background: var(--blanco); box-shadow: inset 0 0 0 1px var(--borde-control); }
-.ps-rayas i.llena { background: var(--carbon); box-shadow: none; }
 
 /* ---- plan por etapas: línea de tiempo con un número por etapa ---- */
 .ps-etapa-partir {
@@ -984,6 +1015,10 @@ button.ps-cuadro, a.ps-cuadro { cursor: pointer; }
   font-weight: var(--fw-fuerte);
   color: var(--texto-tenue);
 }
+/* Dentro de la línea de tiempo queda poco ancho: las obras van de a una. */
+.ps-etapa-cuerpo .ps-grid-2 {
+  grid-template-columns: minmax(0, 1fr);
+}
 .ps-etapa-marcas {
   display: flex;
   flex-wrap: wrap;
@@ -1002,5 +1037,5 @@ button.ps-cuadro, a.ps-cuadro { cursor: pointer; }
   align-items: center;
   min-height: var(--toque-min);
   color: var(--verde);
-  font-weight: 700;
+  font-weight: var(--fw-fuerte);
 }

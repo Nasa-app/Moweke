@@ -126,7 +126,7 @@ export default function InfraVigilancia() {
       <div className="ps-pad-16" style={{ marginTop: 'var(--space-3)', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
         {error ? <Aviso tono="error" style={{ margin: 0 }}>{error}</Aviso> : null}
         {aproximado ? (
-          <Aviso tono="advertencia" rol="ninguno" style={{ margin: 0 }} accion={<Link to="/terreno/perimetro" style={{ color: 'var(--verde)', fontWeight: 800 }}>{t('infra_ir_perimetro')}</Link>}>
+          <Aviso tono="advertencia" rol="ninguno" style={{ margin: 0 }} accion={<Link to="/terreno/perimetro" style={{ color: 'var(--verde)', fontWeight: 'var(--fw-titulo)' }}>{t('infra_ir_perimetro')}</Link>}>
             {t('infra_dibuja_perimetro')}
           </Aviso>
         ) : null}

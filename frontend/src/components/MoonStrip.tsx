@@ -53,17 +53,17 @@ export function MoonStrip() {
               gap: 3,
             }}
           >
-            <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--verde)', lineHeight: 1, height: 12 }}>
+            <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 'var(--fw-medio)', color: 'var(--verde)', lineHeight: 1, height: 12 }}>
               {i === actual ? t('moonstrip_ahora') : ''}
             </span>
             <IconoFase tipo={fase.tipo} />
-            <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 700 }}>{fase.nombre}</span>
+            <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)' }}>{fase.nombre}</span>
             <span className="ps-atribucion">{fechaCorta(fase.fechaIso)}</span>
           </li>
         ))}
       </ol>
       {nota ? (
-        <p style={{ margin: '6px 4px 0', fontSize: 'var(--fs-md)', fontWeight: 700, color: 'var(--verde-oscuro)', lineHeight: 1.3 }}>{nota}</p>
+        <p style={{ margin: '6px 4px 0', fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)', color: 'var(--verde-oscuro)', lineHeight: 1.3 }}>{nota}</p>
       ) : null}
       <p className="ps-atribucion" style={{ margin: '6px 4px 0' }}>{t('moonstrip_aproximadas')}</p>
     </section>

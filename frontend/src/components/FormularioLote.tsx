@@ -4,9 +4,9 @@ import { aIso } from '../lib/formato'
 import { useI18n } from '../i18n'
 import { Aviso } from './Aviso'
 
-const CAMPO = { minHeight: 48, padding: '0 12px', width: '100%', boxSizing: 'border-box', borderRadius: 14, border: '2px solid var(--borde-control)', background: 'var(--blanco)', color: 'var(--carbon)', font: "700 var(--fs-lg) 'Alegreya Sans', sans-serif" } as const
-const ETIQUETA = { display: 'flex', flexDirection: 'column', gap: 4, fontSize: 'var(--fs-md)', fontWeight: 700, minWidth: 0 } as const
-const LEYENDA = { fontSize: 'var(--fs-md)', fontWeight: 700, padding: 0, marginBottom: 4 } as const
+const CAMPO = { minHeight: 48, padding: '0 12px', width: '100%', boxSizing: 'border-box', borderRadius: 14, border: '2px solid var(--borde-control)', background: 'var(--blanco)', color: 'var(--carbon)', font: "var(--fw-fuerte) var(--fs-lg) var(--font-texto)" } as const
+const ETIQUETA = { display: 'flex', flexDirection: 'column', gap: 4, fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)', minWidth: 0 } as const
+const LEYENDA = { fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)', padding: 0, marginBottom: 4 } as const
 
 // Un grupo de opciones en una fila que se pliega: un toque elige, sin abrir una lista. Son radios de verdad
 // (con flechas y lector de pantalla), dibujados como las pastillas del resto de la app.
@@ -126,7 +126,7 @@ export function FormularioLote({ idParcela, onAgregado, onCancelar }: {
       ) : null}
 
       <details open={nombre !== ''}>
-        <summary style={{ minHeight: 44, display: 'flex', alignItems: 'center', fontWeight: 700, fontSize: 'var(--fs-md)', cursor: 'pointer' }}>{t('ganado_poner_nombre')}</summary>
+        <summary style={{ minHeight: 44, display: 'flex', alignItems: 'center', fontWeight: 'var(--fw-fuerte)', fontSize: 'var(--fs-md)', cursor: 'pointer' }}>{t('ganado_poner_nombre')}</summary>
         <label style={ETIQUETA}>
           <span className="visually-hidden">{t('ganado_nombre')}</span>
           <input type="text" maxLength={60} value={nombre} onChange={(ev) => setNombre(ev.target.value)} style={CAMPO} />

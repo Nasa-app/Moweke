@@ -50,11 +50,11 @@ export default function Perfil() {
     <Screen>
       <BarraSuperior volverA="/ayuda" />
       <div style={{ margin: '16px 20px 0 20px', display: 'flex', alignItems: 'center', gap: 14 }}>
-        <span aria-hidden="true" style={{ width: 64, height: 64, borderRadius: 32, background: 'var(--menta)', color: 'var(--verde)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'var(--fs-2xl)', fontWeight: 800 }}>
+        <span aria-hidden="true" style={{ width: 64, height: 64, borderRadius: 32, background: 'var(--menta)', color: 'var(--verde)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'var(--fs-2xl)', fontWeight: 'var(--fw-titulo)' }}>
           {(usuario?.nombre ?? 'A')[0]?.toUpperCase()}
         </span>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: 'var(--fs-2xl)', lineHeight: 1 }}>{usuario?.nombre === 'Anónimo' ? t('perfil_anonimo') : (usuario?.nombre ?? t('perfil_agricultor'))}</h1>
+          <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 'var(--fw-titulo)', fontSize: 'var(--fs-2xl)', lineHeight: 1 }}>{usuario?.nombre === 'Anónimo' ? t('perfil_anonimo') : (usuario?.nombre ?? t('perfil_agricultor'))}</h1>
           <span className="ps-contexto">{idParcela ? t('perfil_parcela_n', { n: idParcela }) : t('perfil_sin_parcela')}</span>
         </div>
       </div>
@@ -65,7 +65,7 @@ export default function Perfil() {
             <span style={{ width: 48, height: 48, borderRadius: 24, background: 'var(--hundido)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <Icono tamano={24} stroke="var(--verde)" />
             </span>
-            <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 700, lineHeight: 1.1 }}>{titulo}</span>
+            <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-fuerte)', lineHeight: 1.1 }}>{titulo}</span>
             <span className={`ps-chip ${tonoChip}`} style={{ alignSelf: 'flex-start' }}>
               {chip}
             </span>
@@ -80,7 +80,7 @@ export default function Perfil() {
           type="button"
           onClick={manejarBorrado}
           disabled={borrando}
-          style={{ minHeight: 56, borderRadius: 16, border: '2px solid var(--riesgo-texto)', background: 'transparent', color: 'var(--riesgo-texto)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, font: "700 var(--fs-lg) 'Alegreya Sans', sans-serif", cursor: 'pointer' }}
+          style={{ minHeight: 56, borderRadius: 16, border: '2px solid var(--riesgo-texto)', background: 'transparent', color: 'var(--riesgo-texto)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, font: "var(--fw-fuerte) var(--fs-lg) var(--font-texto)", cursor: 'pointer' }}
         >
           <IconoCandado stroke="currentColor" />
           {borrando ? t('perfil_borrando') : t('perfil_borrar_datos')}

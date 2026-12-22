@@ -110,7 +110,7 @@ export default function InfraAgua() {
         errorCultivos ? (
           <Aviso tono="error" style={{ margin: 0 }}>{t('infra_agua_error_cultivos')}</Aviso>
         ) : cultivos && cultivos.length === 0 ? (
-          <Aviso tono="advertencia" rol="ninguno" style={{ margin: 0 }} accion={<Link to="/especies" style={{ color: 'var(--verde)', fontWeight: 800 }}>{t('infra_agua_agregar_cultivo')}</Link>}>
+          <Aviso tono="advertencia" rol="ninguno" style={{ margin: 0 }} accion={<Link to="/especies" style={{ color: 'var(--verde)', fontWeight: 'var(--fw-titulo)' }}>{t('infra_agua_agregar_cultivo')}</Link>}>
             {t('infra_agua_sin_cultivos')}
           </Aviso>
         ) : (

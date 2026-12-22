@@ -8,7 +8,7 @@
   --linea: #e3e9d6;
   --borde-control: #75806f;
   --carbon: #33302c;
-  --texto-tenue: #6a625a;
+  --texto-tenue: #4f4943;
   --bosque: #142807;
   --verde-oscuro: #1d4939;
   --verde: #3f611c;
@@ -74,26 +74,26 @@
   --ilus-maceta: #b4683f;
 
   /* Tipografía */
-  --font-display: 'Alegreya Sans', system-ui, sans-serif;
-  --font-texto: 'Alegreya Sans', system-ui, sans-serif;
-  --font-marca: 'Google Sans Flex', 'Alegreya Sans', system-ui, sans-serif;
+  --font-display: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  --font-texto: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  --font-marca: 'Google Sans Flex', 'Atkinson Hyperlegible Next', system-ui, sans-serif;
 
   /* Escala de texto: seis tamaños y uno solo para atribuciones. Nada de tamaños sueltos en los componentes. */
-  --fs-xs: 13px;   /* solo atribuciones y fuentes */
+  --fs-xs: 13px;   /* solo la atribución del mapa y los rótulos de los gráficos */
   --mapa-logo-alto: 18px; /* logo de Mapbox en la atribución del satélite (Mapbox lo exige a la vista) */
   --fs-sm: 16px;   /* apoyo: etiquetas, notas, datos secundarios */
   --fs-md: 18px;   /* lectura */
   --fs-lg: 20px;   /* nombres de elementos, botones */
   --fs-xl: 22px;   /* títulos de sección y cifras medianas */
-  --fs-2xl: 30px;  /* título de pantalla */
+  --fs-2xl: 28px;  /* título de pantalla y cifras de un recuadro */
   --fs-3xl: 48px;  /* cifra principal */
 
-  /* Pesos: 800 solo para el título de pantalla y las cifras; 700 para títulos de sección, botones y etiquetas; 500 para
-     lo secundario. */
+  /* Pesos: 600 para títulos, cifras, botones y lo elegido; 500 para lo que acompaña; 400 para leer. Más peso que 600
+     satura la pantalla. */
   --fw-normal: 400;
   --fw-medio: 500;
-  --fw-fuerte: 700;
-  --fw-titulo: 800;
+  --fw-fuerte: 600;
+  --fw-titulo: 600;
 
   /* Espaciado */
   --space-1: 4px;
@@ -109,20 +109,14 @@
   --radius-boton: 16px;
   --radius-tarjeta: 20px;
   --radius-pildora: 22px;
-  --radius-grupo: 30px;        /* grupo de pestañas */
-  --radius-grupo-pill: 26px;   /* pestaña dentro del grupo */
 
   /* Tamaños */
   --toque-min: 44px;
-  --cuadro-alto-min: 118px;    /* cuadro de 4 esquinas: filas parejas en la cuadrícula */
-  --cuadro-icono: 44px;        /* círculo del dibujo en la esquina de arriba */
-  --tarea-icono: 60px;         /* dibujo de la tarea principal de Hoy */
-  --raya-ancho: 12px;          /* raya del nivel de una vocación */
-  --raya-alto: 8px;
+  --anillo: 64px;              /* anillo de nivel (AnilloNivel) */
   --etapa-num: 48px;           /* número de cada etapa del plan */
   --etapa-borde: 3px;
   --etapa-linea: 4px;          /* línea que une las etapas */
-  --fs-cifra-media: 36px;      /* cifra de un cuadro: lo que se cuenta, mide o compra */
+  --fs-cifra-media: 40px;      /* cifra de un cuadro: lo que se cuenta, mide o compra */
   --punto-anio: 18px;          /* punto de un año en PuntosAnios */
   --boton-alto: 60px;
   --nav-alto: 56px;

@@ -20,7 +20,7 @@ export function DatosLeidosGanado({ datos, nombrePredio }: { datos: GanadoHoy; n
       </div>
     </section>
     <details className="ps-pad-16" style={{ marginTop: 14 }}>
-      <summary style={{ minHeight: 44, display: 'flex', alignItems: 'center', fontWeight: 700, cursor: 'pointer' }}>{t('ganado_datos_titulo')}</summary>
+      <summary style={{ minHeight: 44, display: 'flex', alignItems: 'center', fontWeight: 'var(--fw-fuerte)', cursor: 'pointer' }}>{t('ganado_datos_titulo')}</summary>
       <p className="ps-detalle" style={{ margin: '4px 0 0 0' }}>
         {t('ganado_datos_predio', { nombre: nombrePredio, ha: numero(datos.predio.hectareas, 2), lat: numero(datos.predio.lat, 4), lon: numero(datos.predio.lon, 4) })}
       </p>
@@ -42,7 +42,7 @@ export function DatosLeidosGanado({ datos, nombrePredio }: { datos: GanadoHoy; n
           <tbody>
             {dias.map((d) => (
               <tr key={d.fecha} style={{ borderTop: '1px solid var(--linea)', textAlign: 'right' }}>
-                <th scope="row" style={{ textAlign: 'left', padding: '4px 6px', fontWeight: 500, whiteSpace: 'nowrap' }}>{fechaCorta(d.fecha)}</th>
+                <th scope="row" style={{ textAlign: 'left', padding: '4px 6px', fontWeight: 'var(--fw-medio)', whiteSpace: 'nowrap' }}>{fechaCorta(d.fecha)}</th>
                 <td style={{ padding: '4px 6px' }}>{celda(d.tmin, 1)}</td>
                 <td style={{ padding: '4px 6px' }}>{celda(d.tmax, 1)}</td>
                 <td style={{ padding: '4px 6px' }}>{celda(d.lluvia, 1)}</td>

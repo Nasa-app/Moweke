@@ -51,7 +51,7 @@ export function TarjetaAguaSomera({ idParcela, perimetro }: { idParcela: number;
   if (!datos) return <span className="ps-nota">{t('cargando')}</span>
   if (!datos.disponible) {
     return datos.motivo === 'perimetro_aproximado'
-      ? <Aviso tono="advertencia" rol="ninguno" style={{ margin: 0 }}>{t('hidrico_motivo_perimetro_aproximado')}{' '}<Link to="/terreno/perimetro" style={{ color: 'var(--verde)', fontWeight: 800 }}>{t('desague_dibujar')}</Link></Aviso>
+      ? <Aviso tono="advertencia" rol="ninguno" style={{ margin: 0 }}>{t('hidrico_motivo_perimetro_aproximado')}{' '}<Link to="/terreno/perimetro" style={{ color: 'var(--verde)', fontWeight: 'var(--fw-titulo)' }}>{t('desague_dibujar')}</Link></Aviso>
       : <span className="ps-nota">{datos.cargando?.length ? t('somera_cargando') : t('desague_motivo_sin_dem')}</span>
   }
 
@@ -61,7 +61,7 @@ export function TarjetaAguaSomera({ idParcela, perimetro }: { idParcela: number;
       <Aviso tono="info" rol="ninguno" style={{ margin: 0 }}>{t('somera_no_es_certeza')}</Aviso>
       {datos.por_celda && perimetro ? (
         <>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, auto)', justifyContent: 'start', gap: 'var(--space-2) var(--space-5)', fontSize: 'var(--fs-md)', fontWeight: 800 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, auto)', justifyContent: 'start', gap: 'var(--space-2) var(--space-5)', fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-fuerte)' }}>
             {(['primero', 'segundo', 'poco'] as NivelAguaSomera[]).map((n) => (
               <span key={n} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                 <span aria-hidden="true" style={{ width: 16, height: 16, borderRadius: 4, background: `var(${COLOR[VALOR[n]]})` }} />{t(`somera_nivel_${n}`)}

@@ -22,7 +22,7 @@ export function PasosSiguientes({ tieneParcela, tieneCultivos }: { tieneParcela:
         </span>
         <span style={{ flex: 1, minWidth: 0, padding: '12px 12px 12px 14px', display: 'flex', alignItems: 'center', gap: 8 }}>
           <span style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 4 }}>
-            <b style={{ fontSize: 'var(--fs-lg)', fontWeight: 700, lineHeight: 1.15 }}>{t(`${paso.clave}_titulo`)}</b>
+            <b style={{ fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-fuerte)', lineHeight: 1.15 }}>{t(`${paso.clave}_titulo`)}</b>
             <span className="ps-detalle">{t(`${paso.clave}_texto`)}</span>
           </span>
           <IconoSiguiente stroke="var(--verde)" />

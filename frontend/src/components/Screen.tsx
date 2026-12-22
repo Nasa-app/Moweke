@@ -63,7 +63,7 @@ export function Titulo({ children, sub }: { children: ReactNode; sub?: ReactNode
   return (
     <>
       <h1 className="ps-h1">{children}</h1>
-      {sub ? <p className="ps-pad ps-detalle" style={{ margin: '6px 20px 0 20px' }}>{sub}</p> : null}
+      {sub ? <p className="ps-pad-16 ps-detalle" style={{ margin: 'var(--space-1) 0 0 0' }}>{sub}</p> : null}
     </>
   )
 }

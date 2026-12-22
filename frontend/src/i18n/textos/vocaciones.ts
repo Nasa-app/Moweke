@@ -10,6 +10,7 @@ export const textos: Record<string, { es: string; en: string }> = {
   voc_nivel_regular: { es: 'Regular', en: 'Fair' },
   voc_nivel_dificil: { es: 'Difícil', en: 'Hard' },
   voc_animales: { es: 'Alcanza para {n} vacas', en: 'Enough for {n} cows' },
+  voc_animales_corto: { es: 'Para {n} vacas', en: 'For {n} cows' },
   voc_con_riego: { es: 'Con riego: {nivel}', en: 'With irrigation: {nivel}' },
   voc_frena: { es: 'La frena: {factor}', en: 'Held back by: {factor}' },
   voc_especies: { es: 'Lo que mejor se da', en: 'What grows best' },

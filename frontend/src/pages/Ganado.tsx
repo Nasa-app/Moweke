@@ -136,7 +136,7 @@ function TarjetaLote({ lote, onQuitado, abiertoInicial }: { lote: LoteEvaluado; 
 
           {lote.sin_parametro?.length ? (
             <div style={{ marginTop: 10, borderTop: '1px solid var(--linea)', paddingTop: 10 }}>
-              <p style={{ margin: 0, fontWeight: 700 }}>{t('ganado_sp_titulo')}</p>
+              <p style={{ margin: 0, fontWeight: 'var(--fw-fuerte)' }}>{t('ganado_sp_titulo')}</p>
               <ul style={{ margin: '4px 0 0 0', paddingLeft: 20 }}>
                 {lote.sin_parametro.map((c) => <li key={c} className="ps-detalle">{t(`ganado_sp_${c}`)}</li>)}
               </ul>

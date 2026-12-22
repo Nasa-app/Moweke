@@ -55,7 +55,7 @@ export default function Reportar() {
               style={{ position: 'relative', borderRadius: 20, background: 'var(--blanco)', boxShadow: fase === f ? '0 0 0 3px var(--verde)' : 'var(--sombra-1)', cursor: 'pointer', display: 'flex', flexDirection: 'column', minHeight: 110, justifyContent: 'center', alignItems: 'center' }}
             >
               <input type="radio" name="fase" checked={fase === f} onChange={() => setFase(f)} className="visually-hidden" />
-              <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 700, color: fase === f ? 'var(--verde)' : undefined }}>{t(`reportar_fase_${f}`)}</span>
+              <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-fuerte)', color: fase === f ? 'var(--verde)' : undefined }}>{t(`reportar_fase_${f}`)}</span>
             </label>
           ))}
         </div>

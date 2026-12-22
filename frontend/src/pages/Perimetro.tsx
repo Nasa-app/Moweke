@@ -144,10 +144,10 @@ export default function Perimetro() {
 
       <div className="ps-pad-16" style={{ marginTop: 12, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
         <div style={{ display: 'flex', flexDirection: 'column' }}>
-          <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--texto-tenue)' }}>
+          <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)', color: 'var(--texto-tenue)' }}>
             {esquinas.length === 1 ? t('perimetro_esquina_una') : t('perimetro_esquinas', { n: esquinas.length })}
           </span>
-          <span style={{ fontSize: esquinas.length >= 3 ? 'var(--fs-xl)' : 'var(--fs-lg)', fontWeight: 800, lineHeight: 1.2 }}>
+          <span style={{ fontSize: esquinas.length >= 3 ? 'var(--fs-xl)' : 'var(--fs-lg)', fontWeight: 'var(--fw-titulo)', lineHeight: 1.2 }}>
             {esquinas.length >= 3 ? `≈ ${numero(hectareas, 2)} ha` : t('perimetro_toca_esquinas')}
           </span>
         </div>
@@ -173,14 +173,14 @@ export default function Perimetro() {
       ) : null}
 
       <label className="ps-pad-16" style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 12 }}>
-        <span style={{ fontSize: 'var(--fs-md)', fontWeight: 700, padding: '0 4px' }}>{t('perimetro_nombre')}</span>
+        <span style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)', padding: '0 4px' }}>{t('perimetro_nombre')}</span>
         <input
           type="text"
           value={nombre}
           maxLength={60}
           placeholder={t('terreno_nombre_ejemplo')}
           onChange={(e) => setNombre(e.target.value)}
-          style={{ minHeight: 52, padding: '0 14px', borderRadius: 16, border: '2px solid var(--borde-control)', background: 'var(--blanco)', color: 'var(--carbon)', font: "700 var(--fs-lg) 'Alegreya Sans', sans-serif" }}
+          style={{ minHeight: 52, padding: '0 14px', borderRadius: 16, border: '2px solid var(--borde-control)', background: 'var(--blanco)', color: 'var(--carbon)', font: "var(--fw-fuerte) var(--fs-lg) var(--font-texto)" }}
         />
       </label>
 

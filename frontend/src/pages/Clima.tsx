@@ -98,8 +98,8 @@ export default function Clima() {
 
       {sinClima ? (
         <Link to="/terreno/preparando" className="ps-card-plana" style={{ margin: '12px 16px 0 16px', textDecoration: 'none', color: 'var(--carbon)', display: 'flex', alignItems: 'center', gap: 12 }}>
-          <span style={{ flex: 1, fontSize: 'var(--fs-md)', fontWeight: 700 }}>{t('inicio_reuniendo_clima')}</span>
-          <span style={{ fontSize: 'var(--fs-md)', fontWeight: 700, color: 'var(--verde)' }}>{t('inicio_ver_avance')}</span>
+          <span style={{ flex: 1, fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)' }}>{t('inicio_reuniendo_clima')}</span>
+          <span style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)', color: 'var(--verde)' }}>{t('inicio_ver_avance')}</span>
         </Link>
       ) : null}
       {error ? (
@@ -112,14 +112,14 @@ export default function Clima() {
       {clima ? (
         <>
           <div className="ps-pad-16" style={{ marginTop: 14 }}>
-            <div role="group" aria-label={t('clima_dato_aria')} style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 6, padding: 5, borderRadius: 18, background: 'var(--cielo)' }}>
+            <div role="group" aria-label={t('clima_dato_aria')} className="ps-grupo-pestanas" style={{ ['--columnas' as string]: PESTANAS.length }}>
               {PESTANAS.map((p) => (
                 <button
                   key={p}
                   type="button"
                   aria-pressed={pestana === p}
                   onClick={() => setPestana(p)}
-                  style={{ minHeight: 48, borderRadius: 14, border: 'none', background: pestana === p ? 'var(--agua)' : 'transparent', color: pestana === p ? 'var(--blanco)' : 'var(--carbon)', font: `${pestana === p ? 800 : 700} 16px 'Alegreya Sans', sans-serif`, cursor: 'pointer' }}
+                  className={`ps-pill ${pestana === p ? 'activo' : ''}`}
                 >
                   {t(`clima_pestana_${p.toLowerCase()}`)}
                 </button>
@@ -129,9 +129,9 @@ export default function Clima() {
 
           <div className="ps-pad-16" style={{ marginTop: 12 }}>
             <div style={{ background: 'var(--cielo)', borderRadius: 22, padding: '14px 12px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <span style={{ fontSize: 'var(--fs-md)', fontWeight: 700 }}>{t(`clima_leyenda_${pestana.toLowerCase()}`)}</span>
+              <span style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)' }}>{t(`clima_leyenda_${pestana.toLowerCase()}`)}</span>
               <Grafico dias={dias} pestana={pestana} hoy={hoy} />
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--texto-tenue)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)', color: 'var(--texto-tenue)' }}>
                 <span>{fechaCorta(dias[0]?.fecha)}</span>
                 <span>{t('clima_linea_hoy')}</span>
                 <span>{fechaCorta(dias[dias.length - 1]?.fecha)}</span>
@@ -141,15 +141,15 @@ export default function Clima() {
 
           <div className="ps-pad-16" style={{ marginTop: 12, display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
             <div className="ps-card" style={{ textAlign: 'center', padding: 12 }}>
-              <span style={{ display: 'block', fontSize: 'var(--fs-xl)', fontWeight: 800 }}>{maximas.length ? `${numero(Math.max(...maximas), 1)}°` : '—'}</span>
+              <span style={{ display: 'block', fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-titulo)' }}>{maximas.length ? `${numero(Math.max(...maximas), 1)}°` : '—'}</span>
               <span className="ps-nota">{t('clima_dia_calido')}</span>
             </div>
             <div className="ps-card" style={{ textAlign: 'center', padding: 12 }}>
-              <span style={{ display: 'block', fontSize: 'var(--fs-xl)', fontWeight: 800 }}>{pasados.length ? `${numero(lluvia)} mm` : '—'}</span>
+              <span style={{ display: 'block', fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-titulo)' }}>{pasados.length ? `${numero(lluvia)} mm` : '—'}</span>
               <span className="ps-nota">{t('clima_lluvia')}</span>
             </div>
             <div className="ps-card" style={{ textAlign: 'center', padding: 12 }}>
-              <span style={{ display: 'block', fontSize: 'var(--fs-xl)', fontWeight: 800 }}>{pasados.length ? heladas : '—'}</span>
+              <span style={{ display: 'block', fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-titulo)' }}>{pasados.length ? heladas : '—'}</span>
               <span className="ps-nota">{t(heladas === 1 ? 'clima_helada_uno' : 'clima_helada_otros')}</span>
             </div>
           </div>
@@ -169,10 +169,10 @@ export default function Clima() {
                   const Icono = helada ? IconoHelada : llueve ? IconoLluvia : IconoCalor
                   return (
                     <li key={d.fecha} aria-label={`${t('clima_dia_aria', { fecha: fechaCorta(d.fecha), min: numero(d.tmin), max: numero(d.tmax) })}${llueve ? t('clima_dia_aria_lluvia', { mm: numero(d.lluvia_mm) }) : ''}${helada ? t('clima_dia_aria_helada') : ''}`} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, borderRadius: 12, background: helada ? 'var(--precaucion-fondo)' : undefined, padding: '2px 0' }}>
-                      <span style={{ fontSize: 'var(--fs-sm)', fontWeight: helada ? 700 : 700, color: helada ? 'var(--precaucion-texto)' : 'var(--texto-tenue)' }}>{diaSemana(d.fecha)}</span>
+                      <span style={{ fontSize: 'var(--fs-sm)', fontWeight: helada ? 'var(--fw-fuerte)' : 'var(--fw-medio)', color: helada ? 'var(--precaucion-texto)' : 'var(--texto-tenue)' }}>{diaSemana(d.fecha)}</span>
                       <Icono tamano={20} stroke={helada ? 'var(--precaucion-texto)' : llueve ? 'var(--agua)' : 'currentColor'} />
-                      <span style={{ fontSize: 'var(--fs-md)', fontWeight: 700 }}>{numero(d.tmax)}°</span>
-                      <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--texto-tenue)' }}>{numero(d.tmin)}°</span>
+                      <span style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)' }}>{numero(d.tmax)}°</span>
+                      <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)', color: 'var(--texto-tenue)' }}>{numero(d.tmin)}°</span>
                     </li>
                   )
                 })}

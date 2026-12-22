@@ -15,7 +15,6 @@ export const textos: Record<string, { es: string; en: string }> = {
   hoy_anotar_senal: { es: 'Señal', en: 'Sign' },
   hoy_clima_det: { es: 'Los próximos días', en: 'The coming days' },
   hoy_alertas_det: { es: 'Riesgos de la semana', en: 'Risks this week' },
-  hoy_alertas_ninguna: { es: 'Ninguna', en: 'None' },
   tareas_otras: { es: 'Otras tareas', en: 'Other tasks' },
   tareas_todo_listo: { es: 'Todo listo por hoy.', en: 'All done for today.' },
   tareas_boton_helada: { es: 'Ya cubrí las plantas', en: 'I covered the plants' },
