@@ -117,7 +117,7 @@ export default function InfraMateriales() {
 
         {norma ? (
           <div className="ps-card" style={{ ...SECCION, padding: 'var(--space-5)' }}>
-            <span style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-fuerte)' }}>{t('infra_mat_tramite')}</span>
+            <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-fuerte)' }}>{t('infra_mat_tramite')}</span>
             <span><Chip tono={TONO_TRAMITE[norma.tramite]}>{t(`infra_mat_tramite_${norma.tramite}`)}</Chip></span>
             <span className="ps-cuerpo">{t(`infra_mat_tramite_det_${norma.tramite}`)}</span>
             <TablaDatos filas={[

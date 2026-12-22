@@ -79,7 +79,7 @@ export function BuscadorEspecies({ idParcela, onAgregada }: { idParcela: number;
             setElegida(null)
             setAviso(null)
           }}
-          style={{ width: '100%', boxSizing: 'border-box', minHeight: 48, padding: '0 14px', borderRadius: 14, border: '2px solid var(--borde-control)', background: 'var(--blanco)', color: 'var(--carbon)', font: "var(--fw-fuerte) var(--fs-md) var(--font-texto)" }}
+          style={{ width: '100%', boxSizing: 'border-box', minHeight: 48, padding: '0 14px', borderRadius: 14, border: '2px solid var(--borde-control)', background: 'var(--blanco)', color: 'var(--carbon)', font: "var(--fw-fuerte) var(--fs-sm) var(--font-texto)" }}
         />
 
         {aviso && !buscable ? <span className="ps-nota" role="status" style={{ fontWeight: 'var(--fw-fuerte)', color: 'var(--verde)' }}>{aviso}</span> : null}
@@ -110,9 +110,9 @@ export function BuscadorEspecies({ idParcela, onAgregada }: { idParcela: number;
               {elegida.nombre_cientifico ? <span className="ps-nota" style={{ fontStyle: 'italic' }}>{elegida.nombre_cientifico}</span> : null}
             </div>
             <span className="ps-nota">{t(elegida.seguimiento ? 'buscador_nota_seguimiento' : 'buscador_nota_registro')}</span>
-            <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)' }}>
+            <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)' }}>
               {t('buscador_fecha')}
-              <input type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} style={{ width: '100%', minWidth: 0, boxSizing: 'border-box', minHeight: 48, padding: '0 12px', borderRadius: 14, border: '2px solid var(--borde-control)', background: 'var(--blanco)', color: 'var(--carbon)', font: "var(--fw-fuerte) var(--fs-md) var(--font-texto)" }} />
+              <input type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} style={{ width: '100%', minWidth: 0, boxSizing: 'border-box', minHeight: 48, padding: '0 12px', borderRadius: 14, border: '2px solid var(--borde-control)', background: 'var(--blanco)', color: 'var(--carbon)', font: "var(--fw-fuerte) var(--fs-sm) var(--font-texto)" }} />
             </label>
             {error ? <Aviso tono="error">{error}</Aviso> : null}
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>

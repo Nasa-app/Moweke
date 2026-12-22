@@ -63,8 +63,8 @@ export function TarjetaRiego({ riego, idCultivo, hoy, onCambio }: {
       style={{ margin: 'var(--sep-seccion) var(--space-4) 0', display: 'flex', flexDirection: 'column', gap: 8, boxShadow: resaltada ? '0 0 0 2px var(--semaforo-amarillo), var(--sombra-1)' : undefined }}
     >
       <span className="ps-contexto">{t('riego_titulo')}</span>
-      <h2 id="riego-titulo" style={{ margin: 0, fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-fuerte)', lineHeight: 1.15 }}>{titulo}</h2>
-      <span style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)' }}>{detalle}</span>
+      <h2 id="riego-titulo" style={{ margin: 0, fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-fuerte)', lineHeight: 1.15 }}>{titulo}</h2>
+      <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)' }}>{detalle}</span>
       <span className="ps-detalle">
         {t('riego_agua')}: {r.agua_pct}% · {t('riego_umbral')} {r.umbral_pct}%
         {r.ultimo_riego ? ` · ${t('riego_ultimo')}: ${fechaCorta(r.ultimo_riego)}` : ''}
@@ -73,7 +73,7 @@ export function TarjetaRiego({ riego, idCultivo, hoy, onCambio }: {
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
         <span className="ps-contexto">{t('riego_estos_dias')}</span>
         {r.lluvia_reciente ? (
-          <span style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)' }}>
+          <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)' }}>
             {r.lluvia_reciente.dias_con_dato < Math.ceil(r.lluvia_reciente.dias / 2)
               ? t('riego_lluvia_sin_datos')
               : !r.lluvia_reciente.ultima_lluvia
@@ -84,7 +84,7 @@ export function TarjetaRiego({ riego, idCultivo, hoy, onCambio }: {
         {r.humedad_suelo_nasa ? (
           <span style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
             <span className="ps-chip ps-chip-clima" style={{ flexShrink: 0 }}>NASA</span>
-            <span style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)' }}>
+            <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)' }}>
               {t('riego_humedad_nasa', { cuando: haceDias(diasEntre(r.humedad_suelo_nasa.fecha, hoy)), pct: Math.round(r.humedad_suelo_nasa.zona_raices * 100) })}
             </span>
           </span>
@@ -93,7 +93,7 @@ export function TarjetaRiego({ riego, idCultivo, hoy, onCambio }: {
 
       {regoHoy ? (
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <span style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)', color: 'var(--verde)' }}>{t('riego_anotado')}</span>
+          <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)', color: 'var(--verde)' }}>{t('riego_anotado')}</span>
           <button type="button" className="ps-btn-texto" disabled={enviando} onClick={() => cambiar(() => anularRiego(idCultivo, hoy))}>
             {t('riego_deshacer')}
           </button>

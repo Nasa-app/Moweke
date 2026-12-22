@@ -16,7 +16,7 @@ export default function Portada() {
       </div>
       <div style={{ margin: 'var(--space-3) var(--space-6) 0', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', alignItems: 'center', textAlign: 'center' }}>
         <h1 style={{ margin: 0, fontFamily: 'var(--font-marca)', fontWeight: 'var(--fw-titulo)', fontSize: 'var(--fs-3xl)', lineHeight: 1 }}>mogen</h1>
-        <p style={{ margin: 0, fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-fuerte)', lineHeight: 1.3 }}>{t('mowege_slogan')}</p>
+        <p style={{ margin: 0, fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-fuerte)', lineHeight: 1.3 }}>{t('mowege_slogan')}</p>
       </div>
       <div className="ps-pad-16">
         <GaleriaTutorial />

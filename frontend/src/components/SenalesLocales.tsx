@@ -52,7 +52,7 @@ export function SenalesLocales({ idParcela }: { idParcela: number }) {
           {enObservacion ? t('senales_zona_en_observacion') : t('senales_zona_sin_reportes')}
         </p>
       )}
-      <Link to="/reportar/observacion" style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)' }}>
+      <Link to="/reportar/observacion" style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)' }}>
         {t('senales_zona_reportar')}
       </Link>
     </section>

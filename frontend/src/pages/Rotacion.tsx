@@ -86,7 +86,7 @@ export default function Rotacion() {
     <Screen>
       <BarraSuperior volverA="/planificar" />
       <div style={{ padding: 'var(--space-4) var(--space-4) 0', display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}>
-        <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 'var(--fw-titulo)', fontSize: 'var(--fs-2xl)', lineHeight: 1 }}>{t('planificar_rotacion')}</h1>
+        <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 'var(--fw-titulo)', fontSize: 'var(--fs-lg)', lineHeight: 1 }}>{t('planificar_rotacion')}</h1>
         {idParcela ? <span className="ps-contexto">{t('rotacion_segun_parcela')}</span> : null}
       </div>
 
@@ -118,7 +118,7 @@ export default function Rotacion() {
           <section aria-labelledby="plan-actual" className="ps-pad-16" style={{ marginTop: 'var(--space-4)' }}>
             <h2 id="plan-actual" className="ps-h2" style={{ margin: 0 }}>{t('plan_actual')}</h2>
             <Link to="/cultivo" className="ps-card" style={{ marginTop: 'var(--space-3)', textDecoration: 'none', color: 'var(--carbon)', display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
-              <b style={{ fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-titulo)' }}>{nombreEspecie(actual.especie)}</b>
+              <b style={{ fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-titulo)' }}>{nombreEspecie(actual.especie)}</b>
               <span className="ps-detalle">{t('plan_sembrado_el', { fecha: fechaCorta(actual.fecha_siembra) })}</span>
               {antes.length ? (
                 <span className="ps-lectura">{t('plan_antes')}: {antes.map((c) => `${nombreEspecie(c.especie)} (${c.fecha_siembra.slice(0, 4)})`).join(' · ')}</span>
@@ -131,7 +131,7 @@ export default function Rotacion() {
             <div style={{ marginTop: 'var(--space-3)', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
               {!datos && !fallo ? <Cargando texto={t('plan_calculando')} detalle={t('especies_buscando_detalle')} /> : null}
               {fallo === 'clima' ? (
-                <Link to="/terreno/preparando" className="ps-card-plana" style={{ textDecoration: 'none', color: 'var(--carbon)', fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-fuerte)' }}>{t('rotacion_reuniendo_clima')} <b style={{ color: 'var(--verde)' }}>{t('inicio_ver_avance')}</b></Link>
+                <Link to="/terreno/preparando" className="ps-card-plana" style={{ textDecoration: 'none', color: 'var(--carbon)', fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-fuerte)' }}>{t('rotacion_reuniendo_clima')} <b style={{ color: 'var(--verde)' }}>{t('inicio_ver_avance')}</b></Link>
               ) : null}
               {fallo === 'error' ? <Aviso tono="error" style={{ margin: 0 }}>{t('plan_error')}</Aviso> : null}
               {datos && !mejor ? <p className="ps-cuerpo" style={{ margin: 0 }}>{t('plan_sin_opciones')}</p> : null}
@@ -143,7 +143,7 @@ export default function Rotacion() {
                     {mejor.puntaje !== null ? <CompatRing porcentaje={aPorcentaje(mejor.puntaje)} /> : null}
                   </div>
                   <span className="ps-contexto">{t('plan_proximo')}</span>
-                  <b style={{ fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-titulo)', lineHeight: 1.1 }}>{nombreEspecie(mejor.secuencia[0])}</b>
+                  <b style={{ fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-titulo)', lineHeight: 1.1 }}>{nombreEspecie(mejor.secuencia[0])}</b>
                   {mejor.secuencia.length > 1 ? (
                     <>
                       <span className="ps-contexto">{t('plan_luego')}</span>

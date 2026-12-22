@@ -21,10 +21,10 @@ export function DetalleClimaSuelo({ sitio, pasadas }: { sitio: DatosSitio; pasad
     <>
       <div className="ps-card-plana" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
         <span className="ps-contexto">{t('terreno_temperatura')}</span>
-        <span style={{ fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-titulo)', lineHeight: 1.05 }}>
+        <span style={{ fontSize: 'var(--fs-2xl)', fontWeight: 'var(--fw-titulo)', lineHeight: 1.05 }}>
           {masFrio && masCalido ? t('terreno_periodo', { desde: `${numero(masFrio.valor, 1)}°`, hasta: `${numero(masCalido.valor, 1)}°` }) : '—'}
         </span>
-        <span style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)' }}>
+        <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)' }}>
           {masFrio && masCalido ? t('terreno_temp_rango', { frio: nombreMes(masFrio.mes), calido: nombreMes(masCalido.mes) }) : t('terreno_sin_dato')}
         </span>
         {masFrio && masCalido && sitio.temperatura_media_mensual ? (
@@ -40,8 +40,8 @@ export function DetalleClimaSuelo({ sitio, pasadas }: { sitio: DatosSitio; pasad
       </div>
       <div className="ps-card-plana" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
         <span className="ps-contexto">{t('terreno_lluvia_anio')}</span>
-        <span style={{ fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-titulo)', lineHeight: 1.05 }}>{sitio.lluvia_anual_mm != null ? `${numero(sitio.lluvia_anual_mm)} mm` : '—'}</span>
-        <span style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)' }}>
+        <span style={{ fontSize: 'var(--fs-2xl)', fontWeight: 'var(--fw-titulo)', lineHeight: 1.05 }}>{sitio.lluvia_anual_mm != null ? `${numero(sitio.lluvia_anual_mm)} mm` : '—'}</span>
+        <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)' }}>
           {helada ? t('terreno_noche_fria', { t: numero(helada.valor, 1), mes: nombreMes(helada.mes) }) : t('terreno_sin_dato')}
         </span>
         {lluviaMeses && mesHumedo && mesSeco ? (
@@ -57,11 +57,11 @@ export function DetalleClimaSuelo({ sitio, pasadas }: { sitio: DatosSitio; pasad
       </div>
       <div className="ps-card-plana" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
         <span className="ps-contexto">{t('terreno_suelo')}</span>
-        <span style={{ fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-titulo)' }}>{sitio.ph != null ? t('terreno_ph', { n: numero(sitio.ph, 1), tipo: t(sitio.ph < 6.5 ? 'terreno_ph_acido' : sitio.ph <= 7.5 ? 'terreno_ph_neutro' : 'terreno_ph_alcalino') }) : '—'}</span>
+        <span style={{ fontSize: 'var(--fs-2xl)', fontWeight: 'var(--fw-titulo)' }}>{sitio.ph != null ? t('terreno_ph', { n: numero(sitio.ph, 1), tipo: t(sitio.ph < 6.5 ? 'terreno_ph_acido' : sitio.ph <= 7.5 ? 'terreno_ph_neutro' : 'terreno_ph_alcalino') }) : '—'}</span>
         {sitio.ph != null ? <ReglaPH ph={sitio.ph} /> : null}
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 'var(--space-2)' }}>
           {sitio.agua_disponible_suelo_mm != null ? <VasoAgua mm={sitio.agua_disponible_suelo_mm} /> : null}
-          <span style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)' }}>
+          <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)' }}>
             {sitio.agua_disponible_suelo_mm != null
               ? t(sitio.fuente_agua_suelo === 'estimado_textura' ? 'terreno_agua_suelo_estimada' : 'terreno_agua_suelo', { n: numero(sitio.agua_disponible_suelo_mm) })
               : t('terreno_agua_suelo_sin')}
@@ -71,8 +71,8 @@ export function DetalleClimaSuelo({ sitio, pasadas }: { sitio: DatosSitio; pasad
       </div>
       <div className="ps-card-plana" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
         <span className="ps-contexto">{t('terreno_sol_dia')}</span>
-        <span style={{ fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-titulo)' }}>{solMedio !== null ? t('terreno_sol_horas', { n: numero(solMedio, 1) }) : '—'}</span>
-        <span style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)' }}>
+        <span style={{ fontSize: 'var(--fs-2xl)', fontWeight: 'var(--fw-titulo)' }}>{solMedio !== null ? t('terreno_sol_horas', { n: numero(solMedio, 1) }) : '—'}</span>
+        <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)' }}>
           {pasadas != null ? t('terreno_sol_nubes', { n: numero(pasadas) }) : t('terreno_promedio_anio')}
         </span>
         {solMedio !== null ? <ArcoSol horas={solMedio} /> : null}

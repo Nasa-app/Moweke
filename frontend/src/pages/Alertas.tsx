@@ -18,10 +18,10 @@ function TarjetaEvento({ evento, momento }: { evento: EventoDano; momento: Momen
   return (
     <article className="ps-card" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 'var(--space-2)' }}>
-        <h3 style={{ margin: 0, fontWeight: 'var(--fw-fuerte)', fontSize: 'var(--fs-xl)' }}>{nombreClave(evento.peligro)}</h3>
+        <h3 style={{ margin: 0, fontWeight: 'var(--fw-fuerte)', fontSize: 'var(--fs-lg)' }}>{nombreClave(evento.peligro)}</h3>
         <Chip tono={TONO[momento]}>{nombreHorizonte(momento)}</Chip>
       </div>
-      <span style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)' }}>{nombreEfecto(evento.efecto)}</span>
+      <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)' }}>{nombreEfecto(evento.efecto)}</span>
       <span className="ps-detalle">
         {unDia ? t('alertas_el_dia', { fecha: fechaCorta(evento.primer_dia) }) : t('alertas_del_al', { desde: fechaCorta(evento.primer_dia), hasta: fechaCorta(evento.ultimo_dia) })} · {nombreFase(evento.fase).toLowerCase()}
       </span>
@@ -88,15 +88,15 @@ export default function Alertas() {
           focos.slice(0, 5).map((dia) => (
             <article key={dia.fecha} className="ps-card" style={{ boxShadow: '0 0 0 3px var(--riesgo-texto), var(--sombra-1)', display: 'flex', flexDirection: 'column', gap: 8 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 'var(--space-2)' }}>
-                <h3 style={{ margin: 0, fontWeight: 'var(--fw-fuerte)', fontSize: 'var(--fs-xl)' }}>{t('alertas_foco_titulo')}</h3>
+                <h3 style={{ margin: 0, fontWeight: 'var(--fw-fuerte)', fontSize: 'var(--fs-lg)' }}>{t('alertas_foco_titulo')}</h3>
                 <Chip tono="riesgo">{fechaCorta(dia.fecha)}</Chip>
               </div>
-              <span style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)' }}>
+              <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)' }}>
                 {t(dia.focos === 1 ? 'alertas_focos_uno' : 'alertas_focos_otros', { n: dia.focos })}
                 {dia.distancia_min_km !== null ? t('alertas_la_mas_cercana', { km: numero(dia.distancia_min_km, 1) }) : ''}
               </span>
               <span className="ps-nota">{t('alertas_foco_nota')}</span>
-              <a href="tel:132" style={{ minHeight: 48, borderRadius: 14, border: '2px solid var(--riesgo-texto)', color: 'var(--riesgo-texto)', textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-fuerte)' }}>
+              <a href="tel:132" style={{ minHeight: 48, borderRadius: 14, border: '2px solid var(--riesgo-texto)', color: 'var(--riesgo-texto)', textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-fuerte)' }}>
                 {t('inicio_bomberos')}
               </a>
             </article>
@@ -104,7 +104,7 @@ export default function Alertas() {
         ) : (
           <div className="ps-card-plana" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <IconoIncendio stroke="var(--favorable-texto)" />
-            <span style={{ flex: 1, fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)' }}>
+            <span style={{ flex: 1, fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)' }}>
               {!idParcela
                 ? t('alertas_marca_parcela')
                 : !incendios
@@ -132,10 +132,10 @@ export default function Alertas() {
           return (
             <article key={`${a.tipo}-${a.primer_dia}`} className="ps-card" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 'var(--space-2)' }}>
-                <h3 style={{ margin: 0, fontWeight: 'var(--fw-fuerte)', fontSize: 'var(--fs-xl)' }}>{titulo}</h3>
+                <h3 style={{ margin: 0, fontWeight: 'var(--fw-fuerte)', fontSize: 'var(--fs-lg)' }}>{titulo}</h3>
                 <Chip tono={a.fuerte ? 'riesgo' : 'precaucion'}>{nombreHorizonte(a.horizonte)}</Chip>
               </div>
-              <span style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)' }}>{cifra}</span>
+              <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)' }}>{cifra}</span>
               <span className="ps-detalle">
                 {a.primer_dia === a.ultimo_dia ? t('alertas_el_dia', { fecha: fechaCorta(a.primer_dia) }) : t('alertas_del_al', { desde: fechaCorta(a.primer_dia), hasta: fechaCorta(a.ultimo_dia) })}
               </span>
@@ -143,7 +143,7 @@ export default function Alertas() {
           )
         })}
         {clima?.hay_datos && clima.alertas.length === 0 ? (
-          <div className="ps-card-plana" style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)' }}>
+          <div className="ps-card-plana" style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)' }}>
             {t('explorar_alertas_ninguna', { fecha: fechaCorta(clima.hasta ?? clima.hoy) })}
           </div>
         ) : null}
@@ -170,7 +170,7 @@ export default function Alertas() {
         ) : null}
         {aviso ? <p className="ps-cuerpo" style={{ margin: 0 }}>{aviso}</p> : null}
         {fenologia && eventos.length === 0 ? (
-          <div className="ps-card-plana" style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)' }}>
+          <div className="ps-card-plana" style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)' }}>
             {t('alertas_sin_danos', { fecha: fechaCorta(fenologia.horizontes.pronostico_hasta) })}
           </div>
         ) : null}

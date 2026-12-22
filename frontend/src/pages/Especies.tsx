@@ -128,7 +128,7 @@ export default function Especies() {
 
   return (
     <Screen>
-      <BarraSuperior volverA="/campo" />
+      <BarraSuperior volverA="/cultivo" />
       <Titulo sub={ranking ? t('especies_sub', { aptas: ranking.especies_aptas, evaluadas: ranking.especies_evaluadas }) : undefined}>
         {t('especies_titulo')}
       </Titulo>
@@ -157,7 +157,7 @@ export default function Especies() {
 
       {serie ? (
         <details className="ps-pad-16" style={{ marginTop: 'var(--space-2)' }}>
-          <summary style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', minHeight: 44, padding: '0 4px', fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-fuerte)', color: 'var(--verde)' }}>
+          <summary style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', minHeight: 44, padding: '0 4px', fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-fuerte)', color: 'var(--verde)' }}>
             {t('especies_probar_clima')}
           </summary>
           <div style={{ marginTop: 'var(--space-2)' }}>
@@ -220,8 +220,8 @@ export default function Especies() {
 
       {sinClima ? (
         <Link to="/terreno/preparando" className="ps-card-plana" style={{ margin: 'var(--space-3) var(--space-4) 0', textDecoration: 'none', color: 'var(--carbon)', display: 'flex', alignItems: 'center', gap: 12 }}>
-          <span style={{ flex: 1, fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)' }}>{t('especies_reuniendo_clima')}</span>
-          <span style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)', color: 'var(--verde)' }}>{t('especies_ver_avance')}</span>
+          <span style={{ flex: 1, fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)' }}>{t('especies_reuniendo_clima')}</span>
+          <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)', color: 'var(--verde)' }}>{t('especies_ver_avance')}</span>
         </Link>
       ) : null}
       {error ? (
@@ -270,7 +270,7 @@ export default function Especies() {
             <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-fuerte)', lineHeight: 1.05 }}>{nombreDe(c)}</span>
             {c.variedad_recomendada ? <span className="ps-nota" style={{ lineHeight: 1.1 }}>{t('especies_mejor_variedad', { variedad: textoVariedad(c.variedad_recomendada) })}</span> : null}
             <span style={{ display: 'flex', flexDirection: 'column', fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)', lineHeight: 1.1, color: 'var(--texto-tenue)' }}>
-              <b style={{ fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-titulo)', color: 'var(--verde)' }}>{porcentaje(c)}%</b>
+              <b style={{ fontSize: 'var(--fs-2xl)', fontWeight: 'var(--fw-titulo)', color: 'var(--verde)' }}>{porcentaje(c)}%</b>
               {t('especies_compatible')}
               {c.puntaje_ano_dificil !== undefined ? <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)' }}>{t('especies_pct_dificil', { n: aPorcentaje(c.puntaje_ano_dificil) })}</span> : null}
               {!c.apta ? <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)' }}>{t('especies_todavia_no_apta')}</span> : null}
@@ -309,7 +309,7 @@ export default function Especies() {
       ) : null}
       </div>
 
-      <Link to="/fuentes" className="ps-btn-texto" style={{ marginTop: 'auto', padding: '16px 16px 28px 16px', gap: 'var(--space-2)', fontSize: 'var(--fs-md)', color: 'var(--texto-tenue)', textAlign: 'center' }}>
+      <Link to="/fuentes" className="ps-btn-texto" style={{ marginTop: 'auto', padding: '16px 16px 28px 16px', gap: 'var(--space-2)', fontSize: 'var(--fs-sm)', color: 'var(--texto-tenue)', textAlign: 'center' }}>
         <IconoInfo tamano={18} />
         {t('especies_footer')}
         {ranking ? ` · ${t('especies_rango_fechas', { desde: fechaCorta(ranking.datos_sitio.periodo_clima[0]), hasta: fechaCorta(ranking.datos_sitio.periodo_clima[1]) })}` : ''}

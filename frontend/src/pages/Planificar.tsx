@@ -6,7 +6,7 @@ import type { TonoCuadro } from '../components/Cuadro'
 
 const TONO: Record<EstadoObra, TonoCuadro> = { hecho: 'favorable', pendiente: 'neutro', requiere: 'precaucion' }
 
-// Planificar: lo que se decide una vez y se hace después. La rotación y cada obra, a un toque.
+// Mejorar mi campo: lo que se decide una vez y se hace después. La rotación y cada obra, a un toque.
 export default function Planificar() {
   const { t } = useI18n()
   const { idParcela } = usePredio()
@@ -18,7 +18,8 @@ export default function Planificar() {
   }
   return (
     <IndiceSeccion
-      titulo={t('nav_planificar')}
+      volverA="/campo"
+      titulo={t('campo_mejorar')}
       sub={t('planificar_sub')}
       entradas={[
         { a: '/planificar/etapas', clave: 'planificar_etapas', detalle: 'planificar_etapas_det' },

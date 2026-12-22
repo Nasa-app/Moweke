@@ -7,7 +7,7 @@ import { RutaPrivada } from './components/RutaPrivada'
 import { AnuncioDeRuta, SaltarAlContenido } from './components/AnuncioDeRuta'
 import { AvisosProvider } from './components/Avisos'
 import { BottomNav } from './components/BottomNav'
-import { LangSwitch } from './components/LangSwitch'
+import { IdiomaArriba } from './components/LangSwitch'
 import { EstadoConexion } from './components/EstadoConexion'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { PantallaCargando } from './components/PantallaCargando'
@@ -60,9 +60,7 @@ function App() {
             <AvisosProvider>
             <SaltarAlContenido />
             <AnuncioDeRuta />
-            <div className="ps-chrome-top">
-              <LangSwitch />
-            </div>
+            <IdiomaArriba />
             <EstadoConexion />
             <BottomNav />
             <ErrorBoundary>

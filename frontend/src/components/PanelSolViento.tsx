@@ -191,7 +191,7 @@ export function PanelSolViento({ escena, agua, inicial, fondo }: {
       ) : null}
 
       <div className="ps-card" style={{ padding: 'var(--space-5)', display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2) var(--space-5)', fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-fuerte)' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2) var(--space-5)', fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-fuerte)' }}>
           {pestana === 'sol' ? (
             <>
               <span style={LEYENDA}><span aria-hidden="true" style={{ ...PUNTO, background: css('sol') }} />{t('mapa_ley_sol')}</span>
@@ -200,7 +200,7 @@ export function PanelSolViento({ escena, agua, inicial, fondo }: {
             </>
           ) : pestana === 'viento' ? (
             <>
-              <span style={LEYENDA}><span aria-hidden="true" style={{ fontSize: 20, lineHeight: 1, color: 'var(--carbon)' }}>➜</span>{t('mapa_ley_viento')}</span>
+              <span style={LEYENDA}><span aria-hidden="true" style={{ fontSize: 'var(--fs-lg)', lineHeight: 1, color: 'var(--carbon)' }}>➜</span>{t('mapa_ley_viento')}</span>
               <span style={LEYENDA}><span aria-hidden="true" style={{ ...BARRA, background: css('abrigoFuerte') }} />{t('mapa_ley_abrigo_fuerte')}</span>
               <span style={LEYENDA}><span aria-hidden="true" style={{ ...BARRA, background: css('abrigoLeve') }} />{t('mapa_ley_abrigo_leve')}</span>
             </>
@@ -293,7 +293,7 @@ function Deslizador({ etiqueta, valor, min, max, paso, actual, onCambio }: {
 }) {
   return (
     <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-      <span style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)' }}>
+      <span style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)' }}>
         <span>{etiqueta}</span><span>{valor}</span>
       </span>
       <input type="range" min={min} max={max} step={paso} value={actual} onChange={(ev) => onCambio(Number(ev.target.value))} style={{ width: '100%', accentColor: 'var(--verde)' }} />

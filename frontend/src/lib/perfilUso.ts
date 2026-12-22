@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import type { Seccion } from './rutas'
 import { guardar, leer } from '../state/storage'
 
 // Cómo usa mogen la persona: ya produce (cultivos o animales) o está empezando con su parcela.
@@ -26,8 +27,8 @@ export function rutaInicio(perfil: PerfilUso = leerPerfilUso()): '/hoy' | '/camp
 }
 
 // Orden de las pestañas: quien está empezando parte por Mi campo.
-export function ordenSecciones(perfil: PerfilUso): ('hoy' | 'campo' | 'planificar' | 'ayuda')[] {
-  return perfil === 'empieza' ? ['campo', 'hoy', 'planificar', 'ayuda'] : ['hoy', 'campo', 'planificar', 'ayuda']
+export function ordenSecciones(perfil: PerfilUso): Seccion[] {
+  return perfil === 'empieza' ? ['campo', 'cultivos', 'animales', 'hoy'] : ['hoy', 'cultivos', 'animales', 'campo']
 }
 
 function suscribir(aviso: () => void) {

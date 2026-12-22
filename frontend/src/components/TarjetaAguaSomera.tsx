@@ -61,7 +61,7 @@ export function TarjetaAguaSomera({ idParcela, perimetro }: { idParcela: number;
       <Aviso tono="info" rol="ninguno" style={{ margin: 0 }}>{t('somera_no_es_certeza')}</Aviso>
       {datos.por_celda && perimetro ? (
         <>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, auto)', justifyContent: 'start', gap: 'var(--space-2) var(--space-5)', fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-fuerte)' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, auto)', justifyContent: 'start', gap: 'var(--space-2) var(--space-5)', fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-fuerte)' }}>
             {(['primero', 'segundo', 'poco'] as NivelAguaSomera[]).map((n) => (
               <span key={n} style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-2)' }}>
                 <span aria-hidden="true" style={{ width: 16, height: 16, borderRadius: 4, background: `var(${COLOR[VALOR[n]]})` }} />{t(`somera_nivel_${n}`)}

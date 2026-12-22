@@ -125,7 +125,7 @@ export default function InfraAgua() {
         )
       ) : (
         <fieldset style={{ border: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
-          <legend style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-fuerte)', padding: 0, marginBottom: 'var(--space-1)' }}>{t('infra_agua_cabezas')}</legend>
+          <legend style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-fuerte)', padding: 0, marginBottom: 'var(--space-1)' }}>{t('infra_agua_cabezas')}</legend>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-3)' }}>
             {TIPOS.map((k) => (
               <CampoNumero key={k} entero etiqueta={t(`pastoreo_${k}`)} valor={cabezas[k]} onCambio={(v) => setCabezas((c) => ({ ...c, [k]: v }))} />

@@ -58,7 +58,7 @@ export default function OnbAntes() {
       <fieldset className="ps-pad-16" style={{ marginTop: 'var(--space-5)', border: 'none', padding: 0 }}>
         <legend style={{ padding: '0 4px', marginBottom: 2, fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-fuerte)' }}>{t('onb_antes_parcela')}</legend>
         <label style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', marginTop: 'var(--space-2)' }}>
-          <span style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)', padding: '0 4px' }}>{t('onb_antes_sector')}</span>
+          <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)', padding: '0 4px' }}>{t('onb_antes_sector')}</span>
           <input
             type="text"
             value={sector}

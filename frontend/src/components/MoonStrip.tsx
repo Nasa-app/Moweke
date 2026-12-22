@@ -63,7 +63,7 @@ export function MoonStrip() {
         ))}
       </ol>
       {nota ? (
-        <p style={{ margin: 'var(--space-2) 0 0', fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)', color: 'var(--verde-oscuro)', lineHeight: 1.3 }}>{nota}</p>
+        <p style={{ margin: 'var(--space-2) 0 0', fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)', color: 'var(--verde-oscuro)', lineHeight: 1.3 }}>{nota}</p>
       ) : null}
       <p className="ps-atribucion" style={{ margin: 'var(--space-2) 0 0' }}>{t('moonstrip_aproximadas')}</p>
     </section>

@@ -162,7 +162,7 @@ function SelectorBase({ base, onCambio }: { base: Base; onCambio: (nueva: Base) 
           type="button"
           aria-pressed={base === opcion}
           onClick={() => onCambio(opcion)}
-          style={{ minHeight: 44, padding: '0 14px', borderRadius: 12, border: 'none', cursor: 'pointer', fontFamily: 'inherit', fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-fuerte)', background: base === opcion ? 'var(--verde)' : 'transparent', color: base === opcion ? 'var(--sobre-verde)' : 'var(--carbon)' }}
+          style={{ minHeight: 44, padding: '0 14px', borderRadius: 12, border: 'none', cursor: 'pointer', fontFamily: 'inherit', fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-fuerte)', background: base === opcion ? 'var(--menta)' : 'transparent', color: base === opcion ? 'var(--verde)' : 'var(--carbon)' }}
         >
           {opcion === 'mapa' ? t('mapa_opcion_mapa') : t('mapa_opcion_satelite')}
         </button>
@@ -277,14 +277,14 @@ export function MapaDibujo({
       {cerca ? (
         <p
           role="status"
-          style={{ position: 'absolute', left: 12, right: 12, bottom: 34, zIndex: 500, margin: '0 auto', width: 'fit-content', maxWidth: 'calc(100% - 24px)', padding: '8px 14px', borderRadius: 14, background: 'var(--verde)', color: 'var(--sobre-verde)', fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-fuerte)', textAlign: 'center', pointerEvents: 'none', boxShadow: 'var(--sombra-1)' }}
+          style={{ position: 'absolute', left: 12, right: 12, bottom: 34, zIndex: 500, margin: '0 auto', width: 'fit-content', maxWidth: 'calc(100% - 24px)', padding: '8px 14px', borderRadius: 14, background: 'var(--verde)', color: 'var(--sobre-verde)', fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-fuerte)', textAlign: 'center', pointerEvents: 'none', boxShadow: 'var(--sombra-1)' }}
         >
           {t('mapa_listo_marcar')}
         </p>
       ) : (
         <p
           role="status"
-          style={{ position: 'absolute', left: 12, right: 12, bottom: 34, zIndex: 500, margin: 0, padding: '10px 14px', borderRadius: 14, background: 'rgba(255,255,255,0.94)', color: 'var(--carbon)', fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-fuerte)', textAlign: 'center', pointerEvents: 'none', boxShadow: 'var(--sombra-1)' }}
+          style={{ position: 'absolute', left: 12, right: 12, bottom: 34, zIndex: 500, margin: 0, padding: '10px 14px', borderRadius: 14, background: 'rgba(255,255,255,0.94)', color: 'var(--carbon)', fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-fuerte)', textAlign: 'center', pointerEvents: 'none', boxShadow: 'var(--sombra-1)' }}
         >
           {t('mapa_acerca')}
         </p>
@@ -293,6 +293,10 @@ export function MapaDibujo({
   )
 }
 
+// Arriba quedan libres los botones y abajo la atribución; el resto lo ocupa el predio.
+const MARGENES = { arriba: 64, abajo: 44 }
+
+// `conPanel`: el mapa es la base de la pantalla, sin botones de zoom (se pellizca) y con un solo botón para cambiar el fondo.
 // Mapa del predio por celdas: el perímetro y, dentro, cada celda pintada según su valor.
 export function MapaCeldas({
   perimetro,
@@ -302,7 +306,11 @@ export function MapaCeldas({
   onElegir,
   etiqueta,
   hidrico,
+  margenes = MARGENES,
+  conPanel,
 }: {
+  margenes?: { arriba: number; abajo: number }
+  conPanel?: boolean
   etiqueta?: string
   hidrico?: SistemaHidrico | null
   perimetro: Poligono
@@ -341,9 +349,8 @@ export function MapaCeldas({
 
   useEffect(() => {
     const contorno = L.geoJSON(perimetro as GeoJSON.Polygon)
-    // Arriba quedan libres los botones y abajo la atribución; el resto lo ocupa el predio.
-    mapa.current?.fitBounds(contorno.getBounds(), { paddingTopLeft: [16, 64], paddingBottomRight: [16, 44] })
-  }, [perimetro])
+    mapa.current?.fitBounds(contorno.getBounds(), { paddingTopLeft: [16, margenes.arriba], paddingBottomRight: [16, margenes.abajo] })
+  }, [perimetro, margenes])
 
   useEffect(() => {
     const grupo = capa.current
@@ -375,7 +382,11 @@ export function MapaCeldas({
   return (
     <div ref={envoltura} style={{ position: 'relative' }}>
       <div ref={contenedor} className="ps-mapa" role="application" aria-label={etiqueta ?? t('mapa_aria_celdas')} />
-      <SelectorBase base={base} onCambio={cambiarBase} />
+      {conPanel ? (
+        <button type="button" className="ps-mapa-tipo" aria-label={t('mapa_ver_como', { tipo: t(base === 'mapa' ? 'mapa_opcion_satelite' : 'mapa_opcion_mapa') })} onClick={() => cambiarBase(base === 'mapa' ? 'satelite' : 'mapa')}>
+          {t(base === 'mapa' ? 'mapa_opcion_satelite' : 'mapa_opcion_mapa')}
+        </button>
+      ) : <SelectorBase base={base} onCambio={cambiarBase} />}
       <AvisoGesto gesto={gesto} />
     </div>
   )
@@ -581,7 +592,7 @@ export function MapaSolViento({ perimetro, capas, etiqueta, fondo, onTocar, text
       <div ref={contenedor} className="ps-mapa" role="application" aria-label={etiqueta ?? t('mapa_aria_celdas')} style={onTocar ? { cursor: 'crosshair' } : undefined} />
       {onTocar ? <div className="ps-mira" aria-hidden="true" /> : null}
       {fondo ? null : <SelectorBase base={base} onCambio={cambiarBase} />}
-      {brujula ? <span aria-hidden="true" style={{ position: 'absolute', left: 12, bottom: 30, zIndex: 2, width: 34, height: 34, borderRadius: 17, background: 'var(--blanco)', opacity: 0.94, boxShadow: 'var(--sombra-1)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'var(--fw-fuerte)', color: 'var(--semaforo-rojo)', fontSize: 'var(--fs-md)' }}>N↑</span> : null}
+      {brujula ? <span aria-hidden="true" style={{ position: 'absolute', left: 12, bottom: 30, zIndex: 2, width: 34, height: 34, borderRadius: 17, background: 'var(--blanco)', opacity: 0.94, boxShadow: 'var(--sombra-1)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'var(--fw-fuerte)', color: 'var(--semaforo-rojo)', fontSize: 'var(--fs-sm)' }}>N↑</span> : null}
       <AvisoGesto gesto={gesto} />
     </div>
     {onTocar && textoMarcar ? <button type="button" className="ps-btn-secundario" onClick={marcarCentro} style={{ width: '100%', marginTop: 'var(--space-2)' }}>{textoMarcar}</button> : null}

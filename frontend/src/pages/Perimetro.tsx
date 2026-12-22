@@ -147,7 +147,7 @@ export default function Perimetro() {
           <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)', color: 'var(--texto-tenue)' }}>
             {esquinas.length === 1 ? t('perimetro_esquina_una') : t('perimetro_esquinas', { n: esquinas.length })}
           </span>
-          <span style={{ fontSize: esquinas.length >= 3 ? 'var(--fs-xl)' : 'var(--fs-lg)', fontWeight: 'var(--fw-titulo)', lineHeight: 1.2 }}>
+          <span style={{ fontSize: esquinas.length >= 3 ? 'var(--fs-2xl)' : 'var(--fs-lg)', fontWeight: 'var(--fw-titulo)', lineHeight: 1.2 }}>
             {esquinas.length >= 3 ? `≈ ${numero(hectareas, 2)} ha` : t('perimetro_toca_esquinas')}
           </span>
         </div>
@@ -173,7 +173,7 @@ export default function Perimetro() {
       ) : null}
 
       <label className="ps-pad-16" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', marginTop: 'var(--space-3)' }}>
-        <span style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)', padding: '0 4px' }}>{t('perimetro_nombre')}</span>
+        <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)', padding: '0 4px' }}>{t('perimetro_nombre')}</span>
         <input
           type="text"
           value={nombre}

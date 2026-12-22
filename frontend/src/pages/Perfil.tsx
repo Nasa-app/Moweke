@@ -54,7 +54,7 @@ export default function Perfil() {
           {(usuario?.nombre ?? 'A')[0]?.toUpperCase()}
         </span>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 'var(--fw-titulo)', fontSize: 'var(--fs-2xl)', lineHeight: 1 }}>{usuario?.nombre === 'Anónimo' ? t('perfil_anonimo') : (usuario?.nombre ?? t('perfil_agricultor'))}</h1>
+          <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 'var(--fw-titulo)', fontSize: 'var(--fs-lg)', lineHeight: 1 }}>{usuario?.nombre === 'Anónimo' ? t('perfil_anonimo') : (usuario?.nombre ?? t('perfil_agricultor'))}</h1>
           <span className="ps-contexto">{idParcela ? t('perfil_parcela_n', { n: idParcela }) : t('perfil_sin_parcela')}</span>
         </div>
       </div>

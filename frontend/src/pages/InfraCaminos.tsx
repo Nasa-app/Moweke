@@ -195,7 +195,7 @@ export default function InfraCaminos() {
 
         {puntos.length || zonas.length ? (
           <div className="ps-card-plana" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
-            <span style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-fuerte)' }}>{t('infra_cam_puntos')}</span>
+            <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-fuerte)' }}>{t('infra_cam_puntos')}</span>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
               {puntos.map((p) => (
                 <button key={p.nombre} type="button" className="ps-pill" aria-label={t('infra_cam_quitar', { nombre: rotulo(p.nombre) })} onClick={() => setPuntos((l) => l.filter((q) => q !== p))} style={{ padding: '0 var(--space-3)', gap: 'var(--space-2)', background: 'var(--blanco)' }}>

@@ -38,7 +38,7 @@ export function TarjetaGanado({ datos }: { datos: GanadoHoy | null }) {
 
   return (
     <Link to="/ganado" className="ps-card" style={{ margin: 'var(--sep-seccion) var(--space-4) 0', display: 'block', textDecoration: 'none', color: 'var(--carbon)' }}>
-      <strong style={{ fontSize: 'var(--fs-xl)' }}>{t('ganado_tarjeta_titulo')}</strong>
+      <strong style={{ fontSize: 'var(--fs-lg)' }}>{t('ganado_tarjeta_titulo')}</strong>
       <p style={{ margin: 'var(--space-1) 0 0' }}>{resumen}</p>
       {dias.length ? (
         <div style={{ marginTop: 'var(--space-3)' }}>

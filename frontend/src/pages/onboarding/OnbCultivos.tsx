@@ -65,8 +65,8 @@ export default function OnbCultivos() {
 
       {!idParcela ? (
         <Link to="/terreno/perimetro?desde=onboarding" className="ps-card-plana" style={{ margin: 'var(--space-3) var(--space-4) 0', textDecoration: 'none', color: 'var(--carbon)', display: 'flex', alignItems: 'center', gap: 12 }}>
-          <span style={{ flex: 1, fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)' }}>{t('onb_cultivos_primero_parcela')}</span>
-          <span style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)', color: 'var(--verde)' }}>{t('onb_marcar_parcela')}</span>
+          <span style={{ flex: 1, fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)' }}>{t('onb_cultivos_primero_parcela')}</span>
+          <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)', color: 'var(--verde)' }}>{t('onb_marcar_parcela')}</span>
         </Link>
       ) : null}
 
@@ -127,13 +127,13 @@ export default function OnbCultivos() {
           <div className="ps-pad-16" style={{ marginTop: 'var(--space-2)', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
             {Array.from(seleccion).map((especie) => (
               <label key={especie} className="ps-card-plana" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <span style={{ flex: 1, fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)' }}>{nombreEspecie(especie)}</span>
+                <span style={{ flex: 1, fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)' }}>{nombreEspecie(especie)}</span>
                 <input
                   type="date"
                   aria-label={t('onb_cultivos_fecha_siembra', { especie: nombreEspecie(especie) })}
                   value={fechas[especie] ?? hoy}
                   onChange={(e) => setFechas((previas) => ({ ...previas, [especie]: e.target.value }))}
-                  style={{ minHeight: 48, padding: '0 12px', borderRadius: 14, border: '2px solid var(--borde-control)', background: 'var(--blanco)', color: 'var(--carbon)', font: "var(--fw-fuerte) var(--fs-md) var(--font-texto)" }}
+                  style={{ minHeight: 48, padding: '0 12px', borderRadius: 14, border: '2px solid var(--borde-control)', background: 'var(--blanco)', color: 'var(--carbon)', font: "var(--fw-fuerte) var(--fs-sm) var(--font-texto)" }}
                 />
               </label>
             ))}

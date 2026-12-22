@@ -17,7 +17,7 @@ export function AnilloNivel({ nivel }: { nivel: number }) {
       {COLOR.map((_, i) => (
         <path key={i} d={arco(i)} fill="none" strokeWidth={7} style={{ stroke: i < nivel ? COLOR[nivel - 1] : 'var(--linea)' }} />
       ))}
-      <text x={24} y={30} textAnchor="middle" style={{ font: 'var(--fw-fuerte) 18px var(--font-texto)', fill: 'var(--carbon)' }}>{nivel}</text>
+      <text x={24} y={31} textAnchor="middle" style={{ font: 'var(--fw-fuerte) 20px var(--font-texto)', fill: 'var(--carbon)' }}>{nivel}</text>
     </svg>
   )
 }

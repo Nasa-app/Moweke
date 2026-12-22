@@ -11,7 +11,7 @@ Si algo de aquí choca con el código, manda el código: corrige esta guía en e
 ## 1. Principios
 
 1. **Celular primero, una columna.** La pantalla mide hasta 430 px de ancho (`.ps-screen`). No hay diseño de escritorio.
-2. **Se usa en terreno.** Letra grande, contraste alto y zonas de toque de 44 px o más (`--toque-min`). Botón principal de 60 px de alto.
+2. **Se usa en terreno.** Letra grande, contraste alto y zonas de toque de 44 px o más (`--toque-min`). Botón principal de 56 px de alto.
 3. **Simple y sobre el terreno.** Hanna lo pidió así para Sol y viento: mapa satelital plano con capas, no 3D. El 3D queda como botón secundario "Ver en 3D".
 4. **Primero la cifra, después la explicación.** Cifra grande, una frase de lectura y el detalle dentro de un desplegable.
 5. **Honestidad del dato.** Cada cifra muestra su fuente (`.ps-atribucion`) y, si es estimación, lo dice con un `Aviso tono="advertencia"`. No se muestra confianza "alta" para datos satelitales de 30 m.
@@ -35,7 +35,8 @@ Usa siempre `var(--token)`. No escribas hex en un componente nuevo. Si falta un 
 | Fondo de pantalla | `--arena` | #ffffff | fondo de `.ps-screen` |
 | Fondo hundido | `--hundido` | #f2f5ea | `.ps-card-plana`, grupo de pestañas, pills sin elegir |
 | Línea | `--linea` | #e3e9d6 | separadores de tabla, bordes suaves |
-| Borde de control | `--borde-control` | #75806f | inputs y botón secundario (2 px) |
+| Borde de control | `--borde-control` | #75806f | inputs (2 px) y opción elegida (1 px) |
+| Borde de recuadro | `--borde-cuadro` | #c3cbb5 | línea fina de lo que se toca (`Cuadro`, niveles) y divisiones de `.ps-tira` |
 | Texto | `--carbon` | #33302c | texto principal |
 | Texto tenue | `--texto-tenue` | #4f4943 | notas, rótulos de tabla, atribuciones |
 | Verde de acción | `--verde` | #3f611c | botón principal, pill activa (borde), enlaces, foco |
@@ -52,9 +53,9 @@ Regla del relleno: el verde lleno es para la acción principal (`.ps-btn`) y par
 
 ### Navegación
 
-Cuatro pestañas, una por pregunta: **Hoy** (qué hago hoy), **Mi campo** (cómo está lo mío y qué puede dar), **Planificar** (lo que se decide una vez: rotación y obras) y **Ayuda** (cuenta y fuentes). Planificar y Ayuda abren un índice de botones de a dos (`IndiceSeccion`). **Mi campo abre con el predio, no con un menú** (`pages/Campo.tsx`), en este orden: nombre y hectáreas con el enlace a Mis predios, mapa a todo el ancho con sus capas (`MapaPredio`), cuatro `Dato` de clima y cauce con el botón "Ver más y de dónde sale", para qué sirve el terreno (`VocacionesPredio`) y lo que hay (Cultivos y Ganado). Lo que se mira mes a mes va en un `Desplegable`. Agua y Sol y viento están en Planificar; Qué sembrar, Lo que sembraste y las preguntas del suelo (`SueloPredio`, `/cultivo#suelo`), en Cultivos; el nombre del predio se cambia en Mis predios. Las direcciones viejas `/terreno` y `/terreno/zonas` llevan a `/campo`, y `/terreno/infra` a `/planificar`. A qué pestaña pertenece cada pantalla está en `lib/rutas.ts`.
+Cuatro pestañas, una por pregunta: **Hoy** (qué hago hoy), **Cultivos** (cómo va lo que sembré), **Animales** (qué necesitan) y **Mi campo** (cómo está el predio y qué puede dar). Lo que se decide una vez (rotación, agua, obras) se abre con **Mejorar mi campo**, la acción principal de Mi campo (`/planificar`). El idioma, el uso de la app, los datos y las fuentes están en **Cuenta y ayuda**, el botón de la persona arriba a la derecha (`BotonCuenta`) de cada pestaña. **Mi campo abre con el predio completo, no con un menú**: el mapa es la base y el panel que sube sobre él dice qué muestra, cómo cambió en la temporada, para qué sirve y su clima.
 
-El orden y la pantalla de entrada dependen de cómo usa mogen la persona (`lib/perfilUso.ts`), que se pregunta al registrar el predio y se cambia en Ayuda: quien **ya produce** abre en Hoy; quien **está empezando** abre en Mi campo y esa pestaña va primero. Sin respuesta, se comporta como "ya produce".
+El orden y la pantalla de entrada dependen de cómo usa mogen la persona (`lib/perfilUso.ts`), que se pregunta al registrar el predio y se cambia en Cuenta y ayuda: quien **ya produce** abre en Hoy; quien **está empezando** abre en Mi campo y esa pestaña va primero. Sin respuesta, se comporta como "ya produce".
 
 ### Plan por etapas
 
@@ -67,14 +68,13 @@ Ocho tamaños, ninguno suelto:
 
 | Token | px | Peso | Uso | Clase |
 |---|---|---|---|---|
-| `--fs-3xl` | 48 | 600 | cifra principal de una tarjeta | `.ps-cifra` |
-| `--fs-cifra-media` | 40 | 600 | cantidad de un `Cuadro` | `.ps-cifra-media` |
-| `--fs-2xl` | 28 | 600 | título de pantalla, cifra de un `Dato` | `.ps-h1` |
-| `--fs-xl` | 22 | 600 | título de sección, cifras medianas | `.ps-h2` |
-| `--fs-lg` | 20 | 600 | botones, nombres de elementos | `.ps-btn` |
-| `--fs-md` | 18 | 400–500 | lectura | `.ps-cuerpo`, `.ps-lectura` |
-| `--fs-sm` | 16 | 400–500 | notas, rótulos, fuentes, datos secundarios | `.ps-detalle`, `.ps-nota`, `.ps-atribucion` |
+| `--fs-3xl` | 32 | 600 | cifra principal: una por pantalla | `.ps-cifra`, `.ps-conclusion-cifra` |
+| `--fs-2xl` | 24 | 600 | lo principal: la tarea o la conclusión, y las cifras de un recuadro | `.ps-conclusion h2`, `.ps-dato dd`, `.ps-cifra-media` |
+| `--fs-lg` | 20 | 600 | títulos de pantalla y de sección, y botones | `.ps-h1`, `.ps-h2`, `.ps-btn` |
+| `--fs-sm` | 16 | 400–600 | todo lo demás: lectura, etiquetas, notas, menú; 600 si es un nombre | `.ps-cuerpo`, `.ps-lectura`, `.ps-detalle` |
 | `--fs-xs` | 13 | 400 | solo la atribución del mapa y los rótulos de los gráficos | |
+
+**Es norma fija de Hanna**: cuatro tamaños, cada uno con un solo uso. No se agregan pasos intermedios ni se baja la letra de los botones para alivianar.
 
 Pesos: 600 (`--fw-fuerte`) para títulos, cifras, botones y lo elegido; 500 (`--fw-medio`) para lo que acompaña a una cifra; 400 para leer y para rótulos. Nada más pesado que 600, salvo la marca. Usa el token, no el número.
 Cifras con unidad: `numero()` de `lib/formato.ts` (coma decimal, punto de miles) y la unidad más chica al lado (ver tarjeta "14 mm").
@@ -87,7 +87,7 @@ Cifras con unidad: `numero()` de `lib/formato.ts` (coma decimal, punto de miles)
 - Al deslizar: en las pantallas sin "Volver", el título de la sección (`section > .ps-h2`, primero de su sección) queda fijo arriba hasta que llega la siguiente, y la barra con la marca se va con el contenido. Con "Volver", la barra queda fija y los títulos no.
 - El texto va a la izquierda. Las fuentes largas van en `DeDondeSale`, no entre dos secciones.
 - Radios: chip 8 · control 14 · botón 16 · tarjeta 20 · píldora 22. El grupo de pestañas usa el de control.
-- Sombras: `--sombra-1` para tarjetas y mapa; `--sombra-2` para el menú inferior; `--sombra-cta` solo en el botón principal.
+- Sombras: `--sombra-1` para tarjetas y mapa; `--sombra-2` para lo que flota. Ni los botones ni el menú llevan sombra.
 
 ## 5. Componentes
 
@@ -108,8 +108,10 @@ Reusa antes de crear. Todos están en `frontend/src/components/`.
 | Tabla con columnas | `TablaColumnas` | primera columna a la izquierda, el resto a la derecha |
 | Detalle plegado | `Desplegable titulo resumen nivel` | "Cómo se calculó", "Cómo leer el mapa", "Lo que esta vista no muestra" |
 | Mapa | `MapaCeldas`, `MapaCanal`, `MapaSolViento` (`Mapa.tsx`) | `.ps-mapa`: 380 px de alto, radio 22. `MapaSolViento` sirve para cualquier capa de líneas, polígonos y puntos (`onTocar`, `brujula`). Ver `capas-mapa.md` |
-| Predio con capas de color | `MapaPredio idParcela perimetro` | mapa a todo el ancho (`.ps-mapa-ancho`), pestañas Verdor / Altura / Pendiente / Cauce y la escala en una línea (`.ps-escala`). Tocar un cuadro muestra su valor debajo; la fuente va en `DeDondeSale` |
-| Leyenda del mapa | `LeyendaMapa items={[{ forma, color, punteada, texto }]}` (`Infra.tsx`) | una fila, texto 18 / 600 |
+| Predio con capas de color | `MapaPredio idParcela perimetro nombre detalle cauce children` | base de Mi campo: mapa de `--mapa-predio-alto` pegado arriba (`.ps-mapa-base`), con el nombre, la cuenta y las capas flotando encima. El panel (`.ps-panel`, radio 24) lo tapa 24 px y abre con la conclusión de la capa (`.ps-conclusion`): frase de 24, cifra de 32 y su fecha. Debajo van la escala y la fuente en `DeDondeSale`. "Poco verdor" (menos de 40 de 100) dice dónde mirar, nunca que algo ande mal |
+| Verdor en varias fechas | `SerieVerdor` | hasta 4 fechas repartidas en la temporada, de 0 a 100. Cada fecha es un botón que cambia el mapa; línea punteada para el mismo momento del año pasado |
+| Tres datos en una tira | `<dl className="ps-tira">` con `Dato` | fondo hundido, separados por una línea fina; solo se leen |
+| Leyenda del mapa | `LeyendaMapa items={[{ forma, color, punteada, texto }]}` (`Infra.tsx`) | una fila, texto 16 / 600 |
 | Deslizador | `input type=range` con `accentColor: var(--verde)` y rótulo + valor arriba | ver `Deslizador` en `PanelSolViento.tsx` |
 | Campo de texto | `.ps-campo` dentro de `label.ps-etiqueta`; para números, `CampoNumero` de `Infra.tsx` (lee coma o punto con `leerNumero`) | alto 48, borde 2 px, radio 14, letra 20 / 500 |
 | Cifra principal | `CifraInfra` de `Infra.tsx`: rótulo, cifra 48 con unidad 22 y frase de lectura | `agua` la pinta azul (estanque, desagüe) |
@@ -121,16 +123,16 @@ Reusa antes de crear. Todos están en `frontend/src/components/`.
 | Contador de Alertas en Hoy | `peligrosVigentes` de `lib/alertas.ts` | cuenta peligros en curso o en el pronóstico y cambios fuertes de clima, uno por tipo, más el foco de calor reciente. No cuenta lo terminado ni lo estimado con el año anterior. "Ninguna" solo si el clima se pudo revisar |
 | Momento de un daño | `momentoEvento` de `lib/alertas.ts` | En curso (riesgo), Pronóstico (precaución), Ya ocurrió y Estimado (neutro). "Ya ocurrió" solo si pasó su último día |
 | Barra 0–100 | `.ps-barra` | |
-| Índice de una pestaña | `IndiceSeccion titulo sub entradas` | título, frase y `Cuadro` de a dos. Usado por Planificar y Ayuda. Cada entrada puede llevar `estado` y `tono`: en Planificar, el estado de cada obra (Calculado en favorable, Por calcular, Primero el estanque en precaución) sale de `useEstadoObras` |
-| Para qué sirve el terreno | `VocacionesPredio` (en Mi campo, bajo el mapa y las cifras) | 4 `Cuadro` de a dos (cultivos, frutales, bosque, ganado), ordenados de mejor a peor. Arriba el nivel de 1 a 4 en un `AnilloNivel`; abajo el nivel en palabra y lo que más dice: "Para 8 vacas", "Con riego: 4" o "La frena: las heladas". Tocar uno abre debajo las especies, qué la frena, `DeDondeSale` y un botón a Qué sembrar o Ganado. La regla está en `services/vocaciones.py` |
+| Índice de botones | `IndiceSeccion titulo sub entradas` | título, frase y `Cuadro` de a dos. Usado por Mejorar mi campo y Cuenta y ayuda; lleva `volverA`. Cada entrada puede llevar `estado` y `tono`: en Mejorar mi campo, el estado de cada obra (Calculado en favorable, Por calcular, Primero el estanque en precaución) sale de `useEstadoObras` |
+| Para qué sirve el terreno | `VocacionesPredio` (en Mi campo) | 4 niveles en una fila (`.ps-niveles`), del mejor al peor: `AnilloNivel` de 48 px con el nivel de 1 a 4 y el nombre. Tocar uno abre debajo el nivel en palabras, las especies que lo sostienen, qué lo frena y a dónde seguir |
 | Clima hacia 2040 | Qué sembrar → "Probar otro clima" | 3 `.ps-pill` en radiogroup: Como hasta ahora, Emisiones medias, Emisiones altas (modelos CMIP6). Debajo, en `.ps-lectura`, qué supone el escenario con el rango entre modelos y una segunda línea con heladas, días de 25 °C y racha sin lluvia, hoy → hacia 2040 (`textoIndicadoresClima`) |
 | Opciones de rotación | `Cuadro` de a dos con el puntaje en grande | la recomendada sigue grande arriba; tocar otra muestra debajo su secuencia y avisos. Las que no respetan la rotación lo dicen en el detalle |
-| Lo que se toca | `Cuadro valor estado titulo detalle tono destino/onTocar elegido marca` | marco de 2 px y flecha arriba a la derecha (o `marca`, ✓). Arriba a la izquierda, el `valor` (cifra de 40 o `AnilloNivel`) o, si no hay, el `estado` en un chip; sin ninguno, sube el nombre. Va en `.ps-grid-2` o `.ps-grid-3` |
+| Lo que se toca | `Cuadro valor estado titulo detalle tono destino/onTocar elegido marca` | marco fino de 1 px (`--borde-cuadro`) y flecha gris arriba a la derecha (o `marca`, ✓). Arriba a la izquierda, el `valor` (cifra de 24 o `AnilloNivel`) o, si no hay, el `estado` en un chip; sin ninguno, sube el nombre. Va en `.ps-grid-2` o `.ps-grid-3` |
 | Lo que se lee | `Dato rotulo valor tono palabra` (`Cuadro.tsx`), dentro de `<dl className="ps-grid-2">` | fondo hundido, sin marco ni flecha. Rótulo de 16 y cifra de 28; `palabra` si el valor no es una cifra |
 | Nivel de 1 a 4 | `AnilloNivel nivel` (`grafico/`) | cuatro tramos y el número al centro. La palabra del nivel va siempre al lado |
 | Fuente de un dato | `DeDondeSale` | botón "¿De dónde sale?" que abre la fuente en `.ps-lectura`. Reemplaza la línea de fuente en letra chica |
 | Años buenos y malos | `PuntosAnios anios={[{anio, bueno}]}` (`grafico/`) | un punto por año, verde o rosado con borde, con leyenda. El patrón se lee sin contar |
-| Cuánto alcanza | `ConteoDibujos cifras filas` (`grafico/`) | cifras grandes arriba (`.ps-cifra-media`, 40) y dibujos de apoyo abajo, p. ej. vacas que aguanta el pasto contra las que hay |
+| Cuánto alcanza | `ConteoDibujos cifras filas` (`grafico/`) | cifras grandes arriba (`.ps-cifra-media`, 24) y dibujos de apoyo abajo, p. ej. vacas que aguanta el pasto contra las que hay |
 | Dos series por mes | `SerieMensual comparar rotulos` | `comparar` dibuja una segunda barra al lado (lluvia contra lo que pide el cultivo); `rotulos` escribe bajo el mes lo que falta, en rojo |
 | Medidor de llenado | `VasoAgua fraccion ariaLabel` | `fraccion` 0–1 para cualquier cosa que se llena (estanque, agua en la tierra) |
 | Gráficos | `components/grafico/` (`SerieMensual`, `TiraDias`, `VasoAgua`, `ArcoSol`...) | SVG propio, sin librerías de gráficos |
@@ -140,7 +142,7 @@ Reusa antes de crear. Todos están en `frontend/src/components/`.
 
 Todas las pantallas del módulo (sistema hídrico, energía, caminería, materiales, vigilancia del entorno, agua subterránea, árboles del predio, sol y viento) siguen el mismo orden. El modelo es `TarjetaSistemaHidrico.tsx` (en Agua) y `PanelSolViento.tsx` (PR 11).
 
-El índice del módulo es Planificar (`/planificar`), con el estado de cada obra arriba en su cuadro. Vigentes: Sol, viento y sombras (`/terreno/sol-viento`), Estanque y riego (`InfraAgua.tsx`), Energía (`InfraEnergia.tsx`), Materiales y permisos (`InfraMateriales.tsx`), Caminos (`InfraCaminos.tsx`) y Árboles del predio (`InfraArboles.tsx`).
+El índice del módulo es Mejorar mi campo (`/planificar`), con el estado de cada obra arriba en su cuadro. Vigentes: Sol, viento y sombras (`/terreno/sol-viento`), Estanque y riego (`InfraAgua.tsx`), Energía (`InfraEnergia.tsx`), Materiales y permisos (`InfraMateriales.tsx`), Caminos (`InfraCaminos.tsx`) y Árboles del predio (`InfraArboles.tsx`).
 
 Pantallas con mapa (caminos, árboles): reusan `MapaSolViento`; para marcar puntos se le pasa `onTocar` y `textoMarcar` (muestra la mira y el botón "Marcar el centro del mapa"). La leyenda va con `LeyendaMapa` de `Infra.tsx`, arriba de la `TablaDatos`.
 
@@ -188,7 +190,7 @@ Capturas de pantallas aprobadas. Úsalas para copiar el ritmo y la jerarquía, n
 
 | Archivo | Qué muestra |
 |---|---|
-| `mi-campo.png` | **Estilo vigente (22-dic-2026)**: mapa ancho, `Dato`, `AnilloNivel` y `Cuadro`. Las capturas de abajo son anteriores: valen por su estructura, no por su letra ni sus pestañas |
+| `mi-campo.png` | **Estilo vigente (22-dic-2026)**: mapa como base, panel con la conclusión, fechas, `AnilloNivel` y menú nuevo. Predio y verdor de prueba, sin foto satelital. Las capturas de abajo son anteriores: valen por su estructura, no por su letra ni sus pestañas |
 | `mapa-capas-pestanas.png` | Mapa del predio: pestañas Verdor/Altura/Pendiente/Cauce, satélite con cuadros, escala con mínimo/mitad/máximo y botón "Sistema hídrico" |
 | `mapa-pendiente-leyenda.png` | Detalle de la escala de color con extremos rotulados, chip "Dato fijo del terreno" y fuente al pie |
 | `muestra-sistema-hidrico.png` | Sistema hídrico: líneas de desagüe, puntos alto y bajo y leyenda en lista |

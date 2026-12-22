@@ -91,7 +91,7 @@ function TarjetaLote({ lote, onQuitado, abiertoInicial }: { lote: LoteEvaluado; 
 
   return (
     <section className="ps-card" aria-label={nombre} style={{ margin: 'var(--sep-seccion) var(--space-4) 0' }}>
-      <h2 style={{ margin: 0, fontSize: 'var(--fs-xl)' }}>
+      <h2 style={{ margin: 0, fontSize: 'var(--fs-lg)' }}>
         <button
           type="button"
           aria-expanded={abierto}
@@ -163,8 +163,8 @@ export default function Ganado() {
 
   return (
     <Screen>
-      <BarraSuperior volverA="/campo" />
-      <Titulo sub={t('ganado_sub')}>{t('ganado_titulo')}</Titulo>
+      <BarraSuperior />
+      <Titulo sub={t('ganado_sub')}>{t('nav_animales')}</Titulo>
       <p className="ps-lectura" style={{ margin: 'var(--space-3) var(--space-4) 0' }}>{t('ganado_aviso')}</p>
       <SelectorParcelas />
 

@@ -68,7 +68,7 @@ export function VistaSolViento({ escena, inicial, agua }: { escena: Escena; inic
   const boton = (activo: boolean): React.CSSProperties => ({
     minHeight: 48, padding: '8px 14px', borderRadius: 999, border: `2px solid ${activo ? 'var(--verde)' : 'var(--linea)'}`,
     background: activo ? 'var(--menta)' : 'var(--blanco)', color: 'var(--carbon)', fontFamily: 'var(--font-texto)',
-    fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)', cursor: 'pointer',
+    fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)', cursor: 'pointer',
   })
 
   return (
@@ -115,20 +115,20 @@ export function VistaSolViento({ escena, inicial, agua }: { escena: Escena; inic
       </div>
 
       <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-        <span style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)' }}>
+        <span style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)' }}>
           <span>{t('sol_fecha')}</span><span>{diaMes} {nombreDelMes}</span>
         </span>
         <input type="range" min={1} max={365} value={dia} onChange={(e) => setDia(Number(e.target.value))} style={{ width: '100%', accentColor: 'var(--verde)' }} />
       </label>
       <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-        <span style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)' }}>
+        <span style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)' }}>
           <span>{t('sol_hora')}</span><span>{horaTexto(hora)}</span>
         </span>
         <input type="range" min={HORA_MIN} max={HORA_MAX} step={0.25} value={hora}
           onChange={(e) => { setAndando(false); setHora(Number(e.target.value)) }} style={{ width: '100%', accentColor: 'var(--ilus-sol)' }} />
       </label>
 
-      <div className="ps-card" style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 'var(--fs-md)' }}>
+      <div className="ps-card" style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 'var(--fs-sm)' }}>
         {luz.salida !== null && luz.puesta !== null && horasLuz !== null ? (
           <p style={{ margin: 0 }}>☀️ {t('sol_salida_puesta', { salida: horaTexto(luz.salida), puesta: horaTexto(luz.puesta), horas: `${Math.floor(horasLuz)} h ${Math.round((horasLuz % 1) * 60)} min` })}</p>
         ) : null}

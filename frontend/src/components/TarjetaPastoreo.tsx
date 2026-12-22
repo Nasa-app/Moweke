@@ -7,7 +7,7 @@ import { Aviso } from './Aviso'
 
 const TIPOS: TipoAnimal[] = ['vaca', 'vaquilla_novillo', 'ternero', 'oveja']
 const CAMPO = { minHeight: 48, padding: '0 12px', borderRadius: 14, border: '2px solid var(--borde-control)', background: 'var(--blanco)', color: 'var(--carbon)', font: "var(--fw-fuerte) var(--fs-lg) var(--font-texto)", width: '100%' } as const
-const ETIQUETA = { display: 'flex', flexDirection: 'column', gap: 4, fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)' } as const
+const ETIQUETA = { display: 'flex', flexDirection: 'column', gap: 4, fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)' } as const
 const VACIO: Rebano = { vaca: 0, vaquilla_novillo: 0, ternero: 0, oveja: 0 }
 
 function textoAviso(a: AvisoPastoreo, t: (c: string, v?: Record<string, string | number>) => string): string {
@@ -47,7 +47,7 @@ export function TarjetaPastoreo({ idParcela }: { idParcela: number }) {
 
   return (
     <section className="ps-card" aria-labelledby="pastoreo-titulo" style={{ margin: 'var(--sep-seccion) var(--space-4) 0', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
-      <h2 id="pastoreo-titulo" style={{ margin: 0, fontSize: 'var(--fs-xl)' }}>{t('pastoreo_titulo')}</h2>
+      <h2 id="pastoreo-titulo" style={{ margin: 0, fontSize: 'var(--fs-lg)' }}>{t('pastoreo_titulo')}</h2>
       <p className="ps-detalle" style={{ margin: 0 }}>{t('pastoreo_sub')}</p>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-3)' }}>
         {TIPOS.map((k) => (
@@ -69,9 +69,9 @@ export function TarjetaPastoreo({ idParcela }: { idParcela: number }) {
       {plan ? (
         <div role="status" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', borderTop: '1px solid var(--linea)', paddingTop: 10 }}>
           {plan.area_potrero_ha ? (
-            <span style={{ fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-titulo)' }}>{t('pastoreo_resumen', { n: plan.n_potreros, ha: numero(plan.area_potrero_ha.max, 1) })}</span>
+            <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-titulo)' }}>{t('pastoreo_resumen', { n: plan.n_potreros, ha: numero(plan.area_potrero_ha.max, 1) })}</span>
           ) : null}
-          <span style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)' }}>{t('pastoreo_dias', { ocup: plan.ocupacion_elegida_dias, descanso: plan.descanso_dias })}</span>
+          <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)' }}>{t('pastoreo_dias', { ocup: plan.ocupacion_elegida_dias, descanso: plan.descanso_dias })}</span>
           <span className="ps-detalle">{t('pastoreo_ua', { ua: numero(plan.ua.ua, 1), segmento: t(`pastoreo_segmento_${plan.segmento}`) })}</span>
           <span className="ps-detalle">
             {t('pastoreo_pasto', { kg: numero(plan.pasto_kg_ms_ha), residuo: numero(plan.residuo_kg_ms_ha), fuente: t(plan.pasto_medido ? 'pastoreo_pasto_satelite' : 'pastoreo_pasto_referencia') })}

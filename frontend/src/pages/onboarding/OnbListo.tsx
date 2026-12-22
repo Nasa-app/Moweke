@@ -60,7 +60,7 @@ export default function OnbListo() {
         <span aria-hidden="true" style={{ width: 52, height: 52, borderRadius: 26, background: 'var(--verde)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
           <IconoCheck tamano={28} stroke="#fff" />
         </span>
-        <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 'var(--fw-titulo)', fontSize: 'var(--fs-2xl)', lineHeight: 1.05 }}>{t('onb_listo_titulo')}</h1>
+        <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 'var(--fw-titulo)', fontSize: 'var(--fs-lg)', lineHeight: 1.05 }}>{t('onb_listo_titulo')}</h1>
       </div>
 
       <Link
@@ -70,8 +70,8 @@ export default function OnbListo() {
       >
         <span style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
           <span className="ps-contexto">{t('campo_titulo')}</span>
-          <span style={{ fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-titulo)', lineHeight: 1.1 }}>{resumen.titulo}</span>
-          <span style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)', color: 'var(--verde)' }}>{resumen.detalle}</span>
+          <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-titulo)', lineHeight: 1.1 }}>{resumen.titulo}</span>
+          <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)', color: 'var(--verde)' }}>{resumen.detalle}</span>
         </span>
         <IconoSiguiente />
       </Link>
@@ -86,7 +86,7 @@ export default function OnbListo() {
                   {nombreEspecie(c.especie)} <span className="ps-detalle">· {t('registro_sembrado', { fecha: fechaCorta(c.fecha_siembra) })}</span>
                 </span>
               ))}
-              <span style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)', color: 'var(--verde)' }}>{t('onb_listo_ver_seguimiento')}</span>
+              <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)', color: 'var(--verde)' }}>{t('onb_listo_ver_seguimiento')}</span>
             </span>
             <IconoSiguiente />
           </Link>

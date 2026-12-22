@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Screen } from '../components/Screen'
+import { Screen, BarraSuperior, Titulo } from '../components/Screen'
 import { MoonStrip } from '../components/MoonStrip'
 import { EscenaTerreno } from '../components/EscenaTerreno'
 import { SelectorCultivos } from '../components/SelectorCultivos'
@@ -103,14 +103,8 @@ export default function Inicio() {
 
   return (
     <Screen>
-      <div style={{ padding: '48px var(--space-4) 0', display: 'flex', alignItems: 'center', gap: 12 }}>
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-          <span className="ps-contexto">
-            {new Date().toLocaleDateString(localeVigente(), { weekday: 'long', day: 'numeric', month: 'short' })}
-          </span>
-          <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 'var(--fw-titulo)', fontSize: 'var(--fs-2xl)', lineHeight: 1.05 }}>{t('inicio_titulo')}</h1>
-        </div>
-      </div>
+      <BarraSuperior />
+      <Titulo sub={new Date().toLocaleDateString(localeVigente(), { weekday: 'long', day: 'numeric', month: 'long' })}>{t('inicio_titulo')}</Titulo>
 
       <SelectorParcelas />
 
@@ -120,8 +114,8 @@ export default function Inicio() {
             <IconoIncendio stroke="#fff" tamano={28} />
             <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
               <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)', opacity: 0.9 }}>{t('emergencia_aviso')}</span>
-              <h2 id="emerg" style={{ margin: 0, fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-fuerte)', lineHeight: 1.1 }}>{t('inicio_foco_titulo')}</h2>
-              <span style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)' }}>
+              <h2 id="emerg" style={{ margin: 0, fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-fuerte)', lineHeight: 1.1 }}>{t('inicio_foco_titulo')}</h2>
+              <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)' }}>
                 {focoReciente.distancia_min_km !== null ? t('inicio_foco_distancia', { km: numero(focoReciente.distancia_min_km, 1) }) : ''}
                 {t('inicio_foco_visto', { fecha: fechaCorta(focoReciente.fecha) })}
               </span>
@@ -191,14 +185,14 @@ export default function Inicio() {
             {alertas.slice(0, 3).map(({ clave, Icono }) => (
               <Icono key={clave} tamano={26} />
             ))}
-            {alertas.length > 3 ? <span style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)' }}>+{alertas.length - 3}</span> : null}
+            {alertas.length > 3 ? <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)' }}>+{alertas.length - 3}</span> : null}
           </Link>
         ) : null}
-        <span style={{ position: 'absolute', left: '4%', bottom: '10%', minHeight: 30, padding: '0 12px', borderRadius: 15, background: 'var(--blanco)', boxShadow: 'var(--sombra-1)', fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-fuerte)', display: 'flex', alignItems: 'center' }}>
+        <span style={{ position: 'absolute', left: '4%', bottom: '10%', minHeight: 30, padding: '0 12px', borderRadius: 15, background: 'var(--blanco)', boxShadow: 'var(--sombra-1)', fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-fuerte)', display: 'flex', alignItems: 'center' }}>
           {t(`inicio_luna_${fasesLunares().fases[fasesLunares().actual].tipo}`)}
         </span>
         {activo ? (
-          <span style={{ position: 'absolute', left: '24%', top: '52%', minHeight: 30, padding: '0 12px', borderRadius: 15, background: 'var(--blanco)', boxShadow: 'var(--sombra-1)', fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-fuerte)', display: 'flex', alignItems: 'center' }}>
+          <span style={{ position: 'absolute', left: '24%', top: '52%', minHeight: 30, padding: '0 12px', borderRadius: 15, background: 'var(--blanco)', boxShadow: 'var(--sombra-1)', fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-fuerte)', display: 'flex', alignItems: 'center' }}>
             {nombreEspecie(activo.especie)}
           </span>
         ) : null}
@@ -207,8 +201,8 @@ export default function Inicio() {
       <div className="ps-pad-16" style={{ marginTop: 'var(--space-3)' }}>
         {!idParcela ? (
           <>
-            <h2 style={{ margin: 0, fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-fuerte)', lineHeight: 1.1 }}>{t('inicio_sin_parcela_titulo')}</h2>
-            <p style={{ margin: 'var(--space-1) 0 0', fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)', color: 'var(--texto-tenue)' }}>
+            <h2 style={{ margin: 0, fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-fuerte)', lineHeight: 1.1 }}>{t('inicio_sin_parcela_titulo')}</h2>
+            <p style={{ margin: 'var(--space-1) 0 0', fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)', color: 'var(--texto-tenue)' }}>
               <Link to="/terreno/perimetro">{t('inicio_sin_parcela_link')}</Link> {t('inicio_sin_parcela_resto')}
             </p>
           </>
@@ -218,7 +212,7 @@ export default function Inicio() {
               {nombreEspecie(activo.especie)}
               {fenologia?.fase_actual ? `: ${nombreFase(fenologia.fase_actual).toLowerCase()}` : ''}
             </h2>
-            <p style={{ margin: 'var(--space-1) 0 0', fontSize: 'var(--fs-md)', color: 'var(--texto-tenue)' }}>
+            <p style={{ margin: 'var(--space-1) 0 0', fontSize: 'var(--fs-sm)', color: 'var(--texto-tenue)' }}>
               {t(activo.fecha_siembra > hoy ? 'inicio_siembra_planeada' : 'inicio_sembrado', { fecha: fechaCorta(activo.fecha_siembra) })}
               {proxima?.fecha ? t('inicio_etapa_hacia', { etapa: nombreClave(proxima.etapa).toLowerCase(), fecha: fechaCorta(proxima.fecha) }) : ''}
             </p>
@@ -250,8 +244,8 @@ export default function Inicio() {
           </>
         ) : cultivos ? (
           <>
-            <h2 style={{ margin: 0, fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-fuerte)', lineHeight: 1.1 }}>{t('inicio_sin_cultivos_titulo')}</h2>
-            <p style={{ margin: 'var(--space-1) 0 0', fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)', color: 'var(--texto-tenue)' }}>
+            <h2 style={{ margin: 0, fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-fuerte)', lineHeight: 1.1 }}>{t('inicio_sin_cultivos_titulo')}</h2>
+            <p style={{ margin: 'var(--space-1) 0 0', fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)', color: 'var(--texto-tenue)' }}>
               <Link to="/cultivo">{t('inicio_agrega_sembraste')}</Link> {t('inicio_sin_cultivos_o')} <Link to="/especies">{t('inicio_sin_cultivos_mira')}</Link>.
             </p>
           </>

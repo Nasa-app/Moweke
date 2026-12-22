@@ -857,9 +857,13 @@ async def guardar_suelo(id_parcela: int, datos: SueloDeclarado, session: AsyncSe
     return {"suelo": (await _parcela_autorizada(id_parcela, usuario, session))["suelo"]}
 
 
+DIAS_COMPARAR_ANO = 15   # margen para comparar con "hace un ano": mas lejos ya es otra etapa del cultivo
+
+
 @app.get("/api/parcelas/{id_parcela}/mapa")
 async def mapa_parcela(id_parcela: int, tareas: BackgroundTasks,
                         capa: str = Query("ndvi", pattern="^(" + "|".join(CAPAS_MAPA) + ")$"),
+                        fecha: date | None = None,
                         session: AsyncSession = Depends(obtener_sesion),
                         usuario: dict = Depends(usuario_actual)):
     """El predio como mapa: un GeoJSON con una entidad por celda de su grilla, recortada
@@ -868,15 +872,24 @@ async def mapa_parcela(id_parcela: int, tareas: BackgroundTasks,
     Sentinel-2, el ultimo dato util), 'altitud' y 'pendiente' (relieve, dato fijo) y 'hand'
     (altura sobre el cauce mas cercano, dato fijo). Si
     los datos de la capa faltan o estan vencidos los deja cargandose y responde con lo
-    que hay."""
+    que hay. `fecha` elige una de las `pasadas` que trae la respuesta; `hace_un_ano` es el
+    verdor medio del predio un ano antes de la ultima, si el satelite lo vio."""
     parcela = await _parcela_autorizada(id_parcela, usuario, session)
     fuente = CAPAS_MAPA[capa]["fuente_ingesta"]
     jobs = await ingesta_predio.encolar(session, id_parcela, (fuente,))
     if jobs:
         tareas.add_task(ingesta_predio.ingerir_predio, id_parcela, jobs)
-    mapa = await leer_mapa(session, id_parcela, capa)
+    mapa = await leer_mapa(session, id_parcela, capa, fecha=fecha)
+    hace_un_ano = None
+    if mapa["pasadas"]:
+        meta = date.fromisoformat(mapa["pasadas"][-1]["fecha"]) - timedelta(days=365)
+        cerca = [o for o in await leer_ndvi(session, id_parcela, meta - timedelta(days=DIAS_COMPARAR_ANO + 5))
+                 if abs((o["fecha"] - meta).days) <= DIAS_COMPARAR_ANO]
+        if cerca:
+            o = min(cerca, key=lambda o: abs((o["fecha"] - meta).days))
+            hace_un_ano = {"fecha": o["fecha"].isoformat(), "media": round(o["ndvi"], 3)}
     estado = await ingesta_predio.estado_ingesta(session, id_parcela)
-    return {**mapa, "id_parcela": id_parcela, "origen_perimetro": parcela["origen_perimetro"],
+    return {**mapa, "hace_un_ano": hace_un_ano, "id_parcela": id_parcela, "origen_perimetro": parcela["origen_perimetro"],
             "lado_celda_m": parcela["lado_celda_m"], "hectareas": parcela["hectareas"],
             "estado_ingesta": estado[fuente]}
 

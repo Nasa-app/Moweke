@@ -7,6 +7,7 @@
   --blanco: #ffffff;
   --linea: #e3e9d6;
   --borde-control: #75806f;
+  --borde-cuadro: #c3cbb5;     /* línea fina de un recuadro que se toca; la forma no depende de ella: lleva flecha o anillo */
   --carbon: #33302c;
   --texto-tenue: #4f4943;
   --bosque: #142807;
@@ -78,15 +79,14 @@
   --font-texto: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
   --font-marca: 'Google Sans Flex', 'Atkinson Hyperlegible Next', system-ui, sans-serif;
 
-  /* Escala de texto: seis tamaños y uno solo para atribuciones. Nada de tamaños sueltos en los componentes. */
+  /* Escala de texto: cuatro tamaños, cada uno con un solo uso, y uno aparte para atribuciones. Es norma fija: nada de
+     tamaños sueltos en los componentes ni pasos intermedios. */
   --fs-xs: 13px;   /* solo la atribución del mapa y los rótulos de los gráficos */
   --mapa-logo-alto: 18px; /* logo de Mapbox en la atribución del satélite (Mapbox lo exige a la vista) */
-  --fs-sm: 16px;   /* apoyo: etiquetas, notas, datos secundarios */
-  --fs-md: 18px;   /* lectura */
-  --fs-lg: 20px;   /* nombres de elementos, botones */
-  --fs-xl: 22px;   /* títulos de sección y cifras medianas */
-  --fs-2xl: 28px;  /* título de pantalla y cifras de un recuadro */
-  --fs-3xl: 48px;  /* cifra principal */
+  --fs-sm: 16px;   /* todo lo demás: lectura, etiquetas, notas, menú. En 600 si es un nombre */
+  --fs-lg: 20px;   /* títulos de pantalla y de sección, y botones */
+  --fs-2xl: 24px;  /* lo principal: la tarea o la conclusión, y las cifras de un recuadro */
+  --fs-3xl: 32px;  /* cifra principal: una por pantalla */
 
   /* Pesos: 600 para títulos, cifras, botones y lo elegido; 500 para lo que acompaña; 400 para leer. Más peso que 600
      satura la pantalla. */
@@ -113,15 +113,16 @@
 
   /* Tamaños */
   --toque-min: 44px;
-  --anillo: 64px;              /* anillo de nivel (AnilloNivel) */
+  --mapa-predio-alto: clamp(360px, 56svh, 470px); /* el mapa es la base de Mi campo; abajo asoma la conclusión */
+  --panel-radio: 24px;         /* esquinas del panel que sube sobre el mapa, y cuánto lo tapa */
+  --anillo: 48px;              /* anillo de nivel (AnilloNivel) */
   --etapa-num: 48px;           /* número de cada etapa del plan */
   --etapa-borde: 3px;
   --etapa-linea: 4px;          /* línea que une las etapas */
-  --fs-cifra-media: 40px;      /* cifra de un cuadro: lo que se cuenta, mide o compra */
   --punto-anio: 18px;          /* punto de un año en PuntosAnios */
-  --boton-alto: 60px;
+  --boton-alto: 56px;
   --nav-alto: 56px;
-  --reserva-nav: 100px;   /* espacio al pie para que la navegación fija no tape contenido */
+  --reserva-nav: 88px;    /* espacio al pie para que la navegación fija no tape contenido */
 
   /* Capas: de la más baja a la más alta. Leaflet vive dentro de .ps-mapa (isolation: isolate) y no compite con estas. */
   --z-barra-superior: 20;
@@ -134,5 +135,4 @@
   /* Sombras */
   --sombra-1: 0 1px 2px rgba(51, 48, 44, 0.06), 0 6px 16px rgba(51, 48, 44, 0.08);
   --sombra-2: inset 0 1px 0 #ffffff, 0 2px 6px rgba(51, 48, 44, 0.06), 0 16px 34px rgba(63, 97, 28, 0.18);
-  --sombra-cta: 0 6px 14px rgba(63, 97, 28, 0.25);
 }

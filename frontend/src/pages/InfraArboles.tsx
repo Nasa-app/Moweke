@@ -123,7 +123,7 @@ export default function InfraArboles() {
       <CampoNumero etiqueta={t('infra_opcional', { campo: t('infra_arb_altura') })} nota={t('infra_arb_altura_nota')} valor={altura} onCambio={setAltura} />
       <CampoNumero entero etiqueta={t('infra_opcional', { campo: t('infra_arb_vacas') })} valor={vacas} onCambio={setVacas} />
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
-        <span style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-fuerte)' }}>{t('infra_opcional', { campo: t('infra_arb_animales') })}</span>
+        <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-fuerte)' }}>{t('infra_opcional', { campo: t('infra_arb_animales') })}</span>
         <span className="ps-nota" role="status">{marcando ? t('infra_arb_toca_animales') : animales ? null : t('infra_arb_sin_punto')}</span>
         <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
           <button type="button" className="ps-btn-secundario" aria-pressed={marcando} onClick={() => setMarcando((m) => !m)} style={{ flex: 1, minHeight: 48 }}>{t('infra_arb_marcar_animales')}</button>

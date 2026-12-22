@@ -81,7 +81,7 @@ export function RegistroCultivo({ idCultivo, onCambio }: { idCultivo: number; on
             min={desde}
             max={hoy}
             onChange={(e) => setFecha(e.target.value)}
-            style={{ flex: '1 1 150px', minWidth: 0, boxSizing: 'border-box', minHeight: 48, padding: '0 12px', borderRadius: 14, border: '2px solid var(--borde-control)', background: 'var(--blanco)', color: 'var(--carbon)', font: "var(--fw-fuerte) var(--fs-md) var(--font-texto)" }}
+            style={{ flex: '1 1 150px', minWidth: 0, boxSizing: 'border-box', minHeight: 48, padding: '0 12px', borderRadius: 14, border: '2px solid var(--borde-control)', background: 'var(--blanco)', color: 'var(--carbon)', font: "var(--fw-fuerte) var(--fs-sm) var(--font-texto)" }}
           />
           <button type="button" className="ps-btn" onClick={anotar} disabled={enviando || !fecha} style={{ flex: '1 1 110px', width: 'auto', minWidth: 0, boxSizing: 'border-box', padding: '0 16px' }}>
             {t('registro_guardar')}
@@ -96,7 +96,7 @@ export function RegistroCultivo({ idCultivo, onCambio }: { idCultivo: number; on
           <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
             {registro.labores.map((l) => (
               <li key={`${l.tipo}-${l.fecha}`} style={{ display: 'flex', alignItems: 'center', gap: 8, minHeight: 44 }}>
-                <span style={{ flex: 1, fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)' }}>{t(`labor_${l.tipo}`)}</span>
+                <span style={{ flex: 1, fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)' }}>{t(`labor_${l.tipo}`)}</span>
                 <span className="ps-detalle">{fechaCorta(l.fecha)}</span>
                 <button type="button" className="ps-btn-texto" onClick={() => quitar(l)} disabled={enviando} aria-label={t('registro_quitar_aria', { labor: t(`labor_${l.tipo}`), fecha: fechaCorta(l.fecha) })}>
                   {t('registro_quitar')}

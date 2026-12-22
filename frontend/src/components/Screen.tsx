@@ -1,6 +1,6 @@
 import type { MouseEvent, ReactNode } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { IconoVolver } from './icons'
+import { IconoPerfil, IconoVolver } from './icons'
 import { rutaSinMenu } from '../lib/rutas'
 import { useI18n } from '../i18n'
 
@@ -21,6 +21,16 @@ export function Screen({ children, sinMenu }: { children: ReactNode; sinMenu?: b
 // "Volver" lleva a la pantalla de la que se vino, no a una fija: casi todas se alcanzan desde varios lados. `volverA` es
 // el respaldo cuando no hay historial dentro de la app (un enlace directo, la app instalada). `fijo` fuerza `volverA`
 // donde volver atrás repetiría algo que ya se hizo (marcar el predio otra vez).
+export function BotonCuenta() {
+  const { t } = useI18n()
+  return (
+    <Link to="/ayuda" className="ps-cuenta" aria-label={t('nav_cuenta')}>
+      <IconoPerfil />
+    </Link>
+  )
+}
+
+// Sin `volverA` es una pestaña principal y lleva el botón de la cuenta.
 export function BarraSuperior({
   volverA,
   derecha,
@@ -54,6 +64,7 @@ export function BarraSuperior({
         <img src="/logo.webp" width={26} height={26} alt="" />
         mogen
       </span>
+      {volverA ? null : <BotonCuenta />}
       {derecha ? <div className="ps-topbar-der">{derecha}</div> : null}
     </div>
   )

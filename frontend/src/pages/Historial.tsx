@@ -99,7 +99,7 @@ export default function Historial() {
             <h2 id="aviso-familia" style={{ margin: 0, fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-fuerte)', color: 'var(--precaucion-texto)' }}>
               {t('historial_repetida', { nombre: repetida.nombre, n: repetida.anios })}
             </h2>
-            <span style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)', color: 'var(--precaucion-texto)' }}>{t('historial_alternar')}</span>
+            <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)', color: 'var(--precaucion-texto)' }}>{t('historial_alternar')}</span>
           </div>
         </section>
       ) : null}
@@ -116,11 +116,11 @@ export default function Historial() {
         <ol aria-label={t('historial_temporadas_aria')} style={{ margin: 'var(--space-4) var(--space-4) 0', padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 8 }}>
           {temporadas.map((h) => (
             <li key={h.clave} className="ps-card" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              <span aria-hidden="true" style={{ width: 52, height: 52, borderRadius: 26, background: 'var(--hundido)', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-titulo)', color: 'var(--verde)' }}>
+              <span aria-hidden="true" style={{ width: 52, height: 52, borderRadius: 26, background: 'var(--hundido)', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'var(--fs-2xl)', fontWeight: 'var(--fw-titulo)', color: 'var(--verde)' }}>
                 {h.especie[0]}
               </span>
               <span style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                <span style={{ fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-titulo)' }}>{h.especie}</span>
+                <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-titulo)' }}>{h.especie}</span>
                 <span className="ps-chip ps-chip-neutro" style={{ alignSelf: 'flex-start' }}>
                   {h.detalle}
                 </span>

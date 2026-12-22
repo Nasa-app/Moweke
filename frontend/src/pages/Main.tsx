@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Screen } from '../components/Screen'
+import { Screen, BarraSuperior } from '../components/Screen'
 import { Chip } from '../components/Chip'
 import { IconoCheck } from '../components/icons'
 import { BuscadorEspecies } from '../components/BuscadorEspecies'
@@ -27,9 +27,10 @@ export default function Main() {
 
   return (
     <Screen>
-      <div style={{ padding: '48px 16px 0 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-        <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 'var(--fw-titulo)', fontSize: 'var(--fs-2xl)', lineHeight: 1 }}>{t('cultivo_titulo')}</h1>
-        <Link to="/especies" className="ps-btn-texto" style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)', color: 'var(--verde)' }}>
+      <BarraSuperior />
+      <div className="ps-pad-16" style={{ marginTop: 'var(--space-3)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--space-3)' }}>
+        <h1 className="ps-h1" style={{ margin: 0 }}>{t('cultivo_titulo')}</h1>
+        <Link to="/especies" className="ps-btn-texto" style={{ color: 'var(--verde)' }}>
           {t('main_agregar')}
         </Link>
       </div>
@@ -70,8 +71,8 @@ export default function Main() {
       ) : (
         <>
           <div className="ps-pad-16" style={{ marginTop: 'var(--sep-seccion)', display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
-            <span style={{ fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-titulo)' }}>{nombreEspecie(activo.especie)}</span>
-            {activo.variedad_local ? <span style={{ fontSize: 'var(--fs-md)', color: 'var(--texto-tenue)' }}>{nombreVariedad(activo.especie, activo.variedad_local)}</span> : null}
+            <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-titulo)' }}>{nombreEspecie(activo.especie)}</span>
+            {activo.variedad_local ? <span style={{ fontSize: 'var(--fs-sm)', color: 'var(--texto-tenue)' }}>{nombreVariedad(activo.especie, activo.variedad_local)}</span> : null}
             {fenologia?.fase_actual ? <Chip tono="acento">{nombreFase(fenologia.fase_actual)}</Chip> : null}
             {fenologia?.estado === 'perdido' ? <Chip tono="riesgo">{t('main_perdido')}</Chip> : null}
           </div>
@@ -122,15 +123,15 @@ export default function Main() {
 
               <div className="ps-pad-16" style={{ marginTop: 'var(--space-3)', display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
                 <div className="ps-card" style={{ textAlign: 'center', padding: 12 }}>
-                  <span style={{ display: 'block', fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-titulo)' }}>{proxima?.fecha ? fechaCorta(proxima.fecha) : '—'}</span>
+                  <span style={{ display: 'block', fontSize: 'var(--fs-2xl)', fontWeight: 'var(--fw-titulo)' }}>{proxima?.fecha ? fechaCorta(proxima.fecha) : '—'}</span>
                   <span className="ps-nota">{proxima ? `${nombreClave(proxima.etapa)} · ${nombreHorizonte(proxima.horizonte).toLowerCase()}` : t('main_ciclo_completo')}</span>
                 </div>
                 <div className="ps-card" style={{ textAlign: 'center', padding: 12 }}>
-                  <span style={{ display: 'block', fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-titulo)' }}>{diasDesdeSiembra >= 0 ? diasDesdeSiembra : t('main_en_dias', { n: -diasDesdeSiembra })}</span>
+                  <span style={{ display: 'block', fontSize: 'var(--fs-2xl)', fontWeight: 'var(--fw-titulo)' }}>{diasDesdeSiembra >= 0 ? diasDesdeSiembra : t('main_en_dias', { n: -diasDesdeSiembra })}</span>
                   <span className="ps-nota">{diasDesdeSiembra >= 0 ? t('main_dias_desde_siembra') : t('main_dias_para_sembrar')}</span>
                 </div>
                 <Link to="/alertas" className="ps-card" style={{ textAlign: 'center', padding: 12, textDecoration: 'none', color: 'var(--carbon)' }}>
-                  <span style={{ display: 'block', fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-titulo)' }}>{perdida !== null ? `${aPorcentaje(perdida)}%` : '—'}</span>
+                  <span style={{ display: 'block', fontSize: 'var(--fs-2xl)', fontWeight: 'var(--fw-titulo)' }}>{perdida !== null ? `${aPorcentaje(perdida)}%` : '—'}</span>
                   <span className="ps-nota">{eventos ? t(eventos === 1 ? 'main_perdida_avisos_uno' : 'main_perdida_avisos_otros', { n: eventos }) : t('main_perdida_estimada')}</span>
                 </Link>
               </div>
@@ -152,7 +153,7 @@ export default function Main() {
                       ).map(([etiqueta, valor]) => (
                         <div key={etiqueta} style={{ display: 'flex', flexDirection: 'column-reverse' }}>
                           <dt className="ps-nota">{etiqueta}</dt>
-                          <dd style={{ margin: 0, fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-titulo)' }}>{valor}</dd>
+                          <dd style={{ margin: 0, fontSize: 'var(--fs-2xl)', fontWeight: 'var(--fw-titulo)' }}>{valor}</dd>
                         </div>
                       ))}
                     </dl>

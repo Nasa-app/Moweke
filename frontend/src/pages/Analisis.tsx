@@ -93,7 +93,7 @@ export default function Analisis() {
 
       <section aria-labelledby="especie" className="ps-pad-16" style={{ marginTop: 'var(--sep-seccion)' }}>
         <div className="ps-card" style={{ borderRadius: 24, display: 'flex', flexDirection: 'column', gap: 2 }}>
-          <h1 id="especie" style={{ margin: 0, fontSize: 'var(--fs-2xl)', fontWeight: 'var(--fw-titulo)', lineHeight: 1.05 }}>{nombre}</h1>
+          <h1 id="especie" style={{ margin: 0, fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-titulo)', lineHeight: 1.05 }}>{nombre}</h1>
           {candidata?.nombre_cientifico ? <span className="ps-contexto" style={{ fontStyle: 'italic' }}>{candidata.nombre_cientifico}</span> : null}
           {escenario !== 'observado' ? (
             <span className="ps-nota" role="status">
@@ -108,7 +108,7 @@ export default function Analisis() {
                 <CompatRing porcentaje={compat} tamano={72} />
               </span>
               <span style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                <span style={{ fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-titulo)', lineHeight: 1.1 }}>{t('analisis_pct_compatible', { n: compat })}</span>
+                <span style={{ fontSize: 'var(--fs-2xl)', fontWeight: 'var(--fw-titulo)', lineHeight: 1.1 }}>{t('analisis_pct_compatible', { n: compat })}</span>
                 <span className="ps-detalle">
                   {candidata.factor_limitante && compat < 100 ? t('analisis_limita', { factor: nombreClave(candidata.factor_limitante).toLowerCase() }) : t('analisis_compatible')}
                 </span>
@@ -240,11 +240,11 @@ export default function Analisis() {
           </h2>
           <div className="ps-pad-16" style={{ marginTop: 'var(--space-3)', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
             <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-              <span style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)' }}>{t('analisis_fecha_siembra')}</span>
+              <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)' }}>{t('analisis_fecha_siembra')}</span>
               <input type="date" value={fechaSiembra} onChange={(e) => setFechaSiembra(e.target.value)} required style={campoEstilo} />
             </label>
             <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-              <span style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)' }}>
+              <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)' }}>
                 {t('analisis_variedad')} <span className="ps-nota">({t('opcional').toLowerCase()})</span>
               </span>
               <input value={variedad} onChange={(e) => setVariedad(e.target.value)} maxLength={120} list="variedades-conocidas"

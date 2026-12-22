@@ -39,7 +39,7 @@ export default function OnbDatos() {
         </span>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
           <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-fuerte)', lineHeight: 1.2 }}>{t('onb_datos_sigue_titulo')}</span>
-          <span style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)', lineHeight: 1.35, color: 'var(--texto-tenue)' }}>
+          <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)', lineHeight: 1.35, color: 'var(--texto-tenue)' }}>
             {t('onb_datos_sigue_texto')}
           </span>
         </div>
@@ -47,7 +47,7 @@ export default function OnbDatos() {
 
       <section aria-label={t('onb_privacidad_titulo')} className="ps-pad-16" style={{ margin: 'var(--sep-seccion) var(--space-4) 0', background: 'var(--cielo)', color: 'var(--carbon)', borderRadius: 20, padding: 14, display: 'flex', flexDirection: 'column', gap: 12 }}>
         <h2 className="ps-h2">{t('onb_priv_titulo')}</h2>
-        <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 8, fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)', lineHeight: 1.3 }}>
+        <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 8, fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)', lineHeight: 1.3 }}>
           <li>{t('onb_priv_nombre')}</li>
           <li>{t('onb_priv_uso')}</li>
           <li>{t('onb_priv_borrar')}</li>

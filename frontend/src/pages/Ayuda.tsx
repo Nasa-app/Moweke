@@ -1,18 +1,24 @@
 import { IndiceSeccion } from '../components/IndiceSeccion'
+import { LangSwitch } from '../components/LangSwitch'
 import { Opciones } from '../components/Infra'
 import { guardarPerfilUso, usePerfilUso, type PerfilUso } from '../lib/perfilUso'
 import { useI18n } from '../i18n'
 
-// Ayuda: la cuenta y de dónde sale cada dato.
+// Cuenta y ayuda: el idioma, cómo se usa la app, los datos de la cuenta y de dónde sale cada dato.
 export default function Ayuda() {
   const { t } = useI18n()
   const perfil = usePerfilUso()
   return (
     <IndiceSeccion
-      titulo={t('nav_ayuda')}
+      volverA="/hoy"
+      titulo={t('nav_cuenta')}
       sub={t('ayuda_sub')}
       arriba={
         <div className="ps-pad-16" style={{ marginTop: 'var(--space-4)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--space-3)', marginBottom: 'var(--space-4)' }}>
+            <span className="ps-cuerpo">{t('ayuda_idioma')}</span>
+            <LangSwitch />
+          </div>
           <Opciones<PerfilUso>
             etiqueta={t('perfil_uso_titulo')}
             opciones={[

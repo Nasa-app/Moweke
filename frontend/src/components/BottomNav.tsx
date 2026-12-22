@@ -1,14 +1,14 @@
 import { Link, useLocation } from 'react-router-dom'
-import { IconoAyuda, IconoHoy, IconoLapiz, IconoTerreno } from './icons'
+import { IconoCultivos, IconoHoy, IconoTerreno, IconoVaca } from './icons'
 import { rutaSinMenu, seccionDe, type Seccion } from '../lib/rutas'
 import { ordenSecciones, usePerfilUso } from '../lib/perfilUso'
 import { useI18n } from '../i18n'
 
 const ITEMS = [
   { ruta: '/hoy', seccion: 'hoy', clave: 'nav_hoy', Icono: IconoHoy },
+  { ruta: '/cultivo', seccion: 'cultivos', clave: 'nav_cultivos', Icono: IconoCultivos },
+  { ruta: '/ganado', seccion: 'animales', clave: 'nav_animales', Icono: IconoVaca },
   { ruta: '/campo', seccion: 'campo', clave: 'nav_campo', Icono: IconoTerreno },
-  { ruta: '/planificar', seccion: 'planificar', clave: 'nav_planificar', Icono: IconoLapiz },
-  { ruta: '/ayuda', seccion: 'ayuda', clave: 'nav_ayuda', Icono: IconoAyuda },
 ] as const
 
 // La pestaña queda marcada en toda su sección, no solo en su pantalla principal: en /terreno/parcelas sigue activa Mi campo.

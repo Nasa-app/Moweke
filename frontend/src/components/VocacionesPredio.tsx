@@ -5,7 +5,6 @@ import { nombreEspecie } from '../lib/formato'
 import { useI18n } from '../i18n'
 import { Aviso } from './Aviso'
 import { Cargando } from './Cargando'
-import { Cuadro } from './Cuadro'
 import { AnilloNivel } from './grafico/AnilloNivel'
 import { DeDondeSale } from './DeDondeSale'
 
@@ -15,8 +14,7 @@ const DESTINO: Record<NotaVocacion['vocacion'], string> = { cultivos: '/especies
 
 const paso = (n: NivelVocacion) => PASOS.indexOf(n) + 1
 
-// Arriba de Mi campo: para qué sirve el terreno. Cuatro cuadros (cultivos, frutales, bosque, ganado) con su nivel y lo
-// que más dice de cada uno; tocar uno abre debajo las especies que lo sostienen, qué lo frena y de dónde sale.
+// Para qué sirve el terreno: cultivos, frutales, bosque y ganado con su nivel, del mejor al peor. Tocar uno abre debajo las especies que lo sostienen, qué lo frena y de dónde sale.
 export function VocacionesPredio({ idParcela }: { idParcela: number }) {
   const { t } = useI18n()
   const [estado, setEstado] = useState<{ id: number; datos: Datos | null; fallo: 'clima' | 'error' | null } | null>(null)
@@ -34,11 +32,6 @@ export function VocacionesPredio({ idParcela }: { idParcela: number }) {
 
   const actual = estado && estado.id === idParcela ? estado : null
   const factor = (f: string) => t(`voc_factor_${f}`)
-  const resumen = (n: NotaVocacion) => {
-    if (n.vocacion === 'ganado' && n.animales) return t('voc_animales_corto', { n: n.animales })
-    if (n.nivel_con_riego) return t('voc_con_riego', { nivel: paso(n.nivel_con_riego) })
-    return n.frena ? t('voc_frena', { factor: factor(n.frena) }) : undefined
-  }
   const nota = actual?.datos?.vocaciones.find((n) => n.vocacion === abierta) ?? null
 
   return (
@@ -50,21 +43,24 @@ export function VocacionesPredio({ idParcela }: { idParcela: number }) {
       ) : null}
       {actual?.fallo === 'error' ? <Aviso tono="error" style={{ margin: 0 }}>{t('voc_error')}</Aviso> : null}
       {actual?.datos ? (
-        <div className="ps-grid-2">
-          {actual.datos.vocaciones.map((n) => (
-            <Cuadro
+        <div className="ps-niveles">
+          {[...actual.datos.vocaciones].sort((a, b) => paso(b.nivel) - paso(a.nivel)).map((n) => (
+            <button
               key={n.vocacion}
-              valor={<AnilloNivel nivel={paso(n.nivel)} />}
-              titulo={<>{t(`voc_${n.vocacion}`)}<br /><span style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)' }}>{t(`voc_nivel_${n.nivel}`)}</span></>}
-              detalle={resumen(n)}
-              elegido={abierta === n.vocacion}
-              onTocar={() => setAbierta(abierta === n.vocacion ? null : n.vocacion)}
-            />
+              type="button"
+              className={`ps-nivel ${abierta === n.vocacion ? 'activo' : ''}`}
+              aria-expanded={abierta === n.vocacion}
+              onClick={() => setAbierta(abierta === n.vocacion ? null : n.vocacion)}
+            >
+              <AnilloNivel nivel={paso(n.nivel)} />
+              {t(`voc_${n.vocacion}`)}
+              <span className="visually-hidden">{t('voc_nivel_aria', { nivel: t(`voc_nivel_${n.nivel}`), n: paso(n.nivel) })}</span>
+            </button>
           ))}
         </div>
       ) : null}
       {nota ? (
-        <article className="ps-card" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
+        <article className="ps-card-plana" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
           <h3 className="ps-h2" style={{ margin: 0 }}>{t(`voc_${nota.vocacion}`)}: {t(`voc_nivel_${nota.nivel}`)}</h3>
           <span className="ps-cuerpo"><b>{t('voc_especies')}:</b> {nota.especies.length ? nota.especies.map((e) => nombreEspecie(e)).join(', ') : t('voc_sin_especies')}</span>
           {nota.frena ? <span className="ps-cuerpo">{t('voc_frena', { factor: factor(nota.frena) })}</span> : null}
@@ -75,7 +71,7 @@ export function VocacionesPredio({ idParcela }: { idParcela: number }) {
             {t('voc_fuente')}
             {nota.vocacion === 'ganado' ? ` ${t('voc_fuente_ganado')}` : ''}
           </DeDondeSale>
-          <Link to={DESTINO[nota.vocacion]} className="ps-btn">{nota.vocacion === 'ganado' ? t('voc_ver_ganado') : t('voc_ver_especies')}</Link>
+          <Link to={DESTINO[nota.vocacion]} className="ps-btn-secundario">{nota.vocacion === 'ganado' ? t('voc_ver_ganado') : t('voc_ver_especies')}</Link>
         </article>
       ) : null}
     </section>

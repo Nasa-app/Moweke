@@ -29,14 +29,14 @@ export default function Fuentes() {
                 <span key={o} className={`ps-chip ${CLASE_ORIGEN[o]}`}>{t(CLAVE_ORIGEN[o])}</span>
               ))}
             </span>
-            <h2 style={{ margin: 0, fontWeight: 'var(--fw-fuerte)', fontSize: 'var(--fs-xl)' }}>{f.titulo}</h2>
-            <span style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)' }}>{f.detalle}</span>
+            <h2 style={{ margin: 0, fontWeight: 'var(--fw-fuerte)', fontSize: 'var(--fs-lg)' }}>{f.titulo}</h2>
+            <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)' }}>{f.detalle}</span>
             <span className="ps-lectura">{f.nota}</span>
           </article>
         ))}
         <article className="ps-card" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <h2 style={{ margin: 0, fontWeight: 'var(--fw-fuerte)', fontSize: 'var(--fs-xl)' }}>{t('fuentes_tus_parcelas')}</h2>
-          <span style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-medio)' }}>{t('fuentes_lo_que_marcas')}</span>
+          <h2 style={{ margin: 0, fontWeight: 'var(--fw-fuerte)', fontSize: 'var(--fs-lg)' }}>{t('fuentes_tus_parcelas')}</h2>
+          <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)' }}>{t('fuentes_lo_que_marcas')}</span>
           <span className="ps-lectura">{t('fuentes_se_guarda')}</span>
         </article>
       </div>
