@@ -5,6 +5,7 @@ import { haceDias } from '../lib/temporalidad'
 import { useI18n } from '../i18n'
 import { tr } from '../i18n/dictionary'
 import { Aviso } from './Aviso'
+import { DeDondeSale } from './DeDondeSale'
 
 type RiegoConEstimacion = Extract<Riego, { estado: 'regar_ya' | 'proximos_dias' | 'sin_necesidad' }>
 
@@ -59,20 +60,20 @@ export function TarjetaRiego({ riego, idCultivo, hoy, onCambio }: {
     <section
       className="ps-card"
       aria-labelledby="riego-titulo"
-      style={{ margin: '14px 16px 0 16px', display: 'flex', flexDirection: 'column', gap: 8, boxShadow: resaltada ? '0 0 0 2px var(--semaforo-amarillo), var(--sombra-1)' : undefined }}
+      style={{ margin: 'var(--sep-seccion) var(--space-4) 0', display: 'flex', flexDirection: 'column', gap: 8, boxShadow: resaltada ? '0 0 0 2px var(--semaforo-amarillo), var(--sombra-1)' : undefined }}
     >
       <span className="ps-contexto">{t('riego_titulo')}</span>
-      <h2 id="riego-titulo" style={{ margin: 0, fontSize: 'var(--fs-xl)', fontWeight: 700, lineHeight: 1.15 }}>{titulo}</h2>
-      <span style={{ fontSize: 'var(--fs-md)', fontWeight: 700 }}>{detalle}</span>
+      <h2 id="riego-titulo" style={{ margin: 0, fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-fuerte)', lineHeight: 1.15 }}>{titulo}</h2>
+      <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)' }}>{detalle}</span>
       <span className="ps-detalle">
         {t('riego_agua')}: {r.agua_pct}% · {t('riego_umbral')} {r.umbral_pct}%
         {r.ultimo_riego ? ` · ${t('riego_ultimo')}: ${fechaCorta(r.ultimo_riego)}` : ''}
       </span>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
         <span className="ps-contexto">{t('riego_estos_dias')}</span>
         {r.lluvia_reciente ? (
-          <span style={{ fontSize: 'var(--fs-md)', fontWeight: 700 }}>
+          <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)' }}>
             {r.lluvia_reciente.dias_con_dato < Math.ceil(r.lluvia_reciente.dias / 2)
               ? t('riego_lluvia_sin_datos')
               : !r.lluvia_reciente.ultima_lluvia
@@ -83,20 +84,16 @@ export function TarjetaRiego({ riego, idCultivo, hoy, onCambio }: {
         {r.humedad_suelo_nasa ? (
           <span style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
             <span className="ps-chip ps-chip-clima" style={{ flexShrink: 0 }}>NASA</span>
-            <span style={{ fontSize: 'var(--fs-md)', fontWeight: 700 }}>
+            <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)' }}>
               {t('riego_humedad_nasa', { cuando: haceDias(diasEntre(r.humedad_suelo_nasa.fecha, hoy)), pct: Math.round(r.humedad_suelo_nasa.zona_raices * 100) })}
             </span>
           </span>
         ) : null}
-        <span className="ps-nota">
-          {t('riego_fuente_lluvia')}
-          {r.humedad_suelo_nasa ? t('riego_fuente_humedad', { km: r.humedad_suelo_nasa.resolucion_km, n: diasEntre(r.humedad_suelo_nasa.fecha, hoy) }) : ''}
-        </span>
       </div>
 
       {regoHoy ? (
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <span style={{ fontSize: 'var(--fs-md)', fontWeight: 700, color: 'var(--verde)' }}>{t('riego_anotado')}</span>
+          <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)', color: 'var(--verde)' }}>{t('riego_anotado')}</span>
           <button type="button" className="ps-btn-texto" disabled={enviando} onClick={() => cambiar(() => anularRiego(idCultivo, hoy))}>
             {t('riego_deshacer')}
           </button>
@@ -108,10 +105,16 @@ export function TarjetaRiego({ riego, idCultivo, hoy, onCambio }: {
       )}
 
       {error ? <Aviso tono="error" style={{ margin: 0 }}>{error}</Aviso> : null}
-      <span className="ps-nota">
-        {t('riego_estimacion')}
-        {r.suelo_medido ? '' : t('riego_suelo_promedio')}
-      </span>
+      <DeDondeSale>
+        <p style={{ margin: 0 }}>
+          {t('riego_estimacion')}
+          {r.suelo_medido ? '' : t('riego_suelo_promedio')}
+        </p>
+        <p style={{ margin: 'var(--space-2) 0 0' }}>
+          {t('riego_fuente_lluvia')}
+          {r.humedad_suelo_nasa ? t('riego_fuente_humedad', { km: r.humedad_suelo_nasa.resolucion_km, n: diasEntre(r.humedad_suelo_nasa.fecha, hoy) }) : ''}
+        </p>
+      </DeDondeSale>
     </section>
   )
 }

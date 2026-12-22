@@ -68,7 +68,7 @@ export function VistaSolViento({ escena, inicial, agua }: { escena: Escena; inic
   const boton = (activo: boolean): React.CSSProperties => ({
     minHeight: 48, padding: '8px 14px', borderRadius: 999, border: `2px solid ${activo ? 'var(--verde)' : 'var(--linea)'}`,
     background: activo ? 'var(--menta)' : 'var(--blanco)', color: 'var(--carbon)', fontFamily: 'var(--font-texto)',
-    fontSize: 'var(--fs-md)', fontWeight: 700, cursor: 'pointer',
+    fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)', cursor: 'pointer',
   })
 
   return (
@@ -85,7 +85,7 @@ export function VistaSolViento({ escena, inicial, agua }: { escena: Escena; inic
           <g ref={rosa}>
             {[['N', 0], ['E', 90], ['S', 180], ['O', 270]].map(([l, g]) => (
               <text key={l} x="48" y="20" textAnchor="middle" transform={`rotate(${g} 48 48)`}
-                style={{ font: "800 15px 'Alegreya Sans', system-ui", fill: l === 'N' ? 'var(--semaforo-rojo)' : 'var(--carbon)' }}>{l}</text>
+                style={{ font: "600 15px 'Atkinson Hyperlegible Next', system-ui", fill: l === 'N' ? 'var(--semaforo-rojo)' : 'var(--carbon)' }}>{l}</text>
             ))}
             <path d="M48 26 L53 48 L48 44 L43 48 Z" fill="var(--semaforo-rojo)" />
             <path d="M48 70 L53 48 L48 52 L43 48 Z" fill="var(--borde-control)" />
@@ -115,20 +115,20 @@ export function VistaSolViento({ escena, inicial, agua }: { escena: Escena; inic
       </div>
 
       <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-        <span style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--fs-md)', fontWeight: 700 }}>
+        <span style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)' }}>
           <span>{t('sol_fecha')}</span><span>{diaMes} {nombreDelMes}</span>
         </span>
         <input type="range" min={1} max={365} value={dia} onChange={(e) => setDia(Number(e.target.value))} style={{ width: '100%', accentColor: 'var(--verde)' }} />
       </label>
       <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-        <span style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--fs-md)', fontWeight: 700 }}>
+        <span style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)' }}>
           <span>{t('sol_hora')}</span><span>{horaTexto(hora)}</span>
         </span>
         <input type="range" min={HORA_MIN} max={HORA_MAX} step={0.25} value={hora}
           onChange={(e) => { setAndando(false); setHora(Number(e.target.value)) }} style={{ width: '100%', accentColor: 'var(--ilus-sol)' }} />
       </label>
 
-      <div className="ps-card" style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 'var(--fs-md)' }}>
+      <div className="ps-card" style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 'var(--fs-sm)' }}>
         {luz.salida !== null && luz.puesta !== null && horasLuz !== null ? (
           <p style={{ margin: 0 }}>☀️ {t('sol_salida_puesta', { salida: horaTexto(luz.salida), puesta: horaTexto(luz.puesta), horas: `${Math.floor(horasLuz)} h ${Math.round((horasLuz % 1) * 60)} min` })}</p>
         ) : null}
@@ -138,8 +138,8 @@ export function VistaSolViento({ escena, inicial, agua }: { escena: Escena; inic
             ? t('sol_viento', { mes: nombreDelMes, rumbo: rumbo(viento.desde_grados), pct: viento.frecuencia_pct, kmh: numero(viento.velocidad_media_ms * 3.6) })
             : t('sol_sin_viento')}
         </p>
-        {capa === 'sombra' && sombraAhora && predio ? <p style={{ margin: 0, fontWeight: 700 }}>{t('sol_pct_sombra', { hora: horaTexto(hora), pct: porcentaje(sombraAhora, predio) })}</p> : null}
-        {capa === 'abrigo' && abrigoMes && predio ? <p style={{ margin: 0, fontWeight: 700 }}>{t('sol_pct_abrigo', { mes: nombreDelMes, pct: porcentaje(abrigoMes, predio) })}</p> : null}
+        {capa === 'sombra' && sombraAhora && predio ? <p style={{ margin: 0, fontWeight: 'var(--fw-fuerte)' }}>{t('sol_pct_sombra', { hora: horaTexto(hora), pct: porcentaje(sombraAhora, predio) })}</p> : null}
+        {capa === 'abrigo' && abrigoMes && predio ? <p style={{ margin: 0, fontWeight: 'var(--fw-fuerte)' }}>{t('sol_pct_abrigo', { mes: nombreDelMes, pct: porcentaje(abrigoMes, predio) })}</p> : null}
         {capa === 'energia' && escena.energia?.disponible ? <TextoEnergia escena={escena} /> : null}
         {capa === 'agua' && agua ? (
           <>
@@ -157,8 +157,8 @@ export function VistaSolViento({ escena, inicial, agua }: { escena: Escena; inic
       </ul>
 
       <details className="ps-detalle">
-        <summary style={{ cursor: 'pointer', fontWeight: 700 }}>{t('sol_limites_titulo')}</summary>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18 }}>
+        <summary style={{ cursor: 'pointer', fontWeight: 'var(--fw-fuerte)' }}>{t('sol_limites_titulo')}</summary>
+        <ul style={{ margin: 'var(--space-2) 0 0', paddingLeft: 18 }}>
           <li>{t('sol_limite_relieve')}</li>
           <li>{t('sol_limite_arboles')}</li>
           <li>{t('sol_limite_viento')}</li>
@@ -167,7 +167,7 @@ export function VistaSolViento({ escena, inicial, agua }: { escena: Escena; inic
           {agua ? <li>{t('sol_limite_agua')}</li> : null}
         </ul>
       </details>
-      <p className="ps-nota" style={{ margin: 0, fontSize: 'var(--fs-xs)' }}>{t('sol_fuentes')}</p>
+      <p className="ps-nota" style={{ margin: 0 }}>{t('sol_fuentes')}</p>
     </div>
   )
 }
@@ -193,7 +193,7 @@ function TextoEnergia({ escena }: { escena: Escena }) {
           {m.sitios.map((s, n) => (
             <p key={n} style={{ margin: 0 }}>🌀 {t('sol_molino', { n: n + 1, torre: s.torre_m, v: numero(s.viento_rotor_ms, 1), kmh: numero(s.viento_rotor_ms * 3.6) })}</p>
           ))}
-          <p style={{ margin: 0, fontWeight: 700 }}>{t(`sol_molino_${m.veredicto}`)}</p>
+          <p style={{ margin: 0, fontWeight: 'var(--fw-fuerte)' }}>{t(`sol_molino_${m.veredicto}`)}</p>
         </>
       ) : <p style={{ margin: 0 }}>🌀 {t(m.motivo === 'sin_viento' ? 'sol_molino_sin_viento' : 'sol_molino_sin_sitio')}</p>}
     </>

@@ -6,14 +6,14 @@ import { Cuadro } from './Cuadro'
 import { DeDondeSale } from './DeDondeSale'
 import { PuntosAnios } from './grafico/PuntosAnios'
 import { ConteoDibujos } from './grafico/ConteoDibujos'
-import { IconoGota, IconoVaca } from './icons'
+import { IconoVaca } from './icons'
 
 const pintar = (nodo: React.ReactNode) =>
   renderToString(<MemoryRouter><I18nProvider>{nodo}</I18nProvider></MemoryRouter>)
 
 describe('piezas comunes', () => {
   it('Cuadro tocable lleva flecha y la marca la reemplaza', () => {
-    const conFlecha = pintar(<Cuadro icono={<IconoGota />} esquina="Hoy" titulo="Regar" destino="/riego" variante="boton" />)
+    const conFlecha = pintar(<Cuadro valor="12 mm" estado="Hoy" titulo="Regar" destino="/riego" />)
     expect(conFlecha).toContain('href="/riego"')
     expect(conFlecha).toContain('ps-cuadro-flecha')
     const hecho = pintar(<Cuadro titulo="Regar" onTocar={() => {}} marca={<span>✓</span>} />)

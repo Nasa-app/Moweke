@@ -4,7 +4,7 @@ export function Cargando({ texto, detalle, compacto = false }: { texto: string; 
   if (compacto) {
     return (
       <div role="status" aria-live="polite" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-        <span className="ps-nota" style={{ fontWeight: 700 }}>{texto}</span>
+        <span className="ps-nota" style={{ fontWeight: 'var(--fw-fuerte)' }}>{texto}</span>
         <span className="ps-carga-barra" aria-hidden="true" />
       </div>
     )
@@ -13,7 +13,7 @@ export function Cargando({ texto, detalle, compacto = false }: { texto: string; 
     <div role="status" aria-live="polite" className="ps-card-plana ps-cargando">
       <span className="ps-rueda" aria-hidden="true" />
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 700, lineHeight: 1.2 }}>{texto}</span>
+        <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-fuerte)', lineHeight: 1.2 }}>{texto}</span>
         <span className="ps-carga-barra" aria-hidden="true" />
         {detalle ? <span className="ps-nota">{detalle}</span> : null}
       </div>

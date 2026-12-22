@@ -15,7 +15,7 @@ export default function AguaPredio() {
     <Screen>
       <BarraSuperior volverA="/planificar" />
       <Titulo sub={t('agua_predio_sub')}>{t('agua_predio_titulo')}</Titulo>
-      {activo ? <TarjetaAguaTemporada idCultivo={activo.id} /> : <p className="ps-nota" style={{ margin: '14px 20px 0' }}>{t('agua_predio_sin_cultivo')}</p>}
+      {activo ? <TarjetaAguaTemporada idCultivo={activo.id} /> : <p className="ps-nota" style={{ margin: 'var(--space-3) var(--space-4) 0' }}>{t('agua_predio_sin_cultivo')}</p>}
       <TarjetaDesague idParcela={idParcela} />
       <TarjetaSistemaHidrico key={idParcela} idParcela={idParcela} />
     </Screen>

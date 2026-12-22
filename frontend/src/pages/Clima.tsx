@@ -97,29 +97,29 @@ export default function Clima() {
       <Titulo>{t('clima_titulo')}</Titulo>
 
       {sinClima ? (
-        <Link to="/terreno/preparando" className="ps-card-plana" style={{ margin: '12px 16px 0 16px', textDecoration: 'none', color: 'var(--carbon)', display: 'flex', alignItems: 'center', gap: 12 }}>
-          <span style={{ flex: 1, fontSize: 'var(--fs-md)', fontWeight: 700 }}>{t('inicio_reuniendo_clima')}</span>
-          <span style={{ fontSize: 'var(--fs-md)', fontWeight: 700, color: 'var(--verde)' }}>{t('inicio_ver_avance')}</span>
+        <Link to="/terreno/preparando" className="ps-card-plana" style={{ margin: 'var(--space-3) var(--space-4) 0', textDecoration: 'none', color: 'var(--carbon)', display: 'flex', alignItems: 'center', gap: 12 }}>
+          <span style={{ flex: 1, fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)' }}>{t('inicio_reuniendo_clima')}</span>
+          <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)', color: 'var(--verde)' }}>{t('inicio_ver_avance')}</span>
         </Link>
       ) : null}
       {error ? (
-        <div className="ps-pad" style={{ margin: '12px 0 0 0' }}>
+        <div className="ps-pad" style={{ margin: 'var(--space-3) 0 0' }}>
 <Aviso tono="error">{error}</Aviso>
 </div>
       ) : null}
-      {!clima && !sinClima && !error ? <p className="ps-pad ps-atribucion" style={{ margin: '12px 0 0 0' }}>{t('cargando')}</p> : null}
+      {!clima && !sinClima && !error ? <p className="ps-pad ps-atribucion" style={{ margin: 'var(--space-3) 0 0' }}>{t('cargando')}</p> : null}
 
       {clima ? (
         <>
-          <div className="ps-pad-16" style={{ marginTop: 14 }}>
-            <div role="group" aria-label={t('clima_dato_aria')} style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 6, padding: 5, borderRadius: 18, background: 'var(--cielo)' }}>
+          <div className="ps-pad-16" style={{ marginTop: 'var(--space-3)' }}>
+            <div role="group" aria-label={t('clima_dato_aria')} className="ps-grupo-pestanas" style={{ ['--columnas' as string]: PESTANAS.length }}>
               {PESTANAS.map((p) => (
                 <button
                   key={p}
                   type="button"
                   aria-pressed={pestana === p}
                   onClick={() => setPestana(p)}
-                  style={{ minHeight: 48, borderRadius: 14, border: 'none', background: pestana === p ? 'var(--agua)' : 'transparent', color: pestana === p ? 'var(--blanco)' : 'var(--carbon)', font: `${pestana === p ? 800 : 700} 16px 'Alegreya Sans', sans-serif`, cursor: 'pointer' }}
+                  className={`ps-pill ${pestana === p ? 'activo' : ''}`}
                 >
                   {t(`clima_pestana_${p.toLowerCase()}`)}
                 </button>
@@ -127,11 +127,11 @@ export default function Clima() {
             </div>
           </div>
 
-          <div className="ps-pad-16" style={{ marginTop: 12 }}>
+          <div className="ps-pad-16" style={{ marginTop: 'var(--space-3)' }}>
             <div style={{ background: 'var(--cielo)', borderRadius: 22, padding: '14px 12px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <span style={{ fontSize: 'var(--fs-md)', fontWeight: 700 }}>{t(`clima_leyenda_${pestana.toLowerCase()}`)}</span>
+              <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)' }}>{t(`clima_leyenda_${pestana.toLowerCase()}`)}</span>
               <Grafico dias={dias} pestana={pestana} hoy={hoy} />
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--texto-tenue)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)', color: 'var(--texto-tenue)' }}>
                 <span>{fechaCorta(dias[0]?.fecha)}</span>
                 <span>{t('clima_linea_hoy')}</span>
                 <span>{fechaCorta(dias[dias.length - 1]?.fecha)}</span>
@@ -139,26 +139,26 @@ export default function Clima() {
             </div>
           </div>
 
-          <div className="ps-pad-16" style={{ marginTop: 12, display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
+          <div className="ps-pad-16" style={{ marginTop: 'var(--space-3)', display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
             <div className="ps-card" style={{ textAlign: 'center', padding: 12 }}>
-              <span style={{ display: 'block', fontSize: 'var(--fs-xl)', fontWeight: 800 }}>{maximas.length ? `${numero(Math.max(...maximas), 1)}°` : '—'}</span>
+              <span style={{ display: 'block', fontSize: 'var(--fs-2xl)', fontWeight: 'var(--fw-titulo)' }}>{maximas.length ? `${numero(Math.max(...maximas), 1)}°` : '—'}</span>
               <span className="ps-nota">{t('clima_dia_calido')}</span>
             </div>
             <div className="ps-card" style={{ textAlign: 'center', padding: 12 }}>
-              <span style={{ display: 'block', fontSize: 'var(--fs-xl)', fontWeight: 800 }}>{pasados.length ? `${numero(lluvia)} mm` : '—'}</span>
+              <span style={{ display: 'block', fontSize: 'var(--fs-2xl)', fontWeight: 'var(--fw-titulo)' }}>{pasados.length ? `${numero(lluvia)} mm` : '—'}</span>
               <span className="ps-nota">{t('clima_lluvia')}</span>
             </div>
             <div className="ps-card" style={{ textAlign: 'center', padding: 12 }}>
-              <span style={{ display: 'block', fontSize: 'var(--fs-xl)', fontWeight: 800 }}>{pasados.length ? heladas : '—'}</span>
+              <span style={{ display: 'block', fontSize: 'var(--fs-2xl)', fontWeight: 'var(--fw-titulo)' }}>{pasados.length ? heladas : '—'}</span>
               <span className="ps-nota">{t(heladas === 1 ? 'clima_helada_uno' : 'clima_helada_otros')}</span>
             </div>
           </div>
-          <p className="ps-pad ps-atribucion" style={{ margin: '6px 0 0 0' }}>
+          <p className="ps-pad ps-atribucion" style={{ margin: 'var(--space-2) 0 0' }}>
             {t('clima_ultimos_dias', { n: pasados.length })}
           </p>
 
-          <section className="ps-pad-16" style={{ marginTop: 16 }}>
-            <h2 className="ps-h2" style={{ margin: '0 4px 8px 4px' }}>
+          <section className="ps-pad-16" style={{ marginTop: 'var(--sep-seccion)' }}>
+            <h2 className="ps-h2" style={{ margin: '0 0 var(--space-2)' }}>
               {t('clima_proximos_dias')}
             </h2>
             {proximos.length ? (
@@ -169,23 +169,23 @@ export default function Clima() {
                   const Icono = helada ? IconoHelada : llueve ? IconoLluvia : IconoCalor
                   return (
                     <li key={d.fecha} aria-label={`${t('clima_dia_aria', { fecha: fechaCorta(d.fecha), min: numero(d.tmin), max: numero(d.tmax) })}${llueve ? t('clima_dia_aria_lluvia', { mm: numero(d.lluvia_mm) }) : ''}${helada ? t('clima_dia_aria_helada') : ''}`} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, borderRadius: 12, background: helada ? 'var(--precaucion-fondo)' : undefined, padding: '2px 0' }}>
-                      <span style={{ fontSize: 'var(--fs-sm)', fontWeight: helada ? 700 : 700, color: helada ? 'var(--precaucion-texto)' : 'var(--texto-tenue)' }}>{diaSemana(d.fecha)}</span>
+                      <span style={{ fontSize: 'var(--fs-sm)', fontWeight: helada ? 'var(--fw-fuerte)' : 'var(--fw-medio)', color: helada ? 'var(--precaucion-texto)' : 'var(--texto-tenue)' }}>{diaSemana(d.fecha)}</span>
                       <Icono tamano={20} stroke={helada ? 'var(--precaucion-texto)' : llueve ? 'var(--agua)' : 'currentColor'} />
-                      <span style={{ fontSize: 'var(--fs-md)', fontWeight: 700 }}>{numero(d.tmax)}°</span>
-                      <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--texto-tenue)' }}>{numero(d.tmin)}°</span>
+                      <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)' }}>{numero(d.tmax)}°</span>
+                      <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)', color: 'var(--texto-tenue)' }}>{numero(d.tmin)}°</span>
                     </li>
                   )
                 })}
               </ol>
             ) : (
-              <p className="ps-cuerpo" style={{ margin: '0 4px' }}>{t('clima_sin_pronostico')}</p>
+              <p className="ps-cuerpo" style={{ margin: 0 }}>{t('clima_sin_pronostico')}</p>
             )}
           </section>
 
-          <Link to="/fuentes" className="ps-pad ps-atribucion" style={{ margin: 'auto 0 0 0', padding: '16px 20px 8px 20px', textDecoration: 'none' }}>
+          <Link to="/fuentes" className="ps-pad ps-atribucion" style={{ margin: 'auto 0 0', padding: '16px 20px 8px 20px', textDecoration: 'none' }}>
             {t('clima_fuentes')}
           </Link>
-          <p className="ps-pad ps-atribucion" style={{ margin: 0, padding: '0 20px 32px 20px' }}>
+          <p className="ps-pad ps-atribucion" style={{ margin: 0, padding: '0 16px 32px 16px' }}>
             {t('clima_licencia_1')} <a href="https://www.met.no/en" target="_blank" rel="noopener noreferrer">MET Norway</a>, {t('clima_licencia_2')}{' '}
             <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. {t('clima_licencia_3')}
           </p>

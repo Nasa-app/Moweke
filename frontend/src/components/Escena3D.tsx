@@ -55,7 +55,7 @@ interface Estado {
 function cartel(texto: string, escala: number): THREE.Sprite {
   const c = document.createElement('canvas')
   const g = c.getContext('2d')!
-  const fuente = "700 44px 'Alegreya Sans', system-ui, sans-serif"
+  const fuente = "600 44px 'Atkinson Hyperlegible Next', system-ui, sans-serif"
   g.font = fuente
   c.width = Math.ceil(g.measureText(texto).width) + 40
   c.height = 64
@@ -84,7 +84,7 @@ function letrero(texto: string, fondo: string, color: string, px = 128): THREE.S
   g.arc(px / 2, px / 2, px / 2 - 4, 0, Math.PI * 2)
   g.fill()
   g.fillStyle = color
-  g.font = `800 ${Math.round(px * (texto.length > 2 ? 0.34 : 0.52))}px 'Alegreya Sans', system-ui, sans-serif`
+  g.font = `600 ${Math.round(px * (texto.length > 2 ? 0.34 : 0.52))}px 'Atkinson Hyperlegible Next', system-ui, sans-serif`
   g.textAlign = 'center'
   g.textBaseline = 'middle'
   g.fillText(texto, px / 2, px / 2 + px * 0.03)

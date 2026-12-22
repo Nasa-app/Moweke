@@ -159,9 +159,9 @@ export function PanelSolViento({ escena, agua, inicial, fondo }: {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-      <div role="group" aria-label={t('sol_titulo')} style={{ display: 'grid', gridTemplateColumns: `repeat(${pestanas.length}, minmax(0, 1fr))`, gap: 4, padding: 4, borderRadius: 30, background: 'var(--hundido)' }}>
+      <div role="group" aria-label={t('sol_titulo')} className="ps-grupo-pestanas" style={{ ['--columnas' as string]: pestanas.length }}>
         {pestanas.map((p) => (
-          <button key={p} type="button" aria-pressed={pestana === p} onClick={() => setPestana(p)} className={`ps-pill ${pestana === p ? 'activo' : ''}`} style={{ borderRadius: 26, minHeight: 48 }}>
+          <button key={p} type="button" aria-pressed={pestana === p} onClick={() => setPestana(p)} className={`ps-pill ${pestana === p ? 'activo' : ''}`}>
             {t(`mapa_pestana_${p}`)}
           </button>
         ))}
@@ -191,7 +191,7 @@ export function PanelSolViento({ escena, agua, inicial, fondo }: {
       ) : null}
 
       <div className="ps-card" style={{ padding: 'var(--space-5)', display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2) var(--space-5)', fontSize: 'var(--fs-md)', fontWeight: 800 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2) var(--space-5)', fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-fuerte)' }}>
           {pestana === 'sol' ? (
             <>
               <span style={LEYENDA}><span aria-hidden="true" style={{ ...PUNTO, background: css('sol') }} />{t('mapa_ley_sol')}</span>
@@ -200,7 +200,7 @@ export function PanelSolViento({ escena, agua, inicial, fondo }: {
             </>
           ) : pestana === 'viento' ? (
             <>
-              <span style={LEYENDA}><span aria-hidden="true" style={{ fontSize: 20, lineHeight: 1, color: 'var(--carbon)' }}>➜</span>{t('mapa_ley_viento')}</span>
+              <span style={LEYENDA}><span aria-hidden="true" style={{ fontSize: 'var(--fs-lg)', lineHeight: 1, color: 'var(--carbon)' }}>➜</span>{t('mapa_ley_viento')}</span>
               <span style={LEYENDA}><span aria-hidden="true" style={{ ...BARRA, background: css('abrigoFuerte') }} />{t('mapa_ley_abrigo_fuerte')}</span>
               <span style={LEYENDA}><span aria-hidden="true" style={{ ...BARRA, background: css('abrigoLeve') }} />{t('mapa_ley_abrigo_leve')}</span>
             </>
@@ -258,7 +258,7 @@ export function PanelSolViento({ escena, agua, inicial, fondo }: {
               ...((e.molinos.sitios ?? []).map((s, n) => [t('mapa_fila_molino', { n: n + 1 }), `${s.torre_m} m · ${numero(s.viento_rotor_ms, 1)} m/s`]) as [string, string][]),
             ]} />
             {e.paneles.kwp_origen === 'por_defecto' ? <span className="ps-nota">{t('sol_paneles_defecto')}</span> : null}
-            {e.molinos.disponible ? <span style={{ fontWeight: 700 }}>{t(`sol_molino_${e.molinos.veredicto}`)}</span>
+            {e.molinos.disponible ? <span style={{ fontWeight: 'var(--fw-fuerte)' }}>{t(`sol_molino_${e.molinos.veredicto}`)}</span>
               : <span className="ps-nota">{t(e.molinos.motivo === 'sin_viento' ? 'sol_molino_sin_viento' : 'sol_molino_sin_sitio')}</span>}
           </>
         ) : null}
@@ -283,7 +283,7 @@ export function PanelSolViento({ escena, agua, inicial, fondo }: {
         {ver3d ? t('mapa_ver_plano') : t('mapa_ver_3d')}
       </button>
       {ver3d ? <VistaSolViento escena={escena} agua={agua} inicial={{ dia, hora }} /> : null}
-      <p className="ps-nota" style={{ margin: 0, fontSize: 'var(--fs-xs)' }}>{t('sol_fuentes')}</p>
+      <p className="ps-nota" style={{ margin: 0 }}>{t('sol_fuentes')}</p>
     </div>
   )
 }
@@ -293,7 +293,7 @@ function Deslizador({ etiqueta, valor, min, max, paso, actual, onCambio }: {
 }) {
   return (
     <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-      <span style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--fs-md)', fontWeight: 700 }}>
+      <span style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)' }}>
         <span>{etiqueta}</span><span>{valor}</span>
       </span>
       <input type="range" min={min} max={max} step={paso} value={actual} onChange={(ev) => onCambio(Number(ev.target.value))} style={{ width: '100%', accentColor: 'var(--verde)' }} />

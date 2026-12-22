@@ -94,48 +94,48 @@ export default function Historial() {
       <Titulo>{t('historial_titulo')}</Titulo>
 
       {repetida ? (
-        <section aria-labelledby="aviso-familia" className="ps-pad-16" style={{ marginTop: 16, padding: 14, borderRadius: 22, background: 'var(--precaucion-fondo, var(--hundido))' }}>
+        <section aria-labelledby="aviso-familia" className="ps-pad-16" style={{ marginTop: 'var(--sep-seccion)', padding: 14, borderRadius: 22, background: 'var(--precaucion-fondo, var(--hundido))' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <h2 id="aviso-familia" style={{ margin: 0, fontSize: 'var(--fs-lg)', fontWeight: 700, color: 'var(--precaucion-texto)' }}>
+            <h2 id="aviso-familia" style={{ margin: 0, fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-fuerte)', color: 'var(--precaucion-texto)' }}>
               {t('historial_repetida', { nombre: repetida.nombre, n: repetida.anios })}
             </h2>
-            <span style={{ fontSize: 'var(--fs-md)', fontWeight: 700, color: 'var(--precaucion-texto)' }}>{t('historial_alternar')}</span>
+            <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)', color: 'var(--precaucion-texto)' }}>{t('historial_alternar')}</span>
           </div>
         </section>
       ) : null}
 
-      {declaradas === null ? <p className="ps-pad ps-nota" style={{ margin: '16px 0 0 0' }}>{t('cargando')}</p> : null}
-      {fallo ? <div className="ps-pad" style={{ margin: '16px 0 0 0' }}>
+      {declaradas === null ? <p className="ps-pad ps-nota" style={{ margin: 'var(--space-4) 0 0' }}>{t('cargando')}</p> : null}
+      {fallo ? <div className="ps-pad" style={{ margin: 'var(--space-4) 0 0' }}>
 <Aviso tono="error">{t('cultivos_error')}</Aviso>
 </div> : null}
       {declaradas !== null && !fallo && temporadas.length === 0 ? (
-        <p className="ps-pad ps-cuerpo" style={{ margin: '16px 0 0 0' }}>{t('historial_vacio')}</p>
+        <p className="ps-pad ps-cuerpo" style={{ margin: 'var(--space-4) 0 0' }}>{t('historial_vacio')}</p>
       ) : null}
 
       {temporadas.length ? (
-        <ol aria-label={t('historial_temporadas_aria')} style={{ margin: '16px 16px 0 16px', padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <ol aria-label={t('historial_temporadas_aria')} style={{ margin: 'var(--space-4) var(--space-4) 0', padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 8 }}>
           {temporadas.map((h) => (
             <li key={h.clave} className="ps-card" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              <span aria-hidden="true" style={{ width: 52, height: 52, borderRadius: 26, background: 'var(--hundido)', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'var(--fs-xl)', fontWeight: 800, color: 'var(--verde)' }}>
+              <span aria-hidden="true" style={{ width: 52, height: 52, borderRadius: 26, background: 'var(--hundido)', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'var(--fs-2xl)', fontWeight: 'var(--fw-titulo)', color: 'var(--verde)' }}>
                 {h.especie[0]}
               </span>
               <span style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                <span style={{ fontSize: 'var(--fs-xl)', fontWeight: 800 }}>{h.especie}</span>
+                <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-titulo)' }}>{h.especie}</span>
                 <span className="ps-chip ps-chip-neutro" style={{ alignSelf: 'flex-start' }}>
                   {h.detalle}
                 </span>
               </span>
-              <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 700, color: 'var(--texto-tenue)' }}>{h.anio}</span>
+              <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-fuerte)', color: 'var(--texto-tenue)' }}>{h.anio}</span>
             </li>
           ))}
         </ol>
       ) : null}
 
-      <Link to="/cultivo" className="ps-pad-16" style={{ margin: '12px 16px 0 16px', minHeight: 56, borderRadius: 22, border: '3px dashed var(--borde-control)', color: 'var(--carbon)', display: 'flex', alignItems: 'center', justifyContent: 'center', font: "700 var(--fs-lg) 'Alegreya Sans', sans-serif", textDecoration: 'none' }}>
+      <Link to="/cultivo" className="ps-pad-16" style={{ margin: 'var(--space-3) var(--space-4) 0', minHeight: 56, borderRadius: 22, border: '3px dashed var(--borde-control)', color: 'var(--carbon)', display: 'flex', alignItems: 'center', justifyContent: 'center', font: "var(--fw-fuerte) var(--fs-lg) var(--font-texto)", textDecoration: 'none' }}>
         {t('historial_agregar_temporada')}
       </Link>
 
-      <div style={{ marginTop: 'auto', padding: '20px 16px 32px 16px' }}>
+      <div style={{ marginTop: 'auto', padding: '16px 16px 32px 16px' }}>
         <Link to="/especies" className="ps-btn">
           {t('historial_que_siembro')}
         </Link>

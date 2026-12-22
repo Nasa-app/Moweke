@@ -37,12 +37,12 @@ export function CifraInfra({ rotulo, cifra, unidad, lectura, agua }: { rotulo: s
         padding: 'var(--space-5)', display: 'flex', flexDirection: 'column', gap: 'var(--space-2)',
       }}
     >
-      <span style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-fuerte)' }}>{rotulo}</span>
+      <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-fuerte)' }}>{rotulo}</span>
       <span>
         <span className="ps-cifra">{cifra}</span>
-        <span style={{ fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-fuerte)', marginLeft: 'var(--space-2)' }}>{unidad}</span>
+        <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-fuerte)', marginLeft: 'var(--space-2)' }}>{unidad}</span>
       </span>
-      {lectura ? <span style={{ fontSize: 'var(--fs-md)', lineHeight: 1.45 }}>{lectura}</span> : null}
+      {lectura ? <span style={{ fontSize: 'var(--fs-sm)', lineHeight: 1.45 }}>{lectura}</span> : null}
     </div>
   )
 }
@@ -75,7 +75,7 @@ export function CampoNumero({ etiqueta, nota, valor, onCambio, entero }: { etiqu
 export function Opciones<V extends string | number | boolean | null>({ etiqueta, opciones, valor, onCambio }: { etiqueta: string; opciones: { valor: V; texto: string }[]; valor: V; onCambio: (v: V) => void }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
-      <span style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-fuerte)' }}>{etiqueta}</span>
+      <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-fuerte)' }}>{etiqueta}</span>
       <div role="group" aria-label={etiqueta} className="ps-grupo-pestanas" style={{ ['--columnas' as string]: Math.min(4, opciones.length) }}>
         {opciones.map((o) => (
           <button key={String(o.valor)} type="button" aria-pressed={valor === o.valor} onClick={() => onCambio(o.valor)} className={`ps-pill ${valor === o.valor ? 'activo' : ''}`}>
@@ -92,7 +92,7 @@ export function Opciones<V extends string | number | boolean | null>({ etiqueta,
 export interface MuestraLeyenda { forma: 'linea' | 'punto' | 'area'; color: string; punteada?: boolean; texto: string }
 export function LeyendaMapa({ items }: { items: MuestraLeyenda[] }) {
   return (
-    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2) var(--space-5)', fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-titulo)' }}>
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2) var(--space-5)', fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-titulo)' }}>
       {items.map((m) => (
         <span key={m.texto} style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-2)' }}>
           <span

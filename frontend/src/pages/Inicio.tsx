@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Screen } from '../components/Screen'
+import { Screen, BarraSuperior, Titulo } from '../components/Screen'
 import { MoonStrip } from '../components/MoonStrip'
 import { EscenaTerreno } from '../components/EscenaTerreno'
 import { SelectorCultivos } from '../components/SelectorCultivos'
@@ -11,7 +11,7 @@ import { TarjetaRiego } from '../components/TarjetaRiego'
 import { TarjetaAguaTemporada } from '../components/TarjetaAguaTemporada'
 import { TareasDelDia } from '../components/TareasDelDia'
 import { useGanado } from '../state/useGanado'
-import { IconoCalor, IconoCampana, IconoHelada, IconoIncendio, IconoInundacion, IconoLapiz, IconoLluvia, IconoAlerta, IconoOjo, IconoReportar, IconoSequia, IconoSol, IconoTelefono } from '../components/icons'
+import { IconoCalor, IconoCampana, IconoHelada, IconoIncendio, IconoInundacion, IconoLluvia, IconoSequia, IconoTelefono } from '../components/icons'
 import { useSeguimiento } from '../state/useSeguimiento'
 import { alertasClimaParcela, climaParcela, verParcela, type AlertaClima, type DiaClima, type DiaConFocos } from '../lib/api'
 import { peligrosVigentes } from '../lib/alertas'
@@ -103,40 +103,34 @@ export default function Inicio() {
 
   return (
     <Screen>
-      <div style={{ padding: '48px 20px 0 20px', display: 'flex', alignItems: 'center', gap: 12 }}>
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-          <span className="ps-contexto">
-            {new Date().toLocaleDateString(localeVigente(), { weekday: 'long', day: 'numeric', month: 'short' })}
-          </span>
-          <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: 'var(--fs-2xl)', lineHeight: 1.05 }}>{t('inicio_titulo')}</h1>
-        </div>
-      </div>
+      <BarraSuperior />
+      <Titulo sub={new Date().toLocaleDateString(localeVigente(), { weekday: 'long', day: 'numeric', month: 'long' })}>{t('inicio_titulo')}</Titulo>
 
       <SelectorParcelas />
 
       {focoReciente ? (
-        <section role="alert" aria-labelledby="emerg" className="ps-banner-emergencia" style={{ margin: '12px 16px 0 16px' }}>
+        <section role="alert" aria-labelledby="emerg" className="ps-banner-emergencia" style={{ margin: 'var(--space-3) var(--space-4) 0' }}>
           <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
             <IconoIncendio stroke="#fff" tamano={28} />
             <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-              <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, opacity: 0.9 }}>{t('emergencia_aviso')}</span>
-              <h2 id="emerg" style={{ margin: 0, fontSize: 'var(--fs-xl)', fontWeight: 700, lineHeight: 1.1 }}>{t('inicio_foco_titulo')}</h2>
-              <span style={{ fontSize: 'var(--fs-md)', fontWeight: 700 }}>
+              <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)', opacity: 0.9 }}>{t('emergencia_aviso')}</span>
+              <h2 id="emerg" style={{ margin: 0, fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-fuerte)', lineHeight: 1.1 }}>{t('inicio_foco_titulo')}</h2>
+              <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)' }}>
                 {focoReciente.distancia_min_km !== null ? t('inicio_foco_distancia', { km: numero(focoReciente.distancia_min_km, 1) }) : ''}
                 {t('inicio_foco_visto', { fecha: fechaCorta(focoReciente.fecha) })}
               </span>
             </div>
           </div>
           <div className="ps-grid-2">
-            <Link to="/alertas" style={{ minHeight: 52, borderRadius: 16, background: 'var(--blanco)', color: 'var(--riesgo-texto)', textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'var(--fs-lg)', fontWeight: 700 }}>
+            <Link to="/alertas" style={{ minHeight: 52, borderRadius: 16, background: 'var(--blanco)', color: 'var(--riesgo-texto)', textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-fuerte)' }}>
               {t('inicio_ver_detalle')}
             </Link>
-            <a href="tel:132" style={{ minHeight: 52, borderRadius: 16, border: '2px solid var(--blanco)', color: 'var(--blanco)', textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, fontSize: 'var(--fs-lg)', fontWeight: 700 }}>
+            <a href="tel:132" style={{ minHeight: 52, borderRadius: 16, border: '2px solid var(--blanco)', color: 'var(--blanco)', textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'var(--space-2)', fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-fuerte)' }}>
               <IconoTelefono stroke="#fff" />
               {t('inicio_bomberos')}
             </a>
           </div>
-          <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, opacity: 0.95 }}>{t('inicio_foco_aviso')}</span>
+          <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)', opacity: 0.95 }}>{t('inicio_foco_aviso')}</span>
         </section>
       ) : null}
 
@@ -154,17 +148,17 @@ export default function Inicio() {
       />
 
       {idParcela ? (
-        <section aria-labelledby="anotar-titulo" className="ps-pad-16" style={{ marginTop: 14 }}>
-          <h2 id="anotar-titulo" className="ps-h2" style={{ margin: '0 4px 8px' }}>{t('hoy_anotar_titulo')}</h2>
+        <section aria-labelledby="anotar-titulo" className="ps-pad-16" style={{ marginTop: 'var(--sep-seccion)' }}>
+          <h2 id="anotar-titulo" className="ps-h2" style={{ margin: '0 0 var(--space-3)' }}>{t('hoy_anotar_titulo')}</h2>
           <div className="ps-grid-3">
-            {activo ? <Cuadro variante="boton" destino="/reportar" icono={<IconoReportar tamano={26} />} titulo={t('hoy_anotar_etapa')} /> : null}
-            {activo ? <Cuadro variante="boton" destino="/cultivo" icono={<IconoLapiz tamano={26} />} titulo={t('hoy_anotar_labor')} /> : null}
-            <Cuadro variante="boton" destino="/reportar/observacion" icono={<IconoOjo tamano={26} />} titulo={t('hoy_anotar_senal')} />
+            {activo ? <Cuadro destino="/reportar" titulo={t('hoy_anotar_etapa')} /> : null}
+            {activo ? <Cuadro destino="/cultivo" titulo={t('hoy_anotar_labor')} /> : null}
+            <Cuadro destino="/reportar/observacion" titulo={t('hoy_anotar_senal')} />
           </div>
         </section>
       ) : null}
 
-      <div style={{ position: 'relative', margin: '14px 16px 0 16px' }}>
+      <div style={{ position: 'relative', margin: 'var(--sep-seccion) var(--space-4) 0' }}>
         <EscenaTerreno conCultivo={activo !== null} etiqueta={t('inicio_escena_aria')} />
         {diaClima && (diaClima.tmax !== null || cielo) ? (
           <Link
@@ -174,11 +168,11 @@ export default function Inicio() {
           >
             {cielo ? <span style={{ color: 'var(--agua)', display: 'flex' }}><cielo.Icono tamano={28} /></span> : null}
             <span style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.05 }}>
-              <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 700 }}>
+              <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-fuerte)' }}>
                 {diaClima.tmax !== null ? `${numero(diaClima.tmax)}°` : ''}
-                {diaClima.tmin !== null ? <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--texto-tenue)' }}> / {numero(diaClima.tmin)}°</span> : null}
+                {diaClima.tmin !== null ? <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)', color: 'var(--texto-tenue)' }}> / {numero(diaClima.tmin)}°</span> : null}
               </span>
-              {cielo ? <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--texto-tenue)' }}>{cielo.texto}</span> : null}
+              {cielo ? <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)', color: 'var(--texto-tenue)' }}>{cielo.texto}</span> : null}
             </span>
           </Link>
         ) : null}
@@ -191,54 +185,54 @@ export default function Inicio() {
             {alertas.slice(0, 3).map(({ clave, Icono }) => (
               <Icono key={clave} tamano={26} />
             ))}
-            {alertas.length > 3 ? <span style={{ fontSize: 'var(--fs-md)', fontWeight: 700 }}>+{alertas.length - 3}</span> : null}
+            {alertas.length > 3 ? <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)' }}>+{alertas.length - 3}</span> : null}
           </Link>
         ) : null}
-        <span style={{ position: 'absolute', left: '4%', bottom: '10%', minHeight: 30, padding: '0 12px', borderRadius: 15, background: 'var(--blanco)', boxShadow: 'var(--sombra-1)', fontSize: 'var(--fs-md)', fontWeight: 700, display: 'flex', alignItems: 'center' }}>
+        <span style={{ position: 'absolute', left: '4%', bottom: '10%', minHeight: 30, padding: '0 12px', borderRadius: 15, background: 'var(--blanco)', boxShadow: 'var(--sombra-1)', fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-fuerte)', display: 'flex', alignItems: 'center' }}>
           {t(`inicio_luna_${fasesLunares().fases[fasesLunares().actual].tipo}`)}
         </span>
         {activo ? (
-          <span style={{ position: 'absolute', left: '24%', top: '52%', minHeight: 30, padding: '0 12px', borderRadius: 15, background: 'var(--blanco)', boxShadow: 'var(--sombra-1)', fontSize: 'var(--fs-md)', fontWeight: 700, display: 'flex', alignItems: 'center' }}>
+          <span style={{ position: 'absolute', left: '24%', top: '52%', minHeight: 30, padding: '0 12px', borderRadius: 15, background: 'var(--blanco)', boxShadow: 'var(--sombra-1)', fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-fuerte)', display: 'flex', alignItems: 'center' }}>
             {nombreEspecie(activo.especie)}
           </span>
         ) : null}
       </div>
 
-      <div className="ps-pad-16" style={{ marginTop: 14, textAlign: 'center' }}>
+      <div className="ps-pad-16" style={{ marginTop: 'var(--space-3)' }}>
         {!idParcela ? (
           <>
-            <h2 style={{ margin: 0, fontSize: 'var(--fs-xl)', fontWeight: 700, lineHeight: 1.1 }}>{t('inicio_sin_parcela_titulo')}</h2>
-            <p style={{ margin: '4px 0 0', fontSize: 'var(--fs-md)', fontWeight: 700, color: 'var(--texto-tenue)' }}>
+            <h2 style={{ margin: 0, fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-fuerte)', lineHeight: 1.1 }}>{t('inicio_sin_parcela_titulo')}</h2>
+            <p style={{ margin: 'var(--space-1) 0 0', fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)', color: 'var(--texto-tenue)' }}>
               <Link to="/terreno/perimetro">{t('inicio_sin_parcela_link')}</Link> {t('inicio_sin_parcela_resto')}
             </p>
           </>
         ) : activo ? (
           <>
-            <h2 style={{ margin: 0, fontSize: 'var(--fs-2xl)', fontWeight: 700, lineHeight: 1.1 }}>
+            <h2 className="ps-h2">
               {nombreEspecie(activo.especie)}
               {fenologia?.fase_actual ? `: ${nombreFase(fenologia.fase_actual).toLowerCase()}` : ''}
             </h2>
-            <p style={{ margin: '4px 0 0', fontSize: 'var(--fs-lg)', fontWeight: 700, color: 'var(--texto-tenue)' }}>
+            <p style={{ margin: 'var(--space-1) 0 0', fontSize: 'var(--fs-sm)', color: 'var(--texto-tenue)' }}>
               {t(activo.fecha_siembra > hoy ? 'inicio_siembra_planeada' : 'inicio_sembrado', { fecha: fechaCorta(activo.fecha_siembra) })}
               {proxima?.fecha ? t('inicio_etapa_hacia', { etapa: nombreClave(proxima.etapa).toLowerCase(), fecha: fechaCorta(proxima.fecha) }) : ''}
             </p>
-            {aviso ? <p className="ps-lectura" style={{ margin: '6px 0 0' }}>{aviso}</p> : null}
-            {fenologia?.calendario_aproximado ? <p className="ps-lectura" role="note" style={{ margin: '6px 0 0' }}>{t('main_calendario_aproximado')}</p> : null}
+            {aviso ? <p className="ps-lectura" style={{ margin: 'var(--space-2) 0 0' }}>{aviso}</p> : null}
+            {fenologia?.calendario_aproximado ? <p className="ps-lectura" role="note" style={{ margin: 'var(--space-2) 0 0' }}>{t('main_calendario_aproximado')}</p> : null}
             {ultimoReporte ? (
-              <p className="ps-lectura" style={{ margin: '6px 0 0' }}>
+              <p className="ps-lectura" style={{ margin: 'var(--space-2) 0 0' }}>
                 {t('inicio_ultimo_reporte', { fase: t(`reportar_fase_${ultimoReporte.fase}`).toLowerCase(), fecha: fechaCorta(ultimoReporte.fecha) })}
                 {reportesPendientes.length ? ` · ${t('reportes_por_enviar').toLowerCase()}` : ''}
               </p>
             ) : null}
             {etapas.length ? (
-              <ol aria-label={t('inicio_etapas_aria')} style={{ margin: '14px 0 0', padding: 0, listStyle: 'none', display: 'grid', gridTemplateColumns: `repeat(${etapas.length}, minmax(0, 1fr))`, gap: 6 }}>
+              <ol aria-label={t('inicio_etapas_aria')} style={{ margin: 'var(--space-3) 0 0', padding: 0, listStyle: 'none', display: 'grid', gridTemplateColumns: `repeat(${etapas.length}, minmax(0, 1fr))`, gap: 'var(--space-2)' }}>
                 {etapas.map((e, i) => {
                   const pasada = e.fecha !== null && e.fecha <= hoy
                   const actual = !pasada && (i === 0 || etapas[i - 1].fecha !== null && etapas[i - 1].fecha! <= hoy)
                   return (
                     <li key={e.etapa} aria-current={actual ? 'step' : undefined} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                       <span aria-hidden="true" style={{ height: 8, borderRadius: 4, background: pasada ? 'var(--verde)' : actual ? 'var(--menta)' : 'var(--hundido)' }} />
-                      <span style={{ fontSize: 'var(--fs-sm)', fontWeight: actual || pasada ? 700 : 500, color: actual ? 'var(--verde)' : 'var(--texto-tenue)', lineHeight: 1.1 }}>
+                      <span style={{ fontSize: 'var(--fs-sm)', fontWeight: actual ? 'var(--fw-fuerte)' : 'var(--fw-medio)', color: actual ? 'var(--verde)' : 'var(--texto-tenue)', lineHeight: 1.1 }}>
                         {nombreClave(e.etapa)}
                         <span className="visually-hidden">{pasada ? t('inicio_etapa_paso') : actual ? t('inicio_etapa_ahora') : ''}</span>
                       </span>
@@ -250,15 +244,15 @@ export default function Inicio() {
           </>
         ) : cultivos ? (
           <>
-            <h2 style={{ margin: 0, fontSize: 'var(--fs-xl)', fontWeight: 700, lineHeight: 1.1 }}>{t('inicio_sin_cultivos_titulo')}</h2>
-            <p style={{ margin: '4px 0 0', fontSize: 'var(--fs-md)', fontWeight: 700, color: 'var(--texto-tenue)' }}>
+            <h2 style={{ margin: 0, fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-fuerte)', lineHeight: 1.1 }}>{t('inicio_sin_cultivos_titulo')}</h2>
+            <p style={{ margin: 'var(--space-1) 0 0', fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)', color: 'var(--texto-tenue)' }}>
               <Link to="/cultivo">{t('inicio_agrega_sembraste')}</Link> {t('inicio_sin_cultivos_o')} <Link to="/especies">{t('inicio_sin_cultivos_mira')}</Link>.
             </p>
           </>
         ) : errorCultivos ? (
           <>
             <Aviso tono="error" style={{ margin: 0 }}>{t('cultivos_error')}</Aviso>
-            <button type="button" className="ps-btn-secundario" onClick={recargar} style={{ marginTop: 10 }}>{t('reintentar')}</button>
+            <button type="button" className="ps-btn-secundario" onClick={recargar} style={{ marginTop: 'var(--space-3)' }}>{t('reintentar')}</button>
           </>
         ) : null}
         {cargando ? <p className="ps-nota">{t('cargando')}</p> : null}
@@ -277,22 +271,18 @@ export default function Inicio() {
       {idParcela ? <TarjetaGanado datos={ganado} /> : null}
 
       {idParcela ? (
-        <div className="ps-grid-2" style={{ margin: '14px 16px 0 16px' }}>
+        <div className="ps-grid-2" style={{ margin: 'var(--space-3) var(--space-4) 0' }}>
           <Cuadro
-            variante="boton"
             tono="clima"
             destino="/clima"
-            icono={cielo ? <cielo.Icono tamano={26} /> : <IconoSol tamano={26} />}
-            esquina={diaClima?.tmax != null ? `${numero(diaClima.tmax)}°${diaClima.tmin != null ? ` / ${numero(diaClima.tmin)}°` : ''}` : undefined}
+            valor={diaClima?.tmax != null ? `${numero(diaClima.tmax)}°` : undefined}
             titulo={t('clima_titulo')}
             detalle={t('hoy_clima_det')}
           />
           <Cuadro
-            variante="boton"
             tono={alertas.length ? 'riesgo' : 'neutro'}
             destino="/alertas"
-            icono={<IconoAlerta tamano={26} />}
-            esquina={alertas.length ? String(alertas.length) : alertasRevisadas ? t('hoy_alertas_ninguna') : undefined}
+            valor={alertas.length || alertasRevisadas ? numero(alertas.length) : undefined}
             titulo={t('alertas_titulo')}
             detalle={t('hoy_alertas_det')}
           />

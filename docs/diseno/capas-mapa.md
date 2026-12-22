@@ -41,14 +41,14 @@ Celdas de la grilla con relleno 0.78, borde 1 px (4 px la elegida). Celda sin da
 
 | Capa | Escala | Dominio |
 |---|---|---|
-| Verdor (NDVI) | #d9cbb0 → #d9a85b → #829e30 → #3f611c (`--escala-ndvi-1..4`) | fijo 0,1–0,9 (`lib/escalas.ts`) |
+| Verdor (NDVI) | #d9cbb0 → #d9a85b → #829e30 → #3f611c (`--escala-ndvi-1..4`) | fijo 0,1–0,9 (`lib/escalas.ts`); la cifra se muestra de 0 a 100 |
 | Altura | #eef4d9 → #d9a85b → #8e4b2c (`--escala-altura-1..3`) | el del predio |
 | Pendiente | #617f26 → #d9a85b → #a9542f (`--escala-pendiente-1..3`) | fijo 0–30 % |
 | Cauce (HAND) | #2f6f9f → #9cc3d8 → #eef4d9 (`--escala-hand-1..3`) | fijo 0–10 m |
 
 Las escalas se escriben como nombres de token: `coloresDeTokens()` da los hex para `colorEnEscala` y `degradado()` arma la barra de la leyenda.
 
-Leyenda: barra de degradado de 14 px y radio 7, extremos rotulados y debajo entre qué valores va el predio, o el valor del cuadro tocado.
+Leyenda: barra de degradado con los extremos en palabras (`.ps-escala`), en el panel bajo la conclusión, y debajo el valor del cuadro tocado. En Mi campo el mapa no lleva botones de zoom (se pellizca) y un solo botón, abajo a la derecha, cambia entre satélite y mapa.
 
 ## Sol, viento y energía (PR 11)
 

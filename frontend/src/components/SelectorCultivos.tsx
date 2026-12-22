@@ -13,7 +13,7 @@ export function SelectorCultivos({ cultivos, activo, onElegir }: {
   if (!cultivos || cultivos.length < 2) return null
   const repetida = (c: Cultivo) => cultivos.filter((o) => o.especie === c.especie).length > 1
   return (
-    <div role="radiogroup" aria-label={t('inicio_cultivo_aria')} className="ps-pad-16" style={{ marginTop: 14, display: 'flex', gap: 6, overflowX: 'auto', paddingBottom: 4 }}>
+    <div role="radiogroup" aria-label={t('inicio_cultivo_aria')} className="ps-pad-16" style={{ marginTop: 'var(--space-3)', display: 'flex', gap: 'var(--space-2)', overflowX: 'auto', paddingBottom: 4 }}>
       {cultivos.map((c) => {
         const elegido = activo?.id === c.id
         return (

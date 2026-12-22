@@ -27,15 +27,15 @@ export function GaleriaTutorial() {
   }
 
   return (
-    <section aria-roledescription="carrusel" aria-label={t('tutorial_aria')} style={{ margin: '20px 0 0 0' }}>
+    <section aria-roledescription="carrusel" aria-label={t('tutorial_aria')} style={{ margin: 'var(--sep-seccion) 0 0' }}>
       <div ref={pista} onScroll={alDesplazar} className="ps-galeria" tabIndex={0}>
         {PASOS.map(({ clave, Dibujo }, i) => (
           <article key={clave} className="ps-galeria-paso" aria-roledescription="diapositiva" aria-label={`${i + 1} / ${PASOS.length}`}>
             <div className="ps-galeria-vista">
               <Dibujo />
             </div>
-            <h2 style={{ margin: '12px 0 0 0', fontSize: 'var(--fs-xl)', fontWeight: 700, lineHeight: 1.15 }}>{t(`${clave}_titulo`)}</h2>
-            <p style={{ margin: '4px 0 0 0', fontSize: 'var(--fs-lg)', lineHeight: 1.3, color: 'var(--texto-tenue)', fontWeight: 500 }}>{t(`${clave}_texto`)}</p>
+            <h2 style={{ margin: 'var(--space-3) 0 0', fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-fuerte)', lineHeight: 1.15 }}>{t(`${clave}_titulo`)}</h2>
+            <p style={{ margin: 'var(--space-1) 0 0', fontSize: 'var(--fs-lg)', lineHeight: 1.3, color: 'var(--texto-tenue)', fontWeight: 'var(--fw-medio)' }}>{t(`${clave}_texto`)}</p>
           </article>
         ))}
       </div>

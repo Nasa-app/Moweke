@@ -1,6 +1,6 @@
 /** Mi campo: para qué sirve el terreno, una nota por vocación. */
 export const textos: Record<string, { es: string; en: string }> = {
-  voc_titulo: { es: 'Para qué sirve tu terreno', en: 'What your land is good for' },
+  voc_titulo: { es: 'Para qué sirve', en: 'What it is good for' },
   voc_cultivos: { es: 'Cultivos', en: 'Crops' },
   voc_frutales: { es: 'Frutales', en: 'Fruit trees' },
   voc_bosque: { es: 'Bosque', en: 'Woodland' },
@@ -10,6 +10,7 @@ export const textos: Record<string, { es: string; en: string }> = {
   voc_nivel_regular: { es: 'Regular', en: 'Fair' },
   voc_nivel_dificil: { es: 'Difícil', en: 'Hard' },
   voc_animales: { es: 'Alcanza para {n} vacas', en: 'Enough for {n} cows' },
+  voc_nivel_aria: { es: ': {nivel}, {n} de 4', en: ': {nivel}, {n} out of 4' },
   voc_con_riego: { es: 'Con riego: {nivel}', en: 'With irrigation: {nivel}' },
   voc_frena: { es: 'La frena: {factor}', en: 'Held back by: {factor}' },
   voc_especies: { es: 'Lo que mejor se da', en: 'What grows best' },

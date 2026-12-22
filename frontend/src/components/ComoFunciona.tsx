@@ -5,8 +5,8 @@ import { useI18n } from '../i18n'
 export function ComoFunciona() {
   const { t } = useI18n()
   return (
-    <details className="ps-pad-16" style={{ marginTop: 14 }}>
-      <summary style={{ cursor: 'pointer', minHeight: 44, display: 'flex', alignItems: 'center', padding: '0 4px', fontSize: 'var(--fs-md)', fontWeight: 700, color: 'var(--verde)' }}>
+    <details className="ps-pad-16" style={{ marginTop: 'var(--sep-seccion)' }}>
+      <summary style={{ cursor: 'pointer', minHeight: 44, display: 'flex', alignItems: 'center', padding: '0 4px', fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-fuerte)', color: 'var(--verde)' }}>
         {t('tutorial_aria')}
       </summary>
       <GaleriaTutorial />

@@ -110,14 +110,14 @@ export default function InfraMateriales() {
         {error ? <Aviso tono="error" style={{ margin: 0 }}>{error}</Aviso> : null}
         {!leido ? <span className="ps-nota">{t('cargando')}</span> : null}
         {leido && sinHidrico ? (
-          <Aviso tono="advertencia" rol="ninguno" style={{ margin: 0 }} accion={<Link to="/terreno/infra/agua" style={{ color: 'var(--verde)', fontWeight: 800 }}>{t('infra_mat_ir_estanque')}</Link>}>
+          <Aviso tono="advertencia" rol="ninguno" style={{ margin: 0 }} accion={<Link to="/terreno/infra/agua" style={{ color: 'var(--verde)', fontWeight: 'var(--fw-titulo)' }}>{t('infra_mat_ir_estanque')}</Link>}>
             {t('infra_mat_sin_hidrico')}
           </Aviso>
         ) : null}
 
         {norma ? (
           <div className="ps-card" style={{ ...SECCION, padding: 'var(--space-5)' }}>
-            <span style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-fuerte)' }}>{t('infra_mat_tramite')}</span>
+            <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-fuerte)' }}>{t('infra_mat_tramite')}</span>
             <span><Chip tono={TONO_TRAMITE[norma.tramite]}>{t(`infra_mat_tramite_${norma.tramite}`)}</Chip></span>
             <span className="ps-cuerpo">{t(`infra_mat_tramite_det_${norma.tramite}`)}</span>
             <TablaDatos filas={[
@@ -168,7 +168,7 @@ export default function InfraMateriales() {
             ) : (
               <span className="ps-cuerpo">
                 {t('infra_mat_paneles_sin_plan')}{' '}
-                <Link to="/terreno/infra/energia" style={{ color: 'var(--verde)', fontWeight: 800 }}>{t('infra_ir_energia')}</Link>
+                <Link to="/terreno/infra/energia" style={{ color: 'var(--verde)', fontWeight: 'var(--fw-titulo)' }}>{t('infra_ir_energia')}</Link>
               </span>
             )}
           </div>

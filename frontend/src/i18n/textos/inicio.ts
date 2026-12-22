@@ -59,12 +59,8 @@ export const textos: Record<string, { es: string; en: string }> = {
   terreno_msnm: { es: '{n} msnm', en: '{n} m above sea level' },
   terreno_periodo: { es: '{desde} a {hasta}', en: '{desde} to {hasta}' },
   terreno_cauce_titulo: { es: 'Cercanía a un cauce', en: 'Closeness to a stream' },
-  terreno_sin_calcular: { es: 'Todavía sin calcular', en: 'Not calculated yet' },
   terreno_cauce_lejos: { es: 'Tu predio queda a más de {m} m sobre el cauce más cercano', en: 'Your plot is more than {m} m above the nearest stream' },
   terreno_cauce_parte: { es: '{pct} % de tu predio queda a menos de {m} m sobre el cauce', en: '{pct} % of your plot is less than {m} m above the stream' },
-  terreno_cauce_muy_cerca: { es: 'Muy cerca', en: 'Very close' },
-  terreno_cauce_cerca: { es: 'Cerca', en: 'Close' },
-  terreno_cauce_lejos_chip: { es: 'Lejos', en: 'Far' },
   terreno_cauce_nota: {
     es: 'La cercanía al cauce es orientativa: mide la altura, no la lluvia ni el caudal. Para deslizamientos y crecidas, sigue los avisos de SENAPRED.',
     en: 'Closeness to a stream is only a guide: it measures height, not rain or water flow. For landslides and floods, follow SENAPRED warnings.',

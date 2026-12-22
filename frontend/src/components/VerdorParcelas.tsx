@@ -88,9 +88,9 @@ function TarjetaVerdor({ parcela, numeroDeParcela, alResolver }: { parcela: Parc
   if (motivo) return null
 
   return (
-    <article className="ps-card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+    <article className="ps-card" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
-        <h3 style={{ margin: 0, fontWeight: 700, fontSize: 'var(--fs-lg)' }}>{t('selector_parcela_n', { n: numeroDeParcela, ha: numero(parcela.hectareas, 2) })}</h3>
+        <h3 style={{ margin: 0, fontWeight: 'var(--fw-fuerte)', fontSize: 'var(--fs-lg)' }}>{t('selector_parcela_n', { n: numeroDeParcela, ha: numero(parcela.hectareas, 2) })}</h3>
       </div>
       {fechaImagen && diasImagen !== null && estadoImagen ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -156,9 +156,9 @@ export function VerdorParcelas() {
       ? t(vacios[0].motivo === 'sin_token' ? 'hoy_verdor_sin_token' : vacios[0].motivo === 'error' ? (un ? 'hoy_verdor_error' : 'hoy_verdor_error_todos') : (un ? 'hoy_verdor_sin_imagen' : 'hoy_verdor_sin_imagen_todos'))
       : t('hoy_verdor_sin_imagen_lista', { lista: vacios.map((v) => t('hoy_verdor_predio_n', { n: v.n })).join(', ') })
   return (
-    <section aria-labelledby="verdor-parcelas" style={{ marginTop: 18 }}>
-      <h2 id="verdor-parcelas" className="ps-h2" style={{ margin: '0 20px' }}>{t('hoy_verdor_titulo')}</h2>
-      <div className="ps-pad-16" style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 10 }}>
+    <section aria-labelledby="verdor-parcelas" style={{ marginTop: 'var(--sep-seccion)' }}>
+      <h2 id="verdor-parcelas" className="ps-h2" style={{ margin: '0 var(--space-4)' }}>{t('hoy_verdor_titulo')}</h2>
+      <div className="ps-pad-16" style={{ marginTop: 'var(--space-3)', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
         {parcelas.map((p, i) => (
           <TarjetaVerdor key={p.id} parcela={p} numeroDeParcela={i + 1} alResolver={alResolver} />
         ))}

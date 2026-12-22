@@ -25,7 +25,7 @@ export function CasillaAcepto({ acepto, falta, onCambio }: { acepto: boolean; fa
           }}
           style={{ width: 24, height: 24, flex: 'none', accentColor: 'var(--verde)' }}
         />
-        <span style={{ flex: 1, fontSize: 'var(--fs-md)', fontWeight: 700 }}>{t('onb_acepto')}</span>
+        <span style={{ flex: 1, fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)' }}>{t('onb_acepto')}</span>
       </label>
       {falta ? <div id={idError}><Aviso tono="error" style={{ margin: 0 }}>{t('onb_acepto_falta')}</Aviso></div> : null}
     </div>

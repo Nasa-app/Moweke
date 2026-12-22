@@ -63,9 +63,9 @@ export function BuscadorEspecies({ idParcela, onAgregada }: { idParcela: number;
   }
 
   return (
-    <section aria-labelledby="buscador-especies" className="ps-pad-16" style={{ marginTop: 14 }}>
-      <h2 id="buscador-especies" className="ps-h2" style={{ margin: '0 4px' }}>{t('buscador_titulo')}</h2>
-      <div className="ps-card" style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 10 }}>
+    <section aria-labelledby="buscador-especies" className="ps-pad-16" style={{ marginTop: 'var(--sep-seccion)' }}>
+      <h2 id="buscador-especies" className="ps-h2" style={{ margin: 0 }}>{t('buscador_titulo')}</h2>
+      <div className="ps-card" style={{ marginTop: 'var(--space-3)', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
         <input
           type="search"
           role="combobox"
@@ -79,21 +79,21 @@ export function BuscadorEspecies({ idParcela, onAgregada }: { idParcela: number;
             setElegida(null)
             setAviso(null)
           }}
-          style={{ width: '100%', boxSizing: 'border-box', minHeight: 48, padding: '0 14px', borderRadius: 14, border: '2px solid var(--borde-control)', background: 'var(--blanco)', color: 'var(--carbon)', font: "700 var(--fs-md) 'Alegreya Sans', sans-serif" }}
+          style={{ width: '100%', boxSizing: 'border-box', minHeight: 48, padding: '0 14px', borderRadius: 14, border: '2px solid var(--borde-control)', background: 'var(--blanco)', color: 'var(--carbon)', font: "var(--fw-fuerte) var(--fs-sm) var(--font-texto)" }}
         />
 
-        {aviso && !buscable ? <span className="ps-nota" role="status" style={{ fontWeight: 700, color: 'var(--verde)' }}>{aviso}</span> : null}
+        {aviso && !buscable ? <span className="ps-nota" role="status" style={{ fontWeight: 'var(--fw-fuerte)', color: 'var(--verde)' }}>{aviso}</span> : null}
         {errorBuscar && buscable ? <Aviso tono="error">{t('buscador_error_buscar')}</Aviso> : null}
         {buscable && lista === null && !errorBuscar ? <span className="ps-nota" role="status">{t('buscador_buscando')}</span> : null}
         {lista && lista.length === 0 ? <span className="ps-nota" role="status">{t('buscador_sin_resultados', { q: texto })}</span> : null}
 
         {lista && lista.length > 0 && !elegida ? (
-          <ul role="listbox" aria-label={t('buscador_titulo')} style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <ul role="listbox" aria-label={t('buscador_titulo')} style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
             {lista.map((e) => (
               <li key={e.especie} role="option" aria-selected={false}>
                 <button type="button" onClick={() => { setElegida(e); setError(null) }} className="ps-card-plana" style={{ width: '100%', boxSizing: 'border-box', border: 'none', cursor: 'pointer', textAlign: 'left', minHeight: 52, display: 'flex', alignItems: 'center', gap: 8, color: 'var(--carbon)' }}>
                   <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-                    <b style={{ fontSize: 'var(--fs-lg)', fontWeight: 700 }}>{nombreEspecie(e.especie, e)}</b>
+                    <b style={{ fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-fuerte)' }}>{nombreEspecie(e.especie, e)}</b>
                     {e.nombre_cientifico ? <span className="ps-nota" style={{ fontStyle: 'italic' }}>{e.nombre_cientifico}</span> : null}
                   </span>
                   <span className={`ps-chip ${e.seguimiento ? 'ps-chip-favorable' : 'ps-chip-neutro'}`}>{t(e.seguimiento ? 'buscador_con_seguimiento' : 'buscador_solo_registro')}</span>
@@ -104,15 +104,15 @@ export function BuscadorEspecies({ idParcela, onAgregada }: { idParcela: number;
         ) : null}
 
         {elegida ? (
-          <div role="group" aria-label={nombreEspecie(elegida.especie, elegida)} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div role="group" aria-label={nombreEspecie(elegida.especie, elegida)} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
             <div style={{ display: 'flex', flexDirection: 'column' }}>
-              <b style={{ fontSize: 'var(--fs-lg)', fontWeight: 700 }}>{nombreEspecie(elegida.especie, elegida)}</b>
+              <b style={{ fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-fuerte)' }}>{nombreEspecie(elegida.especie, elegida)}</b>
               {elegida.nombre_cientifico ? <span className="ps-nota" style={{ fontStyle: 'italic' }}>{elegida.nombre_cientifico}</span> : null}
             </div>
             <span className="ps-nota">{t(elegida.seguimiento ? 'buscador_nota_seguimiento' : 'buscador_nota_registro')}</span>
-            <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 'var(--fs-md)', fontWeight: 700 }}>
+            <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)' }}>
               {t('buscador_fecha')}
-              <input type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} style={{ width: '100%', minWidth: 0, boxSizing: 'border-box', minHeight: 48, padding: '0 12px', borderRadius: 14, border: '2px solid var(--borde-control)', background: 'var(--blanco)', color: 'var(--carbon)', font: "700 var(--fs-md) 'Alegreya Sans', sans-serif" }} />
+              <input type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} style={{ width: '100%', minWidth: 0, boxSizing: 'border-box', minHeight: 48, padding: '0 12px', borderRadius: 14, border: '2px solid var(--borde-control)', background: 'var(--blanco)', color: 'var(--carbon)', font: "var(--fw-fuerte) var(--fs-sm) var(--font-texto)" }} />
             </label>
             {error ? <Aviso tono="error">{error}</Aviso> : null}
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>

@@ -48,7 +48,7 @@ function ChipClima({ c }: { c: Candidata }) {
   const categoria = c.clima?.categoria
   if (categoria !== 'emergente' && categoria !== 'en_riesgo') return null
   return (
-    <span style={{ marginTop: 4, alignSelf: 'center' }}>
+    <span style={{ marginTop: 'var(--space-1)', alignSelf: 'center' }}>
       <Chip tono={categoria === 'emergente' ? 'clima' : 'precaucion'}>{TEXTO_CATEGORIA_CLIMA[categoria].chip}</Chip>
     </span>
   )
@@ -128,15 +128,15 @@ export default function Especies() {
 
   return (
     <Screen>
-      <BarraSuperior volverA="/campo" />
+      <BarraSuperior volverA="/cultivo" />
       <Titulo sub={ranking ? t('especies_sub', { aptas: ranking.especies_aptas, evaluadas: ranking.especies_evaluadas }) : undefined}>
         {t('especies_titulo')}
       </Titulo>
 
-      <div className="ps-pad-16" style={{ marginTop: 14 }}>
-        <div role="radiogroup" aria-label={t('especies_tipo_aria')} style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 4, padding: 4, borderRadius: 30, background: 'var(--hundido)' }}>
+      <div className="ps-pad-16" style={{ marginTop: 'var(--space-3)' }}>
+        <div role="radiogroup" aria-label={t('especies_tipo_aria')} className="ps-grupo-pestanas" style={{ ['--columnas' as string]: 4 }}>
           {GRUPOS.map((g) => (
-            <button key={g.clave} type="button" role="radio" aria-checked={grupo === g.clave} onClick={() => setGrupo(g.clave)} className={`ps-pill ${grupo === g.clave ? 'activo' : ''}`} style={{ borderRadius: 26, minHeight: 48 }}>
+            <button key={g.clave} type="button" role="radio" aria-checked={grupo === g.clave} onClick={() => setGrupo(g.clave)} className={`ps-pill ${grupo === g.clave ? 'activo' : ''}`}>
               {t(`especies_grupo_${g.clave}`)}
             </button>
           ))}
@@ -146,7 +146,7 @@ export default function Especies() {
       {/* Tres niveles. 1) Qué quiere sembrar (arriba). 2) Su situación real: ¿puede regar? Es un sí o un no, y cambia
           mucho el resultado, por eso siempre se ve. 3) Supuestos de análisis (clima a futuro y el filtro Nuevas / En
           riesgo): recogidos, y si hay uno activo se ve como etiqueta con ✕ junto a los resultados. */}
-      <div className="ps-pad-16" style={{ marginTop: 12 }}>
+      <div className="ps-pad-16" style={{ marginTop: 'var(--space-3)' }}>
         <Interruptor
           activo={riego}
           onCambio={elegirRiego}
@@ -156,33 +156,33 @@ export default function Especies() {
       </div>
 
       {serie ? (
-        <details className="ps-pad-16" style={{ marginTop: 8 }}>
-          <summary style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', minHeight: 44, padding: '0 4px', fontSize: 'var(--fs-md)', fontWeight: 700, color: 'var(--verde)' }}>
+        <details className="ps-pad-16" style={{ marginTop: 'var(--space-2)' }}>
+          <summary style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', minHeight: 44, padding: '0 4px', fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-fuerte)', color: 'var(--verde)' }}>
             {t('especies_probar_clima')}
           </summary>
-          <div style={{ marginTop: 6 }}>
+          <div style={{ marginTop: 'var(--space-2)' }}>
             <span className="ps-contexto" style={{ padding: '0 4px' }}>{t('especies_clima_futuro')}</span>
-            <div role="radiogroup" aria-label={t('especies_clima_futuro')} style={{ marginTop: 4, display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 4, padding: 4, borderRadius: 30, background: 'var(--hundido)' }}>
+            <div role="radiogroup" aria-label={t('especies_clima_futuro')} className="ps-grupo-pestanas" style={{ marginTop: 'var(--space-1)', ['--columnas' as string]: 3 }}>
               {ESCENARIOS.map((valor) => (
-                <button key={valor} type="button" role="radio" aria-checked={escenario === valor} onClick={() => setEscenario(valor)} className={`ps-pill ${escenario === valor ? 'activo' : ''}`} style={{ borderRadius: 26, minHeight: 48 }}>
+                <button key={valor} type="button" role="radio" aria-checked={escenario === valor} onClick={() => setEscenario(valor)} className={`ps-pill ${escenario === valor ? 'activo' : ''}`}>
                   {NOMBRE_ESCENARIO[valor]}
                 </button>
               ))}
             </div>
-            <p className="ps-lectura" style={{ margin: '6px 8px 0 8px' }}>{textoEscenario(escenario, serie)}</p>
-            {textoIndicadoresClima(serie) ? <p className="ps-lectura" style={{ margin: '6px 8px 0 8px' }}>{textoIndicadoresClima(serie)}</p> : null}
+            <p className="ps-lectura" style={{ margin: 'var(--space-2) var(--space-2) 0' }}>{textoEscenario(escenario, serie)}</p>
+            {textoIndicadoresClima(serie) ? <p className="ps-lectura" style={{ margin: 'var(--space-2) var(--space-2) 0' }}>{textoIndicadoresClima(serie)}</p> : null}
 
-            <span className="ps-contexto" style={{ display: 'block', marginTop: 12, padding: '0 4px' }}>{t('especies_que_mostrar')}</span>
-            <div role="radiogroup" aria-label={t('especies_que_ver_aria')} style={{ marginTop: 4, display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 4, padding: 4, borderRadius: 30, background: 'var(--hundido)' }}>
+            <span className="ps-contexto" style={{ display: 'block', marginTop: 'var(--space-3)', padding: '0 4px' }}>{t('especies_que_mostrar')}</span>
+            <div role="radiogroup" aria-label={t('especies_que_ver_aria')} className="ps-grupo-pestanas" style={{ marginTop: 'var(--space-1)', ['--columnas' as string]: 3 }}>
               {VISTAS.map((v) => (
-                <button key={v.clave} type="button" role="radio" aria-checked={vista === v.clave} onClick={() => setVista(v.clave)} className={`ps-pill ${vista === v.clave ? 'activo' : ''}`} style={{ borderRadius: 26, minHeight: 48 }}>
+                <button key={v.clave} type="button" role="radio" aria-checked={vista === v.clave} onClick={() => setVista(v.clave)} className={`ps-pill ${vista === v.clave ? 'activo' : ''}`}>
                   {t(`especies_vista_${v.clave}`)}{v.clave !== 'todas' && porCategoria ? ` (${porCategoria[v.clave as CategoriaClima]})` : ''}
                 </button>
               ))}
             </div>
-            <details style={{ margin: '8px 8px 0 8px' }}>
-              <summary className="ps-nota" style={{ cursor: 'pointer', fontWeight: 700, minHeight: 44, display: 'flex', alignItems: 'center' }}>{t('especies_como_calcula')}</summary>
-              <p className="ps-lectura" style={{ margin: '4px 0 0 0' }}>
+            <details style={{ margin: 'var(--space-2) var(--space-2) 0' }}>
+              <summary className="ps-nota" style={{ cursor: 'pointer', fontWeight: 'var(--fw-fuerte)', minHeight: 44, display: 'flex', alignItems: 'center' }}>{t('especies_como_calcula')}</summary>
+              <p className="ps-lectura" style={{ margin: 'var(--space-1) 0 0' }}>
                 {t('especies_calculo_detalle', { anios: serie.anios, primer: serie.primer_anio, ultimo: serie.ultimo_anio })}
               </p>
             </details>
@@ -191,7 +191,7 @@ export default function Especies() {
       ) : null}
 
       {escenario !== 'observado' || vista !== 'todas' ? (
-        <div className="ps-pad-16" style={{ marginTop: 8, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+        <div className="ps-pad-16" style={{ marginTop: 'var(--space-2)', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
           {escenario !== 'observado' ? (
             <button type="button" className="ps-chip ps-chip-precaucion" onClick={() => setEscenario('observado')} style={{ border: 'none', cursor: 'pointer', minHeight: 36 }} aria-label={t('especies_quitar_clima', { escenario: NOMBRE_ESCENARIO[escenario].toLowerCase() })}>
               {t('especies_chip_clima', { escenario: NOMBRE_ESCENARIO[escenario].toLowerCase() })}
@@ -207,41 +207,41 @@ export default function Especies() {
       ) : null}
 
       {ranking && textoDatosFaltantes(ranking.datos_faltantes) ? (
-        <p className="ps-pad ps-nota" role="status" style={{ margin: '8px 0 0 0', color: 'var(--precaucion-texto)' }}>
+        <p className="ps-pad ps-nota" role="status" style={{ margin: 'var(--space-2) 0 0', color: 'var(--precaucion-texto)' }}>
           {textoDatosFaltantes(ranking.datos_faltantes)}
         </p>
       ) : null}
 
       {ranking && textoSueloSinDeclarar(ranking.suelo_sin_declarar) ? (
-        <Link to="/cultivo#suelo" className="ps-pad ps-nota" style={{ margin: '8px 0 0 0', textDecoration: 'none' }}>
+        <Link to="/cultivo#suelo" className="ps-pad ps-nota" style={{ margin: 'var(--space-2) 0 0', textDecoration: 'none' }}>
           {textoSueloSinDeclarar(ranking.suelo_sin_declarar)} <b style={{ color: 'var(--verde)' }}>{t('especies_responder')}</b>
         </Link>
       ) : null}
 
       {sinClima ? (
-        <Link to="/terreno/preparando" className="ps-card-plana" style={{ margin: '12px 16px 0 16px', textDecoration: 'none', color: 'var(--carbon)', display: 'flex', alignItems: 'center', gap: 12 }}>
-          <span style={{ flex: 1, fontSize: 'var(--fs-md)', fontWeight: 700 }}>{t('especies_reuniendo_clima')}</span>
-          <span style={{ fontSize: 'var(--fs-md)', fontWeight: 700, color: 'var(--verde)' }}>{t('especies_ver_avance')}</span>
+        <Link to="/terreno/preparando" className="ps-card-plana" style={{ margin: 'var(--space-3) var(--space-4) 0', textDecoration: 'none', color: 'var(--carbon)', display: 'flex', alignItems: 'center', gap: 12 }}>
+          <span style={{ flex: 1, fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)' }}>{t('especies_reuniendo_clima')}</span>
+          <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)', color: 'var(--verde)' }}>{t('especies_ver_avance')}</span>
         </Link>
       ) : null}
       {error ? (
-        <div className="ps-pad" style={{ margin: '12px 0 0 0' }}>
+        <div className="ps-pad" style={{ margin: 'var(--space-3) 0 0' }}>
 <Aviso tono="error">{error}</Aviso>
 </div>
       ) : null}
       {!ranking && !sinClima && !error ? (
-        <div className="ps-pad-16" style={{ margin: '12px 16px 0 16px' }}>
+        <div className="ps-pad-16" style={{ marginTop: 'var(--space-3)' }}>
           <Cargando texto={t('especies_buscando')} detalle={t('especies_buscando_detalle')} />
         </div>
       ) : null}
       {actualizando && !error ? (
-        <div className="ps-pad-16" style={{ margin: '12px 16px 0 16px' }}>
+        <div className="ps-pad-16" style={{ marginTop: 'var(--space-3)' }}>
           <Cargando compacto texto={t('especies_actualizando')} />
         </div>
       ) : null}
       <div aria-busy={actualizando} style={{ opacity: actualizando ? 0.45 : 1, transition: 'opacity 0.15s' }}>
       {ranking && aptas.length === 0 ? (
-        <p className="ps-pad ps-cuerpo" style={{ margin: '12px 0 0 0' }}>
+        <p className="ps-pad ps-cuerpo" style={{ margin: 'var(--space-3) 0 0' }}>
           {vista === 'emergente'
             ? t('especies_vacio_emergente')
             : vista === 'en_riesgo'
@@ -250,30 +250,30 @@ export default function Especies() {
         </p>
       ) : null}
       {ranking && aptas.length === 0 && vista === 'todas' && respuestasDeSuelo.length ? (
-        <p className="ps-pad ps-cuerpo" style={{ margin: '8px 0 0 0' }}>
+        <p className="ps-pad ps-cuerpo" style={{ margin: 'var(--space-2) 0 0' }}>
           {t('especies_vacio_suelo', { respuestas: respuestasDeSuelo.join(' · ') })}{' '}
-          <Link to="/cultivo#suelo" style={{ fontWeight: 700 }}>
+          <Link to="/cultivo#suelo" style={{ fontWeight: 'var(--fw-fuerte)' }}>
             {t('especies_vacio_suelo_cambiar')}
           </Link>
         </p>
       ) : null}
 
-      <div className="ps-pad-16" style={{ marginTop: 14, display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
+      <div className="ps-pad-16" style={{ marginTop: 'var(--space-5)', display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
         {destacadas.map((c, i) => (
-          <Link key={c.especie} to={enlace(c)} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, textDecoration: 'none', color: 'var(--carbon)', textAlign: 'center' }}>
+          <Link key={c.especie} to={enlace(c)} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--space-2)', textDecoration: 'none', color: 'var(--carbon)', textAlign: 'center' }}>
             <span style={{ position: 'relative', width: 80, height: 80, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <CompatRing porcentaje={porcentaje(c)} tamano={80} />
               {i === 0 && vista === 'todas' ? (
-                <span style={{ position: 'absolute', top: -8, left: '50%', transform: 'translateX(-50%)', padding: '2px 9px', borderRadius: 999, background: 'var(--verde)', color: 'var(--blanco)', fontSize: 'var(--fs-sm)', fontWeight: 700 }}>{t('especies_mejor')}</span>
+                <span style={{ position: 'absolute', top: -8, left: '50%', transform: 'translateX(-50%)', padding: '2px 9px', borderRadius: 999, background: 'var(--verde)', color: 'var(--blanco)', fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-fuerte)' }}>{t('especies_mejor')}</span>
               ) : null}
             </span>
-            <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 700, lineHeight: 1.05 }}>{nombreDe(c)}</span>
+            <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-fuerte)', lineHeight: 1.05 }}>{nombreDe(c)}</span>
             {c.variedad_recomendada ? <span className="ps-nota" style={{ lineHeight: 1.1 }}>{t('especies_mejor_variedad', { variedad: textoVariedad(c.variedad_recomendada) })}</span> : null}
-            <span style={{ display: 'flex', flexDirection: 'column', fontSize: 'var(--fs-sm)', fontWeight: 700, lineHeight: 1.1, color: 'var(--texto-tenue)' }}>
-              <b style={{ fontSize: 'var(--fs-xl)', fontWeight: 800, color: 'var(--verde)' }}>{porcentaje(c)}%</b>
+            <span style={{ display: 'flex', flexDirection: 'column', fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)', lineHeight: 1.1, color: 'var(--texto-tenue)' }}>
+              <b style={{ fontSize: 'var(--fs-2xl)', fontWeight: 'var(--fw-titulo)', color: 'var(--verde)' }}>{porcentaje(c)}%</b>
               {t('especies_compatible')}
-              {c.puntaje_ano_dificil !== undefined ? <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 500 }}>{t('especies_pct_dificil', { n: aPorcentaje(c.puntaje_ano_dificil) })}</span> : null}
-              {!c.apta ? <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 500 }}>{t('especies_todavia_no_apta')}</span> : null}
+              {c.puntaje_ano_dificil !== undefined ? <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)' }}>{t('especies_pct_dificil', { n: aPorcentaje(c.puntaje_ano_dificil) })}</span> : null}
+              {!c.apta ? <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)' }}>{t('especies_todavia_no_apta')}</span> : null}
             </span>
             <ChipClima c={c} />
           </Link>
@@ -281,13 +281,13 @@ export default function Especies() {
       </div>
 
       {resto.length ? (
-        <ol className="ps-pad-16" style={{ margin: '16px 0 0 0', listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <ol className="ps-pad-16" style={{ margin: 'var(--space-4) 0 0', listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 8 }}>
           {resto.map((c) => (
             <li key={c.especie}>
               <Link to={enlace(c)} className="ps-card" style={{ textDecoration: 'none', color: 'var(--carbon)', display: 'flex', alignItems: 'center', gap: 12, padding: '10px 12px' }}>
                 <CompatRing porcentaje={porcentaje(c)} tamano={44} />
                 <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-                  <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 700, lineHeight: 1.15 }}>{nombreDe(c)}</span>
+                  <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-fuerte)', lineHeight: 1.15 }}>{nombreDe(c)}</span>
                   {c.variedad_recomendada ? <span className="ps-nota">{t('especies_variedad_conviene', { variedad: textoVariedad(c.variedad_recomendada) })}</span> : null}
                   <span className="ps-detalle">
                     {textoCompatible(c)}
@@ -303,13 +303,13 @@ export default function Especies() {
         </ol>
       ) : null}
       {ranking && vista === 'todas' && ranking.especies_aptas > aptas.length ? (
-        <p className="ps-pad ps-lectura" style={{ margin: '8px 0 0 0' }}>
+        <p className="ps-pad ps-lectura" style={{ margin: 'var(--space-2) 0 0' }}>
           {t('especies_se_muestran', { n: aptas.length, total: ranking.especies_aptas })}
         </p>
       ) : null}
       </div>
 
-      <Link to="/fuentes" className="ps-btn-texto" style={{ marginTop: 'auto', padding: '16px 20px 28px 20px', gap: 6, fontSize: 'var(--fs-md)', color: 'var(--texto-tenue)', textAlign: 'center' }}>
+      <Link to="/fuentes" className="ps-btn-texto" style={{ marginTop: 'auto', padding: '16px 16px 28px 16px', gap: 'var(--space-2)', fontSize: 'var(--fs-sm)', color: 'var(--texto-tenue)', textAlign: 'center' }}>
         <IconoInfo tamano={18} />
         {t('especies_footer')}
         {ranking ? ` · ${t('especies_rango_fechas', { desde: fechaCorta(ranking.datos_sitio.periodo_clima[0]), hasta: fechaCorta(ranking.datos_sitio.periodo_clima[1]) })}` : ''}

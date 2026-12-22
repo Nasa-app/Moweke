@@ -1,4 +1,4 @@
-import { useEffect, useState, type ComponentType } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   anularLabor, anularRiego, canalDesague, declararLabor, declararRiego, leerConfigAgua, mensajeDeError,
@@ -12,9 +12,7 @@ import { useI18n } from '../i18n'
 import { Aviso } from './Aviso'
 import { Chip } from './Chip'
 import { Cuadro } from './Cuadro'
-import {
-  IconoAlerta, IconoCalor, IconoCheck, IconoGota, IconoHelada, IconoInundacion, IconoOlas, IconoSequia, IconoVaca,
-} from './icons'
+import { IconoCheck } from './icons'
 
 const CLAVE_HECHAS = 'tareas_hechas'
 // Peligros con una acción escrita (tareas_accion_<peligro>); los demás dicen "Revisa el cultivo".
@@ -38,17 +36,6 @@ function useExcesos(idParcela: number | null) {
     }
   }, [idParcela])
   return excesos && excesos.idParcela === idParcela ? excesos.lista : []
-}
-
-// El dibujo de cada tarea: se reconoce sin leer.
-const ICONO_DANO: Record<string, ComponentType<{ tamano?: number }>> = {
-  helada: IconoHelada, calor: IconoCalor, sequia: IconoSequia, anegamiento: IconoInundacion,
-}
-function iconoDe(x: Tarea): ComponentType<{ tamano?: number }> {
-  if (x.tipo === 'riego') return IconoGota
-  if (x.tipo === 'desague') return IconoOlas
-  if (x.tipo === 'ganado') return IconoVaca
-  return ICONO_DANO[x.peligro] ?? IconoAlerta
 }
 
 function tono(t: Tarea): 'riesgo' | 'precaucion' | 'neutro' {
@@ -146,7 +133,7 @@ export function TareasDelDia({ hoy, idParcela, idCultivo, especie, riego, evento
     }
   }
 
-  // La cifra que hay que medir para hacer la tarea, en grande. Sin cifra, solo el dibujo.
+  // La cifra que hay que medir para hacer la tarea, en grande. Sin cifra, solo el plazo.
   const cifra = (x: Tarea) => (x.tipo === 'riego' && x.mm !== null) || x.tipo === 'desague' ? `${numero(x.mm!)} mm` : null
 
   const pendientes = tareas.filter((x) => !estaHecha(x, hechas)).length
@@ -155,7 +142,7 @@ export function TareasDelDia({ hoy, idParcela, idCultivo, especie, riego, evento
   const resto = tareas.filter((x) => x !== principal)
 
   return (
-    <section aria-labelledby="tareas-titulo" className="ps-card" style={{ margin: '14px 16px 0 16px', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
+    <section aria-labelledby="tareas-titulo" className="ps-card" style={{ margin: 'var(--space-4) var(--space-4) 0', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
         <h2 id="tareas-titulo" className="ps-h2" style={{ margin: 0 }}>{t('tareas_titulo')}</h2>
         {tareas.length ? <span className="ps-contexto">{t(pendientes === 1 ? 'tareas_pendiente_uno' : 'tareas_pendientes', { n: pendientes })}</span> : null}
@@ -166,15 +153,13 @@ export function TareasDelDia({ hoy, idParcela, idCultivo, especie, riego, evento
         const x = principal
         const hecha = estaHecha(x, hechas)
         const { titulo, detalle, boton, a } = textos(x)
-        const Icono = iconoDe(x)
         const valor = cifra(x)
         return (
           <div className={`ps-tarea-principal ps-cuadro-${hecha ? 'favorable' : tono(x)}`}>
-            <div className="ps-cuadro-fila">
-              <span className="ps-cuadro-icono ps-tarea-icono"><Icono tamano={34} /></span>
-              {valor && !hecha ? <span className="ps-cifra-media">{valor}</span> : <Chip tono={hecha ? 'favorable' : tono(x)}>{hecha ? t('tareas_listo') : cuando(x)}</Chip>}
+            <div className="ps-cuadro-fila" style={{ alignItems: 'center' }}>
+              {valor && !hecha ? <span className="ps-cifra-media">{valor}</span> : null}
+              <Chip tono={hecha ? 'favorable' : tono(x)}>{hecha ? t('tareas_listo') : cuando(x)}</Chip>
             </div>
-            {valor && !hecha ? <span><Chip tono={tono(x)}>{cuando(x)}</Chip></span> : null}
             <h3 className="ps-h2" style={{ margin: 0 }}>{titulo}</h3>
             {!hecha && detalle ? <span className="ps-lectura">{detalle}</span> : null}
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -199,14 +184,12 @@ export function TareasDelDia({ hoy, idParcela, idCultivo, especie, riego, evento
         <div className="ps-grid-2" role="list" aria-label={t('tareas_otras')}>
           {resto.map((x) => {
             const hecha = estaHecha(x, hechas)
-            const Icono = iconoDe(x)
-            return (
+                return (
               <div role="listitem" key={x.clave} style={{ display: 'flex' }}>
                 <Cuadro
-                  variante="boton"
                   tono={hecha ? 'favorable' : tono(x)}
-                  icono={<Icono tamano={26} />}
-                  esquina={hecha ? t('tareas_listo') : cifra(x) ?? cuando(x)}
+                  valor={hecha ? undefined : cifra(x) ?? undefined}
+                  estado={hecha ? t('tareas_listo') : cuando(x)}
                   titulo={textos(x).titulo}
                   onTocar={() => setElegida(x.clave)}
                   marca={hecha ? <IconoCheck tamano={22} stroke="var(--verde)" /> : undefined}

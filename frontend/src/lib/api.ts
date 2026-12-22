@@ -276,6 +276,13 @@ export interface CeldaMapa {
   }
 }
 
+// Una fecha en que el satélite vio casi todo el predio: su verdor medio y qué parte tiene poco.
+export interface PasadaVerdor {
+  fecha: string
+  media: number
+  parte_poco_verdor: number
+}
+
 export interface MapaPredio {
   type: 'FeatureCollection'
   features: CeldaMapa[]
@@ -284,6 +291,8 @@ export interface MapaPredio {
   fuente: string
   resolucion_de_la_fuente_m: number
   fecha_comun: string | null
+  pasadas: PasadaVerdor[]
+  hace_un_ano: { fecha: string; media: number } | null
   celdas: number
   celdas_con_dato: number
   resumen: { minimo: number; maximo: number; mediana: number } | null
@@ -681,8 +690,8 @@ export function guardarSuelo(idParcela: number, cambios: Partial<SueloDeclarado>
   return peticion<{ suelo: SueloDeclarado }>(`/api/parcelas/${idParcela}/suelo`, { method: 'PUT', body: cambios })
 }
 
-export function mapaParcela(idParcela: number, capa: CapaServida) {
-  return conRespaldo(`mapa/${idParcela}/${capa}`, () => peticion<MapaPredio>(`/api/parcelas/${idParcela}/mapa`, { query: { capa } }))
+export function mapaParcela(idParcela: number, capa: CapaServida, fecha?: string) {
+  return conRespaldo(`mapa/${idParcela}/${capa}${fecha ? `/${fecha}` : ''}`, () => peticion<MapaPredio>(`/api/parcelas/${idParcela}/mapa`, { query: fecha ? { capa, fecha } : { capa } }))
 }
 
 export function climaParcela(idParcela: number, diasAtras = 30) {

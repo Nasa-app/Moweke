@@ -64,13 +64,13 @@ export default function OnbCultivos() {
       <Titulo sub={t('onb_cultivos_sub')}>{t('onb_cultivos_titulo')}</Titulo>
 
       {!idParcela ? (
-        <Link to="/terreno/perimetro?desde=onboarding" className="ps-card-plana" style={{ margin: '12px 16px 0 16px', textDecoration: 'none', color: 'var(--carbon)', display: 'flex', alignItems: 'center', gap: 12 }}>
-          <span style={{ flex: 1, fontSize: 'var(--fs-md)', fontWeight: 700 }}>{t('onb_cultivos_primero_parcela')}</span>
-          <span style={{ fontSize: 'var(--fs-md)', fontWeight: 700, color: 'var(--verde)' }}>{t('onb_marcar_parcela')}</span>
+        <Link to="/terreno/perimetro?desde=onboarding" className="ps-card-plana" style={{ margin: 'var(--space-3) var(--space-4) 0', textDecoration: 'none', color: 'var(--carbon)', display: 'flex', alignItems: 'center', gap: 12 }}>
+          <span style={{ flex: 1, fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)' }}>{t('onb_cultivos_primero_parcela')}</span>
+          <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)', color: 'var(--verde)' }}>{t('onb_marcar_parcela')}</span>
         </Link>
       ) : null}
 
-      <fieldset className="ps-pad-16" style={{ margin: '14px 0 0 0', border: 'none' }}>
+      <fieldset className="ps-pad-16" style={{ margin: 'var(--space-3) 0 0', border: 'none' }}>
         <legend className="visually-hidden">{t('onb_cultivos_leyenda')}</legend>
         <div className="ps-grid-2">
           {(especies ?? []).map(({ especie, etapas }) => {
@@ -94,7 +94,7 @@ export default function OnbCultivos() {
                 }}
               >
                 <input type="checkbox" checked={activo} onChange={() => alternar(especie)} className="visually-hidden" />
-                <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 700, color: activo ? 'var(--verde)' : undefined }}>{nombreEspecie(especie)}</span>
+                <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-fuerte)', color: activo ? 'var(--verde)' : undefined }}>{nombreEspecie(especie)}</span>
                 <span className="ps-nota">{etapas.map((e) => nombreClave(e).toLowerCase()).join(' · ')}</span>
               </label>
             )
@@ -108,7 +108,7 @@ export default function OnbCultivos() {
               alignItems: 'center',
               justifyContent: 'center',
               minHeight: 100,
-              font: "700 var(--fs-lg) 'Alegreya Sans', sans-serif",
+              font: "var(--fw-fuerte) var(--fs-lg) var(--font-texto)",
               color: 'var(--carbon)',
               textDecoration: 'none',
             }}
@@ -121,36 +121,36 @@ export default function OnbCultivos() {
 
       {seleccion.size ? (
         <>
-          <h2 className="ps-h2" style={{ margin: '18px 20px 0 20px' }}>
+          <h2 className="ps-h2" style={{ margin: 'var(--space-4) var(--space-4) 0' }}>
             {t('onb_cuando')}
           </h2>
-          <div className="ps-pad-16" style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div className="ps-pad-16" style={{ marginTop: 'var(--space-2)', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
             {Array.from(seleccion).map((especie) => (
               <label key={especie} className="ps-card-plana" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <span style={{ flex: 1, fontSize: 'var(--fs-md)', fontWeight: 700 }}>{nombreEspecie(especie)}</span>
+                <span style={{ flex: 1, fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)' }}>{nombreEspecie(especie)}</span>
                 <input
                   type="date"
                   aria-label={t('onb_cultivos_fecha_siembra', { especie: nombreEspecie(especie) })}
                   value={fechas[especie] ?? hoy}
                   onChange={(e) => setFechas((previas) => ({ ...previas, [especie]: e.target.value }))}
-                  style={{ minHeight: 48, padding: '0 12px', borderRadius: 14, border: '2px solid var(--borde-control)', background: 'var(--blanco)', color: 'var(--carbon)', font: "700 var(--fs-md) 'Alegreya Sans', sans-serif" }}
+                  style={{ minHeight: 48, padding: '0 12px', borderRadius: 14, border: '2px solid var(--borde-control)', background: 'var(--blanco)', color: 'var(--carbon)', font: "var(--fw-fuerte) var(--fs-sm) var(--font-texto)" }}
                 />
               </label>
             ))}
           </div>
-          <p className="ps-pad ps-nota" style={{ margin: '8px 0 0 0' }}>
+          <p className="ps-pad ps-nota" style={{ margin: 'var(--space-2) 0 0' }}>
             {t('onb_cultivos_fecha_nota')}
           </p>
         </>
       ) : null}
 
       {error ? (
-        <div className="ps-pad" style={{ margin: '12px 0 0 0' }}>
+        <div className="ps-pad" style={{ margin: 'var(--space-3) 0 0' }}>
 <Aviso tono="error">{error}</Aviso>
 </div>
       ) : null}
 
-      <div style={{ marginTop: 'auto', padding: '20px 16px 32px 16px' }}>
+      <div style={{ marginTop: 'auto', padding: '16px 16px 32px 16px' }}>
         <button type="button" onClick={seguir} disabled={enviando || seleccion.size === 0 || !idParcela} className="ps-btn">
           {enviando ? t('cargando') : t('seguir')}
         </button>

@@ -10,7 +10,7 @@ function Panel({ titulo, rango, children, ariaLabel }: { titulo: string; rango: 
   return (
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
-        <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 700 }}>{titulo}</span>
+        <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)' }}>{titulo}</span>
         <span style={{ fontSize: 'var(--fs-sm)', color: 'var(--texto-tenue)', fontVariantNumeric: 'tabular-nums' }}>{rango}</span>
       </div>
       <svg viewBox={`0 0 ${ANCHO} ${ALTO}`} role="img" aria-label={ariaLabel} style={{ display: 'block', width: '100%', height: 'auto' }}>

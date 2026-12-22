@@ -110,7 +110,7 @@ export default function InfraAgua() {
         errorCultivos ? (
           <Aviso tono="error" style={{ margin: 0 }}>{t('infra_agua_error_cultivos')}</Aviso>
         ) : cultivos && cultivos.length === 0 ? (
-          <Aviso tono="advertencia" rol="ninguno" style={{ margin: 0 }} accion={<Link to="/especies" style={{ color: 'var(--verde)', fontWeight: 800 }}>{t('infra_agua_agregar_cultivo')}</Link>}>
+          <Aviso tono="advertencia" rol="ninguno" style={{ margin: 0 }} accion={<Link to="/especies" style={{ color: 'var(--verde)', fontWeight: 'var(--fw-titulo)' }}>{t('infra_agua_agregar_cultivo')}</Link>}>
             {t('infra_agua_sin_cultivos')}
           </Aviso>
         ) : (
@@ -125,7 +125,7 @@ export default function InfraAgua() {
         )
       ) : (
         <fieldset style={{ border: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
-          <legend style={{ fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-fuerte)', padding: 0, marginBottom: 'var(--space-1)' }}>{t('infra_agua_cabezas')}</legend>
+          <legend style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-fuerte)', padding: 0, marginBottom: 'var(--space-1)' }}>{t('infra_agua_cabezas')}</legend>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-3)' }}>
             {TIPOS.map((k) => (
               <CampoNumero key={k} entero etiqueta={t(`pastoreo_${k}`)} valor={cabezas[k]} onCambio={(v) => setCabezas((c) => ({ ...c, [k]: v }))} />

@@ -25,9 +25,9 @@ function EstadoDelClima({ datos }: { datos: GanadoHoy }) {
   const edad = edadDelClima(datos.datos_antiguedad_h)
   const viejo = datos.datos_vencidos === true
   return (
-    <div role="status" style={{ margin: '16px 20px 0 20px' }}>
-      {datos.sin_evaluar ? <Aviso tono="advertencia" rol="alert" style={{ margin: '0 0 6px 0' }}>{t('ganado_sin_evaluar')}</Aviso> : null}
-      {viejo && !datos.sin_evaluar ? <Aviso tono="advertencia" rol="ninguno" style={{ margin: '0 0 6px 0' }}>{t('ganado_clima_vencido')}</Aviso> : null}
+    <div role="status" style={{ margin: 'var(--space-4) var(--space-4) 0' }}>
+      {datos.sin_evaluar ? <Aviso tono="advertencia" rol="alert" style={{ margin: '0 0 var(--space-2)' }}>{t('ganado_sin_evaluar')}</Aviso> : null}
+      {viejo && !datos.sin_evaluar ? <Aviso tono="advertencia" rol="ninguno" style={{ margin: '0 0 var(--space-2)' }}>{t('ganado_clima_vencido')}</Aviso> : null}
       <p className="ps-detalle" style={{ margin: 0 }}>{t(edad.clave, { n: edad.n ?? 0 })}</p>
     </div>
   )
@@ -41,9 +41,9 @@ function EscenaDeHoy({ datos }: { datos: GanadoHoy }) {
   const rango = dia && dia.tmin !== null && dia.tmax !== null ? `${numero(dia.tmin)}–${numero(dia.tmax)}` : '—'
   const lluvia = dia?.lluvia == null ? '—' : numero(dia.lluvia, dia.lluvia < 10 ? 1 : 0)
   return (
-    <figure style={{ margin: '14px 16px 0 16px' }} role="img" aria-label={t('ganado_escena_aria', { tmin: numero(dia?.tmin, 0), tmax: numero(dia?.tmax, 0), lluvia })}>
+    <figure style={{ margin: 'var(--space-3) var(--space-4) 0' }} role="img" aria-label={t('ganado_escena_aria', { tmin: numero(dia?.tmin, 0), tmax: numero(dia?.tmax, 0), lluvia })}>
       <EscenaGanado animo={animoDelDia(dia)} especies={especies} />
-      <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap', marginTop: -10, position: 'relative' }}>
+      <div style={{ display: 'flex', gap: 'var(--space-3)', justifyContent: 'center', flexWrap: 'wrap', marginTop: -10, position: 'relative' }}>
         <EtiquetaCifra cifra={rango} unidad={t('ganado_hoy_temp')} />
         <EtiquetaCifra cifra={lluvia} unidad={t('ganado_hoy_lluvia')} />
       </div>
@@ -90,8 +90,8 @@ function TarjetaLote({ lote, onQuitado, abiertoInicial }: { lote: LoteEvaluado; 
   }
 
   return (
-    <section className="ps-card" aria-label={nombre} style={{ margin: '14px 16px 0 16px' }}>
-      <h2 style={{ margin: 0, fontSize: 'var(--fs-xl)' }}>
+    <section className="ps-card" aria-label={nombre} style={{ margin: 'var(--sep-seccion) var(--space-4) 0' }}>
+      <h2 style={{ margin: 0, fontSize: 'var(--fs-lg)' }}>
         <button
           type="button"
           aria-expanded={abierto}
@@ -103,11 +103,11 @@ function TarjetaLote({ lote, onQuitado, abiertoInicial }: { lote: LoteEvaluado; 
           <span aria-hidden="true" style={{ display: 'flex', flex: 'none', transform: abierto ? 'rotate(90deg)' : undefined }}><IconoSiguiente tamano={22} /></span>
         </button>
       </h2>
-      <p className="ps-detalle" style={{ margin: '4px 0 0 0' }}>
+      <p className="ps-detalle" style={{ margin: 'var(--space-1) 0 0' }}>
         {t(`ganado_cat_${lote.categoria}`)}{lote.alimentacion ? ` · ${t(`ganado_alim_${lote.alimentacion}`)}` : ''} · {lote.n_animales === 1 ? t('ganado_lote_resumen_uno', { peso: numero(lote.peso_prom_kg) }) : t('ganado_lote_resumen', { n: lote.n_animales, peso: numero(lote.peso_prom_kg) })}
       </p>
       {!abierto && peor ? (
-        <p style={{ margin: '8px 0 0 0', display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+        <p style={{ margin: 'var(--space-2) 0 0', display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
           <Chip tono={TONO_SEVERIDAD[peor.severidad]}>{t(`ganado_sev_${peor.severidad}`)}</Chip>
           <span className="ps-detalle">{alertas.length === 1 ? t('ganado_avisos_uno') : t('ganado_avisos_otros', { n: alertas.length })}</span>
         </p>
@@ -120,32 +120,32 @@ function TarjetaLote({ lote, onQuitado, abiertoInicial }: { lote: LoteEvaluado; 
           {lote.alertas ? (
             ordenadas.length ? (
               <>
-                <ul style={{ margin: '10px 0 0 0', padding: 0 }}>
+                <ul style={{ margin: 'var(--space-3) 0 0', padding: 0 }}>
                   {visibles.map((a) => <AlertaGanado key={`${a.tipo}-${a.primer_dia}-${a.severidad}`} alerta={a} comparar={a === masFuerte} alimentacion={lote.alimentacion} />)}
                 </ul>
                 {ordenadas.length > AVISOS_VISIBLES ? (
-                  <button type="button" className="ps-btn-texto" aria-expanded={verTodas} onClick={() => setVerTodas(!verTodas)} style={{ marginTop: 4 }}>
+                  <button type="button" className="ps-btn-texto" aria-expanded={verTodas} onClick={() => setVerTodas(!verTodas)} style={{ marginTop: 'var(--space-1)' }}>
                     {verTodas ? t('ganado_ver_menos_avisos') : t('ganado_ver_mas_avisos', { n: ordenadas.length - AVISOS_VISIBLES })}
                   </button>
                 ) : null}
               </>
             ) : (
-              <p className="ps-nota" style={{ margin: '10px 0 0 0' }}>{t('ganado_sin_alertas')}</p>
+              <p className="ps-nota" style={{ margin: 'var(--space-3) 0 0' }}>{t('ganado_sin_alertas')}</p>
             )
           ) : null}
 
           {lote.sin_parametro?.length ? (
-            <div style={{ marginTop: 10, borderTop: '1px solid var(--linea)', paddingTop: 10 }}>
-              <p style={{ margin: 0, fontWeight: 700 }}>{t('ganado_sp_titulo')}</p>
-              <ul style={{ margin: '4px 0 0 0', paddingLeft: 20 }}>
+            <div style={{ marginTop: 'var(--space-3)', borderTop: '1px solid var(--linea)', paddingTop: 10 }}>
+              <p style={{ margin: 0, fontWeight: 'var(--fw-fuerte)' }}>{t('ganado_sp_titulo')}</p>
+              <ul style={{ margin: 'var(--space-1) 0 0', paddingLeft: 20 }}>
                 {lote.sin_parametro.map((c) => <li key={c} className="ps-detalle">{t(`ganado_sp_${c}`)}</li>)}
               </ul>
-              <p className="ps-nota" style={{ margin: '4px 0 0 0' }}>{t('ganado_sp_consulta')}</p>
+              <p className="ps-nota" style={{ margin: 'var(--space-1) 0 0' }}>{t('ganado_sp_consulta')}</p>
             </div>
           ) : null}
 
-          {error ? <Aviso tono="error" style={{ margin: '8px 0 0 0' }}>{error}</Aviso> : null}
-          <button type="button" className="ps-btn-texto" onClick={quitar} style={{ marginTop: 6 }}>
+          {error ? <Aviso tono="error" style={{ margin: 'var(--space-2) 0 0' }}>{error}</Aviso> : null}
+          <button type="button" className="ps-btn-texto" onClick={quitar} style={{ marginTop: 'var(--space-2)' }}>
             {seguro ? t('ganado_quitar_seguro') : t('ganado_quitar')}
           </button>
         </div>
@@ -163,24 +163,24 @@ export default function Ganado() {
 
   return (
     <Screen>
-      <BarraSuperior volverA="/campo" />
-      <Titulo sub={t('ganado_sub')}>{t('ganado_titulo')}</Titulo>
-      <p className="ps-lectura" style={{ margin: '10px 20px 0 20px' }}>{t('ganado_aviso')}</p>
+      <BarraSuperior />
+      <Titulo sub={t('ganado_sub')}>{t('nav_animales')}</Titulo>
+      <p className="ps-lectura" style={{ margin: 'var(--space-3) var(--space-4) 0' }}>{t('ganado_aviso')}</p>
       <SelectorParcelas />
 
       {!idParcela ? (
-        <p className="ps-detalle" style={{ margin: '16px 20px 0 20px' }}>{t('ganado_sin_predio')}</p>
+        <p className="ps-detalle" style={{ margin: 'var(--space-4) var(--space-4) 0' }}>{t('ganado_sin_predio')}</p>
       ) : error && !datos ? (
-        <div style={{ margin: '16px 20px 0 20px' }}>
+        <div style={{ margin: 'var(--space-4) var(--space-4) 0' }}>
           <Aviso tono="error" style={{ margin: 0 }}>{error}</Aviso>
-          <button type="button" className="ps-btn ps-btn-secundario" onClick={recargar} style={{ marginTop: 10 }}>{t('ganado_reintentar')}</button>
+          <button type="button" className="ps-btn ps-btn-secundario" onClick={recargar} style={{ marginTop: 'var(--space-3)' }}>{t('ganado_reintentar')}</button>
         </div>
       ) : !datos ? (
-        <p className="ps-detalle" style={{ margin: '16px 20px 0 20px' }}>{t('ganado_cargando')}</p>
+        <p className="ps-detalle" style={{ margin: 'var(--space-4) var(--space-4) 0' }}>{t('ganado_cargando')}</p>
       ) : (
         <>
-          {!datos.hay_lotes ? <p className="ps-detalle" style={{ margin: '16px 20px 0 20px' }}>{t('ganado_sin_lotes')}</p> : null}
-          {datos.hay_lotes && !datos.hay_datos ? <p className="ps-detalle" style={{ margin: '16px 20px 0 20px' }}>{t('ganado_sin_clima')}</p> : null}
+          {!datos.hay_lotes ? <p className="ps-detalle" style={{ margin: 'var(--space-4) var(--space-4) 0' }}>{t('ganado_sin_lotes')}</p> : null}
+          {datos.hay_lotes && !datos.hay_datos ? <p className="ps-detalle" style={{ margin: 'var(--space-4) var(--space-4) 0' }}>{t('ganado_sin_clima')}</p> : null}
           {datos.hay_lotes && datos.hay_datos ? <EscenaDeHoy datos={datos} /> : null}
           {datos.hay_lotes && datos.hay_datos ? <EstadoDelClima datos={datos} /> : null}
           {datos.hay_lotes && datos.hay_datos ? <DatosLeidosGanado datos={datos} nombrePredio={datos.predio.nombre ?? t('ganado_predio_sin_nombre')} /> : null}

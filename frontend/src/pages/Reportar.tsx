@@ -46,7 +46,7 @@ export default function Reportar() {
       <BarraSuperior volverA="/cultivo" />
       <Titulo sub={t('reportar_leyenda')}>{t('reportar_titulo_especie', { especie: nombreEspecie(especieActiva).toLowerCase() })}</Titulo>
 
-      <fieldset className="ps-pad-16" style={{ marginTop: 16, border: 'none', paddingBlock: 0 }}>
+      <fieldset className="ps-pad-16" style={{ marginTop: 'var(--space-4)', border: 'none', paddingBlock: 0 }}>
         <legend className="visually-hidden">{t('reportar_grupo')}</legend>
         <div className="ps-grid-2">
           {FASES_REPORTE.map((f) => (
@@ -55,7 +55,7 @@ export default function Reportar() {
               style={{ position: 'relative', borderRadius: 20, background: 'var(--blanco)', boxShadow: fase === f ? '0 0 0 3px var(--verde)' : 'var(--sombra-1)', cursor: 'pointer', display: 'flex', flexDirection: 'column', minHeight: 110, justifyContent: 'center', alignItems: 'center' }}
             >
               <input type="radio" name="fase" checked={fase === f} onChange={() => setFase(f)} className="visually-hidden" />
-              <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 700, color: fase === f ? 'var(--verde)' : undefined }}>{t(`reportar_fase_${f}`)}</span>
+              <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-fuerte)', color: fase === f ? 'var(--verde)' : undefined }}>{t(`reportar_fase_${f}`)}</span>
             </label>
           ))}
         </div>

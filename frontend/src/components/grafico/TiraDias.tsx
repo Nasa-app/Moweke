@@ -18,7 +18,7 @@ export function TiraDias({ dias, filas }: { dias: string[]; filas: FilaTira[] })
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
       {filas.map((f) => (
         <div key={f.clave}>
-          <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, marginBottom: 4 }}>{f.etiqueta}</div>
+          <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)', marginBottom: 4 }}>{f.etiqueta}</div>
           <div role="img" aria-label={`${f.etiqueta}: ${f.resumen}`} style={{ display: 'grid', gridTemplateColumns: columnas, gap: 2 }}>
             {f.celdas.map((tono, i) => (
               <span
@@ -31,7 +31,7 @@ export function TiraDias({ dias, filas }: { dias: string[]; filas: FilaTira[] })
                   alignItems: 'center',
                   justifyContent: 'center',
                   fontSize: 'var(--fs-xs)',
-                  fontWeight: 700,
+                  fontWeight: 'var(--fw-fuerte)',
                   color: 'var(--sobre-verde)',
                   background: tono === 'fuerte' ? 'var(--semaforo-rojo)' : tono === 'aviso' ? 'var(--semaforo-amarillo)' : 'var(--hundido)',
                   boxShadow: i === 0 ? 'inset 0 0 0 2px var(--carbon)' : tono ? 'none' : 'inset 0 0 0 1px var(--linea)',

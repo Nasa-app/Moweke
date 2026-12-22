@@ -55,18 +55,18 @@ export default function Parcelas() {
       <BarraSuperior volverA="/campo" />
       <Titulo sub={t('parcelas_sub')}>{t('parcelas_titulo')}</Titulo>
 
-      {parcelas === null && !error ? <p className="ps-pad ps-nota" style={{ margin: '16px 0 0 0' }}>{t('cargando')}</p> : null}
+      {parcelas === null && !error ? <p className="ps-pad ps-nota" style={{ margin: 'var(--space-4) 0 0' }}>{t('cargando')}</p> : null}
       {error ? (
-        <div className="ps-pad" style={{ margin: '16px 0 0 0' }}>
+        <div className="ps-pad" style={{ margin: 'var(--space-4) 0 0' }}>
 <Aviso tono="error">{error}</Aviso>
 </div>
       ) : null}
       {parcelas && parcelas.length === 0 ? (
-        <p className="ps-pad ps-cuerpo" style={{ margin: '16px 0 0 0' }}>{t('parcelas_ninguna')}</p>
+        <p className="ps-pad ps-cuerpo" style={{ margin: 'var(--space-4) 0 0' }}>{t('parcelas_ninguna')}</p>
       ) : null}
 
       {parcelas && parcelas.length ? (
-        <ul aria-label={t('parcelas_lista_aria')} style={{ margin: '16px 16px 0 16px', padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <ul aria-label={t('parcelas_lista_aria')} style={{ margin: 'var(--space-4) var(--space-4) 0', padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
           {parcelas.map((p, i) => {
             const activa = p.id === idParcela
             return (
@@ -74,13 +74,13 @@ export default function Parcelas() {
                 key={p.id}
                 className="ps-card"
                 aria-current={activa ? 'true' : undefined}
-                style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 14, boxShadow: activa ? '0 0 0 3px var(--verde)' : undefined }}
+                style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--space-3)', boxShadow: activa ? '0 0 0 3px var(--verde)' : undefined }}
               >
                 <span aria-hidden="true" style={{ width: 64, height: 64, borderRadius: 16, background: 'var(--menta)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                   <MiniPerimetro perimetro={p.perimetro} tamano={64} />
                 </span>
                 <span style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
-                  <span style={{ fontSize: 'var(--fs-xl)', fontWeight: 800, lineHeight: 1.1 }}>{p.nombre ?? t('parcelas_parcela_n', { n: i + 1 })}</span>
+                  <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-titulo)', lineHeight: 1.1 }}>{p.nombre ?? t('parcelas_parcela_n', { n: i + 1 })}</span>
                   <span className="ps-detalle">
                     {numero(p.hectareas, 2)} ha{p.altitud_msnm !== null ? ` · ${numero(p.altitud_msnm)} ${t('parcelas_msnm')}` : ''}
                   </span>
@@ -89,7 +89,7 @@ export default function Parcelas() {
                       <Chip tono="favorable">{t('parcelas_activa')}</Chip>
                     </span>
                   ) : (
-                    <button type="button" onClick={() => usar(p.id)} className="ps-btn-secundario" style={{ minHeight: 44, padding: '0 16px', alignSelf: 'flex-start', marginTop: 4 }}>
+                    <button type="button" onClick={() => usar(p.id)} className="ps-btn-secundario" style={{ minHeight: 44, padding: '0 16px', alignSelf: 'flex-start', marginTop: 'var(--space-1)' }}>
                       {t('parcelas_usar_esta')}
                     </button>
                   )}
@@ -109,7 +109,7 @@ export default function Parcelas() {
                     className="ps-btn-texto"
                     aria-label={t('parcelas_renombrar_aria', { nombre: p.nombre ?? t('parcelas_parcela_n', { n: i + 1 }) })}
                     onClick={() => { setErrorNombre(null); setEditando({ id: p.id, nombre: p.nombre ?? '' }) }}
-                    style={{ fontSize: 'var(--fs-md)', color: 'var(--verde)' }}
+                    style={{ fontSize: 'var(--fs-sm)', color: 'var(--verde)' }}
                   >
                     {t('parcelas_renombrar')}
                   </button>
@@ -120,7 +120,7 @@ export default function Parcelas() {
         </ul>
       ) : null}
 
-      <div style={{ marginTop: 'auto', padding: '20px 16px 32px 16px' }}>
+      <div style={{ marginTop: 'auto', padding: '16px 16px 32px 16px' }}>
         <Link to="/terreno/perimetro" className="ps-btn" style={{ gap: 8 }}>
           <IconoUbicacion stroke="#fff" />
           {t('parcelas_marcar_otra')}

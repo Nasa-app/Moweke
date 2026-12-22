@@ -1,4 +1,17 @@
+import { useLocation } from 'react-router-dom'
+import { rutaSinMenu } from '../lib/rutas'
 import { useI18n } from '../i18n'
+
+// Antes de entrar a la app el idioma se elige arriba; adentro vive en Cuenta y ayuda, y deja la esquina a la cuenta.
+export function IdiomaArriba() {
+  const { pathname } = useLocation()
+  if (!rutaSinMenu(pathname)) return null
+  return (
+    <div className="ps-chrome-top">
+      <LangSwitch />
+    </div>
+  )
+}
 
 export function LangSwitch() {
   const { idioma, cambiarIdioma } = useI18n()

@@ -635,6 +635,9 @@ CELDAS_MAX = 150
 FRACCION_MIN_CELDA = 0.1   # una celda con menos que esto dentro del perimetro se dibuja pero no se consulta
 DIAS_MAPA_MAX = 120        # un dato de vegetacion mas viejo que esto ya no se muestra como estado actual
 CELDAS_COMUNES_MIN = 0.8   # fraccion de celdas que debe verse en una misma pasada para usarla como fecha comun
+# Bajo este NDVI una celda cuenta como "poco verdor". Es un criterio de lectura, sin fuente: a ese valor el suelo se ve
+# entre las plantas, sea por siembra nueva, rastrojo o pasto seco. Dice donde mirar, no que algo este mal.
+NDVI_POCO_VERDOR = 0.4
 
 
 # Capas que el mapa sabe dibujar. `capa_bd` es el nombre en cache_celda; `fuente_ingesta`,
@@ -725,14 +728,27 @@ async def guardar_celdas(session: AsyncSession, filas: list[dict]) -> None:
     await session.commit()
 
 
-async def leer_mapa(session: AsyncSession, id_parcela: int, capa: str = "ndvi", hoy: date | None = None) -> dict:
+def _resumir_pasada(celdas: dict[tuple, dict], pesos: dict[tuple, float]) -> dict:
+    """Media de la pasada y parte del predio con poco verdor; cada celda pesa por lo que cae dentro del perimetro."""
+    datos = [(f["valor"], pesos[clave]) for clave, f in celdas.items() if clave in pesos]
+    area = sum(peso for _, peso in datos)
+    return {"media": round(sum(v * peso for v, peso in datos) / area, 3),
+            "parte_poco_verdor": round(sum(peso for v, peso in datos if v < NDVI_POCO_VERDOR) / area, 3)}
+
+
+async def leer_mapa(session: AsyncSession, id_parcela: int, capa: str = "ndvi", hoy: date | None = None,
+                    fecha: date | None = None) -> dict:
     """El mapa del predio como GeoJSON: una entidad por celda, con la forma del perimetro,
     y el ultimo valor util de `capa` en cada una.
 
     Si hay una pasada reciente en que se vio la mayoria de las celdas, todas muestran esa
     fecha (`fecha_comun`): asi las diferencias entre celdas son del terreno y no de la
     fecha. Si no la hay (zona nublada), cada celda muestra su ultimo dato y trae su propia
-    fecha. Una celda sin dato util en DIAS_MAPA_MAX queda con valor None."""
+    fecha. Una celda sin dato util en DIAS_MAPA_MAX queda con valor None.
+
+    `pasadas` son las fechas en que se vio la mayoria del predio, de la mas antigua a la mas
+    reciente, con su media y la parte con poco verdor. Con `fecha` (una de ellas) el mapa
+    muestra esa pasada; una fecha que no esta entre ellas se ignora."""
     hoy = hoy or hoy_local()
     config = CAPAS_MAPA[capa]
     grilla = await leer_grilla(session, id_parcela)
@@ -752,11 +768,12 @@ async def leer_mapa(session: AsyncSession, id_parcela: int, capa: str = "ndvi", 
         clave = (f["i"], f["j"])
         por_fecha.setdefault(f["periodo_inicio"], {})[clave] = f
         ultimo.setdefault(clave, f)   # las filas vienen de la mas reciente a la mas antigua
-    fecha_comun = None
-    if config["dinamica"]:
-        fecha_comun = next((d for d in sorted(por_fecha, reverse=True)
-                            if consultables and len(por_fecha[d]) >= CELDAS_COMUNES_MIN * len(consultables)), None)
+    comunes = [d for d in sorted(por_fecha) if config["dinamica"] and consultables
+               and len(por_fecha[d]) >= CELDAS_COMUNES_MIN * len(consultables)]
+    centro_de = lambda d: d + timedelta(days=2)   # intervalos de 5 dias: el dato se fecha en el del medio
+    fecha_comun = next((d for d in comunes if centro_de(d) == fecha), comunes[-1] if comunes else None)
     elegido = por_fecha[fecha_comun] if fecha_comun else ultimo
+    pesos = {(c["i"], c["j"]): c["fraccion"] for c in grilla}
 
     entidades, valores = [], []
     for c in grilla:
@@ -774,7 +791,8 @@ async def leer_mapa(session: AsyncSession, id_parcela: int, capa: str = "ndvi", 
     valores.sort()
     return {"type": "FeatureCollection", "features": entidades, "capa": capa,
             "unidad": config["unidad"], "fuente": config["fuente"], "resolucion_de_la_fuente_m": config["resolucion_m"],
-            "fecha_comun": (fecha_comun + timedelta(days=2)).isoformat() if fecha_comun else None,
+            "fecha_comun": centro_de(fecha_comun).isoformat() if fecha_comun else None,
+            "pasadas": [{"fecha": centro_de(d).isoformat(), **_resumir_pasada(por_fecha[d], pesos)} for d in comunes],
             "celdas": len(grilla), "celdas_con_dato": len(valores),
             "resumen": None if not valores else {
                 "minimo": round(valores[0], 3), "maximo": round(valores[-1], 3),

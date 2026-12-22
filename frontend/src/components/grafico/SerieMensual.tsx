@@ -77,13 +77,13 @@ export function SerieMensual({
       </svg>
       <div aria-hidden="true" style={{ display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', textAlign: 'center', fontSize: 'var(--fs-xs)', color: 'var(--texto-tenue)' }}>
         {valores.map((_, i) => (
-          <span key={i} style={{ fontWeight: marcaDe(i) ? 700 : 400, color: marcaDe(i) ? 'var(--carbon)' : undefined }}>
+          <span key={i} style={{ fontWeight: marcaDe(i) ? 'var(--fw-fuerte)' : 'var(--fw-normal)', color: marcaDe(i) ? 'var(--carbon)' : undefined }}>
             {nombreMes(i).charAt(0).toUpperCase()}
           </span>
         ))}
       </div>
       {rotulos && rotulos.some(Boolean) ? (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', textAlign: 'center', fontSize: 'var(--fs-xs)', fontWeight: 800, color: 'var(--riesgo-texto)' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', textAlign: 'center', fontSize: 'var(--fs-xs)', fontWeight: 'var(--fw-fuerte)', color: 'var(--riesgo-texto)' }}>
           {valores.map((_, i) => (
             <span key={i}>{rotulos[i] ?? ''}</span>
           ))}

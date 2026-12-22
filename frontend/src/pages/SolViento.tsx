@@ -43,7 +43,7 @@ export default function SolViento() {
     <Screen>
       <BarraSuperior volverA="/planificar" />
       <Titulo sub={t('sol_sub')}>{t('sol_titulo')}</Titulo>
-      <div style={{ margin: '12px 16px 0' }}>
+      <div style={{ margin: 'var(--space-3) var(--space-4) 0' }}>
         {error ? <p className="ps-nota">{error}</p>
           : !escena ? <Cargando texto={t('sol_cargando')} />
           : escena.disponible ? <PanelSolViento escena={escena} agua={agua} />

@@ -24,8 +24,6 @@ const base: Record<string, { es: string; en: string }> = {
   nav_saltar: { es: 'Saltar al contenido', en: 'Skip to content' },
   aviso_cerrar: { es: 'Cerrar aviso', en: 'Dismiss message' },
   avisos_aria: { es: 'Avisos', en: 'Messages' },
-  nav_planificar: { es: 'Planificar', en: 'Plan' },
-  nav_terreno: { es: 'Terreno', en: 'Land' },
 
   // acciones comunes
   volver: { es: 'Volver', en: 'Back' },
@@ -188,7 +186,6 @@ const base: Record<string, { es: string; en: string }> = {
   clima_proximos_dias: { es: 'Próximos días', en: 'Coming days' },
 
   // planificar
-  planificar_titulo: { es: 'Planificar', en: 'Plan' },
   planificar_que_sembrar: { es: '¿Qué sembrar?', en: 'What to plant?' },
   planificar_lo_sembrado: { es: 'Lo que has sembrado', en: 'What you have planted' },
   planificar_ver: { es: 'Ver', en: 'See' },

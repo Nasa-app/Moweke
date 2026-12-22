@@ -4,9 +4,9 @@ import { aIso } from '../lib/formato'
 import { useI18n } from '../i18n'
 import { Aviso } from './Aviso'
 
-const CAMPO = { minHeight: 48, padding: '0 12px', width: '100%', boxSizing: 'border-box', borderRadius: 14, border: '2px solid var(--borde-control)', background: 'var(--blanco)', color: 'var(--carbon)', font: "700 var(--fs-lg) 'Alegreya Sans', sans-serif" } as const
-const ETIQUETA = { display: 'flex', flexDirection: 'column', gap: 4, fontSize: 'var(--fs-md)', fontWeight: 700, minWidth: 0 } as const
-const LEYENDA = { fontSize: 'var(--fs-md)', fontWeight: 700, padding: 0, marginBottom: 4 } as const
+const CAMPO = { minHeight: 48, padding: '0 12px', width: '100%', boxSizing: 'border-box', borderRadius: 14, border: '2px solid var(--borde-control)', background: 'var(--blanco)', color: 'var(--carbon)', font: "var(--fw-fuerte) var(--fs-lg) var(--font-texto)" } as const
+const ETIQUETA = { display: 'flex', flexDirection: 'column', gap: 4, fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)', minWidth: 0 } as const
+const LEYENDA = { fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-medio)', padding: 0, marginBottom: 4 } as const
 
 // Un grupo de opciones en una fila que se pliega: un toque elige, sin abrir una lista. Son radios de verdad
 // (con flechas y lector de pantalla), dibujados como las pastillas del resto de la app.
@@ -20,7 +20,7 @@ function Opciones<T extends string>({ nombre, leyenda, valor, opciones, onCambio
   return (
     <fieldset style={{ border: 'none', padding: 0, margin: 0, minWidth: 0 }}>
       <legend style={LEYENDA}>{leyenda}</legend>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
         {opciones.map((o) => (
           <label key={o.valor} className={`ps-pill ${valor === o.valor ? 'activo' : ''}`} style={{ flex: '1 1 auto', padding: '4px 14px', textAlign: 'center', minHeight: 44 }}>
             <input type="radio" name={nombre} checked={valor === o.valor} onChange={() => onCambio(o.valor)} className="visually-hidden" />
@@ -92,9 +92,9 @@ export function FormularioLote({ idParcela, onAgregado, onCancelar }: {
   }
 
   return (
-    <form ref={raiz} onSubmit={enviar} className="ps-card" style={{ margin: '14px 16px 0 16px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+    <form ref={raiz} onSubmit={enviar} className="ps-card" style={{ margin: 'var(--sep-seccion) var(--space-4) 0', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-        <h2 style={{ margin: 0, fontSize: 'var(--fs-xl)' }}>{t('ganado_form_titulo')}</h2>
+        <h2 style={{ margin: 0, fontSize: 'var(--fs-lg)' }}>{t('ganado_form_titulo')}</h2>
         <button type="button" className="ps-btn-texto" onClick={onCancelar}>{t('ganado_cancelar')}</button>
       </div>
 
@@ -107,7 +107,7 @@ export function FormularioLote({ idParcela, onAgregado, onCancelar }: {
       <Opciones nombre="alimentacion" leyenda={t('ganado_alim')} valor={alimentacion} onCambio={setAlimentacion}
         opciones={ALIMENTACIONES_GANADO.map((a) => ({ valor: a, etiqueta: t(`ganado_alim_${a}`) }))} />
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 10 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 'var(--space-3)' }}>
         <label style={ETIQUETA}>
           {t('ganado_n')}
           <input ref={campoN} type="number" inputMode="numeric" min={1} max={5000} step={1} required value={n} onChange={(ev) => setN(ev.target.value)} style={CAMPO} />
@@ -126,7 +126,7 @@ export function FormularioLote({ idParcela, onAgregado, onCancelar }: {
       ) : null}
 
       <details open={nombre !== ''}>
-        <summary style={{ minHeight: 44, display: 'flex', alignItems: 'center', fontWeight: 700, fontSize: 'var(--fs-md)', cursor: 'pointer' }}>{t('ganado_poner_nombre')}</summary>
+        <summary style={{ minHeight: 44, display: 'flex', alignItems: 'center', fontWeight: 'var(--fw-fuerte)', fontSize: 'var(--fs-sm)', cursor: 'pointer' }}>{t('ganado_poner_nombre')}</summary>
         <label style={ETIQUETA}>
           <span className="visually-hidden">{t('ganado_nombre')}</span>
           <input type="text" maxLength={60} value={nombre} onChange={(ev) => setNombre(ev.target.value)} style={CAMPO} />
@@ -135,7 +135,7 @@ export function FormularioLote({ idParcela, onAgregado, onCancelar }: {
 
       {error ? <Aviso tono="error" style={{ margin: 0 }}>{error}</Aviso> : null}
       <div style={{ display: 'flex', gap: 8 }}>
-        <button type="submit" className="ps-btn ps-btn-secundario" disabled={enviando} onClick={() => { seguir.current = true }} style={{ flex: 1, minHeight: 52, fontSize: 'var(--fs-md)' }}>{t('ganado_guardar_otro')}</button>
+        <button type="submit" className="ps-btn ps-btn-secundario" disabled={enviando} onClick={() => { seguir.current = true }} style={{ flex: 1, minHeight: 52, fontSize: 'var(--fs-sm)' }}>{t('ganado_guardar_otro')}</button>
         <button type="submit" className="ps-btn" disabled={enviando} onClick={() => { seguir.current = false }} style={{ flex: 1, minHeight: 52 }}>{t('ganado_guardar')}</button>
       </div>
     </form>
