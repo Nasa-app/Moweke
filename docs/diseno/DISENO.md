@@ -125,9 +125,11 @@ Reusa antes de crear. Todos están en `frontend/src/components/`.
 | Elegir cultivo o lote | `Fichas` | fila que se desliza con "+ Agregar" fijo a la derecha. Agregar o editar ocupa la pantalla mientras se hace |
 | Todo el campo o por potrero | `SelectorVista` (Mi campo) | dos pestañas arriba del panel; Potreros es `/campo?vista=potreros`, para poder volver a ella |
 | Lista de potreros | `PotrerosCampo` con `.ps-fila-potrero` | cuadro con el color del mapa, nombre, cuánto cambió desde la foto anterior y el verdor (24). El de menos verdor va primero. La fila entera abre su ficha |
-| Ficha de un potrero | `pages/Potrero.tsx` | el mapa con los demás apagados, si el verdor sube, baja o se mantiene (menos de 5 puntos no es un cambio), la serie solo de lectura y un botón según lo que hay: "Anotar aquí", "Qué necesitan hoy" o "Elegir qué hay aquí" |
+| Ficha de un potrero | `pages/Potrero.tsx` | el mapa con los demás apagados, si el verdor sube, baja o se mantiene (menos de 5 puntos no es un cambio), la serie solo de lectura y un botón según lo que hay: "Anotar aquí", "Qué necesitan hoy" o "Elegir qué hay aquí", con "Historial" al lado |
 | Dibujar un potrero | `pages/PotreroNuevo.tsx` | `MapaDibujo` con `fondo` (borde del predio y potreros hechos). "Guardar y otro" deja el mapa listo para el siguiente. El servidor recorta lo que se sale o se monta en otro |
 | Qué hay en un potrero | `UsoPotrero` | `.ps-pill` con los cultivos, los lotes y "Pradera o en descanso". Si los animales ya están en otro, dice de dónde se mueven |
+| Historial del predio | `pages/Historial.tsx` con `.ps-tiempo` | una línea de tiempo: punto vacío, por hacer (con su botón de 48 px); lleno, hecho u observado; ocre, un aviso de la vigilancia con "Ver". Título en 600 y debajo la fecha y de dónde sale. Muestra 8 y "Ver lo anterior"; lo de hoy se puede deshacer. `.ps-pill` para ver un cultivo o un potrero (`/historial?ver=`). Qué entra y cómo se dice sale de `lib/historial.ts` |
+| Anotar algo | `AnotarAlgo` | abre etapa, labor y señal en `Cuadro`. Secundario en Hoy; en Historial es el botón lleno y suma "Siembra" |
 | Etapas del cultivo | `EtapasCultivo` | una barra por etapa, llena si ya pasó, con nombre y fecha. El título dice la que viene |
 | Un valor por día | `BarrasEnergia` (`grafico/`) | 7 días con la cifra sobre cada barra; un día en cero queda con una marca baja. Si todos son cero no se dibuja |
 | Anotar en Hoy | botón "Anotar algo" que abre `.ps-grid-3` con `Cuadro`: Etapa, Labor, Señal | |
@@ -205,6 +207,7 @@ Capturas de pantallas aprobadas. Úsalas para copiar el ritmo y la jerarquía, n
 | `mi-campo.png` | **Estilo vigente (22-dic-2026)**: mapa como base, panel con la conclusión, fechas, `AnilloNivel` y menú nuevo. Predio y verdor de prueba, sin foto satelital. Las capturas de abajo son anteriores: valen por su estructura, no por su letra ni sus pestañas |
 | `hoy-cultivos-animales.png` | **Estilo vigente (22-dic-2026)**: las tres pestañas con `Principal`, `Fila`, etapas y barras por día. Datos de prueba |
 | `potreros.png` | **Estilo vigente (22-dic-2026)**: potreros en Mi campo, la ficha de uno y el dibujo. Datos de prueba, sin foto satelital |
+| `historial.png` | **Estilo vigente (22-dic-2026)**: Historial de todo el predio, de un cultivo y el acceso desde la ficha de un potrero. Datos de prueba |
 | `mapa-capas-pestanas.png` | Mapa del predio: pestañas Verdor/Altura/Pendiente/Cauce, satélite con cuadros, escala con mínimo/mitad/máximo y botón "Sistema hídrico" |
 | `mapa-pendiente-leyenda.png` | Detalle de la escala de color con extremos rotulados, chip "Dato fijo del terreno" y fuente al pie |
 | `muestra-sistema-hidrico.png` | Sistema hídrico: líneas de desagüe, puntos alto y bajo y leyenda en lista |

@@ -193,7 +193,7 @@ export default function Rotacion() {
       <div className="ps-pad-16" style={{ marginTop: 'var(--sep-seccion)' }}>
         <div className="ps-grid-2">
           <Cuadro destino="/especies" titulo={t('planificar_especies')} />
-          <Cuadro destino="/historial" titulo={t('planificar_historial')} />
+          <Cuadro destino="/historial" titulo={t('historial_titulo')} />
         </div>
       </div>
     </Screen>

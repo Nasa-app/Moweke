@@ -6,10 +6,10 @@ export type Seccion = 'hoy' | 'cultivos' | 'animales' | 'campo'
 // fuentes, que se abren desde cualquier pestaña) no marcan ninguna.
 const SECCIONES: ReadonlyArray<readonly [Seccion, readonly string[]]> = [
   ['hoy', ['/hoy', '/alertas', '/clima']],
-  ['cultivos', ['/cultivo', '/especies', '/historial', '/reportar']],
+  ['cultivos', ['/cultivo', '/especies', '/reportar']],
   ['animales', ['/ganado']],
   // Mejorar mi campo (/planificar) y sus obras se deciden mirando el campo.
-  ['campo', ['/campo', '/terreno', '/planificar']],
+  ['campo', ['/campo', '/historial', '/terreno', '/planificar']],
 ]
 
 function incluye(base: string, pathname: string): boolean {

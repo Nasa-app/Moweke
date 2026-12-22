@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Screen, CabeceraPestana } from '../components/Screen'
 import { Fila, Principal } from '../components/Accion'
+import { AnotarAlgo } from '../components/AnotarAlgo'
 import { Aviso } from '../components/Aviso'
-import { Cuadro, Dato } from '../components/Cuadro'
+import { Dato } from '../components/Cuadro'
 import { SelectorParcelas } from '../components/SelectorParcelas'
 import { TareasDelDia } from '../components/TareasDelDia'
 import { IconoIncendio, IconoTelefono } from '../components/icons'
@@ -55,7 +56,6 @@ function HoyDelPredio({ idParcela, hoy }: { idParcela: number; hoy: string }) {
   const [focos, setFocos] = useState<DiaConFocos[]>([])
   const [diaClima, setDiaClima] = useState<DiaClima | null>(null)
   const [alertasClima, setAlertasClima] = useState<AlertaClima[]>([])
-  const [anotando, setAnotando] = useState(false)
 
   useEffect(() => {
     let vigente = true
@@ -151,16 +151,7 @@ function HoyDelPredio({ idParcela, hoy }: { idParcela: number; hoy: string }) {
         </dl>
       </section>
 
-      <section className="ps-pad-16" style={{ marginTop: 'var(--space-5)', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
-        <button type="button" className="ps-btn-secundario" aria-expanded={anotando} onClick={() => setAnotando(!anotando)}>{t('hoy_anotar_algo')}</button>
-        {anotando ? (
-          <div className="ps-grid-3">
-            {cultivos?.length ? <Cuadro destino={cultivos.length === 1 ? '/reportar' : '/cultivo'} titulo={t('hoy_anotar_etapa')} /> : null}
-            {cultivos?.length ? <Cuadro destino="/cultivo#labor" titulo={t('hoy_anotar_labor')} /> : null}
-            <Cuadro destino="/reportar/observacion" titulo={t('hoy_anotar_senal')} />
-          </div>
-        ) : null}
-      </section>
+      <AnotarAlgo cultivos={cultivos?.length ?? 0} />
     </>
   )
 }

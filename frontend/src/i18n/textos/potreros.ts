@@ -22,7 +22,6 @@ export const textos: Record<string, { es: string; en: string }> = {
   potrero_nada: { es: 'Pradera o en descanso', en: 'Pasture or resting' },
   potrero_mezcla: { es: 'Es chico para el satélite: la cifra incluye algo de lo que hay al lado.', en: 'It is small for the satellite: the figure includes some of what is next to it.' },
   potrero_anotar: { es: 'Anotar aquí', en: 'Record here' },
-  potrero_historial: { es: 'Historial', en: 'History' },
   potrero_animales: { es: 'Qué necesitan hoy', en: 'What they need today' },
   potrero_elegir: { es: 'Elegir qué hay aquí', en: 'Choose what is here' },
   potrero_riego: { es: 'Riego', en: 'Irrigation' },

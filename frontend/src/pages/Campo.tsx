@@ -130,7 +130,10 @@ function PredioALaVista({ idParcela }: { idParcela: number }) {
 
         <div className="ps-pad-16" style={{ marginTop: 'var(--space-5)', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
           {potreros?.length === 0 ? <Link to="/campo/potrero/nuevo" className="ps-btn">{t('potreros_dibujar')}</Link> : null}
-          <Link to="/planificar" className={potreros?.length === 0 ? 'ps-btn-secundario' : 'ps-btn'}>{t('campo_mejorar')}</Link>
+          <div className="ps-acciones">
+            <Link to="/planificar" className={potreros?.length === 0 ? 'ps-btn-secundario' : 'ps-btn'}>{t('campo_mejorar')}</Link>
+            <Link to="/historial" className="ps-btn-secundario">{t('historial_titulo')}</Link>
+          </div>
         </div>
       </MapaPredio>
     </Screen>

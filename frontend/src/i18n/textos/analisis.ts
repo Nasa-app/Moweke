@@ -124,12 +124,9 @@ export const textos: Record<string, { es: string; en: string }> = {
   rotacion_otro: { es: 'Otro', en: 'Other' },
 
   // historial
-  historial_sembrado_el: { es: 'Sembrado el {dia}/{mes}', en: 'Planted on {mes}/{dia}' },
   historial_lo_contaste: { es: 'Lo contaste tú', en: 'You told us' },
   historial_repetida: { es: '{nombre} {n} de 3 años', en: '{nombre} in {n} of the last 3 years' },
   historial_alternar: { es: 'Conviene alternar: repetir la misma especie favorece las plagas del suelo', en: 'Better to rotate: planting the same species again helps soil pests' },
-  historial_vacio: { es: 'Todavía no hay temporadas. Agrega lo que sembraste y lo verás aquí.', en: 'There are no seasons yet. Add what you planted and you will see it here.' },
-  historial_temporadas_aria: { es: 'Temporadas', en: 'Seasons' },
 
   // mis predios
   parcelas_error_cargar: { es: 'No pudimos cargar tus predios. Revisa tu conexión e inténtalo de nuevo.', en: "We couldn't load your plots. Check your connection and try again." },

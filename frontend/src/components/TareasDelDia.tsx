@@ -1,34 +1,15 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { canalDesague, leerConfigAgua, type LoteEvaluado, type OpcionesDesague } from '../lib/api'
+import type { LoteEvaluado } from '../lib/api'
 import { armarTareas, estaHecha, type CultivoDelDia, type Tarea } from '../lib/tareas'
 import { textoTarea } from '../lib/textoTarea'
-import { leer } from '../state/storage'
+import { useExcesos } from '../state/useExcesos'
 import { useHechas } from '../state/useHechas'
 import { useI18n } from '../i18n'
 import { Fila, Principal } from './Accion'
 import { Aviso } from './Aviso'
 import { AnilloValor } from './grafico/AnilloValor'
 import { IconoCheck } from './icons'
-
-// Lluvia que sobra en los próximos días, con las medidas del canal que el productor guardó (las mismas de Agua del
-// predio). Si no se puede leer, no hay tarea de desagüe: la tarjeta completa sigue en Agua del predio.
-function useExcesos(idParcela: number) {
-  const [excesos, setExcesos] = useState<{ fecha: string; exceso_mm: number; horas: number | null }[]>([])
-  useEffect(() => {
-    let vigente = true
-    leerConfigAgua(idParcela)
-      .then((c) => c.desague ?? {})
-      .catch(() => leer<OpcionesDesague>(`desague_${idParcela}`, {}))
-      .then((op) => canalDesague(idParcela, op))
-      .then((d) => vigente && setExcesos(d.proximos_excesos))
-      .catch(() => vigente && setExcesos([]))
-    return () => {
-      vigente = false
-    }
-  }, [idParcela])
-  return excesos
-}
 
 // En Hoy: la tarea más urgente en grande con su botón y las que siguen en una lista, cada una con el suyo. `extra` son
 // filas que no son tareas (los avisos). Se monta con `key` por predio.

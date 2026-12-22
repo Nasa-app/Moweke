@@ -43,7 +43,7 @@ export default function Perfil() {
 
   const mosaicos = [
     { a: '/terreno/parcelas', icono: IconoUbicacion, titulo: t('perfil_mi_parcela'), chip: idParcela ? t('perfil_marcada') : t('perfil_sin_marcar'), tonoChip: idParcela ? 'ps-chip-favorable' : 'ps-chip-precaucion' },
-    { a: '/historial', icono: IconoReloj, titulo: t('perfil_anio_pasado'), chip: t('perfil_agregar'), tonoChip: 'ps-chip-neutro' },
+    { a: '/historial', icono: IconoReloj, titulo: t('historial_titulo'), chip: t('tareas_ver'), tonoChip: 'ps-chip-neutro' },
   ] as const
 
   return (

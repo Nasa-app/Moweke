@@ -1080,6 +1080,21 @@ export interface Potrero {
   mezcla: boolean
 }
 
+// Algo que pasó en el predio. `que` lo precisa según el tipo: la variedad, la labor, la etapa o lo que vio la vigilancia.
+export interface Suceso {
+  tipo: 'siembra' | 'labor' | 'etapa' | 'aviso'
+  id: number
+  fecha: string
+  que: string | null
+  zona: string | null
+  id_cultivo: number | null
+  especie: string | null
+}
+
+export function historialParcela(idParcela: number) {
+  return conRespaldo(`historial/${idParcela}`, () => peticion<{ sucesos: Suceso[] }>(`/api/parcelas/${idParcela}/historial`))
+}
+
 export type UsoPotrero = { id_cultivo: number | null; id_lote: number | null }
 
 export function listarPotreros(idParcela: number) {
