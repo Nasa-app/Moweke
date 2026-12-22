@@ -53,9 +53,11 @@ Regla del relleno: el verde lleno es para la acción principal (`.ps-btn`) y par
 
 ### Navegación
 
-Cuatro pestañas, una por pregunta: **Hoy** (qué hago hoy), **Cultivos** (cómo va lo que sembré), **Animales** (qué necesitan) y **Mi campo** (cómo está el predio y qué puede dar). Lo que se decide una vez (rotación, agua, obras) se abre con **Mejorar mi campo**, la acción principal de Mi campo (`/planificar`). El idioma, el uso de la app, los datos y las fuentes están en **Cuenta y ayuda**, el botón de la persona arriba a la derecha (`BotonCuenta`) de cada pestaña. En Hoy va lo que se hace; el resto está donde corresponde: el riego y las etapas en Cultivos, el verdor en Mi campo, las señales de la zona y la luna en Clima, y cómo funciona mogen en Cuenta y ayuda. **Mi campo abre con el predio completo, no con un menú**: el mapa es la base y el panel que sube sobre él dice qué muestra, cómo cambió en la temporada, para qué sirve y su clima.
+Cuatro pestañas, una por pregunta: **Hoy** (qué hago hoy), **Cultivos** (cómo va lo que sembré), **Animales** (qué necesitan) y **Mi campo** (cómo está el predio y qué puede dar). Lo que se decide una vez (rotación, agua, obras) se abre con **Mejorar mi campo**, la acción principal de Mi campo (`/planificar`). El idioma, los datos y las fuentes están en **Cuenta y ayuda**, el botón de la persona arriba a la derecha (`BotonCuenta`) de cada pestaña. En Hoy va lo que se hace; el resto está donde corresponde: el riego y las etapas en Cultivos, el verdor en Mi campo, las señales de la zona y la luna en Clima, y cómo funciona mogen en Cuenta y ayuda. **Mi campo abre con el predio completo, no con un menú**: el mapa es la base y el panel que sube sobre él dice qué muestra, cómo cambió en la temporada, para qué sirve y su clima.
 
-El orden y la pantalla de entrada dependen de cómo usa mogen la persona (`lib/perfilUso.ts`), que se pregunta al registrar el predio y se cambia en Cuenta y ayuda: quien **ya produce** abre en Hoy; quien **está empezando** abre en Mi campo y esa pestaña va primero. Sin respuesta, se comporta como "ya produce".
+El orden de las pestañas es fijo y la app abre siempre en Hoy.
+
+**La entrada** son tres pasos y termina en Hoy, sin menú inferior: 1) dibujar el campo (`/terreno/perimetro?desde=onboarding`, con el permiso de ubicación ahí mismo); 2) su potencial (`/onboarding/potencial`): la conclusión, los cuatro usos con su nivel y los cultivos que mejor se dan; espera sola el clima y nunca impide seguir; 3) lo que ya hay (`/onboarding/tengo`): cultivos y animales, los dos opcionales. Cada paso lleva `Paso` ("Paso 2 de 3") sobre el título. Mientras el campo esté vacío, Hoy ofrece "Agregar lo que tengo" y "Ver qué sembrar".
 
 ### Plan por etapas
 
@@ -133,7 +135,7 @@ Reusa antes de crear. Todos están en `frontend/src/components/`.
 | Etapas del cultivo | `EtapasCultivo` | una barra por etapa, llena si ya pasó, con nombre y fecha. El título dice la que viene |
 | Un valor por día | `BarrasEnergia` (`grafico/`) | 7 días con la cifra sobre cada barra; un día en cero queda con una marca baja. Si todos son cero no se dibuja |
 | Anotar en Hoy | botón "Anotar algo" que abre `.ps-grid-3` con `Cuadro`: Etapa, Labor, Señal | |
-| Permiso de ubicación | `CasillaAcepto acepto falta onCambio` | antes de guardar un predio, en el registro y en Marca tu predio. El botón no se bloquea: al tocarlo sin permiso, el foco va a la casilla y sale un `Aviso tono="error"`. Nada fijo encima de la casilla |
+| Permiso de ubicación | `CasillaAcepto acepto falta onCambio` | antes de guardar un predio, en Marca tu predio: una frase corta y "Qué pasa con tus datos" plegado. El botón no se bloquea: al tocarlo sin permiso, el foco va a la casilla y sale un `Aviso tono="error"`. Nada fijo encima de la casilla |
 | Avisos en Hoy y Cultivos | `peligrosVigentes` de `lib/alertas.ts` | cuenta peligros en curso o en el pronóstico y cambios fuertes de clima, uno por tipo. No cuenta lo terminado ni lo estimado con el año anterior. Va en una `Fila` con "Revisar"; sin avisos no hay fila. El foco de calor reciente sale aparte, en rojo, arriba de todo |
 | Momento de un daño | `momentoEvento` de `lib/alertas.ts` | En curso (riesgo), Pronóstico (precaución), Ya ocurrió y Estimado (neutro). "Ya ocurrió" solo si pasó su último día |
 | Barra 0–100 | `.ps-barra` | |
@@ -206,6 +208,7 @@ Capturas de pantallas aprobadas. Úsalas para copiar el ritmo y la jerarquía, n
 |---|---|
 | `mi-campo.png` | **Estilo vigente (22-dic-2026)**: mapa como base, panel con la conclusión, fechas, `AnilloNivel` y menú nuevo. Predio y verdor de prueba, sin foto satelital. Las capturas de abajo son anteriores: valen por su estructura, no por su letra ni sus pestañas |
 | `hoy-cultivos-animales.png` | **Estilo vigente (22-dic-2026)**: las tres pestañas con `Principal`, `Fila`, etapas y barras por día. Datos de prueba |
+| `entrada.png` | **Estilo vigente (22-dic-2026)**: la entrada completa, de la portada a Hoy. Datos de prueba, sin foto satelital |
 | `potreros.png` | **Estilo vigente (22-dic-2026)**: potreros en Mi campo, la ficha de uno y el dibujo. Datos de prueba, sin foto satelital |
 | `traslados.png` | **Estilo vigente (22-dic-2026)**: días de descanso en la lista, la fecha al mover animales y el traslado en el Historial. Datos de prueba |
 | `historial.png` | **Estilo vigente (22-dic-2026)**: Historial de todo el predio, de un cultivo y el acceso desde la ficha de un potrero. Datos de prueba |

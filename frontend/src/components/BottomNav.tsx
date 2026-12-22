@@ -1,9 +1,9 @@
 import { Link, useLocation } from 'react-router-dom'
 import { IconoCultivos, IconoHoy, IconoTerreno, IconoVaca } from './icons'
 import { rutaSinMenu, seccionDe, type Seccion } from '../lib/rutas'
-import { ordenSecciones, usePerfilUso } from '../lib/perfilUso'
 import { useI18n } from '../i18n'
 
+// El orden es el mismo para todos: cada pestaña queda siempre en su lugar y la app abre en Hoy.
 const ITEMS = [
   { ruta: '/hoy', seccion: 'hoy', clave: 'nav_hoy', Icono: IconoHoy },
   { ruta: '/cultivo', seccion: 'cultivos', clave: 'nav_cultivos', Icono: IconoCultivos },
@@ -21,14 +21,13 @@ function estadoActivo(pathname: string, ruta: string, seccion: Seccion, actual: 
 export function BottomNav() {
   const { pathname } = useLocation()
   const { t } = useI18n()
-  const perfil = usePerfilUso()
 
   if (rutaSinMenu(pathname)) return null
   const actual = seccionDe(pathname)
 
   return (
     <nav className="ps-nav" aria-label={t('nav_principal')}>
-      {ordenSecciones(perfil).map((sec) => ITEMS.find((i) => i.seccion === sec)!).map(({ ruta, seccion, clave, Icono }) => {
+      {ITEMS.map(({ ruta, seccion, clave, Icono }) => {
         const activo = estadoActivo(pathname, ruta, seccion, actual)
         return (
           <Link key={ruta} to={ruta} className={`ps-nav-item ${activo ? 'activo' : ''}`} aria-current={activo}>

@@ -624,15 +624,6 @@ export interface Fenologia {
   estado_ingesta: EstadoIngesta
 }
 
-export interface EspecieConSeguimiento {
-  especie: string
-  etapas: string[]
-  nivel_madurez: string
-  calendario_aproximado: boolean
-  siembra_mes: number | null
-  siembra_dia: number | null
-}
-
 // ---------------------------------------------------------------- auth
 export function registrarAgricultor(datos: {
   nombre: string
@@ -786,10 +777,6 @@ export function candidatasSiembra(
 // Catálogo público de nombres por idioma; no usa la memoria de lecturas porque se pide una vez al abrir.
 export function nombresEspecies() {
   return conRespaldo('especies_nombres', () => peticion<NombresCatalogo>('/api/especies/nombres'))
-}
-
-export function especiesConSeguimiento() {
-  return conMemoria('especies', () => peticion<{ especies: EspecieConSeguimiento[] }>('/api/especies/con_seguimiento'))
 }
 
 // Una estrategia de rotación que compara el servidor (services/plan_rotacion.py): 'base' es repetir el cultivo actual y

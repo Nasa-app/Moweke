@@ -179,7 +179,7 @@ export default function Explorar() {
       </section>
 
       <div style={{ marginTop: 'auto', padding: '18px 16px 32px 16px', display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
-        <Link to={autenticado ? '/onboarding/predio' : '/sesion'} className="ps-btn">
+        <Link to={autenticado ? '/terreno/perimetro?desde=onboarding' : '/sesion'} className="ps-btn">
           {t('agregar_predio')}
         </Link>
         <Link to="/hoy" className="ps-btn-texto">

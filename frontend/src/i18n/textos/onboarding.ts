@@ -5,6 +5,29 @@ export const textos: Record<string, { es: string; en: string }> = {
     en: 'mogen logo: a plant with roots between the sun and the rain',
   },
 
+  portada_ingresar: { es: 'Ingresar mi campo', en: 'Add my farm' },
+  portada_tiempo: { es: 'Solo ver el tiempo', en: 'Just see the weather' },
+
+  // potencial del campo y lo que ya hay en él
+  onb_potencial_titulo: { es: 'El potencial de tu campo', en: "Your farm's potential" },
+  onb_potencial_espera: { es: 'Estamos reuniendo su clima y su suelo. La primera vez tarda unos minutos.', en: 'We are gathering its weather and soil. The first time takes a few minutes.' },
+  onb_potencial_mientras: { es: 'Seguir mientras llega', en: 'Continue while it arrives' },
+  onb_potencial_toca: { es: 'Toca un uso para ver por qué.', en: 'Tap a use to see why.' },
+  onb_potencial_y: { es: '{varios} y {ultimo}', en: '{varios} and {ultimo}' },
+  onb_potencial_muy_bueno: { es: 'Tu campo es muy bueno para {usos}', en: 'Your farm is very good for {usos}' },
+  onb_potencial_bueno: { es: 'Tu campo es bueno para {usos}', en: 'Your farm is good for {usos}' },
+  onb_potencial_regular: { es: 'Tu campo es regular para {usos}', en: 'Your farm is fair for {usos}' },
+  onb_potencial_dificil: { es: 'Tu campo es difícil para {usos}', en: 'Your farm is hard for {usos}' },
+  onb_potencial_cultivos: { es: 'Cultivos que mejor se dan', en: 'Crops that grow best' },
+  onb_potencial_sin_especies: { es: 'Ningún cultivo se da bien aquí sin mejoras. En Mi campo ves qué lo frena.', en: 'No crop does well here without improvements. My farm shows what holds it back.' },
+  onb_tengo_titulo: { es: '¿Ya tienes cultivos o animales?', en: 'Do you already have crops or animals?' },
+  onb_tengo_detalle: { es: 'Agrégalos para saber qué hacer cada día. Si no tienes, sigue a Hoy.', en: 'Add them to know what to do each day. If you have none, go on to Today.' },
+  onb_tengo_agregar: { es: 'Agregar', en: 'Add' },
+  onb_tengo_ninguno: { es: 'Ninguno todavía', en: 'None yet' },
+  onb_tengo_error: { es: 'No cargó', en: "Didn't load" },
+  onb_tengo_error_detalle: { es: 'No pudimos leer lo que ya registraste. Puedes seguir a Hoy.', en: 'We could not read what you already added. You can go on to Today.' },
+  onb_antes_guardar: { es: 'Guardar', en: 'Save' },
+
   // explorar
   explorar_humedad: { es: 'Humedad', en: 'Humidity' },
   explorar_lluvia: { es: 'Lluvia', en: 'Rain' },
@@ -35,18 +58,6 @@ export const textos: Record<string, { es: string; en: string }> = {
   alerta_clima_valor_lluvia: { es: '{valor} mm en un día', en: '{valor} mm in one day' },
   explorar_fuente_1: { es: 'Pronóstico de modelo, no medición:', en: 'Model forecast, not a measurement:' },
 
-  // onboarding: datos
-  onb_datos_titulo: { es: '¿Dónde está tu predio?', en: 'Where is your plot?' },
-  onb_datos_sub: {
-    es: 'Marcarás tu predio sobre el mapa, tocando cada esquina.',
-    en: 'You will mark your plot on the map by tapping each corner.',
-  },
-  onb_datos_sigue_titulo: { es: 'Lo que sigue: marcar tu predio', en: 'Next: mark your plot' },
-  onb_datos_sigue_texto: {
-    es: 'El mapa se abrirá donde estás, si das permiso de ubicación. Acércalo hasta tu predio y toca cada esquina para dibujar su contorno. Toma un par de minutos.',
-    en: 'The map will open where you are, if you allow location access. Zoom in to your plot and tap each corner to draw its outline. It takes a couple of minutes.',
-  },
-
   // onboarding: qué sembraste antes
   onb_antes_esta: { es: 'Esta temporada', en: 'This season' },
   onb_antes_pasado: { es: 'Año pasado', en: 'Last year' },
@@ -60,42 +71,6 @@ export const textos: Record<string, { es: string; en: string }> = {
   onb_antes_parcela: { es: 'Sobre tu predio (opcional)', en: 'About your plot (optional)' },
   onb_antes_sector: { es: 'Sector o localidad', en: 'Area or village' },
   onb_antes_sector_ejemplo: { es: 'Por ejemplo, Aucar', en: 'For example, Aucar' },
-
-  // onboarding: cultivos
-  onb_cultivos_sub: {
-    es: 'De estos cultivos te avisamos etapa por etapa. Para los demás, mira qué conviene sembrar en el análisis de tu terreno.',
-    en: 'We alert you stage by stage for these crops. For the others, see what suits your land in the land analysis.',
-  },
-  onb_cultivos_primero_parcela: {
-    es: 'Primero marca tu predio: el seguimiento usa su clima.',
-    en: 'First mark your plot: the tracking uses its weather.',
-  },
-  onb_cultivos_leyenda: { es: 'Cultivos de esta temporada', en: "This season's crops" },
-  onb_cultivos_otro: { es: 'Otro', en: 'Other' },
-  onb_cultivos_fecha_siembra: { es: 'Fecha de siembra de {especie}', en: 'Planting date for {especie}' },
-  onb_cultivos_fecha_nota: {
-    es: 'Puede ser una siembra ya hecha (hasta un año atrás) o una planeada (hasta seis meses adelante).',
-    en: 'It can be something already planted (up to a year ago) or planned (up to six months ahead).',
-  },
-  onb_cultivos_error_lista: {
-    es: 'No pudimos cargar la lista de cultivos. Revisa tu conexión e inténtalo de nuevo.',
-    en: 'We could not load the list of crops. Check your connection and try again.',
-  },
-  onb_cultivos_error_guardar: {
-    es: 'No se pudo guardar tu siembra. Revisa las fechas e intenta otra vez.',
-    en: 'We could not save your planting. Check the dates and try again.',
-  },
-
-  // onboarding: listo
-  onb_listo_falta_titulo: { es: 'Falta marcar tu predio', en: 'Your plot is not marked yet' },
-  onb_listo_falta_detalle: { es: 'Sin el predio marcado no hay clima ni suelo que analizar', en: 'Without a marked plot there is no weather or soil to analyse' },
-  onb_listo_mejor_titulo: { es: 'Lo que mejor se da', en: 'What grows best' },
-  onb_listo_ninguna_titulo: { es: 'Ninguna especie resultó apta', en: 'No species turned out suitable' },
-  onb_listo_ninguna_detalle: { es: 'Revisa el detalle de tu terreno', en: 'Check the details of your land' },
-  onb_listo_reuniendo_titulo: { es: 'Reuniendo los datos de tu predio', en: "Gathering your plot's data" },
-  onb_listo_reuniendo_detalle: { es: 'Toca para ver el avance', en: 'Tap to see the progress' },
-  onb_listo_analizando_titulo: { es: 'Analizando tu terreno…', en: 'Analysing your land…' },
-  onb_listo_analizando_detalle: { es: 'Buscando qué se da bien en tu predio', en: 'Looking for what grows well on your plot' },
 
   // perímetro
   perimetro_sub: {
