@@ -1076,26 +1076,32 @@ export interface Potrero {
   punto: [lon: number, lat: number]
   cultivo: Cultivo | null
   lote: Pick<Lote, 'id' | 'nombre' | 'especie' | 'n_animales'> | null
+  animales_desde: string | null   // desde cuándo están los que hay
+  libre_desde: string | null      // desde cuándo no hay animales, si alguna vez los hubo
   pasadas: PasadaVerdor[]
   mezcla: boolean
 }
 
-// Algo que pasó en el predio. `que` lo precisa según el tipo: la variedad, la labor, la etapa o lo que vio la vigilancia.
+// Algo que pasó en el predio. `que` lo precisa según el tipo: la variedad, la labor, la etapa, el
+// nombre del lote o lo que vio la vigilancia. En una entrada de animales, `id_origen` es el potrero del que venían.
 export interface Suceso {
-  tipo: 'siembra' | 'labor' | 'etapa' | 'aviso'
+  tipo: 'siembra' | 'labor' | 'etapa' | 'aviso' | 'entrada' | 'salida'
   id: number
   fecha: string
   que: string | null
   zona: string | null
   id_cultivo: number | null
   especie: string | null
+  id_potrero: number | null
+  id_origen: number | null
 }
 
 export function historialParcela(idParcela: number) {
   return conRespaldo(`historial/${idParcela}`, () => peticion<{ sucesos: Suceso[] }>(`/api/parcelas/${idParcela}/historial`))
 }
 
-export type UsoPotrero = { id_cultivo: number | null; id_lote: number | null }
+// `fecha`: cuándo entraron o salieron los animales. Sin ella, hoy.
+export type UsoPotrero = { id_cultivo: number | null; id_lote: number | null; fecha?: string }
 
 export function listarPotreros(idParcela: number) {
   return conRespaldo(`potreros/${idParcela}`, () => peticion<{ potreros: Potrero[]; fuente: string }>(`/api/parcelas/${idParcela}/potreros`))

@@ -9,9 +9,9 @@ import { UsoPotrero } from '../components/UsoPotrero'
 import { SerieVerdor } from '../components/grafico/SerieVerdor'
 import { IconoVolver } from '../components/icons'
 import { editarPotrero, fenologiaCultivo, mensajeDeError, quitarPotrero, type Potrero as Datos, type Riego, type UsoPotrero as Uso } from '../lib/api'
-import { fechaCorta, nombreEspecie, numero } from '../lib/formato'
+import { aIso, fechaCorta, nombreEspecie, numero } from '../lib/formato'
 import { grupoDePotrero } from '../lib/historial'
-import { nombreLote, nombrePotrero, tendencia, verdorEn } from '../lib/potreros'
+import { nombreLote, nombrePotrero, ocupacion, tendencia, verdorEn } from '../lib/potreros'
 import { pasadasDeLaSerie } from '../lib/verdor'
 import { useAvisos } from '../state/useAvisos'
 import { usePotreros } from '../state/usePotreros'
@@ -70,8 +70,9 @@ function Ficha({ potrero, fuente, idParcela, recargar }: { potrero: Datos; fuent
   const avisar = useAvisos()
   const { setCultivoActivo } = usePredio()
   const { cultivo, lote } = potrero
+  const [hoy] = useState(() => aIso(new Date()))
   const [editando, setEditando] = useState<'uso' | 'nombre' | null>(null)
-  const [uso, setUso] = useState<Uso>({ id_cultivo: cultivo?.id ?? null, id_lote: lote?.id ?? null })
+  const [uso, setUso] = useState<Uso>({ id_cultivo: cultivo?.id ?? null, id_lote: lote?.id ?? null, fecha: potrero.animales_desde ?? undefined })
   const [nombre, setNombre] = useState(potrero.nombre ?? '')
   const [seguro, setSeguro] = useState(false)
   const [enviando, setEnviando] = useState(false)
@@ -94,7 +95,8 @@ function Ficha({ potrero, fuente, idParcela, recargar }: { potrero: Datos; fuent
   const hacia = tendencia(verdor?.cambio ?? null)
   const animales = lote ? t(lote.n_animales === 1 ? 'ganado_animales_uno' : 'ganado_animales', { n: numero(lote.n_animales) }) : null
   const queHay = cultivo ? nombreEspecie(cultivo.especie) : lote ? nombreLote(lote) : t('potrero_nada')
-  const detalle = cultivo?.fecha_siembra ? t('potrero_siembra', { fecha: fechaCorta(cultivo.fecha_siembra) }) : animales ?? t('potrero_nada').toLowerCase()
+  const tiempo = ocupacion(potrero, hoy)
+  const detalle = cultivo?.fecha_siembra ? t('potrero_siembra', { fecha: fechaCorta(cultivo.fecha_siembra) }) : animales ?? tiempo?.toLowerCase() ?? t('potrero_nada').toLowerCase()
   const textoRiego = riego?.disponible && 'agua_pct' in riego
     ? riego.estado === 'regar_ya' ? t('riego_conviene_hoy') : riego.estado === 'proximos_dias' ? t('riego_antes_del', { fecha: fechaCorta(riego.fecha_limite) }) : t('riego_no_hace_falta')
     : null
@@ -164,7 +166,7 @@ function Ficha({ potrero, fuente, idParcela, recargar }: { potrero: Datos; fuent
         {error ? <Aviso tono="error" style={{ margin: 0 }}>{error}</Aviso> : null}
         {editando === 'uso' ? (
           <>
-            <UsoPotrero idParcela={idParcela} idPotrero={potrero.id} valor={uso} onCambio={setUso} />
+            <UsoPotrero idParcela={idParcela} actual={potrero} valor={uso} onCambio={setUso} />
             {botones(() => guardar(uso))}
           </>
         ) : editando === 'nombre' ? (
@@ -184,7 +186,7 @@ function Ficha({ potrero, fuente, idParcela, recargar }: { potrero: Datos; fuent
                 </Fila>
               ) : null}
               {cultivo || lote ? (
-                <Fila titulo={t('potrero_que_hay')} detalle={queHay}>
+                <Fila titulo={t('potrero_que_hay')} detalle={lote && tiempo ? `${queHay}. ${tiempo}` : queHay}>
                   <button type="button" className="ps-btn-secundario" onClick={() => setEditando('uso')}>{t('potrero_cambiar')}</button>
                 </Fila>
               ) : null}

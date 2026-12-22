@@ -33,9 +33,10 @@ def pedir(sesion, id_parcela=3):
 
 
 def test_devuelve_los_sucesos_con_la_fecha_en_texto():
-    fila = {"tipo": "labor", "id": 5, "fecha": date(2026, 11, 20), "que": "riego", "zona": None, "id_cultivo": 2, "especie": "papa", "orden": 2}
+    fila = {"tipo": "labor", "id": 5, "fecha": date(2026, 11, 20), "que": "riego", "zona": None, "id_cultivo": 2, "especie": "papa", "id_potrero": None, "id_origen": None, "orden": 2}
     r = pedir(Sesion([fila]))
-    assert r["sucesos"] == [{"tipo": "labor", "id": 5, "fecha": "2026-11-20", "que": "riego", "zona": None, "id_cultivo": 2, "especie": "papa"}]
+    assert r["sucesos"] == [{"tipo": "labor", "id": 5, "fecha": "2026-11-20", "que": "riego", "zona": None, "id_cultivo": 2, "especie": "papa",
+                              "id_potrero": None, "id_origen": None}]
 
 
 def test_solo_pide_labores_y_etapas_que_la_interfaz_sabe_nombrar():

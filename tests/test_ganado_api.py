@@ -38,6 +38,8 @@ class Resultado:
     def scalar_one(self):
         return self._escalar
 
+    scalar = scalar_one
+
 
 class SesionFalsa:
     def __init__(self, respuestas):
@@ -168,7 +170,7 @@ def test_un_lote_que_no_existe_responde_404():
 
 
 def test_quitar_y_editar_se_acotan_al_predio_del_dueño():
-    sesion = SesionFalsa([Resultado(filas=[{**fila_lote(), "id_parcela": 3}]), Resultado()])
+    sesion = SesionFalsa([Resultado(filas=[{**fila_lote(), "id_parcela": 3}]), *[Resultado()] * 10])
     assert correr(main.quitar_lote(11, sesion, USUARIO)) == {"id": 11, "quitado": True}
     sentencia, parametros = sesion.sentencias[-1]
     assert "DELETE FROM lote_ganado" in sentencia and "id_parcela = :p" in sentencia and parametros == {"id": 11, "p": 3}

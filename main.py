@@ -394,6 +394,7 @@ class LoteNuevo(BaseModel):
 
 POTREROS_MAX_POR_PARCELA = 60
 _CANDADO_POTREROS = 7103
+TRASLADO_DIAS_ATRAS_MAX = 730
 
 
 class PotreroCambios(BaseModel):
@@ -402,6 +403,7 @@ class PotreroCambios(BaseModel):
     nombre: str | None = Field(None, max_length=60)
     id_cultivo: int | None = Field(None, ge=1, le=2_147_483_647)
     id_lote: int | None = Field(None, ge=1, le=2_147_483_647)
+    fecha: date | None = None     # cuando entraron o salieron los animales; sin ella, hoy
 
     @field_validator("nombre")
     @classmethod
@@ -632,7 +634,8 @@ _CULTIVOS = f"SELECT id FROM predio_cultivos WHERE id_parcela IN ({_PREDIOS})"
 _BUSQUEDAS = f"SELECT id FROM alerta_busqueda_variedad WHERE id_parcela_solicitante IN ({_PREDIOS})"
 _TABLAS_DEL_PREDIO = (
     "clima_historico_parcela", "prioridades_agricultor", "job_extraccion", "cache_consulta_grilla", "cache_celda",
-    "calibracion_microclima_parcela", "notificacion_pendiente", "potrero", "lote_ganado", "relieve_parcela", "parcela_agua",
+    "calibracion_microclima_parcela", "notificacion_pendiente", "potrero_estadia", "potrero",
+    "lote_ganado", "relieve_parcela", "parcela_agua",
     "plan_infraestructura", "vigilancia_aviso", "vigilancia_revision",
 )
 BORRADO_CUENTA = (
@@ -1855,6 +1858,10 @@ async def editar_lote(id_lote: int, datos: LoteNuevo, session: AsyncSession = De
 async def quitar_lote(id_lote: int, session: AsyncSession = Depends(obtener_sesion),
                        usuario: dict = Depends(usuario_actual)):
     _, parcela = await _lote_autorizado(id_lote, usuario, session)
+    # El potrero en que estaba empieza a descansar hoy.
+    await _candado_potreros(session, parcela["id"])
+    await session.execute(text("UPDATE potrero SET id_lote = NULL WHERE id_lote = :id"), {"id": id_lote})
+    await _guardar_traslados(session, parcela["id"], hoy_local(parcela.get("lon")))
     await session.execute(text("DELETE FROM lote_ganado WHERE id = :id AND id_parcela = :p"),
                            {"id": id_lote, "p": parcela["id"]})
     await session.commit()
@@ -1884,10 +1891,27 @@ async def _ocupar_potrero(session: AsyncSession, id_parcela: int, datos: Potrero
         await session.execute(text("UPDATE potrero SET id_lote = NULL WHERE id_lote = :id"), {"id": datos.id_lote})
 
 
+def _fecha_traslado(datos: PotreroCambios) -> date:
+    hoy = hoy_local()
+    if datos.fecha is not None and not hoy - timedelta(days=TRASLADO_DIAS_ATRAS_MAX) <= datos.fecha <= hoy:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "La fecha debe ser de hoy o de los últimos dos años")
+    return datos.fecha or hoy
+
+
 async def _candado_potreros(session: AsyncSession, id_parcela: int) -> None:
     """Dos dibujos o dos traslados a la vez no se pisan ni pasan el tope."""
     await session.execute(text("SELECT pg_advisory_xact_lock(:espacio, :id)"),
                            {"espacio": _CANDADO_POTREROS, "id": id_parcela})
+
+
+async def _guardar_traslados(session: AsyncSession, id_parcela: int, fecha: date, corregir: int | None = None) -> None:
+    """`corregir`: el potrero cuyos animales siguen siendo los mismos y solo cambia desde cuando estan."""
+    try:
+        await potreros.registrar_traslados(session, id_parcela, fecha)
+        if corregir is not None:
+            await potreros.corregir_entrada(session, corregir, fecha)
+    except potreros.TrasladoInvalido as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from None
 
 
 async def _potrero_autorizado(id_potrero: int, usuario: dict, session: AsyncSession) -> int:
@@ -1914,6 +1938,7 @@ async def crear_potrero(id_parcela: int, datos: PotreroNuevo, session: AsyncSess
                          usuario: dict = Depends(usuario_actual)):
     """El agricultor dibuja un potrero dentro de su predio y dice que hay en el -- ver services/potreros.py."""
     await _parcela_autorizada(id_parcela, usuario, session)
+    fecha = _fecha_traslado(datos)
     dibujo = _validar_perimetro(datos.perimetro)
     await _candado_potreros(session, id_parcela)
     cantidad = (await session.execute(text("SELECT count(*) FROM potrero WHERE id_parcela = :p"),
@@ -1931,6 +1956,7 @@ async def crear_potrero(id_parcela: int, datos: PotreroNuevo, session: AsyncSess
         VALUES (:p, :nombre, ST_SetSRID(ST_GeomFromGeoJSON(:gj), 4326), :cultivo, :lote) RETURNING id
     """), {"p": id_parcela, "nombre": datos.nombre, "gj": forma, "cultivo": datos.id_cultivo,
            "lote": datos.id_lote})).scalar_one()
+    await _guardar_traslados(session, id_parcela, fecha)
     await session.commit()
     return {"id": id_potrero}
 
@@ -1943,14 +1969,21 @@ async def editar_potrero(id_potrero: int, datos: PotreroCambios, session: AsyncS
     cambios = {}
     if "nombre" in datos.model_fields_set:
         cambios["nombre"] = datos.nombre
-    if datos.model_fields_set & {"id_cultivo", "id_lote"}:
+    cambia_uso = bool(datos.model_fields_set & {"id_cultivo", "id_lote"})
+    if cambia_uso:
+        fecha = _fecha_traslado(datos)
         cambios |= {"id_cultivo": datos.id_cultivo, "id_lote": datos.id_lote}
         await _candado_potreros(session, id_parcela)
+        # Los mismos animales con otra fecha: se corrige desde cuando estan, no es un traslado.
+        siguen = datos.id_lote is not None and datos.fecha is not None and (await session.execute(
+            text("SELECT id_lote FROM potrero WHERE id = :id"), {"id": id_potrero})).scalar() == datos.id_lote
         await _ocupar_potrero(session, id_parcela, datos)
     if cambios:
         # Los nombres de columna salen de este codigo, nunca del cuerpo de la peticion.
         await session.execute(text(f"UPDATE potrero SET {', '.join(f'{c} = :{c}' for c in cambios)} WHERE id = :id"),
                                {**cambios, "id": id_potrero})
+        if cambia_uso:
+            await _guardar_traslados(session, id_parcela, fecha, id_potrero if siguen else None)
         await session.commit()
     return {"id": id_potrero}
 

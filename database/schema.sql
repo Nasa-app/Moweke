@@ -545,6 +545,21 @@ CREATE INDEX idx_potrero_parcela ON potrero (id_parcela);
 -- Un lote esta en un solo potrero a la vez; un cultivo puede ocupar varios.
 CREATE UNIQUE INDEX idx_potrero_lote ON potrero (id_lote) WHERE id_lote IS NOT NULL;
 
+-- Cuando entro y salio cada lote de cada potrero (ver database/migracion_potrero_estadia.sql).
+CREATE TABLE potrero_estadia (
+  id SERIAL PRIMARY KEY,
+  id_parcela INT NOT NULL REFERENCES parcela(id) ON DELETE CASCADE,
+  id_potrero INT NOT NULL REFERENCES potrero(id) ON DELETE CASCADE,
+  -- Si el lote se quita del predio, la estadia queda: el descanso del potrero se cuenta igual.
+  id_lote INT REFERENCES lote_ganado(id) ON DELETE SET NULL,
+  desde DATE NOT NULL,
+  hasta DATE,                     -- NULL: siguen ahi
+  CHECK (hasta IS NULL OR hasta > desde)
+);
+CREATE INDEX idx_potrero_estadia_parcela ON potrero_estadia (id_parcela);
+CREATE UNIQUE INDEX idx_potrero_estadia_abierta ON potrero_estadia (id_potrero) WHERE hasta IS NULL;
+CREATE UNIQUE INDEX idx_potrero_estadia_lote ON potrero_estadia (id_lote) WHERE hasta IS NULL AND id_lote IS NOT NULL;
+
 -- Los numeros biologicos viven aca, no en el codigo. `confianza`: C corroborada (2 fuentes o mas coinciden),
 -- U fuente unica, I inferido por quien diseña (sin fuente). Una regla sin parametro verificado no alerta:
 -- el motor responde "consultar" (services/motor_ganado.py).
