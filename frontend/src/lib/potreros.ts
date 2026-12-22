@@ -1,6 +1,6 @@
 import type { PasadaVerdor, Potrero } from './api'
 import { colorEnEscala, coloresDeTokens, COLORES_NDVI, DOMINIO_NDVI } from './escalas'
-import { nombreEspecie } from './formato'
+import { diasEntre, nombreEspecie } from './formato'
 import { aCien } from './verdor'
 import { tr } from '../i18n/dictionary'
 
@@ -13,6 +13,17 @@ export function nombrePotrero(p: Potrero, todos: Potrero[]): string {
   if (p.cultivo) return nombreEspecie(p.cultivo.especie)
   if (p.lote) return nombreLote(p.lote)
   return tr('potrero_numero', { n: todos.findIndex((o) => o.id === p.id) + 1 })
+}
+
+// Cómo distinguir un potrero de los animales que hay en él: sin nombre propio, por su número.
+export const nombreDelLugar = (p: Potrero, todos: Potrero[]) => nombrePotrero({ ...p, lote: null }, todos)
+
+// Hace cuánto están los animales o hace cuánto descansa. null si hay un cultivo o no se sabe.
+export function ocupacion(p: Potrero, hoy: string): string | null {
+  const desde = p.lote ? p.animales_desde : p.cultivo ? null : p.libre_desde
+  if (!desde) return null
+  const n = Math.max(0, diasEntre(desde, hoy))
+  return tr(`potrero_${p.lote ? 'ocupado' : 'descansa'}_${n === 0 ? 'hoy' : n === 1 ? 'uno' : 'dias'}`, { n })
 }
 
 // El verdor de un potrero en una fecha y cuánto cambió desde la pasada anterior que se muestra, de 0 a 100. null si las

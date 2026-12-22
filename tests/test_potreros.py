@@ -1,6 +1,6 @@
 """Potreros: el verdor de cada uno a partir de las celdas del predio, y las reglas de la API, sin base de datos."""
 import asyncio
-from datetime import date
+from datetime import date, timedelta
 
 import pytest
 from fastapi import HTTPException
@@ -94,7 +94,7 @@ def test_no_se_asigna_un_cultivo_de_otro_predio():
 def test_mover_un_lote_lo_saca_del_potrero_anterior_y_del_cultivo():
     sesion = Sesion(3, None, 1)
     asyncio.run(main.editar_potrero(5, main.PotreroCambios(id_lote=8), sesion, USUARIO))
-    libera, cambia = sesion.sentencias[-2:]
+    libera, cambia = sesion.sentencias[3:5]
     assert "SET id_lote = NULL" in libera[0] and libera[1] == {"id": 8}
     assert cambia[1] == {"id_cultivo": None, "id_lote": 8, "id": 5} and sesion.confirmado
 
@@ -115,3 +115,33 @@ def test_cambiar_el_nombre_no_toca_lo_que_hay():
 def test_rechaza_un_dibujo_que_no_sirve_y_dice_por_que(fila, mensaje):
     with pytest.raises(potreros.DibujoInvalido, match=mensaje):
         asyncio.run(potreros.recortar(Sesion(fila), 3, "{}"))
+
+
+def test_un_traslado_se_guarda_con_la_fecha_que_dice_el_agricultor():
+    sesion, ayer = Sesion(3, None, 2, 1), main.hoy_local() - timedelta(days=1)
+    asyncio.run(main.editar_potrero(5, main.PotreroCambios(id_lote=8, fecha=ayer), sesion, USUARIO))
+    abre = sesion.sentencias[-1]
+    assert "INSERT INTO potrero_estadia" in abre[0] and abre[1] == {"p": 3, "f": ayer} and sesion.confirmado
+
+
+def test_los_mismos_animales_con_otra_fecha_corrigen_la_entrada():
+    sesion, ayer = Sesion(3, None, 8, 1), main.hoy_local() - timedelta(days=1)
+    asyncio.run(main.editar_potrero(5, main.PotreroCambios(id_lote=8, fecha=ayer), sesion, USUARIO))
+    assert "SET desde = :f" in sesion.sentencias[-1][0] and sesion.sentencias[-1][1] == {"q": 5, "f": ayer}
+
+
+@pytest.mark.parametrize("dias", [-1, main.TRASLADO_DIAS_ATRAS_MAX + 1])
+def test_la_fecha_del_traslado_no_es_futura_ni_de_hace_anos(dias):
+    sesion = Sesion(3)
+    with pytest.raises(HTTPException) as e:
+        asyncio.run(main.editar_potrero(5, main.PotreroCambios(id_lote=8, fecha=main.hoy_local() - timedelta(days=dias)), sesion, USUARIO))
+    assert e.value.status_code == 422 and not sesion.confirmado
+
+
+@pytest.mark.parametrize("respuestas, mensaje", [
+    ([date(2026, 12, 15)], "entraron ahí el 15-12-2026"),
+    ([None, None, None, date(2026, 12, 15)], "traslado guardado el 15-12-2026"),
+])
+def test_una_fecha_que_contradice_lo_guardado_se_rechaza(respuestas, mensaje):
+    with pytest.raises(potreros.TrasladoInvalido, match=mensaje):
+        asyncio.run(potreros.registrar_traslados(Sesion(*respuestas), 3, date(2026, 12, 10)))

@@ -27,6 +27,10 @@ class DibujoInvalido(ValueError):
     pass
 
 
+class TrasladoInvalido(ValueError):
+    pass
+
+
 async def recortar(session: AsyncSession, id_parcela: int, geojson: str) -> str:
     """El dibujo dentro del predio y sin lo que ocupan otros potreros, como GeoJSON. Levanta DibujoInvalido."""
     f = (await session.execute(text("""
@@ -51,6 +55,56 @@ async def recortar(session: AsyncSession, id_parcela: int, geojson: str) -> str:
     if f["final"] < HECTAREAS_MIN * 10_000:
         raise DibujoInvalido("El potrero es muy chico; dibújalo más grande")
     return f["geojson"]
+
+
+def _dia(d: date) -> str:
+    return d.strftime("%d-%m-%Y")
+
+
+async def registrar_traslados(session: AsyncSession, id_parcela: int, fecha: date) -> None:
+    """Deja las estadias iguales a lo que dice `potrero`: cierra las de los lotes que ya no estan donde estaban y abre las de
+    los que llegaron, todo con `fecha`. Va en la misma transaccion que el cambio. Levanta TrasladoInvalido si esa fecha
+    contradice una entrada o una salida ya guardada."""
+    p = {"p": id_parcela, "f": fecha}
+    salen = "id_parcela = :p AND hasta IS NULL AND id_lote IS DISTINCT FROM (SELECT q.id_lote FROM potrero q WHERE q.id = id_potrero)"
+    entrada = (await session.execute(text(f"SELECT max(desde) FROM potrero_estadia WHERE {salen}"), p)).scalar()
+    if entrada is not None and entrada > fecha:
+        raise TrasladoInvalido(f"Los animales entraron ahí el {_dia(entrada)}: elige ese día o uno posterior")
+    # Entrar y salir el mismo dia es una correccion, no un traslado.
+    await session.execute(text(f"DELETE FROM potrero_estadia WHERE desde = :f AND {salen}"), p)
+    await session.execute(text(f"UPDATE potrero_estadia SET hasta = :f WHERE {salen}"), p)
+    # Ni el lote ni el potrero pueden tener otra estadia que termine despues de esta entrada.
+    llegan = "q.id_parcela = :p AND q.id_lote IS NOT NULL AND NOT EXISTS (SELECT 1 FROM potrero_estadia a WHERE a.id_potrero = q.id AND a.hasta IS NULL)"
+    salida = (await session.execute(text(f"""
+        SELECT max(e.hasta) FROM potrero q JOIN potrero_estadia e ON e.id_potrero = q.id OR e.id_lote = q.id_lote WHERE {llegan}
+    """), p)).scalar()
+    if salida is not None and salida > fecha:
+        raise TrasladoInvalido(f"Ya hay un traslado guardado el {_dia(salida)}: elige ese día o uno posterior")
+    # Volver el mismo dia al potrero de donde salieron deshace la salida.
+    await session.execute(text(f"""
+        UPDATE potrero_estadia e SET hasta = NULL FROM potrero q
+        WHERE e.id_potrero = q.id AND e.id_lote = q.id_lote AND e.hasta = :f AND {llegan}
+    """), p)
+    await session.execute(text(f"""
+        INSERT INTO potrero_estadia (id_parcela, id_potrero, id_lote, desde) SELECT q.id_parcela, q.id, q.id_lote, :f FROM potrero q WHERE {llegan}
+    """), p)
+
+
+async def corregir_entrada(session: AsyncSession, id_potrero: int, fecha: date) -> None:
+    """Cambia desde cuando estan los animales que hay hoy en el potrero. Levanta TrasladoInvalido si pisa otra estadia."""
+    p = {"q": id_potrero, "f": fecha}
+    # Si venian de otro potrero, la salida de alla se corre junto con la entrada.
+    await session.execute(text("""
+        UPDATE potrero_estadia o SET hasta = :f FROM potrero_estadia a
+        WHERE a.id_potrero = :q AND a.hasta IS NULL AND o.id_lote = a.id_lote AND o.hasta = a.desde AND o.desde < :f
+    """), p)
+    salida = (await session.execute(text("""
+        SELECT max(e.hasta) FROM potrero_estadia a JOIN potrero_estadia e ON e.id_potrero = a.id_potrero OR e.id_lote = a.id_lote
+        WHERE a.id_potrero = :q AND a.hasta IS NULL AND a.desde <> :f
+    """), p)).scalar()
+    if salida is not None and salida > fecha:
+        raise TrasladoInvalido(f"Ya hay un traslado guardado el {_dia(salida)}: elige ese día o uno posterior")
+    await session.execute(text("UPDATE potrero_estadia SET desde = :f WHERE id_potrero = :q AND hasta IS NULL"), p)
 
 
 def resumir_verdor(celdas: list[dict], filas: list[dict]) -> dict[int, dict]:
@@ -110,8 +164,11 @@ async def listar(session: AsyncSession, id_parcela: int, hoy: date | None = None
         SELECT q.id, q.nombre, ST_AsGeoJSON(q.geometria, 6) AS perimetro, ST_AsGeoJSON(ST_PointOnSurface(q.geometria), 6) AS punto,
                round((ST_Area(q.geometria::geography) / 10000)::numeric, 2)::float AS hectareas,
                c.id AS id_cultivo, c.especie, c.variedad_local, c.fecha_siembra,
-               l.id AS id_lote, l.nombre AS nombre_lote, l.especie AS especie_lote, l.n_animales
+               l.id AS id_lote, l.nombre AS nombre_lote, l.especie AS especie_lote, l.n_animales,
+               e.ocupado_desde, e.libre_desde
         FROM potrero q LEFT JOIN predio_cultivos c ON c.id = q.id_cultivo LEFT JOIN lote_ganado l ON l.id = q.id_lote
+             LEFT JOIN LATERAL (SELECT max(x.desde) FILTER (WHERE x.hasta IS NULL) AS ocupado_desde, max(x.hasta) AS libre_desde
+                                FROM potrero_estadia x WHERE x.id_potrero = q.id) e ON true
         WHERE q.id_parcela = :p ORDER BY q.id
     """), {"p": id_parcela})).mappings().all()
     verdor, fuente = await _verdor(session, id_parcela, hoy or hoy_local()) if filas else ({}, CAPAS_MAPA["ndvi"]["fuente"])
@@ -122,4 +179,7 @@ async def listar(session: AsyncSession, id_parcela: int, hoy: date | None = None
                     "fecha_siembra": f["fecha_siembra"].isoformat() if f["fecha_siembra"] else None} if f["id_cultivo"] else None,
         "lote": {"id": f["id_lote"], "nombre": f["nombre_lote"], "especie": f["especie_lote"],
                  "n_animales": f["n_animales"]} if f["id_lote"] else None,
+        # Desde cuando estan los animales; si no hay, desde cuando no los hay. None: no se sabe.
+        "animales_desde": f["ocupado_desde"].isoformat() if f["id_lote"] and f["ocupado_desde"] else None,
+        "libre_desde": f["libre_desde"].isoformat() if not f["id_lote"] and f["libre_desde"] else None,
         **verdor.get(f["id"], {"pasadas": [], "mezcla": False})} for f in filas]}

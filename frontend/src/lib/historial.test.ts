@@ -3,12 +3,12 @@ import type { LoteEvaluado, Potrero, Suceso } from './api'
 import { armarHistorial, especieRepetida, fechaConAnio, type Fuentes } from './historial'
 
 const HOY = '2026-12-22'
-const suceso = (cambios: Partial<Suceso>): Suceso => ({ tipo: 'labor', id: 1, fecha: '2026-11-20', que: 'riego', zona: null, id_cultivo: 4, especie: 'papa', ...cambios })
+const suceso = (cambios: Partial<Suceso>): Suceso => ({ tipo: 'labor', id: 1, fecha: '2026-11-20', que: 'riego', zona: null, id_cultivo: 4, especie: 'papa', id_potrero: null, id_origen: null, ...cambios })
 const base: Fuentes = { hoy: HOY, sucesos: [], potreros: [], hechas: {}, lotes: [], contadas: [] }
 const pasada = (fecha: string, media: number) => ({ fecha, media, parte_poco_verdor: 0 })
 const potrero: Potrero = {
   id: 9, nombre: 'El bajo', hectareas: 1, perimetro: { type: 'Polygon', coordinates: [] }, punto: [0, 0], cultivo: null,
-  lote: { id: 2, nombre: 'Vaquillas', especie: 'bovino', n_animales: 20 }, mezcla: false,
+  lote: { id: 2, nombre: 'Vaquillas', especie: 'bovino', n_animales: 20 }, mezcla: false, animales_desde: null, libre_desde: null,
   pasadas: [pasada('2026-10-04', 0.56), pasada('2026-11-13', 0.33), pasada('2026-12-03', 0.35)],
 }
 
@@ -34,6 +34,14 @@ describe('armarHistorial', () => {
     expect(lista.map((e) => [e.titulo, e.grupo])).toEqual([
       ['Vaquillas: los atendiste', 'potrero-9'], ['Cuidaste tu papa', 'papa'], ['Abriste las salidas de agua', null], ['Sembraste papa', 'papa'],
     ])
+  })
+
+  it('un traslado dice de dónde vienen y se ve en los dos potreros', () => {
+    const potreros = [{ ...potrero, pasadas: [] }, { ...potrero, id: 5, nombre: null, lote: null, pasadas: [] }]
+    const traslado = suceso({ tipo: 'entrada', que: 'Vaquillas', especie: 'bovino', id_cultivo: null, id_potrero: 9, id_origen: 5 })
+    const [e] = armarHistorial({ ...base, sucesos: [traslado], potreros })
+    expect([e.titulo, e.grupo, e.origen]).toEqual(['Vaquillas: entraron a El bajo', 'potrero-9', 'potrero-5'])
+    expect(e.detalle).toMatch(/desde Potrero 2$/)
   })
 
   it('lo contado de memoria no repite una siembra anotada', () => {

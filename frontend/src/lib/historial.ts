@@ -2,7 +2,7 @@
 // una sola lista. Aquí se arma y se escribe; la pantalla solo la muestra.
 import type { LoteEvaluado, Potrero, Suceso } from './api'
 import { fechaCorta, nombreClave, nombreEspecie } from './formato'
-import { nombreLote, nombrePotrero, tendencia } from './potreros'
+import { nombreDelLugar, nombreLote, nombrePotrero, tendencia } from './potreros'
 import type { Hechas, Tarea } from './tareas'
 import { aCien, pasadasDeLaSerie } from './verdor'
 import { tr } from '../i18n/dictionary'
@@ -13,6 +13,7 @@ export interface Entrada {
   titulo: string
   detalle: string
   grupo: string | null     // de qué cultivo o potrero es; null si es de todo el predio
+  origen?: string | null   // el otro potrero de un traslado
   tono: 'hecho' | 'aviso'
   labor?: { idCultivo: number; tipo: string }   // para deshacer lo anotado hoy
   marca?: string                                // clave de una tarea marcada solo en este teléfono
@@ -49,6 +50,20 @@ export interface Fuentes {
   hechas: Hechas
   lotes: LoteEvaluado[]
   contadas: Contada[]
+}
+
+// Los animales que entran a un potrero, desde dónde, o que salen de él sin llegar a otro.
+function deTraslado(s: Suceso, potreros: Potrero[], hoy: string): Entrada[] {
+  const lugar = potreros.find((p) => p.id === s.id_potrero)
+  if (!lugar) return []
+  const origen = potreros.find((p) => p.id === s.id_origen)
+  const nombre = s.especie ? nombreLote({ nombre: s.que, especie: s.especie }) : tr('historial_animales')
+  const cuando = fechaConAnio(s.fecha, hoy)
+  return [{
+    clave: `${s.tipo}-${s.id}`, fecha: s.fecha, titulo: tr(`historial_${s.tipo}`, { nombre, potrero: nombreDelLugar(lugar, potreros) }),
+    detalle: origen ? tr('historial_desde', { fecha: cuando, potrero: nombreDelLugar(origen, potreros) }) : cuando,
+    grupo: grupoDePotrero(lugar), origen: origen ? grupoDePotrero(origen) : null, tono: 'hecho',
+  }]
 }
 
 function deSuceso(s: Suceso, hoy: string): Entrada {
@@ -106,7 +121,7 @@ function sinRepetir(f: Fuentes): Contada[] {
 
 export function armarHistorial(f: Fuentes): Entrada[] {
   const entradas = [
-    ...f.sucesos.map((s) => deSuceso(s, f.hoy)),
+    ...f.sucesos.flatMap((s) => (s.tipo === 'entrada' || s.tipo === 'salida' ? deTraslado(s, f.potreros, f.hoy) : [deSuceso(s, f.hoy)])),
     ...f.potreros.flatMap((p) => deVerdor(p, f.potreros, f.hoy)),
     ...Object.entries(f.hechas).flatMap(([clave, dia]) => deMarca(clave, dia, f)),
     ...sinRepetir(f).map((c): Entrada => ({

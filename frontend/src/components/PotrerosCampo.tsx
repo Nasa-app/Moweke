@@ -6,8 +6,8 @@ import { MapaPotreros } from './Mapa'
 import { BotonCuenta, Screen } from './Screen'
 import { SelectorVista } from './SelectorVista'
 import { IconoSiguiente } from './icons'
-import { fechaCorta } from '../lib/formato'
-import { nombrePotrero, pasadasDeTodos, tendencia, verdorEn } from '../lib/potreros'
+import { aIso, fechaCorta } from '../lib/formato'
+import { nombrePotrero, ocupacion, pasadasDeTodos, tendencia, verdorEn } from '../lib/potreros'
 import { pasadasDeLaSerie } from '../lib/verdor'
 import { usePotreros } from '../state/usePotreros'
 import { useI18n } from '../i18n'
@@ -20,15 +20,16 @@ export function PotrerosCampo({ idParcela }: { idParcela: number }) {
   const { t } = useI18n()
   const navigate = useNavigate()
   const { potreros, fuente, nombre: nombrePredio, perimetro, error, recargar } = usePotreros(idParcela)
+  const [hoy] = useState(() => aIso(new Date()))
   const [elegida, setElegida] = useState<string | undefined>()
 
   const fechas = useMemo(() => pasadasDeLaSerie(pasadasDeTodos(potreros ?? [])).map((p) => p.fecha), [potreros])
   const fecha = elegida ?? fechas[fechas.length - 1]
   const anterior = fechas[fechas.indexOf(fecha) - 1]
   const filas = useMemo(
-    () => (potreros ?? []).map((p) => ({ p, nombre: nombrePotrero(p, potreros ?? []), verdor: verdorEn(p.pasadas, fecha, anterior) }))
+    () => (potreros ?? []).map((p) => ({ p, nombre: nombrePotrero(p, potreros ?? []), verdor: verdorEn(p.pasadas, fecha, anterior), tiempo: ocupacion(p, hoy) }))
       .sort((a, b) => (a.verdor?.valor ?? 101) - (b.verdor?.valor ?? 101)),
-    [potreros, fecha, anterior],
+    [potreros, fecha, anterior, hoy],
   )
   const figuras = useMemo(
     () => filas.map(({ p, nombre, verdor }) => ({ id: p.id, perimetro: p.perimetro, punto: p.punto, color: verdor?.color ?? null, nombre, cifra: verdor ? String(verdor.valor) : null })),
@@ -77,11 +78,14 @@ export function PotrerosCampo({ idParcela }: { idParcela: number }) {
         ) : (
           <>
             <ul className="ps-filas ps-pad-16">
-              {filas.map(({ p, nombre, verdor }) => (
+              {filas.map(({ p, nombre, verdor, tiempo }) => (
                 <li key={p.id}>
                   <Link to={`/campo/potrero/${p.id}`} className="ps-fila-potrero">
                     <i aria-hidden="true" style={verdor ? { background: verdor.color } : undefined} />
-                    <b>{nombre}</b>
+                    <span>
+                      <b>{nombre}</b>
+                      {tiempo ? <span className="ps-detalle">{tiempo}</span> : null}
+                    </span>
                     <span className="ps-contexto">{verdor ? cambio(verdor.cambio) : t('potreros_sin_foto')}</span>
                     <strong>{verdor?.valor ?? '—'}</strong>
                     <IconoSiguiente tamano={20} />

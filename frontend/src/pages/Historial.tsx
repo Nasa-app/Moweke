@@ -97,14 +97,14 @@ function DelPredio({ idParcela }: { idParcela: number }) {
 
   // Un grupo por especie y uno por cada potrero sin cultivo. Se ofrecen si hay más de uno entre los que elegir.
   const grupos = new Map<string, string>()
-  for (const s of fuentes.sucesos) if (s.especie) grupos.set(grupoDeEspecie(s.especie), nombreEspecie(s.especie))
+  for (const s of fuentes.sucesos) if (s.especie && s.id_cultivo) grupos.set(grupoDeEspecie(s.especie), nombreEspecie(s.especie))
   for (const p of potreros) if (!grupos.has(grupoDePotrero(p))) grupos.set(grupoDePotrero(p), nombrePotrero(p, potreros))
   for (const c of contadas) if (!grupos.has(grupoDeEspecie(c.especie))) grupos.set(grupoDeEspecie(c.especie), t(`onb_antes_${c.especie.toLowerCase()}`))
   const pedido = parametros.get('ver')
   const ver = pedido && grupos.has(pedido) ? pedido : null
 
   const pendientes = tareas.filter((x) => !estaHecha(x, hechas) && (!ver || grupoDeTarea(x, potreros) === ver))
-  const pasadas = entradas.filter((e) => !ver || e.grupo === ver)
+  const pasadas = entradas.filter((e) => !ver || e.grupo === ver || e.origen === ver)
   const visibles = todas ? pasadas : pasadas.slice(0, A_LA_VISTA)
 
   function elegir(grupo: string | null) {
