@@ -51,11 +51,6 @@ export const textos: Record<string, { es: string; en: string }> = {
   planificar_vigilancia_det: { es: 'Fuego y cambios cerca', en: 'Fire and changes nearby' },
   planificar_materiales_det: { es: 'Qué comprar y permisos', en: 'What to buy and permits' },
 
-  perfil_uso_titulo: { es: 'Cómo usas mogen', en: 'How you use mogen' },
-  perfil_uso_produce: { es: 'Ya produzco', en: 'Already farming' },
-  perfil_uso_empieza: { es: 'Estoy empezando', en: 'Just starting' },
-  perfil_uso_produce_det: { es: 'La app abre en Hoy, con las tareas del día.', en: 'The app opens on Today, with the day\'s tasks.' },
-  perfil_uso_empieza_det: { es: 'La app abre en Mi campo, con para qué sirve tu terreno.', en: 'The app opens on My farm, with what your land is good for.' },
   ayuda_sub: { es: 'Idioma, tus datos y de dónde sale cada cifra.', en: 'Language, your details and where each number comes from.' },
   ayuda_perfil: { es: 'Mi cuenta', en: 'My account' },
   ayuda_perfil_det: { es: 'Tus datos y borrarlos', en: 'Your details and deleting them' },

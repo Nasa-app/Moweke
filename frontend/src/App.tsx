@@ -15,11 +15,9 @@ import { PantallaCargando } from './components/PantallaCargando'
 import Portada from './pages/Portada'
 const Sesion = lazy(() => import('./pages/Sesion'))
 const Explorar = lazy(() => import('./pages/Explorar'))
-const OnbDatos = lazy(() => import('./pages/onboarding/OnbDatos'))
+const OnbPotencial = lazy(() => import('./pages/onboarding/OnbPotencial'))
+const OnbTengo = lazy(() => import('./pages/onboarding/OnbTengo'))
 const OnbAntes = lazy(() => import('./pages/onboarding/OnbAntes'))
-const OnbMeta = lazy(() => import('./pages/onboarding/OnbMeta'))
-const OnbCultivos = lazy(() => import('./pages/onboarding/OnbCultivos'))
-const OnbListo = lazy(() => import('./pages/onboarding/OnbListo'))
 const Perfil = lazy(() => import('./pages/Perfil'))
 const Rotacion = lazy(() => import('./pages/Rotacion'))
 const Etapas = lazy(() => import('./pages/Etapas'))
@@ -72,11 +70,15 @@ function App() {
               <Route path="/sesion" element={<Sesion />} />
               <Route path="/explorar" element={<Explorar />} />
 
-              <Route path="/onboarding/predio" element={<RutaPrivada><OnbDatos /></RutaPrivada>} />
+              {/* La entrada: dibujar el campo (/terreno/perimetro?desde=onboarding), su potencial, lo que ya hay en él y Hoy. */}
+              <Route path="/onboarding/potencial" element={<RutaPrivada><OnbPotencial /></RutaPrivada>} />
+              <Route path="/onboarding/tengo" element={<RutaPrivada><OnbTengo /></RutaPrivada>} />
               <Route path="/onboarding/antes" element={<RutaPrivada><OnbAntes /></RutaPrivada>} />
-              <Route path="/onboarding/meta" element={<RutaPrivada><OnbMeta /></RutaPrivada>} />
-              <Route path="/onboarding/cultivos" element={<RutaPrivada><OnbCultivos /></RutaPrivada>} />
-              <Route path="/onboarding/listo" element={<RutaPrivada><OnbListo /></RutaPrivada>} />
+              {/* Direcciones de la entrada anterior. */}
+              <Route path="/onboarding/predio" element={<Navigate to="/terreno/perimetro?desde=onboarding" replace />} />
+              <Route path="/onboarding/meta" element={<Navigate to="/onboarding/tengo" replace />} />
+              <Route path="/onboarding/cultivos" element={<Navigate to="/onboarding/tengo" replace />} />
+              <Route path="/onboarding/listo" element={<Navigate to="/hoy" replace />} />
 
               <Route path="/perfil" element={<RutaPrivada><Perfil /></RutaPrivada>} />
 

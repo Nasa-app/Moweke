@@ -955,6 +955,7 @@ a.ps-cuadro:hover { color: var(--carbon); }
 
 /* Para qué sirve: cuatro niveles en una fila. */
 .ps-niveles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2); }
+@media (max-width: 359px) { .ps-niveles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .ps-nivel { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); padding: var(--space-2) 0; border: 1px solid var(--borde-cuadro); border-radius: var(--radius-control); background: var(--blanco); color: var(--verde); font: var(--fw-fuerte) var(--fs-sm)/1.2 var(--font-texto); cursor: pointer; }
 .ps-nivel.activo { border: 2px solid var(--verde); padding: calc(var(--space-2) - 1px) 0; }
 

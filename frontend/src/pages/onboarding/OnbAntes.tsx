@@ -38,7 +38,7 @@ export default function OnbAntes() {
 
   return (
     <Screen>
-      <BarraSuperior volverA="/onboarding/meta" />
+      <BarraSuperior volverA="/historial" />
       <Titulo sub={t('onb_antes_sub')}>{t('onb_antes_titulo')}</Titulo>
 
       {TEMPORADAS.map(({ clave, etiqueta }) => (
@@ -74,11 +74,8 @@ export default function OnbAntes() {
       </fieldset>
 
       <div style={{ marginTop: 'auto', padding: '16px 16px 32px 16px', display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
-        <button type="button" onClick={() => navigate('/onboarding/meta')} className="ps-btn">
-          {t('seguir')}
-        </button>
-        <button type="button" onClick={() => navigate('/onboarding/meta')} className="ps-btn-texto">
-          {t('onb_no_me_acuerdo')}
+        <button type="button" onClick={() => navigate('/historial')} className="ps-btn">
+          {t('onb_antes_guardar')}
         </button>
       </div>
     </Screen>

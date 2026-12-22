@@ -296,7 +296,7 @@ export const textos: Record<string, { es: string; en: string }> = {
   precision_confianza_4: { es: 'Confianza alta', en: 'High confidence' },
   precision_datos_al: { es: 'datos al {fecha}', en: 'data as of {fecha}' },
   compat_aria: { es: '{porcentaje}% compatible con tu terreno', en: '{porcentaje}% compatible with your land' },
-  stepdots_aria: { es: 'Paso {paso} de {total}', en: 'Step {paso} of {total}' },
+  onb_paso: { es: 'Paso {n} de {total}', en: 'Step {n} of {total}' },
   mapa_gesto_rueda_ctrl: { es: 'Usa Ctrl + rueda para acercar el mapa', en: 'Use Ctrl + scroll to zoom the map' },
   mapa_gesto_rueda_cmd: { es: 'Usa ⌘ + rueda para acercar el mapa', en: 'Use ⌘ + scroll to zoom the map' },
   mapa_gesto_dedos: { es: 'Usa dos dedos para mover el mapa', en: 'Use two fingers to move the map' },

@@ -187,6 +187,7 @@ function DelPredio({ idParcela }: { idParcela: number }) {
           </ol>
         ) : null}
         {pasadas.length > visibles.length ? <button type="button" className="ps-btn-secundario" style={{ width: '100%', marginTop: 'var(--space-5)' }} onClick={() => setTodas(true)}>{t('historial_ver_antes')}</button> : null}
+        <Link to="/onboarding/antes" className="ps-btn-texto" style={{ marginTop: 'var(--space-4)' }}>{t('onb_antes_opcional')}</Link>
       </section>
 
       <AnotarAlgo cultivos={cultivos?.length ?? 0} principal />

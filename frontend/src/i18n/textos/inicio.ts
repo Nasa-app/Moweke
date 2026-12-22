@@ -87,8 +87,6 @@ export const textos: Record<string, { es: string; en: string }> = {
   },
 
   // Cultivos (Main)
-  onb_listo_cultivos: { es: 'Cultivos registrados', en: 'Registered crops' },
-  onb_listo_ver_seguimiento: { es: 'Ver el seguimiento y anotar labores', en: 'See the tracking and record tasks' },
   buscador_titulo: { es: 'Agregar un cultivo', en: 'Add a crop' },
   buscador_label: { es: 'Buscar una especie por su nombre', en: 'Search for a species by name' },
   buscador_placeholder: { es: 'Busca: papa, ajo, quinoa, tomate…', en: 'Search: potato, garlic, quinoa, tomato…' },

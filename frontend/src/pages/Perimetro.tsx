@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Screen, BarraSuperior, Titulo } from '../components/Screen'
+import { Paso } from '../components/Paso'
 import { MapaDibujo } from '../components/Mapa'
 import { aPoligono, hectareasDe, type Punto } from '../lib/geometria'
-import { IconoUbicacion } from '../components/icons'
 import { crearParcela, mensajeDeError } from '../lib/api'
 import { numero } from '../lib/formato'
 import { paisDelNavegador, vistaDePais } from '../lib/paises'
 import { usePredio } from '../state/PredioContext'
 import { useI18n } from '../i18n'
+import { Desplegable } from '../components/TablaDatos'
 import { Aviso } from '../components/Aviso'
 import { CasillaAcepto, ID_CASILLA_ACEPTO } from '../components/CasillaAcepto'
 import { leerBorrador } from '../lib/comunas'
@@ -109,7 +110,7 @@ export default function Perimetro() {
       const parcela = await crearParcela(aPoligono(esquinas), nombre)
       setParcelaActiva(parcela.id)
       setCultivoActivo(null)
-      navigate(`/terreno/preparando${enOnboarding ? '?desde=onboarding' : ''}`)
+      navigate(enOnboarding ? '/onboarding/potencial' : '/terreno/preparando')
     } catch (err) {
       setError(mensajeDeError(err, t('perimetro_error_guardar')))
     } finally {
@@ -119,15 +120,15 @@ export default function Perimetro() {
 
   return (
     <Screen>
-      <BarraSuperior volverA={enOnboarding ? '/onboarding/predio' : idParcela ? '/campo' : '/hoy'} />
+      <BarraSuperior volverA={enOnboarding ? '/' : idParcela ? '/campo' : '/hoy'} />
+      {enOnboarding ? <Paso n={1} /> : null}
       <Titulo sub={t('perimetro_sub')}>
         {t('perimetro_titulo')}
       </Titulo>
 
       {elegida ? null : (
         <div className="ps-pad-16" style={{ marginTop: 'var(--space-3)' }}>
-          <button type="button" onClick={pedirUbicacion} disabled={buscando} className="ps-btn" style={{ gap: 8 }}>
-            <IconoUbicacion stroke="#fff" />
+          <button type="button" onClick={pedirUbicacion} disabled={buscando} className={esquinas.length ? 'ps-btn-secundario' : 'ps-btn'} style={{ width: '100%' }}>
             {buscando ? t('cargando') : t('perimetro_usar_ubicacion')}
           </button>
         </div>
@@ -186,14 +187,18 @@ export default function Perimetro() {
 
       {pedirPermiso ? (
         <div className="ps-pad-16" style={{ marginTop: 'var(--space-3)', display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
-          <p className="ps-lectura" style={{ margin: 0 }}>{t('onb_priv_uso')}</p>
+          <p className="ps-lectura" style={{ margin: 0 }}>{t('onb_priv_corta')}</p>
+          <Desplegable titulo={t('onb_priv_titulo')}>
+            <span className="ps-cuerpo">{t('onb_priv_uso')}</span>
+            <span className="ps-cuerpo">{t('onb_priv_nombre')} {t('onb_priv_borrar')}</span>
+          </Desplegable>
           <CasillaAcepto acepto={acepto} falta={faltaPermiso} onCambio={(valor) => { setAcepto(valor); setFaltaPermiso(false) }} />
         </div>
       ) : null}
 
       <div style={{ marginTop: 'auto', padding: '16px 16px 32px 16px' }}>
         <button type="button" onClick={analizar} disabled={enviando || !listo} className="ps-btn">
-          {enviando ? t('cargando') : t('perimetro_analizar')}
+          {enviando ? t('cargando') : t(enOnboarding ? 'perimetro_ver_potencial' : 'perimetro_analizar')}
         </button>
       </div>
     </Screen>

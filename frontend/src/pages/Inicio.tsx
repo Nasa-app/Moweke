@@ -118,8 +118,8 @@ function HoyDelPredio({ idParcela, hoy }: { idParcela: number; hoy: string }) {
 
       {cargando || error ? null : sinNada ? (
         <Principal titulo={t('hoy_sin_nada')} detalle={t('hoy_sin_nada_det')}>
-          <Link to="/cultivo" className="ps-btn">{t('buscador_titulo')}</Link>
-          <Link to="/ganado" className="ps-btn-secundario">{t('nav_animales')}</Link>
+          <Link to="/onboarding/tengo" className="ps-btn">{t('hoy_agregar_tengo')}</Link>
+          <Link to="/especies" className="ps-btn-secundario">{t('voc_ver_especies')}</Link>
         </Principal>
       ) : (
         <TareasDelDia

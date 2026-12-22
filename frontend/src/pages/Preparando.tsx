@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, Navigate, useSearchParams } from 'react-router-dom'
+import { Link, Navigate } from 'react-router-dom'
 import { Screen, BarraSuperior, Titulo } from '../components/Screen'
 import { Chip, type TonoChip } from '../components/Chip'
 import { mensajeDeError, reintentarIngesta, verParcela, type EstadoIngesta, type ParcelaDetalle } from '../lib/api'
@@ -53,8 +53,6 @@ const SEGUNDOS_ENTRE_CONSULTAS = 4
 
 export default function Preparando() {
   const { t } = useI18n()
-  const [params] = useSearchParams()
-  const enOnboarding = params.get('desde') === 'onboarding'
   const { idParcela } = usePredio()
   const [parcela, setParcela] = useState<ParcelaDetalle | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -125,7 +123,7 @@ export default function Preparando() {
 
   return (
     <Screen>
-      <BarraSuperior fijo volverA={enOnboarding ? '/onboarding/predio' : '/campo'} />
+      <BarraSuperior fijo volverA="/campo" />
       <Titulo
         sub={
           parcela
@@ -183,8 +181,8 @@ export default function Preparando() {
 
       <div style={{ position: 'sticky', bottom: 'calc(84px + env(safe-area-inset-bottom, 0px))', marginTop: 'auto', padding: '14px 16px 28px 16px', background: 'var(--arena)', display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
         {climaListo || !sinClima ? (
-          <Link to={enOnboarding ? '/onboarding/meta' : '/campo'} className="ps-btn">
-            {enOnboarding ? t(climaListo ? 'preparando_seguir_registro' : 'preparando_seguir_mientras') : t('preparando_ir_terreno')}
+          <Link to="/campo" className="ps-btn">
+            {t('preparando_ir_terreno')}
           </Link>
         ) : (
           <button type="button" disabled className="ps-btn">
@@ -192,16 +190,8 @@ export default function Preparando() {
           </button>
         )}
         <p className="ps-atribucion" style={{ margin: '0 0 var(--space-2)', textAlign: 'center' }}>
-          {climaListo ? (enOnboarding ? t('preparando_nota_onboarding') : t('preparando_nota_terreno')) : sinClima ? t('preparando_nota_espera') : t('preparando_nota_mientras')}
+          {climaListo ? t('preparando_nota_terreno') : sinClima ? t('preparando_nota_espera') : t('preparando_nota_mientras')}
         </p>
-        {enOnboarding ? (
-          <>
-            <Link to="/campo" className="ps-btn-secundario" style={{ minHeight: 52, display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}>
-              {t('preparando_ver_mapa')}
-            </Link>
-            <p className="ps-atribucion" style={{ margin: 0, textAlign: 'center' }}>{t('preparando_mapa_nota')}</p>
-          </>
-        ) : null}
         {sinClima && !climaLlegando ? (
           <Link to="/terreno/perimetro" className="ps-btn-texto">
             {t('preparando_marcar_de_nuevo')}
