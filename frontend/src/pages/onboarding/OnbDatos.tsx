@@ -1,8 +1,10 @@
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Screen, BarraSuperior, Titulo } from '../../components/Screen'
 import { StepDots } from '../../components/StepDots'
 import { IconoUbicacion } from '../../components/icons'
-import { guardarBorrador, leerBorrador } from '../../lib/comunas'
+import { CasillaAcepto, ID_CASILLA_ACEPTO } from '../../components/CasillaAcepto'
+import { leerBorrador } from '../../lib/comunas'
 import { usePredio } from '../../state/PredioContext'
 import { useI18n } from '../../i18n'
 
@@ -14,6 +16,17 @@ export default function OnbDatos() {
   const { t } = useI18n()
   const navigate = useNavigate()
   const { idParcela } = usePredio()
+  const [acepto, setAcepto] = useState(() => leerBorrador().acepto)
+  const [falta, setFalta] = useState(false)
+
+  function seguir() {
+    if (acepto) {
+      navigate(IR_AL_MAPA)
+      return
+    }
+    setFalta(true)
+    document.getElementById(ID_CASILLA_ACEPTO)?.focus()
+  }
 
   return (
     <Screen>
@@ -39,14 +52,11 @@ export default function OnbDatos() {
           <li>{t('onb_priv_uso')}</li>
           <li>{t('onb_priv_borrar')}</li>
         </ul>
-        <label style={{ display: 'flex', alignItems: 'center', gap: 12, minHeight: 48, padding: '0 12px', borderRadius: 14, background: 'var(--blanco)', cursor: 'pointer' }}>
-          <input type="checkbox" defaultChecked={leerBorrador().acepto} onChange={(e) => guardarBorrador({ acepto: e.target.checked })} style={{ width: 24, height: 24, accentColor: 'var(--verde)' }} />
-          <span style={{ flex: 1, fontSize: 'var(--fs-md)', fontWeight: 700 }}>{t('onb_acepto')}</span>
-        </label>
+        <CasillaAcepto acepto={acepto} falta={falta} onCambio={(valor) => { setAcepto(valor); setFalta(false) }} />
       </section>
 
-      <div style={{ position: 'sticky', bottom: 'calc(84px + env(safe-area-inset-bottom, 0px))', marginTop: 'auto', padding: '14px 16px 28px 16px', background: 'var(--arena)', display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <button type="button" onClick={() => navigate(IR_AL_MAPA)} className="ps-btn" style={{ gap: 8 }}>
+      <div style={{ marginTop: 'auto', padding: '14px 16px 28px 16px', background: 'var(--arena)', display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <button type="button" onClick={seguir} className="ps-btn" style={{ gap: 8 }}>
           <IconoUbicacion stroke="#fff" />
           {t('onb_seguir_marcar')}
         </button>

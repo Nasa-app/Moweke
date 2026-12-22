@@ -149,6 +149,7 @@ export const textos: Record<string, { es: string; en: string }> = {
   fmt_efecto_atraso: { es: 'Atrasa el cultivo', en: 'Delays the crop' },
   fmt_efecto_parcial: { es: 'Baja la cosecha', en: 'Lowers the harvest' },
   fmt_efecto_total: { es: 'Puede perderse el cultivo', en: 'The crop may be lost' },
+  fmt_horizonte_en_curso: { es: 'En curso', en: 'Happening now' },
   fmt_horizonte_observado: { es: 'Ya ocurrió', en: 'Already happened' },
   fmt_horizonte_pronostico: { es: 'Pronóstico', en: 'Forecast' },
   fmt_horizonte_estimado: { es: 'Estimado con el año pasado', en: 'Estimated from last year' },

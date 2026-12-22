@@ -1,17 +1,10 @@
 // Textos de "Planificar infraestructura": índice, estanque y riego, energía, materiales y permisos.
 export const textos: Record<string, { es: string; en: string }> = {
   // índice
-  infra_titulo: { es: 'Planificar infraestructura', en: 'Plan infrastructure' },
   infra_sub: { es: 'Agua, energía y obras del predio, paso a paso. Cada cifra es una estimación para conversar con quien construya.', en: 'Water, energy and works on your plot, step by step. Every figure is an estimate to discuss with whoever builds it.' },
-  infra_enlace_terreno: { es: 'Estanque, energía, materiales y permisos', en: 'Pond, energy, materials and permits' },
-  infra_ir_hidrico: { es: 'Sistema hídrico', en: 'Water system' },
-  infra_ir_hidrico_det: { es: 'Por dónde corre el agua y dónde buscarla', en: 'Where water runs and where to look for it' },
   infra_ir_agua: { es: 'Estanque y riego', en: 'Pond and irrigation' },
-  infra_ir_agua_det: { es: 'Cuánta agua guardar y cómo llevarla', en: 'How much water to store and how to move it' },
   infra_ir_energia: { es: 'Energía', en: 'Energy' },
-  infra_ir_energia_det: { es: 'Paneles para la casa y la bomba, y agua caliente', en: 'Panels for the house and the pump, and hot water' },
   infra_ir_materiales: { es: 'Materiales y permisos', en: 'Materials and permits' },
-  infra_ir_materiales_det: { es: 'Con qué construir y qué trámite pide la ley', en: 'What to build with and which permit the law requires' },
   infra_paso_hecho: { es: 'Calculado', en: 'Calculated' },
   infra_paso_pendiente: { es: 'Por calcular', en: 'To calculate' },
   infra_paso_requiere: { es: 'Primero el estanque', en: 'Pond first' },
@@ -202,9 +195,7 @@ export const textos: Record<string, { es: string; en: string }> = {
 
   // índice
   infra_ir_caminos: { es: 'Caminos', en: 'Farm tracks' },
-  infra_ir_caminos_det: { es: 'Por dónde abrir caminos entre la entrada, la casa y los potreros', en: 'Where to open tracks between the gate, the house and the paddocks' },
   infra_ir_arboles: { es: 'Árboles del predio', en: 'Trees on the plot' },
-  infra_ir_arboles_det: { es: 'Cortinas contra el viento y sombra para el ganado', en: 'Windbreaks and shade for livestock' },
   infra_dibuja_perimetro: { es: 'Esta pantalla necesita el borde del predio dibujado en el mapa.', en: 'This screen needs the plot boundary drawn on the map.' },
   infra_ir_perimetro: { es: 'Dibujar el predio', en: 'Draw the plot' },
 
@@ -325,7 +316,6 @@ export const textos: Record<string, { es: string; en: string }> = {
 
   // Agua subterránea
   infra_ir_subterranea: { es: 'Agua subterránea', en: 'Groundwater' },
-  infra_ir_subterranea_det: { es: 'Dónde mirar antes de pagar una perforación', en: 'Where to look before paying for a borehole' },
   infra_sub_titulo: { es: 'Agua subterránea', en: 'Groundwater' },
   infra_sub_mapa_aria: { es: 'Mapa de dónde buscar agua subterránea en el predio', en: 'Map of where to look for groundwater on the plot' },
   infra_sub_cifra: { es: 'Para buscar primero', en: 'Look here first' },
@@ -366,7 +356,6 @@ export const textos: Record<string, { es: string; en: string }> = {
 
   // Vigilancia del entorno
   infra_ir_vigilancia: { es: 'Vigilancia del entorno', en: 'Surroundings watch' },
-  infra_ir_vigilancia_det: { es: 'Tala, tranques, tierra removida y fuego cerca del predio', en: 'Logging, dams, earthworks and fire near the plot' },
   infra_vig_titulo: { es: 'Vigilancia del entorno', en: 'Surroundings watch' },
   infra_vig_mapa_aria: { es: 'Mapa de los cambios vistos alrededor del predio', en: 'Map of changes seen around the plot' },
   infra_vig_cifra: { es: 'Cambios por revisar', en: 'Changes to check' },

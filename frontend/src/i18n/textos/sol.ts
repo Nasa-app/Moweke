@@ -2,7 +2,6 @@
 export const textos: Record<string, { es: string; en: string }> = {
   sol_titulo: { es: 'Sol, viento y sombras', en: 'Sun, wind and shade' },
   sol_sub: { es: 'Mueve la hora y la fecha: el sol recorre el cielo y las sombras se mueven sobre tu terreno.', en: 'Move the time and date: the sun crosses the sky and the shadows move over your land.' },
-  sol_enlace: { es: 'Mira por dónde pasa el sol, dónde hay sombra y de dónde viene el viento', en: 'See where the sun goes, where there is shade and where the wind comes from' },
   sol_cargando: { es: 'Armando el terreno en 3D…', en: 'Building the 3D terrain…' },
   sol_error: { es: 'No se pudo armar el terreno en 3D.', en: 'Could not build the 3D terrain.' },
   sol_fecha: { es: 'Fecha', en: 'Date' },

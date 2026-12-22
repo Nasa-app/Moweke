@@ -50,7 +50,7 @@ Regla del relleno: **el verde lleno es solo para la acción principal** (`.ps-bt
 
 ### Navegación
 
-Cuatro pestañas, una por pregunta: **Hoy** (qué hago hoy), **Mi campo** (cómo está lo mío y qué puede dar), **Planificar** (lo que se decide una vez: rotación y obras) y **Ayuda** (cuenta y fuentes). Mi campo, Planificar y Ayuda abren un índice de botones con dibujo de a dos (`IndiceSeccion`), que lleva a las pantallas de siempre: ninguna dirección cambió salvo la rotación, que pasó de `/planificar` a `/planificar/rotacion`. A qué pestaña pertenece cada pantalla está en `lib/rutas.ts`.
+Cuatro pestañas, una por pregunta: **Hoy** (qué hago hoy), **Mi campo** (cómo está lo mío y qué puede dar), **Planificar** (lo que se decide una vez: rotación y obras) y **Ayuda** (cuenta y fuentes). Planificar y Ayuda abren un índice de botones con dibujo de a dos (`IndiceSeccion`). **Mi campo abre con el predio, no con un menú** (`pages/Campo.tsx`), en este orden: nombre y hectáreas con el enlace a Mis predios, mapa con sus capas (`MapaPredio`), cifras del clima y cercanía al cauce, para qué sirve el terreno (`VocacionesPredio`) y lo que hay (Cultivos y Ganado). Lo que se mira mes a mes va en un `Desplegable`. Agua y Sol y viento están en Planificar; Qué sembrar, Lo que sembraste y las preguntas del suelo (`SueloPredio`, `/cultivo#suelo`), en Cultivos; el nombre del predio se cambia en Mis predios. Las direcciones viejas `/terreno` y `/terreno/zonas` llevan a `/campo`, y `/terreno/infra` a `/planificar`. A qué pestaña pertenece cada pantalla está en `lib/rutas.ts`.
 
 El orden y la pantalla de entrada dependen de cómo usa mogen la persona (`lib/perfilUso.ts`), que se pregunta al registrar el predio y se cambia en Ayuda: quien **ya produce** abre en Hoy; quien **está empezando** abre en Mi campo y esa pestaña va primero. Sin respuesta, se comporta como "ya produce".
 
@@ -102,6 +102,7 @@ Reusa antes de crear. Todos están en `frontend/src/components/`.
 | Tabla con columnas | `TablaColumnas` | primera columna a la izquierda, el resto a la derecha |
 | Detalle plegado | `Desplegable titulo resumen nivel` | "Cómo se calculó", "Cómo leer el mapa", "Lo que esta vista no muestra" |
 | Mapa | `MapaCeldas`, `MapaCanal`, `MapaSolViento` (`Mapa.tsx`) | `.ps-mapa`: 380 px de alto, radio 22. `MapaSolViento` sirve para cualquier capa de líneas, polígonos y puntos (`onTocar`, `brujula`). Ver `capas-mapa.md` |
+| Predio con capas de color | `MapaPredio idParcela perimetro` | mapa, pestañas Verdor / Altura / Pendiente / Cauce debajo y una tarjeta con la escala. Tocar un cuadro muestra su valor en esa tarjeta |
 | Leyenda del mapa | `LeyendaMapa items={[{ forma, color, punteada, texto }]}` (`Infra.tsx`) | una fila, texto 16 / 800 |
 | Deslizador | `input type=range` con `accentColor: var(--verde)` y rótulo + valor arriba | ver `Deslizador` en `PanelSolViento.tsx` |
 | Campo de texto | `.ps-campo` dentro de `label.ps-etiqueta`; para números, `CampoNumero` de `Infra.tsx` (lee coma o punto con `leerNumero`) | alto 48, borde 2 px, radio 14, letra 18 / 700 |
@@ -110,9 +111,12 @@ Reusa antes de crear. Todos están en `frontend/src/components/`.
 | Qué revisar en terreno | `ListaVerificar claves={...}` | textos en `infra_verificar_<clave>` |
 | Tareas del día | `TareasDelDia` (Hoy, arriba de la escena del predio) | la más urgente va grande (`.ps-tarea-principal`): dibujo de 60, cifra a medir (mm) arriba a la derecha, plazo, qué hacer y `.ps-btn` con la acción exacta ("Ya regué hoy", "Ya cubrí las plantas"). Las demás van en `Cuadro` de a dos; tocar una la vuelve principal. Hecha: fondo favorable, ✓ y "Deshacer". Riego, fungicida y labores se anotan en el registro del cultivo; lo demás queda en el teléfono. La lista sale de `lib/tareas.ts` |
 | Anotar en Hoy | `.ps-grid-3` con `Cuadro` botón: Etapa, Labor, Señal | reemplaza el botón "Cuéntanos" |
+| Permiso de ubicación | `CasillaAcepto acepto falta onCambio` | antes de guardar un predio, en el registro y en Marca tu predio. El botón no se bloquea: al tocarlo sin permiso, el foco va a la casilla y sale un `Aviso tono="error"`. Nada fijo encima de la casilla |
+| Contador de Alertas en Hoy | `peligrosVigentes` de `lib/alertas.ts` | cuenta peligros en curso o en el pronóstico y cambios fuertes de clima, uno por tipo, más el foco de calor reciente. No cuenta lo terminado ni lo estimado con el año anterior. "Ninguna" solo si el clima se pudo revisar |
+| Momento de un daño | `momentoEvento` de `lib/alertas.ts` | En curso (riesgo), Pronóstico (precaución), Ya ocurrió y Estimado (neutro). "Ya ocurrió" solo si pasó su último día |
 | Barra 0–100 | `.ps-barra` | |
-| Índice de una pestaña | `IndiceSeccion titulo sub entradas` | título, frase y `Cuadro` botón de a dos. Usado por Mi campo, Planificar y Ayuda. Cada entrada puede llevar `esquina` y `tono`: en Planificar, el estado de cada obra (Calculado en favorable, Por calcular, Primero el estanque en precaución) sale de `useEstadoObras` |
-| Para qué sirve el terreno | `VocacionesPredio` (arriba de Mi campo) | 4 `Cuadro` de a dos (cultivos, frutales, bosque, ganado), ordenados de mejor a peor. Arriba a la derecha el nivel en palabra y en 4 rayas (`.ps-rayas`); abajo lo que más dice: "Alcanza para 8 vacas", "Con riego: Muy bueno" o "La frena: las heladas". Tocar uno abre debajo las especies, qué la frena, `DeDondeSale` y un botón a Qué sembrar o Ganado. La regla está en `services/vocaciones.py` |
+| Índice de una pestaña | `IndiceSeccion titulo sub entradas` | título, frase y `Cuadro` botón de a dos. Usado por Planificar y Ayuda. Cada entrada puede llevar `esquina` y `tono`: en Planificar, el estado de cada obra (Calculado en favorable, Por calcular, Primero el estanque en precaución) sale de `useEstadoObras` |
+| Para qué sirve el terreno | `VocacionesPredio` (en Mi campo, bajo el mapa y las cifras) | 4 `Cuadro` de a dos (cultivos, frutales, bosque, ganado), ordenados de mejor a peor. Arriba a la derecha el nivel en palabra y en 4 rayas (`.ps-rayas`); abajo lo que más dice: "Alcanza para 8 vacas", "Con riego: Muy bueno" o "La frena: las heladas". Tocar uno abre debajo las especies, qué la frena, `DeDondeSale` y un botón a Qué sembrar o Ganado. La regla está en `services/vocaciones.py` |
 | Clima hacia 2040 | Qué sembrar → "Probar otro clima" | 3 `.ps-pill` en radiogroup: Como hasta ahora, Emisiones medias, Emisiones altas (modelos CMIP6). Debajo, en `.ps-lectura`, qué supone el escenario con el rango entre modelos y una segunda línea con heladas, días de 25 °C y racha sin lluvia, hoy → hacia 2040 (`textoIndicadoresClima`) |
 | Opciones de rotación | `Cuadro` botón de a dos con el puntaje arriba a la derecha | la recomendada sigue grande arriba; tocar otra muestra debajo su secuencia y avisos. Las que no respetan la rotación van en precaución |
 | Cuadro de 4 esquinas | `Cuadro icono esquina titulo detalle tono variante destino/onTocar marca` | arriba izq.: dibujo en círculo de 44; arriba der.: estado o nombre del dato; abajo izq.: nombre (`boton`) o cifra (`dato`); abajo der.: flecha si se toca, o `marca` (✓). Alto mínimo `--cuadro-alto-min`. Tonos favorable, precaucion, riesgo, clima, neutro. Va en `.ps-grid-2` (datos) o `.ps-grid-3` (botones con dibujo) |
@@ -122,13 +126,13 @@ Reusa antes de crear. Todos están en `frontend/src/components/`.
 | Dos series por mes | `SerieMensual comparar rotulos` | `comparar` dibuja una segunda barra al lado (lluvia contra lo que pide el cultivo); `rotulos` escribe bajo el mes lo que falta, en rojo |
 | Medidor de llenado | `VasoAgua fraccion ariaLabel` | `fraccion` 0–1 para cualquier cosa que se llena (estanque, agua en la tierra) |
 | Gráficos | `components/grafico/` (`SerieMensual`, `TiraDias`, `VasoAgua`, `ArcoSol`...) | SVG propio, sin librerías de gráficos |
-| Íconos | `icons.tsx` (`IconoSol`, `IconoLluvia`, `IconoAlerta`...) | no agregues librerías de íconos |
+| Íconos | `icons.tsx` (`IconoSol`, `IconoLluvia`, `IconoAlerta`...) | no agregues librerías de íconos. Heredan el color del texto; `stroke` lo cambia (blanco sobre un círculo verde). Contraste mínimo 3:1 con el fondo |
 
 ## 6. Patrón de pantalla "Planificar infraestructura"
 
-Todas las pantallas del módulo (sistema hídrico, energía, caminería, materiales, vigilancia del entorno, agua subterránea, árboles del predio, sol y viento) siguen el mismo orden. El modelo es `Zonas.tsx` (Sistema hídrico) y `PanelSolViento.tsx` (PR 11).
+Todas las pantallas del módulo (sistema hídrico, energía, caminería, materiales, vigilancia del entorno, agua subterránea, árboles del predio, sol y viento) siguen el mismo orden. El modelo es `TarjetaSistemaHidrico.tsx` (en Agua) y `PanelSolViento.tsx` (PR 11).
 
-El índice del módulo es `/terreno/infra` (`Infraestructura.tsx`), enlazado desde Tu terreno: una tarjeta por pantalla con un `Chip` "Calculado" / "Por calcular". Vigentes: Sol, viento y sombras (`/terreno/sol-viento`), Estanque y riego (`InfraAgua.tsx`), Energía (`InfraEnergia.tsx`), Materiales y permisos (`InfraMateriales.tsx`), Caminos (`InfraCaminos.tsx`) y Árboles del predio (`InfraArboles.tsx`).
+El índice del módulo es Planificar (`/planificar`), con el estado de cada obra en la esquina de su cuadro. Vigentes: Sol, viento y sombras (`/terreno/sol-viento`), Estanque y riego (`InfraAgua.tsx`), Energía (`InfraEnergia.tsx`), Materiales y permisos (`InfraMateriales.tsx`), Caminos (`InfraCaminos.tsx`) y Árboles del predio (`InfraArboles.tsx`).
 
 Pantallas con mapa (caminos, árboles): reusan `MapaSolViento`; para marcar puntos se le pasa `onTocar` y `textoMarcar` (muestra la mira y el botón "Marcar el centro del mapa"). La leyenda va con `LeyendaMapa` de `Infra.tsx`, arriba de la `TablaDatos`.
 

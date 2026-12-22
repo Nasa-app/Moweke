@@ -11,7 +11,7 @@ const ITEMS = [
   { ruta: '/ayuda', seccion: 'ayuda', clave: 'nav_ayuda', Icono: IconoAyuda },
 ] as const
 
-// La pestaña queda marcada en toda su sección, no solo en su pantalla principal: en /terreno/zonas sigue activa Mi campo.
+// La pestaña queda marcada en toda su sección, no solo en su pantalla principal: en /terreno/parcelas sigue activa Mi campo.
 // `aria-current="page"` solo en la pantalla exacta; en una pantalla interior, "true".
 function estadoActivo(pathname: string, ruta: string, seccion: Seccion, actual: Seccion | null) {
   if (pathname === ruta) return 'page' as const

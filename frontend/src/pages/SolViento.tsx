@@ -41,7 +41,7 @@ export default function SolViento() {
   if (!idParcela) return <Navigate to="/terreno/perimetro" replace />
   return (
     <Screen>
-      <BarraSuperior volverA="/campo" />
+      <BarraSuperior volverA="/planificar" />
       <Titulo sub={t('sol_sub')}>{t('sol_titulo')}</Titulo>
       <div style={{ margin: '12px 16px 0' }}>
         {error ? <p className="ps-nota">{error}</p>

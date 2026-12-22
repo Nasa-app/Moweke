@@ -90,7 +90,7 @@ export default function Historial() {
 
   return (
     <Screen>
-      <BarraSuperior volverA="/planificar/rotacion" derecha={comuna ? <span className="ps-contexto">{comuna}</span> : undefined} />
+      <BarraSuperior volverA="/cultivo" derecha={comuna ? <span className="ps-contexto">{comuna}</span> : undefined} />
       <Titulo>{t('historial_titulo')}</Titulo>
 
       {repetida ? (

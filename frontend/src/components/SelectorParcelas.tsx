@@ -8,7 +8,7 @@ import { useI18n } from '../i18n'
 
 // Elige con qué predio se trabaja y deja marcar otro. Los predios van en una fila que se desliza; "Agregar" queda
 // fijo a su derecha, siempre a la vista aunque haya muchos predios. El predio activo es el que miran Hoy, Cultivos,
-// Tu terreno y Qué sembrar.
+// Mi campo y Qué sembrar.
 export function SelectorParcelas() {
   const { t } = useI18n()
   const { idParcela, setParcelaActiva, setCultivoActivo } = usePredio()
@@ -24,7 +24,7 @@ export function SelectorParcelas() {
     }
   }, [])
 
-  if (parcelas.length === 0) return null   // cargando, o sin predios (Terreno ya lleva a marcar la primera)
+  if (parcelas.length === 0) return null   // cargando, o sin predios (Mi campo ya lleva a marcar la primera)
 
   function elegir(id: number) {
     if (id === idParcela) return

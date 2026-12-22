@@ -170,7 +170,7 @@ export default function Clima() {
                   return (
                     <li key={d.fecha} aria-label={`${t('clima_dia_aria', { fecha: fechaCorta(d.fecha), min: numero(d.tmin), max: numero(d.tmax) })}${llueve ? t('clima_dia_aria_lluvia', { mm: numero(d.lluvia_mm) }) : ''}${helada ? t('clima_dia_aria_helada') : ''}`} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, borderRadius: 12, background: helada ? 'var(--precaucion-fondo)' : undefined, padding: '2px 0' }}>
                       <span style={{ fontSize: 'var(--fs-sm)', fontWeight: helada ? 700 : 700, color: helada ? 'var(--precaucion-texto)' : 'var(--texto-tenue)' }}>{diaSemana(d.fecha)}</span>
-                      <Icono tamano={20} stroke={helada ? 'var(--precaucion-texto)' : llueve ? 'var(--agua)' : 'var(--semaforo-amarillo)'} />
+                      <Icono tamano={20} stroke={helada ? 'var(--precaucion-texto)' : llueve ? 'var(--agua)' : 'currentColor'} />
                       <span style={{ fontSize: 'var(--fs-md)', fontWeight: 700 }}>{numero(d.tmax)}°</span>
                       <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--texto-tenue)' }}>{numero(d.tmin)}°</span>
                     </li>

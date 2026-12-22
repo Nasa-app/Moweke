@@ -5,8 +5,8 @@ export type Seccion = 'hoy' | 'campo' | 'planificar' | 'ayuda'
 // Una pantalla pertenece a la pestaña desde la que se llega a ella. Las que no aparecen (por ejemplo /fuentes, que se
 // abre desde varios lados) no marcan ninguna.
 const SECCIONES: ReadonlyArray<readonly [Seccion, readonly string[]]> = [
-  // Planificar va antes que Mi campo: las obras viven bajo /terreno/infra pero se deciden desde Planificar.
-  ['planificar', ['/planificar', '/terreno/infra']],
+  // Planificar va antes que Mi campo: el agua, el sol y las obras viven bajo /terreno pero se deciden desde Planificar.
+  ['planificar', ['/planificar', '/terreno/infra', '/terreno/agua', '/terreno/sol-viento']],
   ['ayuda', ['/ayuda', '/perfil', '/fuentes']],
   ['hoy', ['/hoy', '/alertas', '/clima', '/reportar']],
   ['campo', ['/campo', '/cultivo', '/ganado', '/terreno', '/especies', '/historial']],

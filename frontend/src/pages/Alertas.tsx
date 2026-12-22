@@ -5,20 +5,21 @@ import { Chip, type TonoChip } from '../components/Chip'
 import { TiraDias, type FilaTira, type TonoDia } from '../components/grafico/TiraDias'
 import { IconoIncendio } from '../components/icons'
 import { useSeguimiento } from '../state/useSeguimiento'
-import { alertasClimaParcela, verParcela, type AlertasClima, type EventoDano, type Horizonte, type ParcelaDetalle } from '../lib/api'
+import { alertasClimaParcela, verParcela, type AlertasClima, type EventoDano, type ParcelaDetalle } from '../lib/api'
 import { diasDesde, diasEntre, fechaCorta, nombreClave, nombreEfecto, nombreEspecie, nombreFase, nombreHorizonte, numero, textoAlertaClima } from '../lib/formato'
+import { momentoEvento, type MomentoEvento } from '../lib/alertas'
 import { useI18n } from '../i18n'
 
-const TONO: Record<Horizonte, TonoChip> = { observado: 'riesgo', pronostico: 'precaucion', estimado: 'neutro' }
-const ORDEN: Horizonte[] = ['pronostico', 'observado', 'estimado']
-function TarjetaEvento({ evento }: { evento: EventoDano }) {
+const TONO: Record<MomentoEvento, TonoChip> = { en_curso: 'riesgo', observado: 'neutro', pronostico: 'precaucion', estimado: 'neutro' }
+const ORDEN: MomentoEvento[] = ['en_curso', 'pronostico', 'observado', 'estimado']
+function TarjetaEvento({ evento, momento }: { evento: EventoDano; momento: MomentoEvento }) {
   const { t } = useI18n()
   const unDia = evento.primer_dia === evento.ultimo_dia
   return (
     <article className="ps-card" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
         <h3 style={{ margin: 0, fontWeight: 700, fontSize: 'var(--fs-xl)' }}>{nombreClave(evento.peligro)}</h3>
-        <Chip tono={TONO[evento.horizonte]}>{nombreHorizonte(evento.horizonte)}</Chip>
+        <Chip tono={TONO[momento]}>{nombreHorizonte(momento)}</Chip>
       </div>
       <span style={{ fontSize: 'var(--fs-md)', fontWeight: 700 }}>{nombreEfecto(evento.efecto)}</span>
       <span className="ps-detalle">
@@ -173,14 +174,14 @@ export default function Alertas() {
             {t('alertas_sin_danos', { fecha: fechaCorta(fenologia.horizontes.pronostico_hasta) })}
           </div>
         ) : null}
-        {ORDEN.map((horizonte) => {
-          const delHorizonte = eventos.filter((e) => e.horizonte === horizonte)
-          if (!delHorizonte.length) return null
+        {ORDEN.map((momento) => {
+          const delMomento = eventos.filter((e) => momentoEvento(e, fenologia!.hoy) === momento)
+          if (!delMomento.length) return null
           return (
-            <section key={horizonte} aria-label={t(`alertas_horizonte_${horizonte}`)} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <h3 className="ps-contexto" style={{ margin: '4px 4px 0 4px' }}>{t(`alertas_horizonte_${horizonte}`)}</h3>
-              {delHorizonte.map((evento) => (
-                <TarjetaEvento key={`${evento.fase}-${evento.peligro}-${evento.efecto}-${evento.primer_dia}`} evento={evento} />
+            <section key={momento} aria-label={t(`alertas_horizonte_${momento}`)} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <h3 className="ps-contexto" style={{ margin: '4px 4px 0 4px' }}>{t(`alertas_horizonte_${momento}`)}</h3>
+              {delMomento.map((evento) => (
+                <TarjetaEvento key={`${evento.fase}-${evento.peligro}-${evento.efecto}-${evento.primer_dia}`} evento={evento} momento={momento} />
               ))}
             </section>
           )

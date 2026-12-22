@@ -10,6 +10,8 @@ import { paisDelNavegador, vistaDePais } from '../lib/paises'
 import { usePredio } from '../state/PredioContext'
 import { useI18n } from '../i18n'
 import { Aviso } from '../components/Aviso'
+import { CasillaAcepto, ID_CASILLA_ACEPTO } from '../components/CasillaAcepto'
+import { leerBorrador } from '../lib/comunas'
 
 // Los mismos límites que valida POST /api/parcelas.
 const HECTAREAS_MIN = 0.05
@@ -48,6 +50,11 @@ export default function Perimetro() {
   const [error, setError] = useState<string | null>(null)
   const [errorGps, setErrorGps] = useState<string | null>(null)
   const [buscando, setBuscando] = useState(false)
+
+  // A esta pantalla se llega también sin pasar por el registro: si el permiso no está dado, se pide aquí.
+  const [pedirPermiso] = useState(() => !leerBorrador().acepto)
+  const [acepto, setAcepto] = useState(!pedirPermiso)
+  const [faltaPermiso, setFaltaPermiso] = useState(false)
 
   const hectareas = hectareasDe(esquinas)
   const medidaValida = hectareas >= HECTAREAS_MIN && hectareas <= HECTAREAS_MAX
@@ -91,6 +98,11 @@ export default function Perimetro() {
   }, [])
 
   async function analizar() {
+    if (!acepto) {
+      setFaltaPermiso(true)
+      document.getElementById(ID_CASILLA_ACEPTO)?.focus()
+      return
+    }
     setEnviando(true)
     setError(null)
     try {
@@ -107,7 +119,7 @@ export default function Perimetro() {
 
   return (
     <Screen>
-      <BarraSuperior volverA={enOnboarding ? '/onboarding/predio' : idParcela ? '/terreno' : '/hoy'} />
+      <BarraSuperior volverA={enOnboarding ? '/onboarding/predio' : idParcela ? '/campo' : '/hoy'} />
       <Titulo sub={t('perimetro_sub')}>
         {t('perimetro_titulo')}
       </Titulo>
@@ -171,6 +183,13 @@ export default function Perimetro() {
           style={{ minHeight: 52, padding: '0 14px', borderRadius: 16, border: '2px solid var(--borde-control)', background: 'var(--blanco)', color: 'var(--carbon)', font: "700 var(--fs-lg) 'Alegreya Sans', sans-serif" }}
         />
       </label>
+
+      {pedirPermiso ? (
+        <div className="ps-pad-16" style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
+          <p className="ps-lectura" style={{ margin: 0 }}>{t('onb_priv_uso')}</p>
+          <CasillaAcepto acepto={acepto} falta={faltaPermiso} onCambio={(valor) => { setAcepto(valor); setFaltaPermiso(false) }} />
+        </div>
+      ) : null}
 
       <div style={{ marginTop: 'auto', padding: '16px 16px 32px 16px' }}>
         <button type="button" onClick={analizar} disabled={enviando || !listo} className="ps-btn">

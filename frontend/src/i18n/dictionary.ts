@@ -24,9 +24,7 @@ const base: Record<string, { es: string; en: string }> = {
   nav_saltar: { es: 'Saltar al contenido', en: 'Skip to content' },
   aviso_cerrar: { es: 'Cerrar aviso', en: 'Dismiss message' },
   avisos_aria: { es: 'Avisos', en: 'Messages' },
-  nav_cultivos: { es: 'Cultivos', en: 'Crops' },
   nav_planificar: { es: 'Planificar', en: 'Plan' },
-  nav_ganado: { es: 'Ganado', en: 'Livestock' },
   nav_terreno: { es: 'Terreno', en: 'Land' },
 
   // acciones comunes
@@ -84,6 +82,7 @@ const base: Record<string, { es: string; en: string }> = {
   onb_marcar_parcela: { es: 'Marcar mi predio', en: 'Mark my plot' },
   onb_privacidad_titulo: { es: 'Privacidad', en: 'Privacy' },
   onb_acepto: { es: 'Acepto que se guarde dónde está mi predio', en: 'I agree to save where my plot is' },
+  onb_acepto_falta: { es: 'Marca la casilla para seguir. Sin tu permiso no podemos guardar el predio.', en: 'Tick the box to continue. We can\'t save the plot without your permission.' },
   onb_seguir_marcar: { es: 'Seguir y marcar mi predio', en: 'Continue and mark my plot' },
   onb_quedarme: { es: 'Quedarme con el predio que ya marqué', en: 'Keep the plot I already marked' },
   onb_priv_titulo: { es: 'Qué pasa con tus datos', en: 'What happens to your data' },
@@ -197,18 +196,13 @@ const base: Record<string, { es: string; en: string }> = {
   planificar_historial: { es: 'Historial', en: 'History' },
 
   // terreno / perímetro / zonas
-  terreno_titulo: { es: 'Tu terreno', en: 'Your land' },
   terreno_nombre: { es: 'Nombre de tu predio', en: 'Name of your plot' },
   terreno_nombre_ejemplo: { es: 'Ej. Huerta de abajo', en: 'E.g. Lower orchard' },
   terreno_nombre_guardar: { es: 'Guardar nombre', en: 'Save name' },
-  terreno_nombre_guardado: { es: 'Nombre guardado', en: 'Name saved' },
   terreno_ubicacion_osm: { es: 'Ubicación: © OpenStreetMap contributors', en: 'Location: © OpenStreetMap contributors' },
   perimetro_nombre: { es: 'Nombre del predio (opcional)', en: 'Plot name (optional)' },
-  terreno_zonas_sembrar: { es: 'Mapa de tu predio', en: 'Map of your plot' },
-  terreno_mis_parcelas: { es: 'Ver mis predios', en: 'See my plots' },
   terreno_cambio_20_anios: { es: 'Cómo viene cambiando · 20 años', en: 'How it has been changing · 20 years' },
   terreno_medido: { es: 'Medido en tu predio', en: 'Measured on your plot' },
-  terreno_riesgos: { es: 'Riesgos en tu predio', en: 'Risks on your plot' },
   perimetro_titulo: { es: 'Marca tu predio', en: 'Mark your plot' },
   perimetro_paso_punto: { es: 'Ubicación', en: 'Location' },
   perimetro_paso_perimetro: { es: 'Esquinas', en: 'Corners' },

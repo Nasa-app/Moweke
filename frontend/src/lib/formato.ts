@@ -18,7 +18,7 @@ const CLAVES_PALABRAS = new Set([
 const palabra = (clave: string): string | undefined => (CLAVES_PALABRAS.has(clave) ? tr(`fmt_palabra_${clave}`) : undefined)
 
 // 'a, b y c' / 'a, b and c'
-function unirLista(nombres: string[]): string {
+export function unirLista(nombres: string[]): string {
   return nombres.length > 1 ? tr('fmt_lista_y', { inicio: nombres.slice(0, -1).join(', '), ultimo: nombres[nombres.length - 1] }) : nombres[0]
 }
 
@@ -208,7 +208,7 @@ export function nombreEfecto(efecto: string): string {
   return EFECTOS.has(efecto) ? tr(`fmt_efecto_${efecto}`) : capitalizar(efecto)
 }
 
-const HORIZONTES = new Set(['observado', 'pronostico', 'estimado'])
+const HORIZONTES = new Set(['en_curso', 'observado', 'pronostico', 'estimado'])
 
 export function nombreHorizonte(horizonte: string | null | undefined): string {
   return horizonte ? (HORIZONTES.has(horizonte) ? tr(`fmt_horizonte_${horizonte}`) : horizonte) : '—'

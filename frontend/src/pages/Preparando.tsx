@@ -125,7 +125,7 @@ export default function Preparando() {
 
   return (
     <Screen>
-      <BarraSuperior fijo volverA={enOnboarding ? '/onboarding/predio' : '/terreno'} />
+      <BarraSuperior fijo volverA={enOnboarding ? '/onboarding/predio' : '/campo'} />
       <Titulo
         sub={
           parcela
@@ -183,7 +183,7 @@ export default function Preparando() {
 
       <div style={{ position: 'sticky', bottom: 'calc(84px + env(safe-area-inset-bottom, 0px))', marginTop: 'auto', padding: '14px 16px 28px 16px', background: 'var(--arena)', display: 'flex', flexDirection: 'column', gap: 6 }}>
         {climaListo || !sinClima ? (
-          <Link to={enOnboarding ? '/onboarding/meta' : '/terreno'} className="ps-btn">
+          <Link to={enOnboarding ? '/onboarding/meta' : '/campo'} className="ps-btn">
             {enOnboarding ? t(climaListo ? 'preparando_seguir_registro' : 'preparando_seguir_mientras') : t('preparando_ir_terreno')}
           </Link>
         ) : (
@@ -194,10 +194,14 @@ export default function Preparando() {
         <p className="ps-atribucion" style={{ margin: '0 0 8px 0', textAlign: 'center' }}>
           {climaListo ? (enOnboarding ? t('preparando_nota_onboarding') : t('preparando_nota_terreno')) : sinClima ? t('preparando_nota_espera') : t('preparando_nota_mientras')}
         </p>
-        <Link to="/terreno/zonas" className="ps-btn-secundario" style={{ minHeight: 52, display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}>
-          {t('preparando_ver_mapa')}
-        </Link>
-        <p className="ps-atribucion" style={{ margin: 0, textAlign: 'center' }}>{t('preparando_mapa_nota')}</p>
+        {enOnboarding ? (
+          <>
+            <Link to="/campo" className="ps-btn-secundario" style={{ minHeight: 52, display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}>
+              {t('preparando_ver_mapa')}
+            </Link>
+            <p className="ps-atribucion" style={{ margin: 0, textAlign: 'center' }}>{t('preparando_mapa_nota')}</p>
+          </>
+        ) : null}
         {sinClima && !climaLlegando ? (
           <Link to="/terreno/perimetro" className="ps-btn-texto">
             {t('preparando_marcar_de_nuevo')}
