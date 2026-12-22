@@ -62,6 +62,7 @@ from services.riego import calendario_semanal, lluvia_reciente
 import services.agua_cosecha as agua_cosecha
 import services.motor_pastoreo as motor_pastoreo
 import services.potreros as potreros
+import services.historial as historial
 import services.vocaciones as vocaciones
 import services.surcos as surcos
 import services.desague as desague
@@ -1858,6 +1859,14 @@ async def quitar_lote(id_lote: int, session: AsyncSession = Depends(obtener_sesi
                            {"id": id_lote, "p": parcela["id"]})
     await session.commit()
     return {"id": id_lote, "quitado": True}
+
+
+@app.get("/api/parcelas/{id_parcela}/historial")
+async def historial_parcela(id_parcela: int, session: AsyncSession = Depends(obtener_sesion),
+                             usuario: dict = Depends(usuario_actual)):
+    """Siembras, labores, etapas anotadas y avisos de la vigilancia en una sola lista, de lo mas reciente a lo mas antiguo."""
+    await _parcela_autorizada(id_parcela, usuario, session)
+    return {"sucesos": await historial.listar(session, id_parcela, hoy_local(), LABORES_ANOTABLES, FASES_REPORTE)}
 
 
 # ---------------------------------------------------------------- potreros: las partes del predio y lo que hay en cada una

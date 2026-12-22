@@ -22,6 +22,7 @@ export const textos: Record<string, { es: string; en: string }> = {
   hoy_anotar_algo: { es: 'Anotar algo', en: 'Log something' },
   hoy_anotar_etapa: { es: 'Etapa', en: 'Stage' },
   hoy_anotar_labor: { es: 'Labor', en: 'Task' },
+  hoy_anotar_siembra: { es: 'Siembra', en: 'Sowing' },
   hoy_anotar_senal: { es: 'Señal', en: 'Sign' },
   // Cuándo toca una tarea
   cuando_hoy: { es: 'hoy', en: 'today' },

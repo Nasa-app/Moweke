@@ -10,6 +10,7 @@ import { SerieVerdor } from '../components/grafico/SerieVerdor'
 import { IconoVolver } from '../components/icons'
 import { editarPotrero, fenologiaCultivo, mensajeDeError, quitarPotrero, type Potrero as Datos, type Riego, type UsoPotrero as Uso } from '../lib/api'
 import { fechaCorta, nombreEspecie, numero } from '../lib/formato'
+import { grupoDePotrero } from '../lib/historial'
 import { nombreLote, nombrePotrero, tendencia, verdorEn } from '../lib/potreros'
 import { pasadasDeLaSerie } from '../lib/verdor'
 import { useAvisos } from '../state/useAvisos'
@@ -148,15 +149,13 @@ function Ficha({ potrero, fuente, idParcela, recargar }: { potrero: Datos; fuent
         {editando ? null : (
           <div className="ps-acciones">
             {cultivo ? (
-              <>
-                <button type="button" className="ps-btn" onClick={() => irAlCultivo('/cultivo#labor')}>{t('potrero_anotar')}</button>
-                <button type="button" className="ps-btn-secundario" onClick={() => irAlCultivo('/historial')}>{t('potrero_historial')}</button>
-              </>
+              <button type="button" className="ps-btn" onClick={() => irAlCultivo('/cultivo#labor')}>{t('potrero_anotar')}</button>
             ) : lote ? (
               <Link to={`/ganado?lote=${lote.id}`} className="ps-btn">{t('potrero_animales')}</Link>
             ) : (
               <button type="button" className="ps-btn" onClick={() => setEditando('uso')}>{t('potrero_elegir')}</button>
             )}
+            <Link to={`/historial?ver=${grupoDePotrero(potrero)}`} className="ps-btn-secundario">{t('historial_titulo')}</Link>
           </div>
         )}
       </div>

@@ -6,6 +6,7 @@ import { textos as textosSol } from './textos/sol'
 import { textos as textosInicio } from './textos/inicio'
 import { textos as textosOnboarding } from './textos/onboarding'
 import { textos as textosInfra } from './textos/infra'
+import { textos as textosHistorial } from './textos/historial'
 import { textos as textosTareas } from './textos/tareas'
 import { textos as textosComun } from './textos/comun'
 import { textos as textosNavegacion } from './textos/navegacion'
@@ -107,7 +108,6 @@ const base: Record<string, { es: string; en: string }> = {
 
   // perfil
   perfil_mi_parcela: { es: 'Mi predio', en: 'My plot' },
-  perfil_anio_pasado: { es: 'Año pasado', en: 'Last year' },
   perfil_idioma: { es: 'Idioma', en: 'Language' },
   perfil_borrar_datos: { es: 'Borrar mis datos', en: 'Delete my data' },
   perfil_privacidad: { es: 'Privacidad', en: 'Privacy' },
@@ -185,7 +185,6 @@ const base: Record<string, { es: string; en: string }> = {
   planificar_lo_sembrado: { es: 'Lo que has sembrado', en: 'What you have planted' },
   planificar_ver: { es: 'Ver', en: 'See' },
   planificar_especies: { es: 'Especies', en: 'Species' },
-  planificar_historial: { es: 'Historial', en: 'History' },
 
   // terreno / perímetro / zonas
   terreno_nombre: { es: 'Nombre de tu predio', en: 'Name of your plot' },
@@ -238,9 +237,7 @@ const base: Record<string, { es: string; en: string }> = {
   analisis_usar_plan: { es: 'Usar en mi plan', en: 'Use in my plan' },
 
   // historial / plan / red
-  historial_titulo: { es: 'Lo que sembraste', en: 'What you planted' },
-  historial_agregar_temporada: { es: 'Agregar temporada', en: 'Add season' },
-  historial_que_siembro: { es: '¿Qué siembro ahora?', en: 'What should I plant now?' },
+  historial_titulo: { es: 'Historial', en: 'History' },
 
   // fuentes
   fuentes_titulo: { es: '¿De dónde salen los datos?', en: 'Where does the data come from?' },
@@ -258,6 +255,7 @@ export const diccionario: Record<string, { es: string; en: string }> = {
   ...textosInicio,
   ...textosOnboarding,
   ...textosInfra,
+  ...textosHistorial,
   ...textosTareas,
   ...textosComun,
   ...textosNavegacion,

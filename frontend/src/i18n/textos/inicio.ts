@@ -242,7 +242,6 @@ export const textos: Record<string, { es: string; en: string }> = {
   // Perfil
   perfil_marcada: { es: 'Marcado', en: 'Marked' },
   perfil_sin_marcar: { es: 'Sin marcar', en: 'Not marked' },
-  perfil_agregar: { es: 'Agregar', en: 'Add' },
   perfil_agricultor: { es: 'Agricultor', en: 'Farmer' },
   perfil_parcela_n: { es: 'Predio {n}', en: 'Plot {n}' },
   perfil_sin_parcela: { es: 'Sin predio marcado', en: 'No plot marked' },
