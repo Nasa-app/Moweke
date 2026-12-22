@@ -11,6 +11,7 @@ export const textos: Record<string, { es: string; en: string }> = {
   verdor_poco: { es: 'El {n} % de tu campo tiene poco verdor', en: '{n}% of your farm has little green' },
   verdor_todo: { es: 'Todo tu campo está verde', en: 'Your whole farm is green' },
   verdor_nada: { es: 'Todo tu campo tiene poco verdor', en: 'Your whole farm has little green' },
+  verdor_general: { es: 'Verdor de tu campo', en: 'How green your farm is' },
   verdor_por_partes: { es: 'Las nubes taparon parte de tu campo', en: 'Clouds covered part of your farm' },
   verdor_hace_un_ano: { es: 'Hace un año: {n}', en: 'A year ago: {n}' },
   verdor_fechas_aria: { es: 'Fecha del mapa', en: 'Map date' },
