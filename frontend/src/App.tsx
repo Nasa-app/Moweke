@@ -24,6 +24,8 @@ const Perfil = lazy(() => import('./pages/Perfil'))
 const Rotacion = lazy(() => import('./pages/Rotacion'))
 const Etapas = lazy(() => import('./pages/Etapas'))
 const Campo = lazy(() => import('./pages/Campo'))
+const Potrero = lazy(() => import('./pages/Potrero'))
+const PotreroNuevo = lazy(() => import('./pages/PotreroNuevo'))
 const Planificar = lazy(() => import('./pages/Planificar'))
 const Ayuda = lazy(() => import('./pages/Ayuda'))
 const Perimetro = lazy(() => import('./pages/Perimetro'))
@@ -79,6 +81,8 @@ function App() {
               <Route path="/perfil" element={<RutaPrivada><Perfil /></RutaPrivada>} />
 
               <Route path="/campo" element={<RutaPrivada><Campo /></RutaPrivada>} />
+              <Route path="/campo/potrero/nuevo" element={<RutaPrivada><PotreroNuevo /></RutaPrivada>} />
+              <Route path="/campo/potrero/:id" element={<RutaPrivada><Potrero /></RutaPrivada>} />
               <Route path="/planificar" element={<RutaPrivada><Planificar /></RutaPrivada>} />
               <Route path="/planificar/etapas" element={<RutaPrivada><Etapas /></RutaPrivada>} />
               <Route path="/planificar/rotacion" element={<RutaPrivada><Rotacion /></RutaPrivada>} />

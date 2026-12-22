@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Screen, BarraSuperior, Titulo } from '../components/Screen'
 import { Aviso } from '../components/Aviso'
 import { Dato } from '../components/Cuadro'
 import { DetalleClimaSuelo } from '../components/DetalleClimaSuelo'
 import { MapaPredio } from '../components/MapaPredio'
+import { PotrerosCampo } from '../components/PotrerosCampo'
+import { SelectorVista } from '../components/SelectorVista'
 import { SourceLink } from '../components/SourceLink'
 import { Desplegable } from '../components/TablaDatos'
 import { VocacionesPredio } from '../components/VocacionesPredio'
@@ -12,15 +14,18 @@ import { IconoUbicacion } from '../components/icons'
 import { ApiError, mensajeDeError, sitioParcela, verParcela, type DatosSitio, type ParcelaDetalle } from '../lib/api'
 import { resumenClima } from '../lib/climaPredio'
 import { nombreMes, numero } from '../lib/formato'
+import { usePotreros } from '../state/usePotreros'
 import { usePredio } from '../state/PredioContext'
 import { useI18n } from '../i18n'
 import { tr } from '../i18n/dictionary'
 
 // Mi campo abre con el análisis del predio completo: el mapa como base y, sobre él, qué muestra, para qué sirve y su
-// clima. La acción principal es pasar a mejorarlo.
+// clima. Potreros (`?vista=potreros`) muestra lo mismo por partes. La acción principal es dibujarlos y, ya dibujados, pasar a
+// mejorar el campo.
 export default function Campo() {
   const { t } = useI18n()
   const { idParcela } = usePredio()
+  const [parametros] = useSearchParams()
 
   if (!idParcela) {
     return (
@@ -37,6 +42,7 @@ export default function Campo() {
       </Screen>
     )
   }
+  if (parametros.get('vista') === 'potreros') return <PotrerosCampo key={idParcela} idParcela={idParcela} />
   return <PredioALaVista key={idParcela} idParcela={idParcela} />
 }
 
@@ -46,6 +52,7 @@ function PredioALaVista({ idParcela }: { idParcela: number }) {
   const [sitio, setSitio] = useState<DatosSitio | null>(null)
   const [sinClima, setSinClima] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const { potreros } = usePotreros(idParcela)
 
   useEffect(() => {
     let vigente = true
@@ -78,6 +85,7 @@ function PredioALaVista({ idParcela }: { idParcela: number }) {
         perimetro={parcela?.perimetro ?? null}
         nombre={parcela?.nombre ?? t('campo_titulo')}
         cauce={cauce}
+        vista={<SelectorVista vista="todo" />}
         detalle={
           <>
             {parcela ? `${numero(parcela.hectareas, 1)} ha · ` : ''}
@@ -120,8 +128,9 @@ function PredioALaVista({ idParcela }: { idParcela: number }) {
           ) : null}
         </section>
 
-        <div className="ps-pad-16" style={{ marginTop: 'var(--space-5)' }}>
-          <Link to="/planificar" className="ps-btn">{t('campo_mejorar')}</Link>
+        <div className="ps-pad-16" style={{ marginTop: 'var(--space-5)', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
+          {potreros?.length === 0 ? <Link to="/campo/potrero/nuevo" className="ps-btn">{t('potreros_dibujar')}</Link> : null}
+          <Link to="/planificar" className={potreros?.length === 0 ? 'ps-btn-secundario' : 'ps-btn'}>{t('campo_mejorar')}</Link>
         </div>
       </MapaPredio>
     </Screen>

@@ -20,6 +20,7 @@ import { useHechas } from '../state/useHechas'
 import type { GanadoHoy, LoteEvaluado } from '../lib/api'
 import { edadDelClima, ORDEN_SEVERIDAD } from '../lib/ganado'
 import { numero } from '../lib/formato'
+import { nombreLote } from '../lib/potreros'
 import { armarTareas, estaHecha } from '../lib/tareas'
 import { cuandoEs, textoTarea } from '../lib/textoTarea'
 import { useI18n } from '../i18n'
@@ -39,7 +40,6 @@ export default function Ganado() {
 
   const lotes = datos?.lotes ?? []
   const lote = lotes.find((l) => l.id === idLote) ?? lotes[0] ?? null
-  const nombre = (l: LoteEvaluado) => l.nombre ?? t('ganado_lote_sin_nombre', { especie: t(`ganado_especie_${l.especie}`).toLowerCase() })
 
   function cerrar(mensaje: string, seguir = false) {
     if (!seguir) setFormulario(null)
@@ -81,7 +81,7 @@ export default function Ganado() {
             <>
               <Fichas
                 etiqueta={t('ganado_lotes')}
-                opciones={lotes.map((l) => ({ id: l.id, texto: nombre(l) }))}
+                opciones={lotes.map((l) => ({ id: l.id, texto: nombreLote(l) }))}
                 elegida={lote.id}
                 onElegir={setIdLote}
                 onAgregar={() => setFormulario('nuevo')}

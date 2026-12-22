@@ -171,6 +171,17 @@ function SelectorBase({ base, onCambio }: { base: Base; onCambio: (nueva: Base) 
   )
 }
 
+// En los mapas de Mi campo, un solo botón cambia el fondo.
+function BotonFondo({ base, onCambio }: { base: Base; onCambio: (nueva: Base) => void }) {
+  const { t } = useI18n()
+  const otra = t(base === 'mapa' ? 'mapa_opcion_satelite' : 'mapa_opcion_mapa')
+  return (
+    <button type="button" className="ps-mapa-tipo" aria-label={t('mapa_ver_como', { tipo: otra })} onClick={() => onCambio(base === 'mapa' ? 'satelite' : 'mapa')}>
+      {otra}
+    </button>
+  )
+}
+
 // Mapa para dibujar el perímetro: cada toque agrega una esquina; las esquinas se pueden
 // arrastrar para corregirlas.
 // Desde este zoom se pueden marcar esquinas. Más lejos, un toque es para moverse o acercar el mapa (un doble
@@ -182,7 +193,10 @@ export function MapaDibujo({
   zoom = 17,
   esquinas,
   onCambio,
+  fondo,
 }: {
+  // El predio y los potreros que ya existen, cuando lo que se dibuja es un potrero: el mapa abre encuadrado en el predio.
+  fondo?: { perimetro: Poligono; potreros: Poligono[] }
   centro: Punto
   zoom?: number
   esquinas: Punto[]
@@ -196,6 +210,8 @@ export function MapaDibujo({
   const alCambiar = useRef(onCambio)
   const { t } = useI18n()
   const [base, cambiarBase] = useBase()
+  const perimetroFondo = fondo?.perimetro
+  const potrerosFondo = fondo?.potreros
   const [cerca, setCerca] = useState(zoom >= ZOOM_MINIMO_PARA_MARCAR)
   // Aquí el mapa es la tarea: se mueve con un dedo para llegar al predio; solo la rueda necesita Ctrl o ⌘.
   const gesto = useGestosCooperativos(mapa, envoltura, false)
@@ -245,8 +261,24 @@ export function MapaDibujo({
   // que un arreglo nuevo con las mismas coordenadas devuelva el mapa al punto de partida tras cada esquina.
   const [latCentro, lonCentro] = centro
   useEffect(() => {
-    mapa.current?.setView([latCentro, lonCentro], zoom)
-  }, [latCentro, lonCentro, zoom])
+    if (!perimetroFondo) mapa.current?.setView([latCentro, lonCentro], zoom)
+  }, [latCentro, lonCentro, zoom, perimetroFondo])
+
+  useEffect(() => {
+    if (!mapa.current || !perimetroFondo) return
+    mapa.current.fitBounds(L.geoJSON(perimetroFondo as GeoJSON.Polygon).getBounds(), { padding: [16, 16] })
+  }, [perimetroFondo])
+
+  useEffect(() => {
+    if (!mapa.current || !perimetroFondo) return
+    const dibujo = L.layerGroup([
+      L.geoJSON(perimetroFondo as GeoJSON.Polygon, { style: { color: colorLinea(base), weight: 3, dashArray: '6 8', fill: false }, interactive: false }),
+      ...(potrerosFondo ?? []).map((p) => L.geoJSON(p as GeoJSON.Polygon, { style: { color: colorLinea(base), weight: 2, fillColor: color('--carbon'), fillOpacity: 0.4 }, interactive: false })),
+    ]).addTo(mapa.current)
+    return () => {
+      dibujo.remove()
+    }
+  }, [perimetroFondo, potrerosFondo, base])
 
   useEffect(() => {
     actuales.current = esquinas
@@ -271,7 +303,7 @@ export function MapaDibujo({
 
   return (
     <div ref={envoltura} style={{ position: 'relative', isolation: 'isolate' }}>
-      <div ref={contenedor} className="ps-mapa" role="application" aria-label={t('mapa_aria_dibujo')} />
+      <div ref={contenedor} className="ps-mapa" role="application" aria-label={t(fondo ? 'mapa_aria_potrero' : 'mapa_aria_dibujo')} />
       <SelectorBase base={base} onCambio={cambiarBase} />
       <AvisoGesto gesto={gesto} />
       {cerca ? (
@@ -383,10 +415,103 @@ export function MapaCeldas({
     <div ref={envoltura} style={{ position: 'relative' }}>
       <div ref={contenedor} className="ps-mapa" role="application" aria-label={etiqueta ?? t('mapa_aria_celdas')} />
       {conPanel ? (
-        <button type="button" className="ps-mapa-tipo" aria-label={t('mapa_ver_como', { tipo: t(base === 'mapa' ? 'mapa_opcion_satelite' : 'mapa_opcion_mapa') })} onClick={() => cambiarBase(base === 'mapa' ? 'satelite' : 'mapa')}>
-          {t(base === 'mapa' ? 'mapa_opcion_satelite' : 'mapa_opcion_mapa')}
-        </button>
+        <BotonFondo base={base} onCambio={cambiarBase} />
       ) : <SelectorBase base={base} onCambio={cambiarBase} />}
+      <AvisoGesto gesto={gesto} />
+    </div>
+  )
+}
+
+export interface FiguraPotrero {
+  id: number
+  perimetro: Poligono
+  punto: [lon: number, lat: number]
+  color: string | null
+  nombre: string
+  cifra: string | null
+}
+
+// Bajo este ancho en pantalla el rótulo taparía el potrero entero: su nombre queda en la lista.
+const ANCHO_MIN_ROTULO = 64
+
+// Los potreros del predio, cada uno con el color de su verdor y su rótulo. Con `elegido`, los demás se apagan.
+export function MapaPotreros({ perimetro, figuras, elegido = null, onElegir, margenes }: {
+  perimetro: Poligono
+  figuras: FiguraPotrero[]
+  elegido?: number | null
+  onElegir: (id: number) => void
+  margenes: { arriba: number; abajo: number }
+}) {
+  const contenedor = useRef<HTMLDivElement>(null)
+  const envoltura = useRef<HTMLDivElement>(null)
+  const mapa = useRef<L.Map | null>(null)
+  const alElegir = useRef(onElegir)
+  const { t } = useI18n()
+  const [base, cambiarBase] = useBase()
+  const [tactil] = useState(esTactil)
+  const gesto = useGestosCooperativos(mapa, envoltura, tactil)
+
+  useEffect(() => {
+    alElegir.current = onElegir
+  }, [onElegir])
+
+  useEffect(() => {
+    if (!contenedor.current) return
+    const nuevo = crearMapa(contenedor.current, { dragging: !tactil, zoomSnap: 0.25 })
+    mapa.current = nuevo
+    return () => {
+      nuevo.remove()
+      mapa.current = null
+    }
+  }, [tactil])
+
+  useCapaBase(mapa, base)
+
+  useEffect(() => {
+    mapa.current?.fitBounds(L.geoJSON(perimetro as GeoJSON.Polygon).getBounds(), { paddingTopLeft: [16, margenes.arriba], paddingBottomRight: [16, margenes.abajo] })
+  }, [perimetro, margenes])
+
+  useEffect(() => {
+    const m = mapa.current
+    if (!m) return
+    const grupo = L.layerGroup().addTo(m)
+    const rotulos = L.layerGroup().addTo(m)
+    L.geoJSON(perimetro as GeoJSON.Polygon, { style: { color: colorLinea(base), weight: 2, dashArray: '6 8', fill: false }, interactive: false }).addTo(grupo)
+    const formas = figuras.map((f) => {
+      const apagado = elegido !== null && f.id !== elegido
+      const forma = L.geoJSON(f.perimetro as GeoJSON.Polygon, {
+        style: { color: colorLinea(base), weight: f.id === elegido ? 5 : 3, fillColor: apagado || !f.color ? color('--carbon') : f.color, fillOpacity: apagado || !f.color ? 0.45 : 0.78 },
+      })
+      forma.on('click', () => alElegir.current(f.id))
+      forma.addTo(grupo)
+      return { f, forma, apagado }
+    })
+    const rotular = () => {
+      rotulos.clearLayers()
+      for (const { f, forma, apagado } of formas) {
+        const caja = forma.getBounds()
+        const ancho = m.latLngToContainerPoint(caja.getNorthEast()).x - m.latLngToContainerPoint(caja.getSouthWest()).x
+        if (apagado || (ancho < ANCHO_MIN_ROTULO && f.id !== elegido)) continue
+        // El nombre lo escribe la persona: va como texto, nunca como HTML.
+        const rotulo = document.createElement('span')
+        rotulo.append(f.nombre)
+        if (f.cifra) rotulo.appendChild(document.createElement('b')).append(f.cifra)
+        L.marker([f.punto[1], f.punto[0]], { icon: L.divIcon({ className: 'ps-rotulo-potrero', html: rotulo, iconSize: [0, 0] }), interactive: false, keyboard: false }).addTo(rotulos)
+      }
+    }
+    rotular()
+    m.on('zoomend', rotular)
+    return () => {
+      m.off('zoomend', rotular)
+      grupo.remove()
+      rotulos.remove()
+    }
+  }, [perimetro, figuras, elegido, base])
+
+  return (
+    <div ref={envoltura} style={{ position: 'relative' }}>
+      <div ref={contenedor} className="ps-mapa" role="application" aria-label={t('mapa_aria_potreros')} />
+      <BotonFondo base={base} onCambio={cambiarBase} />
       <AvisoGesto gesto={gesto} />
     </div>
   )

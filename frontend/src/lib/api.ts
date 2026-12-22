@@ -54,6 +54,11 @@ const MENSAJES_SERVIDOR: Record<string, string> = {
   'Parcela no existe': 'servidor_parcela_no_existe',
   'Predio no existe': 'servidor_parcela_no_existe',
   'El perímetro se cruza a sí mismo; dibújalo de nuevo sin cruzar líneas': 'servidor_perimetro_cruzado',
+  'El potrero se cruza a sí mismo; dibújalo de nuevo sin cruzar líneas': 'servidor_potrero_cruzado',
+  'El potrero queda fuera de tu predio; dibújalo dentro del borde': 'servidor_potrero_fuera',
+  'Ese lugar ya es de otro potrero; dibújalo al lado': 'servidor_potrero_ocupado',
+  'El potrero es muy chico; dibújalo más grande': 'servidor_potrero_chico',
+  'Potrero no existe': 'servidor_potrero_no_existe',
   'La especie no está en el catálogo': 'servidor_especie_no_catalogo',
   'Cultivo no existe': 'servidor_cultivo_no_existe',
   'El cultivo no tiene fecha de siembra': 'servidor_cultivo_sin_fecha',
@@ -1044,6 +1049,10 @@ export async function ganadoHoy(idParcela: number): Promise<GanadoHoy> {
   }
 }
 
+export function listarLotes(idParcela: number) {
+  return conRespaldo(`lotes/${idParcela}`, () => peticion<{ lotes: Lote[] }>(`/api/parcelas/${idParcela}/lotes`))
+}
+
 export function crearLote(idParcela: number, lote: LoteNuevo) {
   return peticion<Lote>(`/api/parcelas/${idParcela}/lotes`, { method: 'POST', body: lote })
 }
@@ -1054,6 +1063,39 @@ export function editarLote(idLote: number, lote: LoteNuevo) {
 
 export function quitarLote(idLote: number) {
   return peticion<{ quitado: boolean }>(`/api/lotes/${idLote}/quitar`, { method: 'POST', body: {} })
+}
+
+// ---------------------------------------------------------------- potreros
+// Una parte del predio y lo que hay en ella: un cultivo, un lote de animales o nada. `pasadas` es su verdor en cada foto
+// del satélite; `mezcla` avisa que es tan chico que esa cifra incluye terreno de al lado.
+export interface Potrero {
+  id: number
+  nombre: string | null
+  hectareas: number
+  perimetro: Poligono
+  punto: [lon: number, lat: number]
+  cultivo: Cultivo | null
+  lote: Pick<Lote, 'id' | 'nombre' | 'especie' | 'n_animales'> | null
+  pasadas: PasadaVerdor[]
+  mezcla: boolean
+}
+
+export type UsoPotrero = { id_cultivo: number | null; id_lote: number | null }
+
+export function listarPotreros(idParcela: number) {
+  return conRespaldo(`potreros/${idParcela}`, () => peticion<{ potreros: Potrero[]; fuente: string }>(`/api/parcelas/${idParcela}/potreros`))
+}
+
+export function crearPotrero(idParcela: number, datos: { perimetro: Poligono; nombre: string | null } & UsoPotrero) {
+  return peticion<{ id: number }>(`/api/parcelas/${idParcela}/potreros`, { method: 'POST', body: datos })
+}
+
+export function editarPotrero(id: number, cambios: { nombre: string | null } | UsoPotrero) {
+  return peticion<{ id: number }>(`/api/potreros/${id}`, { method: 'PUT', body: cambios })
+}
+
+export function quitarPotrero(id: number) {
+  return peticion<{ quitado: boolean }>(`/api/potreros/${id}/quitar`, { method: 'POST', body: {} })
 }
 
 // ---------------------------------------------------------------- pastoreo rotativo y agua por cosecha

@@ -25,7 +25,7 @@ export function seccionDe(pathname: string): Seccion | null {
 
 // Flujos de una sola tarea (iniciar sesión, el alta, marcar el perímetro, llenar una observación): el menú compite con su
 // botón principal y ofrece salidas que dejarían la tarea a medias. Se vuelve al terminar o con "Volver".
-const SIN_MENU: readonly string[] = ['/sesion', '/explorar', '/onboarding', '/terreno/perimetro', '/reportar/observacion']
+const SIN_MENU: readonly string[] = ['/sesion', '/explorar', '/onboarding', '/terreno/perimetro', '/campo/potrero/nuevo', '/reportar/observacion']
 
 export function rutaSinMenu(pathname: string): boolean {
   return pathname === '/' || SIN_MENU.some((r) => incluye(r, pathname))

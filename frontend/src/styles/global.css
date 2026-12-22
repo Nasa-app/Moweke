@@ -928,6 +928,18 @@ a.ps-cuadro:hover { color: var(--carbon); }
 .ps-mapa-tipo { position: absolute; z-index: 2; right: var(--space-4); bottom: calc(var(--panel-radio) + var(--space-6)); min-height: var(--toque-min); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-control); background: var(--blanco); color: var(--verde); font: var(--fw-fuerte) var(--fs-sm) var(--font-texto); cursor: pointer; }
 .ps-panel { position: relative; z-index: 1; margin-top: calc(-1 * var(--panel-radio)); padding-top: var(--space-5); border-radius: var(--panel-radio) var(--panel-radio) 0 0; background: var(--arena); }
 
+/* Rótulo de un potrero sobre el mapa: su nombre y su verdor, centrado en el potrero. */
+.leaflet-marker-icon.ps-rotulo-potrero { display: flex; align-items: center; justify-content: center; }
+.ps-rotulo-potrero > span { flex: none; display: flex; flex-direction: column; align-items: center; max-width: 120px; padding: var(--space-1) var(--space-2); border-radius: var(--radius-chip); background: var(--blanco); color: var(--carbon); font: var(--fw-normal) var(--fs-sm)/1.2 var(--font-texto); text-align: center; }
+.ps-rotulo-potrero b { font-size: var(--fs-lg); font-weight: var(--fw-titulo); }
+
+/* Un potrero en la lista: el color que tiene en el mapa, su nombre, cuánto cambió y su verdor. Toda la fila se toca. */
+.ps-fila-potrero { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto auto 20px; align-items: center; gap: var(--space-3); min-height: 60px; color: inherit; text-decoration: none; }
+.ps-filas > li + li > .ps-fila-potrero { border-top: 1px solid var(--linea); }
+.ps-fila-potrero i { width: 24px; height: 24px; border-radius: 6px; background: var(--hundido); }
+.ps-fila-potrero b { font-size: var(--fs-sm); font-weight: var(--fw-fuerte); line-height: 1.35; }
+.ps-fila-potrero strong { min-width: 2ch; text-align: right; font-size: var(--fs-2xl); font-weight: var(--fw-titulo); line-height: 1; }
+
 /* Conclusión de la capa: qué se ve, en palabras, y la cifra principal con su fecha. */
 .ps-conclusion { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-4); align-items: start; }
 .ps-conclusion h2 { margin: 0; font-size: var(--fs-2xl); font-weight: var(--fw-titulo); line-height: 1.25; }
